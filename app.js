@@ -724,6 +724,12 @@ function setZoom(value) {
 function fit() {
   camera=documentBounds();
   svg.setAttribute('viewBox',camera.x+' '+camera.y+' '+camera.w+' '+camera.h);
+  // The on-screen graph-paper grid must follow fitted content, including
+  // wide Arduino footprints beyond the original 1000 by 700 sheet.
+  const grid=svg.querySelector('[data-ui="grid"]');
+  if(grid)for(const [attr,value] of Object.entries({
+    x:camera.x,y:camera.y,width:camera.w,height:camera.h
+  }))grid.setAttribute(attr,String(value));
   const viewport=$('#viewport');
   setZoom(Math.min(1.5,(viewport.clientWidth-42)/camera.w,(viewport.clientHeight-95)/camera.h));
 }

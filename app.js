@@ -112,7 +112,7 @@ function validateDiagram(candidate) {
   }
   return errors;
 }
-function diagnostics() {
+function diagnostics(routes=null) {
   const issues=validateDiagram(diagram).map(message=>({level:'error',message}));
   if(issues.length) return issues;
   const parent=new Map();
@@ -129,10 +129,11 @@ function diagnostics() {
   for(const part of diagram.components)
     if(part.type==='uno'&&find(key(part.id,'5V'))===find(key(part.id,'GND')))
       issues.push({level:'error',message:'Power short: '+part.id+' has 5V connected to GND (including breadboard buses).'});
-  diagram.connections.forEach((wire,index)=>{
-    if(!CircuitRouting.route(wire,diagram.components,registry,index).routed)
-      issues.push({level:'warning',message:'Wire '+(index+1)+' crosses an obstacle. Move overlapping components to clear the route.'});
-  });
+  (routes||diagram.connections.map((wire,index)=>CircuitRouting.route(wire,diagram.components,registry,index)))
+    .forEach((route,index)=>{
+      if(!route.routed)
+        issues.push({level:'warning',message:'Wire '+(index+1)+' crosses an obstacle. Move overlapping components to clear the route.'});
+    });
   return issues;
 }
 function add(type) {
@@ -169,12 +170,12 @@ function renderLibrary() {
 function render() {
   if(!registry)return;
   partLayer.replaceChildren();wireLayer.replaceChildren();selectionLayer.replaceChildren();
+  const routes=diagram.connections.map((w,i)=>CircuitRouting.route(w,diagram.components,registry,i));
   for(const [i,w] of diagram.connections.entries()) {
-    const a=xy(w.from),b=xy(w.to);
-    if(!a||!b)continue;
+    const route=routes[i];
+    if(!route.points.length)continue;
     // Route outside component outlines rather than forcing a midpoint zigzag.
     // The Python harness uses the same clearance and bend rules.
-    const route=CircuitRouting.route(w,diagram.components,registry,i);
     const d=CircuitRouting.path(route.points);
     const g=node('g',{'data-wire-index':i,'data-route-status':route.routed?'clear':'blocked'},wireLayer);
     const highlighted=selected?.kind==='wire'&&selected.index===i;
@@ -215,15 +216,15 @@ function render() {
     const p=xy(firstPin);
     if(p)node('circle',{cx:p.x,cy:p.y,r:13,stroke:'#e0a64e','stroke-width':3,fill:'none','pointer-events':'none','data-ui':'source'},selectionLayer);
   }
-  inspector();
-  showDiagnostics();
+  inspector(routes);
+  showDiagnostics(routes);
   $('#undo').disabled=!undoStack.length;
   $('#redo').disabled=!redoStack.length;
   $('#delete').disabled=!selected;
 }
-function showDiagnostics() {
+function showDiagnostics(routes) {
   const area=$('#diagnostics');area.replaceChildren();
-  const issues=diagnostics();
+  const issues=diagnostics(routes);
   if(issues.length)for(const issue of issues) {
     const e=document.createElement('div');e.className='warning';e.textContent=issue.message;area.append(e);
   } else {
@@ -233,14 +234,14 @@ function showDiagnostics() {
   }
   const info=document.createElement('p');info.className='mini';info.textContent=diagram.components.length+' components · '+diagram.connections.length+' wires';area.append(info);
 }
-function inspector() {
+function inspector(routes) {
   const target=$('#details');target.replaceChildren();
   if(!selected) {const p=document.createElement('p');p.textContent='Select a component or wire to inspect it.';target.append(p);return;}
   if(selected.kind==='wire'){
     const w=diagram.connections[selected.index];if(!w)return;
     const t=document.createElement('div');t.className='info-title';t.textContent='Connection '+(selected.index+1);target.append(t);
     const m=document.createElement('div');m.className='info-meta';m.textContent=w.from.component+' / '+w.from.pin+' → '+w.to.component+' / '+w.to.pin;target.append(m);
-    const route=CircuitRouting.route(w,diagram.components,registry,selected.index);
+    const route=routes[selected.index];
     const hint=document.createElement('p');hint.className='mini';
     hint.textContent=route.routed?'Automatically routed around components.':'Route blocked by overlapping parts; move a component to clear the wire.';
     if(!route.routed)hint.style.color='#f1a879';

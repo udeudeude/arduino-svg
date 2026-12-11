@@ -110,7 +110,7 @@ try{
   });
   assert.equal(bridgeTest.bridges,1,'Perpendicular crossing needs an insulated wire arc');
   assert.equal(bridgeTest.overlapCount,0);
-  assert.match(bridgeTest.path,/Q[\\d.]+ [\\d.]+ [\\d.]+ [\\d.]+/);
+  assert.match(bridgeTest.path,/Q[0-9.-]+ [0-9.-]+ [0-9.-]+ [0-9.-]+/);
   assert.match(bridgeTest.annotations,/insulated crossing/);
   assert(bridgeTest.svg.includes(bridgeTest.path),'Editable SVG must preserve the jumper geometry');
   assert(bridgeTest.svg.includes('stroke-width="8"'),'SVG must preserve the knockout behind the jumper');

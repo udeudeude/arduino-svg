@@ -6,20 +6,20 @@
 
 ## What works
 
-- Search a growing library of **ten** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer) plus three scale-accurate **KiCad-derived DIP-8, DIP-14 and DIP-16 footprints**.
+- Search a growing library of **sixteen** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer) plus nine pinned, scale-accurate **KiCad-derived PCB footprints** (DIP-8/14/16, SOIC-8/14/16, TO-220-3, and 0805 resistor and capacitor land patterns).
 - Place, drag, label, and delete components; click their gold connector pads to draw wires. **Alternatively, select a component and use the Inspector pin chooser** to start a wire, then select the destination component and its pin. This is particularly useful on phones at reduced zoom.
 - Mobile: open the **Parts** drawer to choose components, then dismiss it with **Escape** or by tapping outside. The editor supports **one-finger panning over empty canvas**, **two-finger pinch zoom**, and an adjustable horizontal divider between canvas and inspector. Drag the divider or focus it and press **Up/Down**; the chosen proportion is saved locally. **Inspector** and **Electrical checks** use separate full-width tabs rather than two cramped side-by-side phone columns. Commands remain in a horizontally scrollable toolbar.
 - Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
 - **Obstacle-aware Manhattan wiring, overlap-aware fan-outs, and insulated crossing bridges**: connectors escape part outlines, then wires choose short right-angle paths around spaced clearance boundaries. Later wires consider previous routes and prefer nearby alternative corridors instead of laying long segments on top of existing traces. The unavoidable short departure from a shared pin is not reported as a routing defect. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.
 - Automatically save the draft locally in the browser.
-- Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **real-scale DIP footprint gallery** from the left sidebar.
+- Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **mechanically scaled footprint gallery** from the left sidebar.
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses. Warn about a **bare LED wired directly across a board's 5V/GND rails without a series current-limiting resistor**, or connected backwards. See the **Diagnose an unsafe LED circuit** example; warnings also appear in the Python analyzer.
 - Try **See separated wire fan-out** in the gallery. Parallel runs are separated when possible, while actual wire intersections continue to use explicit insulated bridges. Routing is deterministic but depends on connection order, and heavily congested diagrams can still have documented visual overlaps.
 - **Explore electrical connectivity in the browser:** select a numbered net in the Inspector's Connectivity section to highlight every electrically connected connector and wire. The view expands breadboard internal buses without confusing crossing wires with junctions; click the selected net again to clear highlighting. Isolated pins are counted separately. Net highlights are editor-only and never contaminate exported SVGs. The **Export netlist** button downloads the same connected-net data available to the Python harness.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
-> Most artwork is illustrative and is **not** a mechanical reference. Three new KiCad footprint views have correctly scaled pad centers but are **PCB footprints**, not assembled product illustrations. Circuit analysis catches a narrow class of direct shorts, not general electrical safety.
+> Most artwork is illustrative and is **not** a mechanical reference. Nine KiCad footprint views have correctly scaled pad centers but are **PCB footprints**, not assembled product illustrations. Circuit analysis catches a narrow class of direct shorts, not general electrical safety.
 
 ## Try it locally
 
@@ -75,7 +75,7 @@ The harness accepts the [LED example](examples/led-circuit.json) and the [scale-
 
 ## KiCad footprint importer
 
-A **reproducible, standard-library-only pipeline** converts KiCad footprint files into SVG primitives and physical pad coordinates. Three pinned source files are included for reproducibility and future audit. No remote artwork is loaded at runtime.
+A **reproducible, standard-library-only pipeline** converts KiCad footprint files into SVG primitives and physical pad coordinates. Nine pinned source files are included for reproducibility and future audit. No remote artwork is loaded at runtime.
 
 ```sh
 python3 tools/sync_kicad.py --check  # prove bundled entries match source
@@ -86,7 +86,7 @@ python3 tools/import_kicad.py sources/kicad/DIP-8_W7.62mm.kicad_mod \\
   --source-url https://github.com/KiCad/kicad-footprints
 ```
 
-**Scope:** KiCad 5-style through-hole footprint lines, arcs, circles, rectangular or oval pads, and drill centers are supported. A PCB footprint is *not* a validated circuit part or a substitute for a breadboard-view illustration. The importer deliberately refuses unsupported pad shapes and duplicate pad numbers. See [source attribution](sources/kicad/README.md).
+**Scope:** KiCad 5-style footprint lines, arcs, circles, rectangular, oval, circular and rounded-rectangle pads, plated through-hole drills and surface-mount pads are supported. Compact pads suppress labels to avoid obscuring the artwork. True rounded-pad radii are taken from the KiCad source. A PCB footprint is *not* a validated circuit part or a substitute for a breadboard-view illustration. The importer deliberately refuses unsupported pad shapes and duplicate pad numbers. See [source attribution](sources/kicad/README.md).
 
 ## Shared component registry
 
@@ -98,11 +98,11 @@ The [registry](registry/components.json) is the authority for component geometry
 
 - Application code: **MIT**, see [LICENSE](LICENSE).
 - Original artwork in the registry: **CC0-1.0**, see [ARTWORK-LICENSE.md](ARTWORK-LICENSE.md).
-- Three imported [KiCad footprints](sources/kicad/README.md): **CC BY-SA 4.0**, with explicit KiCad library exception, pinned revision and creator attribution. Their converted registry shapes retain their original license. SVG exports embed an asset-provenance record.
+- Nine imported [KiCad footprints](sources/kicad/README.md): **CC BY-SA 4.0**, with explicit KiCad library exception, pinned revision and creator attribution. Their converted registry shapes retain their original license. SVG exports embed an asset-provenance record.
 - Imported artwork retains **its own per-asset license and provenance**. We do not relicense external art as CC0.
 - Sources under evaluation include [Adafruit](https://github.com/adafruit/Fritzing-Library), [SparkFun](https://github.com/sparkfun/Fritzing_Parts), and [µsini diagrams](https://github.com/usini/diagrams). **Do not import Fritzing's own graphics** without further permission: its [FAQ](https://fritzing.org/faq) expressly restricts use in other software despite the separate CC BY-SA statement. See [licensing audit](docs/source-audit.md).
 
-The goal is a hybrid catalog: keep common parts bundled, lazily retrieve uncommon vetted sources by immutable content hash, cache their assets, and embed the chosen artwork in exported SVG diagrams. That system is planned, not yet implemented.
+The component picker now shows the actual registry vector artwork, not generic placeholder glyphs. The goal is a hybrid catalog: keep common parts bundled, lazily retrieve uncommon vetted sources by immutable content hash, cache their assets, and embed the chosen artwork in exported SVG diagrams. That system is planned, not yet implemented.
 
 ## Next priorities
 

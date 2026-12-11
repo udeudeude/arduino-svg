@@ -83,12 +83,12 @@ a{color:#8bcfca}
  .toolbar{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:3px;scrollbar-width:thin}
  .toolbar .btn{flex:none}
  .mobile-only{display:inline-block}
- main{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 145px}
+ main{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,58%) minmax(150px,42%)}
  .panel-left{position:absolute;top:0;bottom:0;left:0;z-index:8;width:min(280px,85vw);height:100%;max-height:none;
    transform:translateX(-105%);transition:transform .16s ease;box-shadow:5px 0 26px #0410188c}
  .panel-left.open{transform:translateX(0)}
  #viewport{grid-column:1;grid-row:1}
- .panel-right{grid-column:1;grid-row:2;max-height:145px}
+ .panel-right{grid-column:1;grid-row:2;max-height:none;height:100%;overflow:auto}
  #drawing{margin:20px auto}
  .workspace-controls{left:10px}
 }

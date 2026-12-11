@@ -180,3 +180,26 @@ Each entry in the component picker displays a scaled miniature of the **same san
 Two `Board footprints` entries, `uno-r3-connector` and `nano-connector`, are generated from KiCad Module footprint data (revision `7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd`) at exactly 14 vector units per millimeter. Each `pins[]` record preserves the physical `id` used in KiCad pads and gains a `signal` field from the separate KiCad legacy symbol source (revision `4e17d7595f9691d45d97aea8ad64572652fb5bed`). For example, Uno R3 pad `28` has `signal: "D13"`; Nano pad `27` has `signal: "+5V"`. The inspector displays both numbers and names; the original numeric identifiers remain stable in JSON wiring connections.
 
 The generated `nets` arrays explicitly join duplicated connector signals on the *same board*, such as multiple ground pins, Nano reset pins, and Uno A4/SDA headers. The `powerPins` mapping gives the board's 5V and ground pad identifiers for conservative direct-short checks. Both attributes are declarative and shared by the browser and Python harness. Their source URL and revision travel in `artwork.pinoutSourceUrl` and `artwork.pinoutRevision` and are embedded in portable SVG provenance. **A mating footprint is not an assembled-board depiction**, and neither these signal names nor continuity checks certify any external wiring as safe.
+
+
+## Source-attributed populated Arduino Uno board
+
+`uno-r3-populated` is a separate representation from the conceptual `uno`
+and the mechanical **mating footprint** `uno-r3-connector`.
+
+The licensed source is the Fritzing Parts Arduino Uno R3 *breadboard view*.
+Its 644 paths, circles, rectangles, lines, polygons and text elements are
+preserved as independent editable SVG primitives. Flattening group transforms
+retains the visual detail. The original 7.2-unit Fritzing pin pitch is scaled
+to **35.56 Circuit Atlas units** (2.54 mm at 14 units/mm).
+
+The Fritzing part definition, not visual guessing, determines all **44 pin
+identifiers, exact centers and eight connected internal buses**. The editor's
+generic solid pin dots are disabled so they cannot conceal the actual artwork;
+pin hit targets and inspector selection still function. Power supply contacts
+participate in the same electrical diagnostics as other Arduino variants.
+
+See [pinned source, licenses and reproducible conversion](../sources/fritzing/README.md).
+Run `node tools/import_fritzing.mjs --check` to compare the derived registry
+entry against the complete checked-in upstream source. This part is an
+illustration of a populated board and is not a fabrication-ready footprint.

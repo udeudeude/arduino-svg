@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "uno-populated",
+      "type": "uno-r3-populated",
+      "x": 100,
+      "y": 100,
+      "label": "Arduino Uno R3 · populated board"
+    }
+  ],
+  "connections": []
+}

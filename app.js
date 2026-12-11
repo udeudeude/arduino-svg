@@ -1005,6 +1005,14 @@ function bindControls() {
       markStatus('Rotated components retain the correct physical connector locations.');
     }catch(error){markStatus(error.message,true);}
   };
+  $('#populated-board-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/populated-uno-r3.json');
+      if(!response.ok)throw Error('Populated-board example unavailable');
+      setDocument(await response.json());
+      markStatus('Populated Uno: detailed, editable Fritzing vector art with 44 source-mapped contacts. Select a pin in the Inspector.');
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#board-footprint-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/board-footprints.json');

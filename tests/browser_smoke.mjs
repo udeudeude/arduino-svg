@@ -155,6 +155,20 @@ try{
   assert.match(await page.$eval('#status',el=>el.textContent),/Circuit restored from SVG/);
   await page.screenshot({path:join(output,'svg-reopened.png'),fullPage:true});
   await page.screenshot({path:join(output,'desktop.png'),fullPage:true});
+  await page.click('#populated-board-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0]?.type==='uno-r3-populated');
+  const populated=await page.evaluate(()=>{
+    const board=window.CircuitAtlas.getRegistry().components['uno-r3-populated'];
+    const drawing=window.CircuitAtlas.exportSVG();
+    return {pins:board.pins.length,shapes:board.art.length,buses:board.nets.length,
+      rendered:document.querySelectorAll('#parts [data-part-id="uno-populated"] path, #parts [data-part-id="uno-populated"] circle, #parts [data-part-id="uno-populated"] rect, #parts [data-part-id="uno-populated"] polygon, #parts [data-part-id="uno-populated"] text').length,
+      attribution:drawing.includes('CC-BY-SA-3.0') && drawing.includes('Fritzing Parts official community library'),
+      portable:!/<image|<foreignObject|xlink:href/i.test(drawing)};
+  });
+  assert.deepEqual([populated.pins,populated.shapes,populated.buses],[44,644,8]);
+  assert(populated.rendered>600 && populated.attribution && populated.portable,
+    'Populated-board gallery must render all editable, attributed vector geometry offline');
+  await page.screenshot({path:join(output,'populated-uno-r3.png'),fullPage:true});
   await page.click('#board-footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===2 &&
     window.CircuitAtlas.getDocument().components[0].type==='uno-r3-connector');

@@ -44,3 +44,16 @@ Legacy vector-only SVG exports remain valid drawings, but cannot automatically r
 - Circuit warnings remain conservative checks, not electrical safety certification.
 
 The browser-to-Python and Python-to-browser tests in tests/browser_smoke.mjs verify round trips across both implementations. Python tests additionally reject corrupt metadata, mismatched pin coordinates and non-Circuit-Atlas SVGs.
+
+
+## Fritzing-derived illustrations and ShareAlike
+
+When a diagram includes `uno-r3-populated`, the exported drawing contains
+hundreds of directly editable, embedded paths and other vector primitives.
+No Fritzing package, remote image, or external font download is required.
+Per-component SVG provenance records Fritzing Parts contributors, the pinned
+source commit, and **CC BY-SA 3.0**. Redistributing a drawing incorporating
+this artwork requires compliance with that license's attribution and
+ShareAlike terms. The original, independent CC0 drawings retain their own
+license. The drawing is a detailed board visual, not a manufacturer-certified
+mechanical model.

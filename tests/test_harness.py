@@ -27,6 +27,34 @@ class RegistryTests(unittest.TestCase):
                     self.assertGreaterEqual(pin["y"],0)
                     self.assertLessEqual(pin["x"],d["size"]["w"])
                     self.assertLessEqual(pin["y"],d["size"]["h"])
+    def test_source_traced_populated_board_geometry_and_export(self):
+        board=atlas.PARTS["uno-r3-populated"]
+        self.assertEqual(board["artwork"]["license"],"CC-BY-SA-3.0")
+        self.assertEqual(board["artwork"]["representation"],"populated-board-illustration")
+        self.assertEqual(len(board["pins"]),44)
+        self.assertEqual(len(board["art"]),644)
+        self.assertEqual(len(board["nets"]),8)
+        pins={p["id"]:p for p in board["pins"]}
+        self.assertAlmostEqual(pins["connector1"]["x"]-pins["connector0"]["x"],35.56,places=2)
+        self.assertEqual(pins["connector87"]["signal"],"5V")
+        self.assertEqual(pins["connector86"]["signal"],"3V3")
+        self.assertIn(["connector40","connector46","connector87"],board["nets"])
+        self.assertIn(["connector44","connector50","connector57","connector88","connector89"],board["nets"])
+        self.assertTrue(all("transform" in shape["attrs"] for shape in board["art"]))
+        diagram={"version":1,"components":[{"id":"board","type":"uno-r3-populated","x":20,"y":20}],"connections":[]}
+        drawing=atlas.render(diagram)
+        self.assertIn("Fritzing Parts official community library",drawing)
+        self.assertIn("CC-BY-SA-3.0",drawing)
+        self.assertNotIn("<image",drawing)
+        self.assertEqual(atlas.extract_svg(drawing),diagram)
+
+    def test_populated_board_power_nets_detect_shorts(self):
+        diagram={"version":1,"components":[{"id":"board","type":"uno-r3-populated","x":20,"y":20}],
+                 "connections":[{"from":{"component":"board","pin":"connector87"},
+                                 "to":{"component":"board","pin":"connector44"}}]}
+        self.assertEqual(atlas.validate(diagram),[])
+        self.assertIn("POWER_SHORT",[issue["code"] for issue in atlas.analyze(diagram)])
+
     def test_breadboard_nets_are_disjoint_and_real(self):
         board=atlas.PARTS["breadboard"]
         pins={p["id"] for p in board["pins"]}

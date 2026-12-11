@@ -22,6 +22,8 @@ jobs:
         run: |
           python -m py_compile tools/import_kicad.py tools/sync_kicad.py tools/wire_routing.py tools/wire_crossings.py tools/electrical.py tools/rotation.py
           python tools/sync_kicad.py --check
+          node --check tools/import_fritzing.mjs
+          node tools/import_fritzing.mjs --check
       - name: Browser routing and script syntax
         run: |
           node --check rotation.js

@@ -86,7 +86,7 @@ python3 tools/import_kicad.py sources/kicad/DIP-8_W7.62mm.kicad_mod \\
   --source-url https://github.com/KiCad/kicad-footprints
 ```
 
-**Scope:** KiCad 5-style footprint lines, arcs, circles, rectangular, oval, circular and rounded-rectangle pads, plated through-hole drills and surface-mount pads are supported. Compact pads suppress labels to avoid obscuring the artwork. True rounded-pad radii are taken from the KiCad source. A PCB footprint is *not* a validated circuit part or a substitute for a breadboard-view illustration. The importer deliberately refuses unsupported pad shapes and duplicate pad numbers. See [source attribution](sources/kicad/README.md).
+**Scope:** KiCad 5-style footprint lines, arcs, circles, rectangular, oval, circular and rounded-rectangle pads, plated through-hole drills and surface-mount pads are supported. Fine-pitch SOIC numbers are placed on their own gold pads instead of colliding in the narrow central body; very small or single-row pads suppress labels. True rounded-pad radii are taken from the KiCad source. A PCB footprint is *not* a validated circuit part or a substitute for a breadboard-view illustration. The importer deliberately refuses unsupported pad shapes and duplicate pad numbers. See [source attribution](sources/kicad/README.md).
 
 ## Shared component registry
 

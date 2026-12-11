@@ -15,7 +15,7 @@
 - Automatically save the draft locally in the browser.
 - Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **mechanically scaled footprint gallery** from the left sidebar.
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses. Warn about a **bare LED wired directly across a board's 5V/GND rails without a series current-limiting resistor**, or connected backwards. See the **Diagnose an unsafe LED circuit** example; warnings also appear in the Python analyzer.
-- Inspect the **Arduino Uno R3 and Nano mating footprints** in the dedicated board gallery. They reproduce the physical 2.54 mm connector pitch and pad positions from pinned KiCad Module source files, but are **PCB mating templates**, not populated-board illustrations or signal-labeled Arduino pinouts. Pad indices are reference numbers, not Arduino digital pin numbers.\n- Try **See separated wire fan-out** in the gallery. Parallel runs are separated when possible, while actual wire intersections continue to use explicit insulated bridges. Routing is deterministic but depends on connection order, and heavily congested diagrams can still have documented visual overlaps.
+- Inspect the **Arduino Uno R3 and Nano mating footprints** in the dedicated board gallery. They reproduce the physical 2.54 mm connector pitch and pad positions from pinned KiCad Module source files and identify pads using a separately pinned KiCad symbol mapping, but they are **PCB mating templates**, not populated-board illustrations. Pad indices are source footprint pad numbers, not Arduino digital pin numbers; the inspector resolves them to source-verified names such as D13, +5V, and GND.\n- Try **See separated wire fan-out** in the gallery. Parallel runs are separated when possible, while actual wire intersections continue to use explicit insulated bridges. Routing is deterministic but depends on connection order, and heavily congested diagrams can still have documented visual overlaps.
 - **Explore electrical connectivity in the browser:** select a numbered net in the Inspector's Connectivity section to highlight every electrically connected connector and wire. The view expands breadboard internal buses without confusing crossing wires with junctions; click the selected net again to clear highlighting. Isolated pins are counted separately. Net highlights are editor-only and never contaminate exported SVGs. The **Export netlist** button downloads the same connected-net data available to the Python harness.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
@@ -58,7 +58,7 @@ The `netlist` command lists connected electrical nets, expanding internal breadb
 
 The electrical net model in `networks.js` intentionally does not infer electrical connections from touching or crossing wire geometry. Only explicit endpoints and the registry's declared conductive strips are merged. Its results are checked against the Python harness on all example diagrams. This is a topology tool, not analog circuit simulation or a complete hardware-safety checker.
 
-The web editor also exposes a browser harness for automation:
+The web editor displays Arduino mating-pad numbers **and** source-mapped signal names in the pin inspector. Selecting an entry highlights the exact pad on the canvas. The shared registry also declares repeated board-ground, reset, and auxiliary serial pads as connected nets; direct 5V-to-ground shorts are detected on both physical board footprints. These are narrow continuity checks, not a substitute for circuit simulation.\n\nThe web editor also exposes a browser harness for automation:
 
 ```js
 window.CircuitAtlas.getRegistry();
@@ -75,7 +75,7 @@ The harness accepts the [LED example](examples/led-circuit.json) and the [scale-
 
 ## KiCad footprint importer
 
-A **reproducible, standard-library-only pipeline** converts KiCad footprint files into SVG primitives and physical pad coordinates. Eleven pinned source files are included for reproducibility and future audit. No remote artwork is loaded at runtime.
+A **reproducible, standard-library-only pipeline** converts KiCad footprint files into SVG primitives and physical pad coordinates. Eleven pinned footprint files plus a pinned Arduino symbol-to-pad table are included for reproducibility and future audit. No remote artwork is loaded at runtime.
 
 ```sh
 python3 tools/sync_kicad.py --check  # prove bundled entries match source

@@ -30,13 +30,13 @@ try{
   await page.setViewport({width:1440,height:920});
   await page.goto(base,{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),16);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),18);
   const previews=await page.evaluate(()=>[...document.querySelectorAll('.part-btn')].map(button=>{
     const thumb=button.querySelector('.part-icon svg');
     return {id:button.dataset.add,present:!!thumb,shapes:thumb?.children.length,
       viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
   }));
-  assert.equal(previews.length,16);
+  assert.equal(previews.length,18);
   for(const preview of previews){
     assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
     assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');
@@ -84,6 +84,23 @@ try{
   assert(!svg.includes('<image'));
   assert(svg.includes('circuit-atlas-provenance'));
   await page.screenshot({path:join(output,'desktop.png'),fullPage:true});
+  await page.click('#board-footprint-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===2 &&
+    window.CircuitAtlas.getDocument().components[0].type==='uno-r3-connector');
+  const boardGallery=await page.evaluate(()=>{
+    const reg=window.CircuitAtlas.getRegistry(),document=window.CircuitAtlas.getDocument();
+    const svg=window.CircuitAtlas.exportSVG();
+    return {types:document.components.map(c=>c.type),
+      counts:document.components.map(c=>reg.components[c.type].pins.length),
+      metadata:svg.includes('KiCad official footprint library') && svg.includes('CC-BY-SA-4.0'),
+      vectorOnly:!/<image|<foreignObject/i.test(svg),
+      scale:reg.components['nano-connector'].pins[1].y-reg.components['nano-connector'].pins[0].y};
+  });
+  assert.deepEqual(boardGallery.types,['uno-r3-connector','nano-connector']);
+  assert.deepEqual(boardGallery.counts,[32,30]);
+  assert(boardGallery.metadata&&boardGallery.vectorOnly,'Board exports must embed licensed, self-contained vectors');
+  assert(Math.abs(boardGallery.scale-35.56)<.001,'Nano connector must retain 2.54 mm physical pitch');
+  await page.screenshot({path:join(output,'arduino-mechanical-footprints.png'),fullPage:true});
   await page.click('#footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===9);
   const footprintTypes=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.map(c=>c.type));

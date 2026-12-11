@@ -184,7 +184,9 @@ function render() {
       const hole=part.type==='breadboard';
       const fill=pin.role==='rail+'?'#cd5952':pin.role==='rail-'?'#4d7faf':hole?'#40505a':'#f8cb67';
       const stroke=hole?'#c6cdc8':'#624e2e';
-      node('circle',{cx:pin.x,cy:pin.y,r:hole?3.4:4,fill,stroke,'stroke-width':hole?1:1.3,'data-pin':pin.id},group);
+      // Footprint graphics already contain dimensionally accurate copper pads.
+      // Duplicate generic pin dots would cover the through-hole drill geometry.
+      if(d.pinDisplay!=='none')node('circle',{cx:pin.x,cy:pin.y,r:hole?3.4:4,fill,stroke,'stroke-width':hole?1:1.3,'data-pin':pin.id},group);
       if(part.type==='uno')
         node('text',{x:pin.x>100?pin.x-37:pin.x+12,y:pin.y+4,'font-size':10,fill:'#fff','font-family':'system-ui,Arial,sans-serif'},group,pin.id);
       const hit=node('circle',{cx:pin.x,cy:pin.y,r:10,fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
@@ -249,6 +251,16 @@ function inspector() {
   const p=document.createElement('p');p.className='mini';p.textContent='Pins ('+d.pins.length+'): '+d.pins.slice(0,32).map(x=>x.id).join(', ')+(d.pins.length>32?'…':'');
   target.append(p);
   const prov=document.createElement('p');prov.className='mini';prov.textContent='Artwork: '+d.artwork.source+' · '+d.artwork.license;target.append(prov);
+  if(d.artwork.sourceUrl && /^https:\/\//.test(d.artwork.sourceUrl)) {
+    const link=document.createElement('a');link.href=d.artwork.sourceUrl;
+    link.target='_blank';link.rel='noopener noreferrer';link.textContent='View source and attribution';
+    const p=document.createElement('p');p.className='mini';p.append(link);target.append(p);
+  }
+  if(d.artwork.representation==='pcb-footprint') {
+    const note=document.createElement('p');note.className='mini';
+    note.textContent='PCB footprint: connector pads are physically scaled from the source. This is not a populated-component illustration.';
+    target.append(note);
+  }
 }
 function position(event) {
   const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;

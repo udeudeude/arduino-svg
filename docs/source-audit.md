@@ -1,7 +1,7 @@
 # Source art audit: initial findings
 
 Research notes to guide licensing decisions before importing artwork.
-No third-party vector artwork has been imported into the starter registry.
+The starter registry initially contained no third-party vector artwork; it now includes KiCad footprints and a Fritzing-derived Uno depiction. The latter's permissions are disputed, as explained below.
 
 | Source | Relevant assets | License caveat |
 |---|---|---|

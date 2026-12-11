@@ -9704,7 +9704,9 @@
         "license": "CC-BY-SA-3.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
         "accuracy": "Fritzing 0.1-inch pin grid scaled to 14 SVG units/mm; populated board illustration, not a fabrication drawing.",
-        "representation": "populated-board-illustration"
+        "representation": "populated-board-illustration",
+        "reuseStatus": "permission-unresolved",
+        "reuseNote": "Fritzing's official FAQ says its part graphics may not be used in other software systems despite the source library's CC BY-SA 3.0 license; request clarification before redistribution."
       },
       "pins": [
         {

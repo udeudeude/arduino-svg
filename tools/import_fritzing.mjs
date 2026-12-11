@@ -81,6 +81,8 @@ const convertFritzing=function convertFritzing(svg, fzp) {
       pinoutSourceUrl:url+"/core/arduino_Uno_Rev3%28fix%29.fzp",
       revision:"27535f2fd02097be9bed229b75aa8e9be282a4a0",
       license:"CC-BY-SA-3.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/3.0/",
+      reuseStatus:"permission-unresolved",
+      reuseNote:"Fritzing's official FAQ says its part graphics may not be used in other software systems despite the source library's CC BY-SA 3.0 license; request clarification before redistribution.",
       accuracy:"Fritzing 0.1-inch pin grid scaled to 14 SVG units/mm; populated board illustration, not a fabrication drawing.",
       representation:"populated-board-illustration"
     },

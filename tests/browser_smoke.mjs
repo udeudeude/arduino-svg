@@ -162,7 +162,7 @@ try{
     const drawing=window.CircuitAtlas.exportSVG();
     return {pins:board.pins.length,shapes:board.art.length,buses:board.nets.length,
       rendered:document.querySelectorAll('#parts [data-part-id="uno-populated"] path, #parts [data-part-id="uno-populated"] circle, #parts [data-part-id="uno-populated"] rect, #parts [data-part-id="uno-populated"] polygon, #parts [data-part-id="uno-populated"] text').length,
-      attribution:drawing.includes('CC-BY-SA-3.0') && drawing.includes('Fritzing Parts official community library'),
+      attribution:drawing.includes('CC-BY-SA-3.0') && drawing.includes('Fritzing Parts official community library') && drawing.includes('permission-unresolved'),
       portable:!/<image|<foreignObject|xlink:href/i.test(drawing)};
   });
   assert.deepEqual([populated.pins,populated.shapes,populated.buses],[44,644,8]);

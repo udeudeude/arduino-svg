@@ -24,6 +24,16 @@ vector illustration and the original connector and internal-bus declarations.
 Source: https://github.com/fritzing/fritzing-parts/tree/27535f2fd02097be9bed229b75aa8e9be282a4a0
 License: [Creative Commons Attribution-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/).
 
+**Rights-status caution:** Fritzing's [official FAQ](https://fritzing.org/faq)
+states that Fritzing part graphics are not permitted in other software systems,
+despite the Creative Commons license in the parts source repository. The
+relationship between these statements is unresolved. This import is **not
+evidence of independent permission** for cross-application reuse; seek
+rightsholder clarification before reusing or redistributing this asset.
+The shared registry explicitly records `reuseStatus: "permission-unresolved"`;
+the status accompanies the asset's provenance in standalone SVG exports.
+For future imports, prefer materials with unequivocal permission.
+
 Circuit Atlas scales the graphic, converts nested group transformations into
 individual SVG primitives, and translates connector centers and internal buses
 into its registry. These are **adaptations**, licensed CC BY-SA 3.0. Exported

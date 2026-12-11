@@ -30,6 +30,7 @@ class RegistryTests(unittest.TestCase):
     def test_source_traced_populated_board_geometry_and_export(self):
         board=atlas.PARTS["uno-r3-populated"]
         self.assertEqual(board["artwork"]["license"],"CC-BY-SA-3.0")
+        self.assertEqual(board["artwork"]["reuseStatus"],"permission-unresolved")
         self.assertEqual(board["artwork"]["representation"],"populated-board-illustration")
         self.assertEqual(len(board["pins"]),44)
         self.assertEqual(len(board["art"]),644)
@@ -45,6 +46,7 @@ class RegistryTests(unittest.TestCase):
         drawing=atlas.render(diagram)
         self.assertIn("Fritzing Parts official community library",drawing)
         self.assertIn("CC-BY-SA-3.0",drawing)
+        self.assertIn("permission-unresolved",drawing)
         self.assertNotIn("<image",drawing)
         self.assertEqual(atlas.extract_svg(drawing),diagram)
 

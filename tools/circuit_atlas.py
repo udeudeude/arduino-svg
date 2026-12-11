@@ -6,6 +6,7 @@ import json
 import math
 import pathlib
 import sys
+import xml.etree.ElementTree as ET
 
 from wire_routing import route_wire, route_wires, svg_path
 from wire_crossings import decorate
@@ -190,6 +191,68 @@ def _svg_element(shape):
         return f"<text {attrs}>{html.escape(shape.get('text',''))}</text>"
     return f"<{tag} {attrs}/>"
 
+
+def portable_envelope(data):
+    """Pack the editable circuit alongside exact connector geometry used to draw it."""
+    kinds = sorted({part["type"] for part in data["components"]})
+    return {
+        "format": "circuit-atlas/diagram+json",
+        "envelopeVersion": 1,
+        "registrySchemaVersion": REGISTRY["schemaVersion"],
+        "connectorGeometry": {
+            kind: [[p["id"], p["x"], p["y"]] for p in PARTS[kind]["pins"]]
+            for kind in kinds
+        },
+        "diagram": data,
+    }
+
+
+def extract_svg(source):
+    """Read a Circuit Atlas SVG as inert XML and recover its validated circuit.
+
+    Arbitrary SVG shapes are never executed or treated as circuit connections.
+    Vector modifications in another editor do not change the embedded diagram.
+    """
+    if not isinstance(source, str) or len(source) > 10_000_000:
+        raise ValueError("SVG exceeds 10 MB import limit")
+    if __import__("re").search(r"<!\\s*(?:DOCTYPE|ENTITY)\\b", source, __import__("re").I):
+        raise ValueError("Document types and entity declarations are not supported")
+    try:
+        root = ET.fromstring(source)
+    except ET.ParseError as exc:
+        raise ValueError("Malformed SVG XML: " + str(exc)) from exc
+    if root.tag != "{" + SVG_NS + "}svg":
+        raise ValueError("Input is not an SVG document")
+    metadata = [e for e in root.iter("{" + SVG_NS + "}metadata")
+                if e.get("id") == "circuit-atlas-document"]
+    if len(metadata) != 1:
+        raise ValueError("Missing unique Circuit Atlas diagram metadata; legacy vector-only SVG cannot be reimported")
+    try:
+        envelope = json.loads(metadata[0].text or "")
+    except (json.JSONDecodeError, TypeError) as exc:
+        raise ValueError("Invalid Circuit Atlas diagram metadata") from exc
+    if not isinstance(envelope, dict) or envelope.get("format") != "circuit-atlas/diagram+json" \\
+            or envelope.get("envelopeVersion") != 1 \\
+            or envelope.get("registrySchemaVersion") != REGISTRY["schemaVersion"]:
+        raise ValueError("Unsupported Circuit Atlas SVG metadata or registry version")
+    diagram = envelope.get("diagram")
+    problems = validate(diagram)
+    if problems:
+        raise ValueError("Invalid embedded diagram: " + "; ".join(problems))
+    actual = portable_envelope(diagram)["connectorGeometry"]
+    if envelope.get("connectorGeometry") != actual:
+        raise ValueError("Connector geometry differs from installed registry; wires might shift")
+    return diagram
+
+
+def load_diagram(path):
+    """Load either plain JSON or a reversible Circuit Atlas SVG."""
+    file = pathlib.Path(path)
+    if file.stat().st_size > 10_000_000:
+        raise ValueError("Input exceeds 10 MB import limit")
+    source = file.read_text(encoding="utf-8")
+    return extract_svg(source) if file.suffix.lower() == ".svg" else json.loads(source)
+
 def render(data):
     """Render fully embedded, editable vector geometry. No external asset dependency."""
     errors = validate(data)
@@ -221,6 +284,9 @@ def render(data):
     credits = [{"part":key, **PARTS[key]["artwork"]} for key in used]
     out.append('<metadata id="circuit-atlas-provenance">' +
                html.escape(json.dumps({"generator":"Circuit Atlas", "assets":credits},ensure_ascii=False)) +
+               '</metadata>')
+    out.append('<metadata id="circuit-atlas-document">' +
+               html.escape(json.dumps(portable_envelope(data),ensure_ascii=False,separators=(",",":"))) +
                '</metadata>')
     for index, wire in enumerate(data["connections"]):
         route = routes[index]
@@ -258,8 +324,8 @@ def render(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("catalog","pins","describe","netlist","validate","analyze","routes","render"))
-    parser.add_argument("file", nargs="?", help="Diagram JSON path")
+    parser.add_argument("command", choices=("catalog","pins","describe","netlist","validate","analyze","routes","render","extract"))
+    parser.add_argument("file", nargs="?", help="Diagram JSON or Circuit Atlas SVG path")
     parser.add_argument("-o", "--output", help="Write rendered SVG here")
     args = parser.parse_args()
     if args.command == "catalog":
@@ -278,15 +344,22 @@ def main():
                           "artwork":item["artwork"]},indent=2))
         return 0
     if not args.file:
-        parser.error("Diagram JSON path required")
+        parser.error("Diagram JSON or Circuit Atlas SVG path required")
     try:
-        data = json.loads(pathlib.Path(args.file).read_text(encoding="utf-8"))
+        data = load_diagram(args.file)
         errors = validate(data)
         if errors:
             for error in errors:
                 print("ERROR:", error, file=sys.stderr)
             return 1
-        if args.command == "validate":
+        if args.command == "extract":
+            content = json.dumps(data, indent=2, ensure_ascii=False) + "\\n"
+            if args.output:
+                pathlib.Path(args.output).write_text(content,encoding="utf-8")
+                print(args.output)
+            else:
+                sys.stdout.write(content)
+        elif args.command == "validate":
             print(f"Valid diagram: {len(data['components'])} components, {len(data['connections'])} connections")
         elif args.command == "netlist":
             print(json.dumps(netlist(data), indent=2))

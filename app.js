@@ -180,7 +180,18 @@ function renderLibrary() {
     const heading=document.createElement('div');heading.className='category';heading.textContent=category;list.append(heading);
     for(const {id,d} of entries) {
       const button=document.createElement('button');button.className='part-btn';button.dataset.add=id;
-      const icon=document.createElement('span');icon.className='part-icon';icon.textContent=(d.category==='Boards'?'▦':d.category==='Prototyping'?'⠿':d.category==='Controls'?'◉':'◈');
+      // Preview the same audited vector artwork that will appear in the
+      // circuit and SVG export. No external requests or miniature substitutes.
+      const icon=document.createElement('span');icon.className='part-icon';
+      const preview=node('svg',{
+        viewBox:`-8 -8 ${d.size.w+16} ${d.size.h+16}`,
+        preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',
+        focusable:'false'
+      },icon);
+      for(const shape of d.art) {
+        if(!allowedTags.has(shape.tag)||shape.tag==='text')continue;
+        node(shape.tag,shape.attrs,preview);
+      }
       const caption=document.createElement('span');caption.textContent=d.name;
       const sub=document.createElement('small');sub.textContent=d.subtitle||'';
       caption.append(sub);button.append(icon,caption);button.onclick=()=>add(id);list.append(button);

@@ -96,7 +96,13 @@ class FootprintImporterTests(unittest.TestCase):
                 source=(ROOT/"sources"/"kicad"/(stem+".kicad_mod")).read_text()
                 url=f"https://github.com/KiCad/kicad-footprints/blob/{REVISION}/Module.pretty/{stem}.kicad_mod"
                 definition=converter.convert(source,name,ident,url,REVISION,board_footprint=True)
-                self.assertEqual(definition,atlas.PARTS[ident])
+                # Geometry comes only from the footprint; functional signal names
+                # are joined later from the separately pinned KiCad symbol.
+                board=atlas.PARTS[ident]
+                self.assertEqual(definition["art"],board["art"])
+                self.assertEqual(definition["size"],board["size"])
+                self.assertEqual([(p["id"],p["x"],p["y"]) for p in definition["pins"]],
+                                 [(p["id"],p["x"],p["y"]) for p in board["pins"]])
                 self.assertEqual(definition["category"],"Board footprints")
                 self.assertEqual(definition["artwork"]["representation"],"pcb-footprint")
                 self.assertEqual(definition["artwork"]["license"],"CC-BY-SA-4.0")
@@ -114,6 +120,15 @@ class FootprintImporterTests(unittest.TestCase):
                     self.assertAlmostEqual(pads["17"]["y"]-pads["1"]["y"],48.26*14,places=2)
                 self.assertTrue(all(0<=v[axis]<=definition["size"]["w" if axis=="x" else "h"]
                                     for v in definition["pins"] for axis in ("x","y")))
+                pinmap=json.loads((ROOT/"sources"/"kicad"/"module-symbol-pin-map.json").read_text())
+                self.assertEqual({p["id"]:p["signal"] for p in board["pins"]},
+                                 pinmap["parts"][ident]["pins"])
+                self.assertEqual(board["artwork"]["pinoutRevision"],pinmap["revision"])
+                self.assertEqual(board["powerPins"]["supply"],
+                                 next(k for k,v in pinmap["parts"][ident]["pins"].items() if v=="+5V"))
+                self.assertEqual(board["powerPins"]["ground"] in
+                                 [k for k,v in pinmap["parts"][ident]["pins"].items() if v=="GND"],True)
+
 
     def test_reject_malformed_or_unmapped_pads(self):
         for s in ("not a footprint","(module fake (pad 1 thru_hole rect (at 0 0) (size 1 1))",

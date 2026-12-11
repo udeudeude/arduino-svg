@@ -6993,200 +6993,234 @@
         "author": "KiCad Library Contributors",
         "license": "CC-BY-SA-4.0",
         "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
-        "representation": "pcb-footprint"
+        "representation": "pcb-footprint",
+        "pinoutSourceUrl": "https://github.com/KiCad/kicad-symbols/blob/4e17d7595f9691d45d97aea8ad64572652fb5bed/MCU_Module.lib",
+        "pinoutRevision": "4e17d7595f9691d45d97aea8ad64572652fb5bed"
       },
       "pins": [
         {
           "id": "1",
           "x": 497.88,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "NC"
         },
         {
           "id": "2",
           "x": 533.44,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "IOREF"
         },
         {
           "id": "3",
           "x": 569,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "~RESET"
         },
         {
           "id": "4",
           "x": 604.56,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "3V3"
         },
         {
           "id": "5",
           "x": 640.12,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "+5V"
         },
         {
           "id": "6",
           "x": 675.68,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "GND"
         },
         {
           "id": "7",
           "x": 711.24,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "GND"
         },
         {
           "id": "8",
           "x": 746.8,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "VIN"
         },
         {
           "id": "9",
           "x": 817.92,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A0"
         },
         {
           "id": "10",
           "x": 853.48,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A1"
         },
         {
           "id": "11",
           "x": 889.04,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A2"
         },
         {
           "id": "12",
           "x": 924.6,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A3"
         },
         {
           "id": "13",
           "x": 960.16,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "SDA/A4"
         },
         {
           "id": "14",
           "x": 995.72,
           "y": 53.38,
-          "role": "passive"
+          "role": "passive",
+          "signal": "SCL/A5"
         },
         {
           "id": "15",
           "x": 995.72,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D0/RX"
         },
         {
           "id": "16",
           "x": 960.16,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D1/TX"
         },
         {
           "id": "17",
           "x": 924.6,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D2"
         },
         {
           "id": "18",
           "x": 889.04,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D3"
         },
         {
           "id": "19",
           "x": 853.48,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D4"
         },
         {
           "id": "20",
           "x": 817.92,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D5"
         },
         {
           "id": "21",
           "x": 782.36,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D6"
         },
         {
           "id": "22",
           "x": 746.8,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D7"
         },
         {
           "id": "23",
           "x": 689.96,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D8"
         },
         {
           "id": "24",
           "x": 654.4,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D9"
         },
         {
           "id": "25",
           "x": 618.84,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D10"
         },
         {
           "id": "26",
           "x": 583.28,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D11"
         },
         {
           "id": "27",
           "x": 547.72,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D12"
         },
         {
           "id": "28",
           "x": 512.16,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D13"
         },
         {
           "id": "29",
           "x": 476.6,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "GND"
         },
         {
           "id": "30",
           "x": 441.04,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "AREF"
         },
         {
           "id": "31",
           "x": 405.48,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "SDA/A4"
         },
         {
           "id": "32",
           "x": 369.92,
           "y": 729.02,
-          "role": "passive"
+          "role": "passive",
+          "signal": "SCL/A5"
         }
       ],
       "art": [
@@ -8379,7 +8413,26 @@
             "stroke-width": 0.6
           }
         }
-      ]
+      ],
+      "nets": [
+        [
+          "6",
+          "7",
+          "29"
+        ],
+        [
+          "13",
+          "31"
+        ],
+        [
+          "14",
+          "32"
+        ]
+      ],
+      "powerPins": {
+        "supply": "5",
+        "ground": "6"
+      }
     },
     "nano-connector": {
       "name": "Arduino Nano mating footprint",
@@ -8398,188 +8451,220 @@
         "author": "KiCad Library Contributors",
         "license": "CC-BY-SA-4.0",
         "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
-        "representation": "pcb-footprint"
+        "representation": "pcb-footprint",
+        "pinoutSourceUrl": "https://github.com/KiCad/kicad-symbols/blob/4e17d7595f9691d45d97aea8ad64572652fb5bed/MCU_Module.lib",
+        "pinoutRevision": "4e17d7595f9691d45d97aea8ad64572652fb5bed"
       },
       "pins": [
         {
           "id": "1",
           "x": 35.6,
           "y": 71.16,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D1/TX"
         },
         {
           "id": "2",
           "x": 35.6,
           "y": 106.72,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D0/RX"
         },
         {
           "id": "3",
           "x": 35.6,
           "y": 142.28,
-          "role": "passive"
+          "role": "passive",
+          "signal": "~RESET"
         },
         {
           "id": "4",
           "x": 35.6,
           "y": 177.84,
-          "role": "passive"
+          "role": "passive",
+          "signal": "GND"
         },
         {
           "id": "5",
           "x": 35.6,
           "y": 213.4,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D2"
         },
         {
           "id": "6",
           "x": 35.6,
           "y": 248.96,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D3"
         },
         {
           "id": "7",
           "x": 35.6,
           "y": 284.52,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D4"
         },
         {
           "id": "8",
           "x": 35.6,
           "y": 320.08,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D5"
         },
         {
           "id": "9",
           "x": 35.6,
           "y": 355.64,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D6"
         },
         {
           "id": "10",
           "x": 35.6,
           "y": 391.2,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D7"
         },
         {
           "id": "11",
           "x": 35.6,
           "y": 426.76,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D8"
         },
         {
           "id": "12",
           "x": 35.6,
           "y": 462.32,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D9"
         },
         {
           "id": "13",
           "x": 35.6,
           "y": 497.88,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D10"
         },
         {
           "id": "14",
           "x": 35.6,
           "y": 533.44,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D11"
         },
         {
           "id": "15",
           "x": 35.6,
           "y": 569,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D12"
         },
         {
           "id": "16",
           "x": 248.96,
           "y": 569,
-          "role": "passive"
+          "role": "passive",
+          "signal": "D13"
         },
         {
           "id": "17",
           "x": 248.96,
           "y": 533.44,
-          "role": "passive"
+          "role": "passive",
+          "signal": "3V3"
         },
         {
           "id": "18",
           "x": 248.96,
           "y": 497.88,
-          "role": "passive"
+          "role": "passive",
+          "signal": "AREF"
         },
         {
           "id": "19",
           "x": 248.96,
           "y": 462.32,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A0"
         },
         {
           "id": "20",
           "x": 248.96,
           "y": 426.76,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A1"
         },
         {
           "id": "21",
           "x": 248.96,
           "y": 391.2,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A2"
         },
         {
           "id": "22",
           "x": 248.96,
           "y": 355.64,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A3"
         },
         {
           "id": "23",
           "x": 248.96,
           "y": 320.08,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A4"
         },
         {
           "id": "24",
           "x": 248.96,
           "y": 284.52,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A5"
         },
         {
           "id": "25",
           "x": 248.96,
           "y": 248.96,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A6"
         },
         {
           "id": "26",
           "x": 248.96,
           "y": 213.4,
-          "role": "passive"
+          "role": "passive",
+          "signal": "A7"
         },
         {
           "id": "27",
           "x": 248.96,
           "y": 177.84,
-          "role": "passive"
+          "role": "passive",
+          "signal": "+5V"
         },
         {
           "id": "28",
           "x": 248.96,
           "y": 142.28,
-          "role": "passive"
+          "role": "passive",
+          "signal": "~RESET"
         },
         {
           "id": "29",
           "x": 248.96,
           "y": 106.72,
-          "role": "passive"
+          "role": "passive",
+          "signal": "GND"
         },
         {
           "id": "30",
           "x": 248.96,
           "y": 71.16,
-          "role": "passive"
+          "role": "passive",
+          "signal": "VIN"
         }
       ],
       "art": [
@@ -9580,7 +9665,21 @@
             "stroke-width": 0.6
           }
         }
-      ]
+      ],
+      "nets": [
+        [
+          "3",
+          "28"
+        ],
+        [
+          "4",
+          "29"
+        ]
+      ],
+      "powerPins": {
+        "supply": "27",
+        "ground": "4"
+      }
     }
   }
 }

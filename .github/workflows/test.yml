@@ -17,10 +17,13 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify imported footprints reproduce exactly from their licensed source
         run: |
-          python -m py_compile tools/import_kicad.py tools/sync_kicad.py
+          python -m py_compile tools/import_kicad.py tools/sync_kicad.py tools/wire_routing.py
           python tools/sync_kicad.py --check
-      - name: Browser script syntax
-        run: node --check app.js
+      - name: Browser routing and script syntax
+        run: |
+          node --check routing.js
+          node --check app.js
+          node tests/router.mjs
       - name: Agent CLI smoke tests
         run: |
           python tools/circuit_atlas.py catalog > /tmp/catalog.json
@@ -29,6 +32,7 @@ jobs:
           python tools/circuit_atlas.py validate examples/led-circuit.json
           python tools/circuit_atlas.py analyze examples/led-circuit.json
           python tools/circuit_atlas.py render examples/led-circuit.json -o /tmp/led-circuit.svg
+          python tools/circuit_atlas.py render examples/routing-obstacles.json -o /tmp/routed.svg
   browser:
     runs-on: ubuntu-latest
     steps:

@@ -295,7 +295,7 @@ function showDiagnostics(routes,visuals) {
   const area=$('#diagnostics');area.replaceChildren();
   const issues=diagnostics(routes);
   if(issues.length)for(const issue of issues) {
-    const e=document.createElement('div');e.className='warning';e.textContent=issue.message;area.append(e);
+    const e=document.createElement('div');e.className=issue.level==='error'?'warning error':'warning';e.textContent=issue.message;area.append(e);
   } else {
     const e=document.createElement('div');e.className='okay';
     e.textContent='No modeled supply shorts or direct bare-LED rail errors found. This is not a full electrical safety analysis.';

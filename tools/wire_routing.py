@@ -77,6 +77,37 @@ def clear_segment(a, b, rects):
     return False
 
 
+OVERLAP_COST = 16
+
+
+def overlap_length(points, prior_routes=()):
+    """Total collinear overlap against previously placed traces, in SVG units.
+
+    Crossing traces do not count as overlaps: insulated bridges explain
+    those intersections. Shared pin escape stubs may still overlap.
+    """
+    def segments(polyline):
+        out = []
+        for a, b in zip(polyline, polyline[1:]):
+            if abs(a[1]-b[1]) < EPS and abs(a[0]-b[0]) > EPS:
+                out.append(("h", a[1], min(a[0],b[0]), max(a[0],b[0])))
+            elif abs(a[0]-b[0]) < EPS and abs(a[1]-b[1]) > EPS:
+                out.append(("v", a[0], min(a[1],b[1]), max(a[1],b[1])))
+        return out
+    total = 0
+    ours = segments(points)
+    for route in prior_routes:
+        for axis, fixed, lo, hi in segments(route.get("points",())):
+            for other_axis, other_fixed, other_lo, other_hi in ours:
+                if axis == other_axis and abs(fixed-other_fixed) < EPS:
+                    total += max(0, min(hi,other_hi)-max(lo,other_lo))
+    return total
+
+
+def _route_cost(points, prior_routes=()):
+    return _quality(points) + OVERLAP_COST * overlap_length(points,prior_routes)
+
+
 def _is_clear(points, rects):
     return all(clear_segment(a, b, rects) for a, b in zip(points, points[1:]))
 
@@ -87,7 +118,7 @@ def _quality(points):
     return distance + BEND_COST * max(0, len(points)-2)
 
 
-def _simple(a, b, rects, xs, ys):
+def _simple(a, b, rects, xs, ys, prior_routes=()):
     candidates = [
         [a,b], [a,(b[0],a[1]),b], [a,(a[0],b[1]),b]
     ]
@@ -98,13 +129,13 @@ def _simple(a, b, rects, xs, ys):
         points = _compact(points)
         if not _is_clear(points,rects):
             continue
-        cost = _quality(points)
+        cost = _route_cost(points,prior_routes)
         if cost < score - EPS:
             best,score=points,cost
     return best
 
 
-def _search(a, b, rects, xs, ys):
+def _search(a, b, rects, xs, ys, prior_routes=()):
     width,height=len(xs),len(ys)
     allowed = [
         not any(x > left + EPS and x < right - EPS
@@ -143,7 +174,7 @@ def _search(a, b, rects, xs, ys):
             key=(other,nd)
             alt=cost+abs(p[0]-q[0])+abs(p[1]-q[1]) + (
                 BEND_COST if direction and direction!=nd else 0
-            )
+            ) + OVERLAP_COST * overlap_length([p,q],prior_routes)
             if alt+EPS < distances.get(key,float("inf")):
                 distances[key]=alt
                 previous[key]=(cell,direction)
@@ -159,7 +190,7 @@ def _search(a, b, rects, xs, ys):
     return _compact(list(reversed(path)))
 
 
-def route_wire(wire, components, registry, lane=0):
+def route_wire(wire, components, registry, lane=0, previous_routes=()):
     """Return {'points': [(x,y), ...], 'routed': bool}.
 
     routed=False means colliding/overlapping obstacles prevented an unblocked
@@ -177,14 +208,38 @@ def route_wire(wire, components, registry, lane=0):
     stubs_clear=clear_segment(start,a,start_obstacles) and clear_segment(end,b,end_obstacles)
     xs=sorted(set([a[0],b[0]]+[r[0] for r in rects]+[r[2] for r in rects]))
     ys=sorted(set([a[1],b[1]]+[r[1] for r in rects]+[r[3] for r in rects]))
-    middle=_simple(a,b,rects,xs,ys)
-    if middle is None:
+    # Parallel channels are available even without intervening components.
+    prior = previous_routes[-24:]
+    for previous in prior:
+        points = previous.get("points",())
+        for p,q in zip(points,points[1:]):
+            if abs(p[1]-q[1]) < EPS and abs(p[0]-q[0]) > EPS:
+                ys.extend((round(p[1]-14,3),round(p[1]+14,3)))
+            elif abs(p[0]-q[0]) < EPS and abs(p[1]-q[1]) > EPS:
+                xs.extend((round(p[0]-14,3),round(p[0]+14,3)))
+    xs=sorted(set(xs))
+    ys=sorted(set(ys))
+    middle=_simple(a,b,rects,xs,ys,prior)
+    if prior:
+        alternate=_search(a,b,rects,xs,ys,prior)
+        if alternate is not None and (middle is None or
+               _route_cost(alternate,prior)+EPS < _route_cost(middle,prior)):
+            middle=alternate
+    elif middle is None:
         middle=_search(a,b,rects,xs,ys)
     if middle is not None and stubs_clear:
         return {"points":_compact([start,*middle,end]),"routed":True}
     halfway=(a[0]+b[0])/2
     return {"points":_compact([start,a,(halfway,a[1]),
                                (halfway,b[1]),b,end]),"routed":False}
+
+
+def route_wires(wires, components, registry):
+    """Deterministically route an entire diagram, discouraging trace overlaps."""
+    routes = []
+    for index, wire in enumerate(wires):
+        routes.append(route_wire(wire, components, registry, index, routes))
+    return routes
 
 
 def svg_path(points):

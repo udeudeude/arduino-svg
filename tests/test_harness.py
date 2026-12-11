@@ -134,6 +134,37 @@ class HarnessTests(unittest.TestCase):
         self.data["connections"][1]["to"]["pin"]="N10"
         self.assertEqual(atlas.analyze(self.data),[])
 
+    def test_physical_arduino_pad_signal_continuity_and_power_short(self):
+        for kind,supply,ground,power_group in (
+                ("uno-r3-connector","5","6",{"6","7","29"}),
+                ("nano-connector","27","4",{"4","29"})):
+            with self.subTest(board=kind):
+                diagram={"version":1,"components":[
+                    {"id":"physical","type":kind,"x":40,"y":40}
+                ],"connections":[]}
+                self.assertEqual(atlas.analyze(diagram),[])
+                groups=[{member["pin"] for member in group["members"]}
+                        for group in atlas.netlist(diagram)["nets"]]
+                self.assertIn(power_group,groups,
+                    "Ground pad contacts must share a single electrical net")
+                diagram["connections"]=[{
+                    "from":{"component":"physical","pin":supply},
+                    "to":{"component":"physical","pin":ground}
+                }]
+                self.assertEqual(atlas.analyze(diagram)[0]["code"],"POWER_SHORT")
+                self.assertIn("pinoutSourceUrl",atlas.PARTS[kind]["artwork"])
+
+    def test_physical_arduino_bare_led_warning(self):
+        document={"version":1,"components":[
+            {"id":"physical","type":"nano-connector","x":40,"y":40},
+            {"id":"lamp","type":"led","x":430,"y":40}
+        ],"connections":[
+            {"from":{"component":"physical","pin":"27"},"to":{"component":"lamp","pin":"A"}},
+            {"from":{"component":"physical","pin":"4"},"to":{"component":"lamp","pin":"K"}}
+        ]}
+        self.assertEqual([i["code"] for i in atlas.analyze(document)],
+                         ["LED_NO_LIMITING_RESISTOR"])
+
     def test_bare_led_without_resistor_warning(self):
         unsafe=json.loads((ROOT/"examples"/"unsafe-led.json").read_text())
         self.assertEqual(atlas.validate(unsafe),[])

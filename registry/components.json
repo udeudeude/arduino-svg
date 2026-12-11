@@ -2603,6 +2603,2062 @@
         }
       ],
       "subtitle": "Two-terminal active buzzer illustration"
+    },
+    "dip8": {
+      "name": "DIP-8 footprint",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 161.08,
+        "h": 189.92
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_DIP.pretty/DIP-8_W7.62mm.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 27.2,
+          "y": 48.62,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 27.2,
+          "y": 84.18,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 27.2,
+          "y": 119.74,
+          "role": "passive"
+        },
+        {
+          "id": "4",
+          "x": 27.2,
+          "y": 155.3,
+          "role": "passive"
+        },
+        {
+          "id": "5",
+          "x": 133.88,
+          "y": 155.3,
+          "role": "passive"
+        },
+        {
+          "id": "6",
+          "x": 133.88,
+          "y": 119.74,
+          "role": "passive"
+        },
+        {
+          "id": "7",
+          "x": 133.88,
+          "y": 84.18,
+          "role": "passive"
+        },
+        {
+          "id": "8",
+          "x": 133.88,
+          "y": 48.62,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 159.08,
+            "height": 187.92,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M 66.54 30.0 A 14.000 14.000 0 0 0 94.54 30.0",
+            "fill": "none",
+            "stroke": "#263945",
+            "stroke-width": 1.9
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50.09,
+            "y1": 30.84,
+            "x2": 124.99,
+            "y2": 30.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 124.99,
+            "y1": 30.84,
+            "x2": 124.99,
+            "y2": 173.08,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 124.99,
+            "y1": 173.08,
+            "x2": 36.09,
+            "y2": 173.08,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 36.09,
+            "y1": 173.08,
+            "x2": 36.09,
+            "y2": 44.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 36.09,
+            "y1": 44.84,
+            "x2": 50.09,
+            "y2": 30.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 66.54,
+            "y1": 30,
+            "x2": 43.44,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 43.44,
+            "y1": 30,
+            "x2": 43.44,
+            "y2": 173.92,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 43.44,
+            "y1": 173.92,
+            "x2": 117.64,
+            "y2": 173.92,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 117.64,
+            "y1": 173.92,
+            "x2": 117.64,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 117.64,
+            "y1": 30,
+            "x2": 94.54,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 37.42,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 1.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 48.62,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 43.62,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 144.1,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 155.3,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 150.3,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 72.98,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 84.18,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 79.18,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 108.54,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 119.74,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 114.74,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "6"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 108.54,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 119.74,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 114.74,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 72.98,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 84.18,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 79.18,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "7"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 144.1,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 155.3,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 150.3,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 37.42,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 48.62,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 43.62,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "8"
+        }
+      ]
+    },
+    "dip14": {
+      "name": "DIP-14 footprint",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 161.08,
+        "h": 296.6
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_DIP.pretty/DIP-14_W7.62mm.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 27.2,
+          "y": 48.62,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 27.2,
+          "y": 84.18,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 27.2,
+          "y": 119.74,
+          "role": "passive"
+        },
+        {
+          "id": "4",
+          "x": 27.2,
+          "y": 155.3,
+          "role": "passive"
+        },
+        {
+          "id": "5",
+          "x": 27.2,
+          "y": 190.86,
+          "role": "passive"
+        },
+        {
+          "id": "6",
+          "x": 27.2,
+          "y": 226.42,
+          "role": "passive"
+        },
+        {
+          "id": "7",
+          "x": 27.2,
+          "y": 261.98,
+          "role": "passive"
+        },
+        {
+          "id": "8",
+          "x": 133.88,
+          "y": 261.98,
+          "role": "passive"
+        },
+        {
+          "id": "9",
+          "x": 133.88,
+          "y": 226.42,
+          "role": "passive"
+        },
+        {
+          "id": "10",
+          "x": 133.88,
+          "y": 190.86,
+          "role": "passive"
+        },
+        {
+          "id": "11",
+          "x": 133.88,
+          "y": 155.3,
+          "role": "passive"
+        },
+        {
+          "id": "12",
+          "x": 133.88,
+          "y": 119.74,
+          "role": "passive"
+        },
+        {
+          "id": "13",
+          "x": 133.88,
+          "y": 84.18,
+          "role": "passive"
+        },
+        {
+          "id": "14",
+          "x": 133.88,
+          "y": 48.62,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 159.08,
+            "height": 294.6,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M 66.54 30.0 A 14.000 14.000 0 0 0 94.54 30.0",
+            "fill": "none",
+            "stroke": "#263945",
+            "stroke-width": 1.9
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50.09,
+            "y1": 30.84,
+            "x2": 124.99,
+            "y2": 30.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 124.99,
+            "y1": 30.84,
+            "x2": 124.99,
+            "y2": 279.76,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 124.99,
+            "y1": 279.76,
+            "x2": 36.09,
+            "y2": 279.76,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 36.09,
+            "y1": 279.76,
+            "x2": 36.09,
+            "y2": 44.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 36.09,
+            "y1": 44.84,
+            "x2": 50.09,
+            "y2": 30.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 66.54,
+            "y1": 30,
+            "x2": 43.44,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 43.44,
+            "y1": 30,
+            "x2": 43.44,
+            "y2": 280.6,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 43.44,
+            "y1": 280.6,
+            "x2": 117.64,
+            "y2": 280.6,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 117.64,
+            "y1": 280.6,
+            "x2": 117.64,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 117.64,
+            "y1": 30,
+            "x2": 94.54,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 37.42,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 1.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 48.62,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 43.62,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 250.78,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 261.98,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 256.98,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "8"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 72.98,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 84.18,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 79.18,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 215.22,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 226.42,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 221.42,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "9"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 108.54,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 119.74,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 114.74,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 179.66,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 190.86,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 185.86,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "10"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 144.1,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 155.3,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 150.3,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 144.1,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 155.3,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 150.3,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "11"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 179.66,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 190.86,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 185.86,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 108.54,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 119.74,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 114.74,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "12"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 215.22,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 226.42,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 221.42,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "6"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 72.98,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 84.18,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 79.18,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "13"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 250.78,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 261.98,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 256.98,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "7"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 37.42,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 48.62,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 43.62,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "14"
+        }
+      ]
+    },
+    "dip16": {
+      "name": "DIP-16 footprint",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 161.08,
+        "h": 332.16
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_DIP.pretty/DIP-16_W7.62mm.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 27.2,
+          "y": 48.62,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 27.2,
+          "y": 84.18,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 27.2,
+          "y": 119.74,
+          "role": "passive"
+        },
+        {
+          "id": "4",
+          "x": 27.2,
+          "y": 155.3,
+          "role": "passive"
+        },
+        {
+          "id": "5",
+          "x": 27.2,
+          "y": 190.86,
+          "role": "passive"
+        },
+        {
+          "id": "6",
+          "x": 27.2,
+          "y": 226.42,
+          "role": "passive"
+        },
+        {
+          "id": "7",
+          "x": 27.2,
+          "y": 261.98,
+          "role": "passive"
+        },
+        {
+          "id": "8",
+          "x": 27.2,
+          "y": 297.54,
+          "role": "passive"
+        },
+        {
+          "id": "9",
+          "x": 133.88,
+          "y": 297.54,
+          "role": "passive"
+        },
+        {
+          "id": "10",
+          "x": 133.88,
+          "y": 261.98,
+          "role": "passive"
+        },
+        {
+          "id": "11",
+          "x": 133.88,
+          "y": 226.42,
+          "role": "passive"
+        },
+        {
+          "id": "12",
+          "x": 133.88,
+          "y": 190.86,
+          "role": "passive"
+        },
+        {
+          "id": "13",
+          "x": 133.88,
+          "y": 155.3,
+          "role": "passive"
+        },
+        {
+          "id": "14",
+          "x": 133.88,
+          "y": 119.74,
+          "role": "passive"
+        },
+        {
+          "id": "15",
+          "x": 133.88,
+          "y": 84.18,
+          "role": "passive"
+        },
+        {
+          "id": "16",
+          "x": 133.88,
+          "y": 48.62,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 159.08,
+            "height": 330.16,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M 66.54 30.0 A 14.000 14.000 0 0 0 94.54 30.0",
+            "fill": "none",
+            "stroke": "#263945",
+            "stroke-width": 1.9
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50.09,
+            "y1": 30.84,
+            "x2": 124.99,
+            "y2": 30.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 124.99,
+            "y1": 30.84,
+            "x2": 124.99,
+            "y2": 315.32,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 124.99,
+            "y1": 315.32,
+            "x2": 36.09,
+            "y2": 315.32,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 36.09,
+            "y1": 315.32,
+            "x2": 36.09,
+            "y2": 44.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 36.09,
+            "y1": 44.84,
+            "x2": 50.09,
+            "y2": 30.84,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 66.54,
+            "y1": 30,
+            "x2": 43.44,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 43.44,
+            "y1": 30,
+            "x2": 43.44,
+            "y2": 316.16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 43.44,
+            "y1": 316.16,
+            "x2": 117.64,
+            "y2": 316.16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 117.64,
+            "y1": 316.16,
+            "x2": 117.64,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 117.64,
+            "y1": 30,
+            "x2": 94.54,
+            "y2": 30,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 37.42,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 1.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 48.62,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 43.62,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 286.34,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 297.54,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 292.54,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "9"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 72.98,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 84.18,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 79.18,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 250.78,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 261.98,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 256.98,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "10"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 108.54,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 119.74,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 114.74,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 215.22,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 226.42,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 221.42,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "11"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 144.1,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 155.3,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 150.3,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 179.66,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 190.86,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 185.86,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "12"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 179.66,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 190.86,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 185.86,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 144.1,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 155.3,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 150.3,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "13"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 215.22,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 226.42,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 221.42,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "6"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 108.54,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 119.74,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 114.74,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "14"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 250.78,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 261.98,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 256.98,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "7"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 72.98,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 84.18,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 79.18,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "15"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 286.34,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 27.2,
+            "cy": 297.54,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 41.2,
+            "y": 292.54,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "8"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 122.68,
+            "y": 37.42,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 133.88,
+            "cy": 48.62,
+            "r": 5.6,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 147.88,
+            "y": 43.62,
+            "font-size": 10,
+            "fill": "#3b555e",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "16"
+        }
+      ]
     }
   }
 }

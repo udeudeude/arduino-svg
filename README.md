@@ -15,6 +15,7 @@
 - Automatically save the draft locally in the browser.
 - Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **real-scale DIP footprint gallery** from the left sidebar.
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses.
+- **Explore electrical connectivity in the browser:** select a numbered net in the Inspector's Connectivity section to highlight every electrically connected connector and wire. The view expands breadboard internal buses without confusing crossing wires with junctions; click the selected net again to clear highlighting. Isolated pins are counted separately. Net highlights are editor-only and never contaminate exported SVGs.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
 > Most artwork is illustrative and is **not** a mechanical reference. Three new KiCad footprint views have correctly scaled pad centers but are **PCB footprints**, not assembled product illustrations. Circuit analysis catches a narrow class of direct shorts, not general electrical safety.
@@ -50,6 +51,8 @@ Both the browser and the Python agent renderer use matched obstacle-aware wiring
 
 The `netlist` command lists connected electrical nets, expanding internal breadboard buses and keeping passive component terminals separate. The `describe` command retrieves a single part's geometry, pin semantics, and provenance without dumping the entire catalog. These are connectivity tools, **not** physical simulation.
 
+The electrical net model in `networks.js` intentionally does not infer electrical connections from touching or crossing wire geometry. Only explicit endpoints and the registry's declared conductive strips are merged. Its results are checked against the Python harness on all example diagrams. This is a topology tool, not analog circuit simulation or a complete hardware-safety checker.
+
 The web editor also exposes a browser harness for automation:
 
 ```js
@@ -58,6 +61,7 @@ window.CircuitAtlas.getDocument();
 window.CircuitAtlas.loadDocument({version:1, components:[], connections:[]});
 window.CircuitAtlas.validate(window.CircuitAtlas.getDocument());
 window.CircuitAtlas.diagnostics();
+window.CircuitAtlas.netlist(); // matches the Python netlist output, including internal buses
 window.CircuitAtlas.exportSVG();
 window.CircuitAtlas.inspectRoutes(); // pin paths, insulation bridges, and ambiguous overlaps
 ```

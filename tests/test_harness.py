@@ -238,6 +238,22 @@ class HarnessTests(unittest.TestCase):
             "to":{"component":"res","pin":"1"}})
         self.assertEqual(atlas.analyze(diagram), [])
 
+    def test_switched_led_hazard_requires_both_buttons(self):
+        diagram=json.loads((ROOT/"examples"/"switch-led-hazard.json").read_text())
+        self.assertEqual(atlas.validate(diagram),[])
+        issues=atlas.analyze(diagram)
+        self.assertEqual([issue["code"] for issue in issues],
+                         ["SWITCH_LED_NO_LIMITING_RESISTOR"])
+        self.assertIn("pressing sw-a and sw-b",issues[0]["message"])
+        self.assertNotIn("SWITCH_POWER_SHORT",[issue["code"] for issue in issues])
+        # A resistor inserted in either branch blocks the conditional rule.
+        diagram["components"].append({"id":"limiter","type":"resistor","x":650,"y":500})
+        diagram["connections"][1]["to"]={"component":"limiter","pin":"1"}
+        diagram["connections"].append({
+            "from":{"component":"limiter","pin":"2"},
+            "to":{"component":"lamp","pin":"A"}})
+        self.assertEqual(atlas.analyze(diagram),[])
+
     def test_svg_document_roundtrips_pins_and_circuit(self):
         original=json.loads((ROOT/"examples"/"board-footprints.json").read_text())
         svg=atlas.render(original)

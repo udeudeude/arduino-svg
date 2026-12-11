@@ -269,6 +269,17 @@ try{
    const conditionalSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
    assert(conditionalSvg.includes('sw-a')&&conditionalSvg.includes('sw-b'));
    await page.screenshot({path:join(output,'switch-dependent-short.png'),fullPage:true});
+   await page.click('#switch-led-demo');
+   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.id==='lamp'));
+   const switchedLed=await page.evaluate(()=>window.CircuitAtlas.diagnostics());
+   assert(switchedLed.some(d=>d.code==='SWITCH_LED_NO_LIMITING_RESISTOR'&&
+     d.message.includes('pressing sw-a and sw-b')));
+   assert(!switchedLed.some(d=>d.code==='SWITCH_POWER_SHORT'),
+     'The diode must not be mistaken for a conductive rail-to-rail short.');
+   const ledSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+   assert(ledSvg.includes('sw-a')&&ledSvg.includes('lamp'));
+   assert.equal((await page.evaluate(svg=>window.CircuitAtlas.recoverSVG(svg),ledSvg)).connections.length,4);
+   await page.screenshot({path:join(output,'switch-dependent-led-hazard.png'),fullPage:true});
    // The browser must route wires around intervening components, and update
   // them when the obstacle moves. Verify the exported SVG uses the same path.
   await page.click('#routing-demo');

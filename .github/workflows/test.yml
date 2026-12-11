@@ -44,6 +44,7 @@ jobs:
           python tools/circuit_atlas.py netlist examples/led-circuit.json > /tmp/netlist.json
           python tools/circuit_atlas.py validate examples/led-circuit.json
           python tools/circuit_atlas.py analyze examples/led-circuit.json
+          python tools/circuit_atlas.py analyze examples/switch-led-hazard.json
           python tools/circuit_atlas.py routes examples/wire-bridges.json > /tmp/crossing-routes.json
           python tools/circuit_atlas.py render examples/wire-bridges.json -o /tmp/wire-bridges.svg
           python tools/circuit_atlas.py render examples/led-circuit.json -o /tmp/led-circuit.svg

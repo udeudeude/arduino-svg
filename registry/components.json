@@ -4735,6 +4735,2246 @@
           "text": "16"
         }
       ]
+    },
+    "soic8": {
+      "name": "SOIC-8 footprint",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 128.6,
+        "h": 103.68
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_SO.pretty/SOIC-8_3.9x4.9mm_P1.27mm.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 29.65,
+          "y": 25.17,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 29.65,
+          "y": 42.95,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 29.65,
+          "y": 60.73,
+          "role": "passive"
+        },
+        {
+          "id": "4",
+          "x": 29.65,
+          "y": 78.51,
+          "role": "passive"
+        },
+        {
+          "id": "5",
+          "x": 98.95,
+          "y": 78.51,
+          "role": "passive"
+        },
+        {
+          "id": "6",
+          "x": 98.95,
+          "y": 60.73,
+          "role": "passive"
+        },
+        {
+          "id": "7",
+          "x": 98.95,
+          "y": 42.95,
+          "role": "passive"
+        },
+        {
+          "id": "8",
+          "x": 98.95,
+          "y": 25.17,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 126.6,
+            "height": 101.68,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 87.68,
+            "x2": 91.6,
+            "y2": 87.68,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 87.68,
+            "x2": 37,
+            "y2": 87.68,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 16,
+            "x2": 91.6,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 16,
+            "x2": 16,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50.65,
+            "y1": 17.54,
+            "x2": 91.6,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 91.6,
+            "y1": 17.54,
+            "x2": 91.6,
+            "y2": 86.14,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 91.6,
+            "y1": 86.14,
+            "x2": 37,
+            "y2": 86.14,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 37,
+            "y1": 86.14,
+            "x2": 37,
+            "y2": 31.19,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 37,
+            "y1": 31.19,
+            "x2": 50.65,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 20.97,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 29.17,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 38.75,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 46.95,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 56.53,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 64.73,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 74.31,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 82.51,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 74.31,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 82.51,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 56.53,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 64.73,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "6"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 38.75,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 46.95,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "7"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 20.97,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 29.17,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "8"
+        }
+      ]
+    },
+    "soic14": {
+      "name": "SOIC-14 footprint",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 128.6,
+        "h": 156.18
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_SO.pretty/SOIC-14_3.9x8.7mm_P1.27mm.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 29.65,
+          "y": 24.75,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 29.65,
+          "y": 42.53,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 29.65,
+          "y": 60.31,
+          "role": "passive"
+        },
+        {
+          "id": "4",
+          "x": 29.65,
+          "y": 78.09,
+          "role": "passive"
+        },
+        {
+          "id": "5",
+          "x": 29.65,
+          "y": 95.87,
+          "role": "passive"
+        },
+        {
+          "id": "6",
+          "x": 29.65,
+          "y": 113.65,
+          "role": "passive"
+        },
+        {
+          "id": "7",
+          "x": 29.65,
+          "y": 131.43,
+          "role": "passive"
+        },
+        {
+          "id": "8",
+          "x": 98.95,
+          "y": 131.43,
+          "role": "passive"
+        },
+        {
+          "id": "9",
+          "x": 98.95,
+          "y": 113.65,
+          "role": "passive"
+        },
+        {
+          "id": "10",
+          "x": 98.95,
+          "y": 95.87,
+          "role": "passive"
+        },
+        {
+          "id": "11",
+          "x": 98.95,
+          "y": 78.09,
+          "role": "passive"
+        },
+        {
+          "id": "12",
+          "x": 98.95,
+          "y": 60.31,
+          "role": "passive"
+        },
+        {
+          "id": "13",
+          "x": 98.95,
+          "y": 42.53,
+          "role": "passive"
+        },
+        {
+          "id": "14",
+          "x": 98.95,
+          "y": 24.75,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 126.6,
+            "height": 154.18,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 140.18,
+            "x2": 91.6,
+            "y2": 140.18,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 140.18,
+            "x2": 37,
+            "y2": 140.18,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 16,
+            "x2": 91.6,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 16,
+            "x2": 16,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50.65,
+            "y1": 17.54,
+            "x2": 91.6,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 91.6,
+            "y1": 17.54,
+            "x2": 91.6,
+            "y2": 138.64,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 91.6,
+            "y1": 138.64,
+            "x2": 37,
+            "y2": 138.64,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 37,
+            "y1": 138.64,
+            "x2": 37,
+            "y2": 31.19,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 37,
+            "y1": 31.19,
+            "x2": 50.65,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 20.55,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 28.75,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 38.33,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 46.53,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 56.11,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 64.31,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 73.89,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 82.09,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 91.67,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 99.87,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 109.45,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 117.65,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "6"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 127.23,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 135.43,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "7"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 127.23,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 135.43,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "8"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 109.45,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 117.65,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "9"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 91.67,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 99.87,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "10"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 73.89,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 82.09,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "11"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 56.11,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 64.31,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "12"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 38.33,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 46.53,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "13"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 20.55,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 28.75,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "14"
+        }
+      ]
+    },
+    "soic16": {
+      "name": "SOIC-16 footprint",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 128.6,
+        "h": 173.68
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_SO.pretty/SOIC-16_3.9x9.9mm_P1.27mm.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 29.65,
+          "y": 24.61,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 29.65,
+          "y": 42.39,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 29.65,
+          "y": 60.17,
+          "role": "passive"
+        },
+        {
+          "id": "4",
+          "x": 29.65,
+          "y": 77.95,
+          "role": "passive"
+        },
+        {
+          "id": "5",
+          "x": 29.65,
+          "y": 95.73,
+          "role": "passive"
+        },
+        {
+          "id": "6",
+          "x": 29.65,
+          "y": 113.51,
+          "role": "passive"
+        },
+        {
+          "id": "7",
+          "x": 29.65,
+          "y": 131.29,
+          "role": "passive"
+        },
+        {
+          "id": "8",
+          "x": 29.65,
+          "y": 149.07,
+          "role": "passive"
+        },
+        {
+          "id": "9",
+          "x": 98.95,
+          "y": 149.07,
+          "role": "passive"
+        },
+        {
+          "id": "10",
+          "x": 98.95,
+          "y": 131.29,
+          "role": "passive"
+        },
+        {
+          "id": "11",
+          "x": 98.95,
+          "y": 113.51,
+          "role": "passive"
+        },
+        {
+          "id": "12",
+          "x": 98.95,
+          "y": 95.73,
+          "role": "passive"
+        },
+        {
+          "id": "13",
+          "x": 98.95,
+          "y": 77.95,
+          "role": "passive"
+        },
+        {
+          "id": "14",
+          "x": 98.95,
+          "y": 60.17,
+          "role": "passive"
+        },
+        {
+          "id": "15",
+          "x": 98.95,
+          "y": 42.39,
+          "role": "passive"
+        },
+        {
+          "id": "16",
+          "x": 98.95,
+          "y": 24.61,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 126.6,
+            "height": 171.68,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 157.68,
+            "x2": 91.6,
+            "y2": 157.68,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 157.68,
+            "x2": 37,
+            "y2": 157.68,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 16,
+            "x2": 91.6,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 64.3,
+            "y1": 16,
+            "x2": 16,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50.65,
+            "y1": 17.54,
+            "x2": 91.6,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 91.6,
+            "y1": 17.54,
+            "x2": 91.6,
+            "y2": 156.14,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 91.6,
+            "y1": 156.14,
+            "x2": 37,
+            "y2": 156.14,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 37,
+            "y1": 156.14,
+            "x2": 37,
+            "y2": 31.19,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 37,
+            "y1": 31.19,
+            "x2": 50.65,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 20.41,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 28.61,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 38.19,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 46.39,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 55.97,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 64.17,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 73.75,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 81.95,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 91.53,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 99.73,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 109.31,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 117.51,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "6"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 127.09,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 135.29,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "7"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 144.87,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 65.3,
+            "y": 153.07,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "start",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "8"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 144.87,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 153.07,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "9"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 127.09,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 135.29,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "10"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 109.31,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 117.51,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "11"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 91.53,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 99.73,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "12"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 73.75,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 81.95,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "13"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 55.97,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 64.17,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "14"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 38.19,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 46.39,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "15"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85.3,
+            "y": 20.41,
+            "width": 27.3,
+            "height": 8.4,
+            "rx": 2.1,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63.3,
+            "y": 28.61,
+            "font-size": 11,
+            "fill": "#203d47",
+            "font-weight": 600,
+            "text-anchor": "end",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "16"
+        }
+      ]
+    },
+    "to220": {
+      "name": "TO-220-3 footprint",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 175.36,
+        "h": 96.974
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_THT.pretty/TO-220-3_Vertical.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 52.12,
+          "y": 61.78,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 87.68,
+          "y": 61.78,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 123.24,
+          "y": 61.78,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 173.36,
+            "height": 94.974,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 17.68,
+            "y1": 17.68,
+            "x2": 17.68,
+            "y2": 79.28,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 17.68,
+            "y1": 79.28,
+            "x2": 157.68,
+            "y2": 79.28,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 157.68,
+            "y1": 79.28,
+            "x2": 157.68,
+            "y2": 17.68,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 157.68,
+            "y1": 17.68,
+            "x2": 17.68,
+            "y2": 17.68,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 17.68,
+            "y1": 35.46,
+            "x2": 157.68,
+            "y2": 35.46,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 61.78,
+            "y1": 17.68,
+            "x2": 61.78,
+            "y2": 35.46,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 113.58,
+            "y1": 17.68,
+            "x2": 113.58,
+            "y2": 35.46,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 16,
+            "x2": 159.36,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 80.974,
+            "x2": 159.36,
+            "y2": 80.974,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 16,
+            "x2": 16,
+            "y2": 80.974,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 159.36,
+            "y1": 16,
+            "x2": 159.36,
+            "y2": 80.974,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 37.14,
+            "x2": 159.36,
+            "y2": 37.14,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 61.78,
+            "y1": 16,
+            "x2": 61.78,
+            "y2": 37.14,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 113.594,
+            "y1": 16,
+            "x2": 113.594,
+            "y2": 37.14,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 38.785,
+            "y": 47.78,
+            "width": 26.67,
+            "height": 28,
+            "rx": 1.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 52.12,
+            "cy": 61.78,
+            "r": 7.7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 74.345,
+            "y": 47.78,
+            "width": 26.67,
+            "height": 28,
+            "rx": 13.335,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 87.68,
+            "cy": 61.78,
+            "r": 7.7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 109.905,
+            "y": 47.78,
+            "width": 26.67,
+            "height": 28,
+            "rx": 13.335,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 123.24,
+            "cy": 61.78,
+            "r": 7.7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        }
+      ]
+    },
+    "r0805": {
+      "name": "0805 resistor land pattern",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 71.9,
+        "h": 52.58
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 23.175,
+          "y": 26.29,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 48.725,
+          "y": 26.29,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 69.9,
+            "height": 50.58,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 21.95,
+            "y1": 35.04,
+            "x2": 21.95,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 21.95,
+            "y1": 17.54,
+            "x2": 49.95,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 49.95,
+            "y1": 17.54,
+            "x2": 49.95,
+            "y2": 35.04,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 49.95,
+            "y1": 35.04,
+            "x2": 21.95,
+            "y2": 35.04,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 32.771,
+            "y1": 16,
+            "x2": 39.129,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 32.771,
+            "y1": 36.58,
+            "x2": 39.129,
+            "y2": 36.58,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 16.49,
+            "width": 14.35,
+            "height": 19.6,
+            "rx": 3.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 41.55,
+            "y": 16.49,
+            "width": 14.35,
+            "height": 19.6,
+            "rx": 3.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        }
+      ]
+    },
+    "c0805": {
+      "name": "0805 capacitor land pattern",
+      "category": "PCB footprints",
+      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "size": {
+        "w": 72.6,
+        "h": 52.58
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 23,
+          "y": 26.29,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 49.6,
+          "y": 26.29,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 70.6,
+            "height": 50.58,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 22.3,
+            "y1": 35.04,
+            "x2": 22.3,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 22.3,
+            "y1": 17.54,
+            "x2": 50.3,
+            "y2": 17.54,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50.3,
+            "y1": 17.54,
+            "x2": 50.3,
+            "y2": 35.04,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50.3,
+            "y1": 35.04,
+            "x2": 22.3,
+            "y2": 35.04,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 32.642,
+            "y1": 16,
+            "x2": 39.958,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 32.642,
+            "y1": 36.58,
+            "x2": 39.958,
+            "y2": 36.58,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 16.14,
+            "width": 14,
+            "height": 20.3,
+            "rx": 3.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 42.6,
+            "y": 16.14,
+            "width": 14,
+            "height": 20.3,
+            "rx": 3.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        }
+      ]
     }
   }
 }

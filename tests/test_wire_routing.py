@@ -49,7 +49,7 @@ class RoutingTests(unittest.TestCase):
     def test_overlapping_components_mark_fallback(self):
         data=load("routing-obstacles.json")
         data["components"][1]["x"]=260
-        data["components"][1]["y"]=80
+        data["components"][1]["y"]=250
         # Right exit from Arduino is inside the breadboard's inflated box.
         route=route_wire(data["connections"][0],data["components"],atlas.PARTS)
         self.assertFalse(route["routed"])

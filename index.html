@@ -129,10 +129,10 @@ a{color:#8bcfca}
   <div class="separator"></div>
   <button class="btn" id="wire" aria-pressed="false" title="Click two connection pads to wire them">Wire</button>
   <div class="separator"></div>
-  <button class="btn" id="import" title="Import diagram JSON">Import</button>
+  <button class="btn" id="import" title="Open a Circuit Atlas SVG or diagram JSON">Open</button>
   <button class="btn" id="json" title="Export an agent-readable diagram">JSON</button>
-  <button class="btn primary" id="save" title="Export a standalone editable vector">Export SVG</button>
-  <input id="file" type="file" accept=".json,application/json" hidden>
+  <button class="btn primary" id="save" title="Export a portable, editable SVG that can be reopened in Circuit Atlas">Export SVG</button>
+  <input id="file" type="file" accept=".json,.svg,application/json,image/svg+xml" hidden>
  </div>
 </header>
 <div id="app-error" role="alert"></div>
@@ -141,6 +141,7 @@ a{color:#8bcfca}
  <aside class="panel panel-left" id="library-panel" aria-label="Component library">
   <section><h2>Component library</h2><input id="component-search" type="search" placeholder="Search components" aria-label="Search components"><div id="library"></div></section>
   <section><h2>Example gallery</h2><button class="btn" id="routing-demo" style="width:100%;text-align:left;margin-bottom:7px">Try obstacle-aware routing</button><button class="btn" id="fanout-demo" style="width:100%;text-align:left;margin-bottom:7px">See separated wire fan-out</button><button class="btn" id="bridges-demo" style="width:100%;text-align:left;margin-bottom:7px">Explore insulated wire bridges</button><button class="btn" id="board-footprint-demo" style="width:100%;text-align:left;margin-bottom:7px">Inspect Arduino mating footprints</button><button class="btn" id="footprint-demo" style="width:100%;text-align:left;margin-bottom:7px">Explore precise PCB footprints</button><button class="btn" id="unsafe-led-demo" style="width:100%;text-align:left">Diagnose an unsafe LED circuit</button><p class="muted">Move the breadboard and watch the wires reroute. Fan-out branches are separated to reduce ambiguous overlaps. Footprint geometry is derived from an attributed KiCad revision.</p></section>
+  <section><h2>Portable files</h2><p class="muted">Export SVG for self-contained vector art <strong>and</strong> embedded circuit connections. Use Open to restore that SVG for further wiring edits, or exchange plain diagram JSON with automated tools. Direct edits made in another vector editor do not update the embedded circuit data.</p></section>
   <section><h2>Shortcuts</h2><p class="muted">Drag to move · Wires route around parts · Crossing arcs mean no electrical junction · Select Wire and tap two gold pads · <kbd>Del</kbd> removes · <kbd>Esc</kbd> cancels wiring · <kbd>Ctrl Z</kbd> undoes. On touch screens: drag empty canvas to pan, pinch to zoom, and drag the divider to resize the inspector.</p></section>
  </aside>
  <div id="viewport" aria-label="Circuit drawing workspace">

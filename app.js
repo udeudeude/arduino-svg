@@ -193,7 +193,7 @@ function render() {
   const connectivity=CircuitNetworks.build(diagram,registry);
   if(selectedNet&&!connectivity.nets.some(n=>n.id===selectedNet))selectedNet=null;
   partLayer.replaceChildren();wireLayer.replaceChildren();selectionLayer.replaceChildren();
-  const routes=diagram.connections.map((w,i)=>CircuitRouting.route(w,diagram.components,registry,i));
+  const routes=CircuitRouting.routeAll(diagram.connections,diagram.components,registry);
   const visuals=CircuitCrossings.decorate(routes);
   for(const [i,w] of diagram.connections.entries()) {
     const route=routes[i];
@@ -515,8 +515,7 @@ function documentBounds() {
   }
   // Routes may detour beyond every part: include them to prevent clipped wires.
   // The outer margin also accommodates the 8-unit crossing-arc curvature.
-  for(const [i,w] of diagram.connections.entries()) {
-    const route=CircuitRouting.route(w,diagram.components,registry,i);
+  for(const route of CircuitRouting.routeAll(diagram.connections,diagram.components,registry)) {
     for(const point of route.points) {
       left=Math.min(left,point.x);top=Math.min(top,point.y);
       right=Math.max(right,point.x);bottom=Math.max(bottom,point.y);
@@ -651,7 +650,7 @@ async function initialize() {
       exportSVG:exportedSvg,
       routeWire:(w,index=0)=>CircuitRouting.route(w,diagram.components,registry,index),
       inspectRoutes:()=>{
-        const routes=diagram.connections.map((w,i)=>CircuitRouting.route(w,diagram.components,registry,i));
+        const routes=CircuitRouting.routeAll(diagram.connections,diagram.components,registry);
         const visuals=CircuitCrossings.decorate(routes);
         return routes.map((r,i)=>({...r,...visuals[i],path:visuals[i].d}));
       }

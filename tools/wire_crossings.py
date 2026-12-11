@@ -58,6 +58,23 @@ def _intersection(a,b):
     return None
 
 
+SHARED_STUB_ALLOWANCE=36
+
+
+def _shared_pad_allowance(route, a, other_route, b):
+    """A short coincident run leaving the same physical pin is unavoidable."""
+    def terminals(r, segment):
+        out=[]
+        if segment["index"]==1:
+            out.append(segment["a"])
+        if segment["index"]==len(r.get("points",[]))-1:
+            out.append(segment["b"])
+        return out
+    return (SHARED_STUB_ALLOWANCE if any(
+        abs(p[0]-q[0])<EPS and abs(p[1]-q[1])<EPS
+        for p in terminals(route,a) for q in terminals(other_route,b)) else 0)
+
+
 def decorate(routes):
     """Produce display paths, knockout-backed arch paths, and overlap reports."""
     result=[]
@@ -72,8 +89,11 @@ def decorate(routes):
                     if match is None:
                         continue
                     if "overlap" in match:
-                        overlaps.append({"with":j,"segment":segment["index"],
-                                         "length":_round(match["overlap"])})
+                        excess=_round(max(0,match["overlap"]-
+                                        _shared_pad_allowance(route,segment,routes[j],prior)))
+                        if excess>GAP:
+                            overlaps.append({"with":j,"segment":segment["index"],
+                                             "length":excess})
                     else:
                         bridges.append({"with":j,"segment":segment["index"],
                                         "x":match["x"],"y":match["y"]})

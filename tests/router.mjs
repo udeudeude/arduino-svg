@@ -25,6 +25,10 @@ for (const name of ['led-circuit.json','routing-obstacles.json']) {
 }
 {
   const d=load('routing-obstacles.json');
+  const left=router.route(d.connections[0],d.components,registry,0);
+  const right=router.route(d.connections[1],d.components,registry,1);
+  assert(left.points.some(p=>p.y===486));
+  assert(right.points.some(p=>p.y===494));
   d.components[1].x=260;d.components[1].y=250;
   const r=router.route(d.connections[0],d.components,registry);
   assert.equal(r.routed,false);

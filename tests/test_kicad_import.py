@@ -46,10 +46,10 @@ class FootprintImporterTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     converter.convert(s,"Test","test","https://example.com","revision")
     def test_no_execution_of_source(self):
-        source='(module harmless (pad "1" thru_hole circle (at 0 0) (size 1 1) (drill 0.5)) (model "\${SHELL_COMMAND}"))'
+        source='(module harmless (pad "1" thru_hole circle (at 0 0) (size 1 1) (drill 0.5)) (model "SHELL_COMMAND_MARKER"))'
         d=converter.convert(source,"Harmless","x","https://example.com","rev")
         self.assertEqual(len(d["pins"]),1)
-        self.assertNotIn("SHELL_COMMAND",json.dumps(d))
+        self.assertNotIn("SHELL_COMMAND_MARKER",json.dumps(d))
     def test_footprint_disjoint_pin_ids(self):
         source='(module repeated (pad 1 thru_hole circle (at 0 0) (size 1 1)) (pad 1 thru_hole circle (at 2 0) (size 1 1)))'
         with self.assertRaisesRegex(ValueError,"Repeated pad"):

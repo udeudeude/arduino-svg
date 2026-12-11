@@ -19,6 +19,7 @@ let redoStack = [];
 const allowedTags = new Set(['rect','circle','path','line','ellipse','polygon','polyline','text']);
 const DRAW_WIDTH = 1000;
 const DRAW_HEIGHT = 700;
+let camera = {x:0,y:0,w:DRAW_WIDTH,h:DRAW_HEIGHT};
 
 function node(tag, attrs={}, parent=null, body=null) {
   const n = document.createElementNS(NS,tag);
@@ -135,6 +136,8 @@ function add(type) {
   const count=diagram.components.length;
   const c={id:objectId(),type,x:95+(count%5)*45,y:85+(count%4)*40};
   commit(()=>{diagram.components.push(c);selected={kind:'component',id:c.id};});
+  closeLibrary();
+  fit();
   markStatus('Added '+registry.components[type].name+'. Drag to position.');
 }
 function renderLibrary() {
@@ -344,13 +347,17 @@ function setDocument(data) {
   const errors=validateDiagram(data);
   if(errors.length)throw Error(errors.slice(0,4).join('; '));
   commit(()=>{diagram=structuredClone(data);selected=null;firstPin=null;});
+  wireMode=false;$('#wire').setAttribute('aria-pressed','false');
+  closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.');
 }
 function exportedSvg() {
   const copy=svg.cloneNode(true);
   copy.querySelectorAll('[data-ui],defs').forEach(element=>element.remove());
   const bg=document.createElementNS(NS,'rect');
-  bg.setAttribute('width',String(DRAW_WIDTH));bg.setAttribute('height',String(DRAW_HEIGHT));bg.setAttribute('fill','#f7f8fa');
+  const bounds=documentBounds();
+  bg.setAttribute('x',String(bounds.x));bg.setAttribute('y',String(bounds.y));
+  bg.setAttribute('width',String(bounds.w));bg.setAttribute('height',String(bounds.h));bg.setAttribute('fill','#f7f8fa');
   copy.insertBefore(bg,copy.querySelector('#wires'));
   // Keep asset origin and licensing attached to the standalone, editable SVG.
   const assets=[...new Set(diagram.components.map(part=>part.type))].sort()
@@ -360,8 +367,9 @@ function exportedSvg() {
   metadata.textContent=JSON.stringify({generator:'Circuit Atlas',assets});
   copy.insertBefore(metadata,copy.querySelector('#wires'));
   copy.removeAttribute('style');
-  copy.setAttribute('width',String(DRAW_WIDTH));
-  copy.setAttribute('height',String(DRAW_HEIGHT));
+  copy.setAttribute('viewBox',bounds.x+' '+bounds.y+' '+bounds.w+' '+bounds.h);
+  copy.setAttribute('width',String(bounds.w));
+  copy.setAttribute('height',String(bounds.h));
   return new XMLSerializer().serializeToString(copy);
 }
 function download(filename,content,type) {
@@ -369,17 +377,42 @@ function download(filename,content,type) {
   const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
+function documentBounds() {
+  if(!diagram.components.length)return {x:0,y:0,w:DRAW_WIDTH,h:DRAW_HEIGHT};
+  const inset=58;
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+  for(const part of diagram.components) {
+    const d=definition(part);
+    left=Math.min(left,part.x);top=Math.min(top,part.y);
+    right=Math.max(right,part.x+d.size.w);
+    bottom=Math.max(bottom,part.y+d.size.h);
+  }
+  return {x:Math.floor(left-inset),y:Math.floor(top-inset),
+          w:Math.ceil(Math.max(280,right-left+inset*2)),
+          h:Math.ceil(Math.max(230,bottom-top+inset*2))};
+}
 function setZoom(value) {
-  zoom=Math.max(.25,Math.min(2.5,value));
-  svg.style.width=(DRAW_WIDTH*zoom)+'px';
-  svg.style.height=(DRAW_HEIGHT*zoom)+'px';
+  zoom=Math.max(.2,Math.min(2.5,value));
+  svg.style.width=(camera.w*zoom)+'px';
+  svg.style.height=(camera.h*zoom)+'px';
   $('#zoom-label').textContent=Math.round(zoom*100)+'%';
 }
 function fit() {
+  camera=documentBounds();
+  svg.setAttribute('viewBox',camera.x+' '+camera.y+' '+camera.w+' '+camera.h);
   const viewport=$('#viewport');
-  setZoom(Math.min(1.3,(viewport.clientWidth-60)/DRAW_WIDTH,(viewport.clientHeight-90)/DRAW_HEIGHT));
+  setZoom(Math.min(1.5,(viewport.clientWidth-42)/camera.w,(viewport.clientHeight-95)/camera.h));
+}
+function closeLibrary(){
+  $('#library-panel').classList.remove('open');
+  $('#toggle-library').setAttribute('aria-expanded','false');
 }
 function bindControls() {
+  $('#toggle-library').onclick=()=>{
+    const opened=$('#library-panel').classList.toggle('open');
+    $('#toggle-library').setAttribute('aria-expanded',String(opened));
+    if(opened)$('#component-search').focus();
+  };
   $('#component-search').oninput=renderLibrary;
   $('#zoom-in').onclick=()=>setZoom(zoom*1.2);
   $('#zoom-out').onclick=()=>setZoom(zoom/1.2);
@@ -390,6 +423,8 @@ function bindControls() {
   $('#new').onclick=()=>{
     if(diagram.components.length&&!confirm('Clear the entire diagram?'))return;
     commit(()=>{diagram=blank();selected=null;firstPin=null;});
+    wireMode=false;$('#wire').setAttribute('aria-pressed','false');
+    closeLibrary();fit();
     markStatus('New diagram created.');
   };
   $('#example').onclick=async()=>{

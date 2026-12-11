@@ -43,7 +43,7 @@ def _rect(component, registry):
             component["y"] + size["h"] + CLEARANCE)
 
 
-def _exit(geometry):
+def _exit(geometry, others):
     part, definition, p = geometry
     x, y = p
     left, top, right, bottom = _rect(part, {part["type"]: definition})
@@ -53,7 +53,10 @@ def _exit(geometry):
         (abs(y - part["y"]), (x, top)),
         (abs(y - (part["y"] + definition["size"]["h"])), (x, bottom)),
     ]
-    return min(enumerate(options), key=lambda t: (t[1][0], t[0]))[1][1]
+    for _,(_,point) in sorted(enumerate(options),key=lambda t:(t[1][0],t[0])):
+        if clear_segment(p,point,others):
+            return point
+    return min(enumerate(options), key=lambda t:(t[1][0],t[0]))[1][1]
 
 
 def clear_segment(a, b, rects):
@@ -166,14 +169,17 @@ def route_wire(wire, components, registry):
     f=_geometry(wire["from"],by_id,registry)
     t=_geometry(wire["to"],by_id,registry)
     start,end=f[2],t[2]
-    a,b=_exit(f),_exit(t)
     rects=[_rect(c,registry) for c in components]
+    start_obstacles=[_rect(c,registry) for c in components if c["id"]!=f[0]["id"]]
+    end_obstacles=[_rect(c,registry) for c in components if c["id"]!=t[0]["id"]]
+    a,b=_exit(f,start_obstacles),_exit(t,end_obstacles)
+    stubs_clear=clear_segment(start,a,start_obstacles) and clear_segment(end,b,end_obstacles)
     xs=sorted(set([a[0],b[0]]+[r[0] for r in rects]+[r[2] for r in rects]))
     ys=sorted(set([a[1],b[1]]+[r[1] for r in rects]+[r[3] for r in rects]))
     middle=_simple(a,b,rects,xs,ys)
     if middle is None:
         middle=_search(a,b,rects,xs,ys)
-    if middle is not None:
+    if middle is not None and stubs_clear:
         return {"points":_compact([start,*middle,end]),"routed":True}
     halfway=(a[0]+b[0])/2
     return {"points":_compact([start,a,(halfway,a[1]),

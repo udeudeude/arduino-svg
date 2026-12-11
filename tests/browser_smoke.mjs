@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {existsSync, mkdirSync, readFileSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {join, dirname, extname, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const types={'.html':'text/html','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'};
+const server=createServer((req,res)=>{
+  const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+  if(!path.startsWith(root+'/')||!existsSync(path)){res.writeHead(404);res.end('Not found');return;}
+  res.setHeader('Content-Type',types[extname(path)]||'text/plain');
+  res.end(readFileSync(path));
+});
+const listen=()=>new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+await listen();
+const base='http://127.0.0.1:'+server.address().port+'/';
+const locations=['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium'];
+const executablePath=process.env.CHROME_BIN||locations.find(existsSync);
+if(!executablePath)throw Error('Chrome not found on runner');
+const browser=await puppeteer.launch({executablePath,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const output=join(root,'browser-artifacts');
+mkdirSync(output,{recursive:true});
+try{
+  const page=await browser.newPage();
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewport({width:1440,height:920});
+  await page.goto(base,{waitUntil:'networkidle0'});
+  await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  assert.equal(await page.$$eval('.part-btn',nodes=>nodes.length),7);
+  await page.click('#example');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),3);
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics().length),0);
+  const svg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert(svg.startsWith('<svg'));
+  assert(svg.includes('ATmega328P'));
+  assert(!svg.includes('data-ui'));
+  assert(!svg.includes('<image'));
+  await page.screenshot({path:join(output,'desktop.png'),fullPage:true});
+
+  await page.click('[data-add="potentiometer"]');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.length),4);
+  await page.click('#undo');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.length),3);
+  await page.click('#redo');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.length),4);
+
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({
+    version:1,
+    components:[{id:'board',type:'uno',x:80,y:80},{id:'lamp',type:'led',x:490,y:170}],
+    connections:[]
+  }));
+  await page.click('#wire');
+  await page.click('[data-part-id="board"] [data-pin="D13"][data-ui="hit"]');
+  await page.click('[data-part-id="lamp"] [data-pin="A"][data-ui="hit"]');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),1);
+
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({
+    version:1,
+    components:[{id:'board',type:'uno',x:40,y:40},{id:'bread',type:'breadboard',x:420,y:150}],
+    connections:[
+      {from:{component:'board',pin:'5V'},to:{component:'bread',pin:'P1'}},
+      {from:{component:'board',pin:'GND'},to:{component:'bread',pin:'P10'}}
+    ]
+  }));
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics()[0].level),'error');
+  await page.setViewport({width:430,height:840});
+  await page.reload({waitUntil:'networkidle0'});
+  await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  await page.click('#example');
+  await page.screenshot({path:join(output,'mobile.png'),fullPage:true});
+  assert.deepEqual(errors,[]);
+  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, mobile render.');
+} finally {
+  await browser.close();
+  server.close();
+}

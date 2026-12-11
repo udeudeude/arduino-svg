@@ -168,11 +168,15 @@ function render() {
   for(const [i,w] of diagram.connections.entries()) {
     const a=xy(w.from),b=xy(w.to);
     if(!a||!b)continue;
-    const middle=(a.x+b.x)/2;
-    const d='M'+a.x+' '+a.y+'L'+middle+' '+a.y+'L'+middle+' '+b.y+'L'+b.x+' '+b.y;
-    const g=node('g',{'data-wire-index':i},wireLayer);
+    // Route outside component outlines rather than forcing a midpoint zigzag.
+    // The Python harness uses the same clearance and bend rules.
+    const route=CircuitRouting.route(w,diagram.components,registry);
+    const d=CircuitRouting.path(route.points);
+    const g=node('g',{'data-wire-index':i,'data-route-status':route.routed?'clear':'blocked'},wireLayer);
     const highlighted=selected?.kind==='wire'&&selected.index===i;
-    node('path',{d,fill:'none',stroke:highlighted?'#f0b352':w.color||'#c45138','stroke-width':highlighted?5:3,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+    node('path',{d,fill:'none',stroke:highlighted?'#f0b352':route.routed?(w.color||'#c45138'):'#dd5e47',
+      'stroke-width':highlighted?5:3,'stroke-linecap':'round','stroke-linejoin':'round',
+      ...(route.routed?{}:{'stroke-dasharray':'7 5'})},g);
     node('path',{d,fill:'none',stroke:'transparent','stroke-width':14,'data-ui':'wire-hit'},g);
   }
   for(const part of diagram.components) {
@@ -232,6 +236,11 @@ function inspector() {
     const w=diagram.connections[selected.index];if(!w)return;
     const t=document.createElement('div');t.className='info-title';t.textContent='Connection '+(selected.index+1);target.append(t);
     const m=document.createElement('div');m.className='info-meta';m.textContent=w.from.component+' / '+w.from.pin+' → '+w.to.component+' / '+w.to.pin;target.append(m);
+    const route=CircuitRouting.route(w,diagram.components,registry);
+    const hint=document.createElement('p');hint.className='mini';
+    hint.textContent=route.routed?'Automatically routed around components.':'Route blocked by overlapping parts; move a component to clear the wire.';
+    if(!route.routed)hint.style.color='#f1a879';
+    target.append(hint);
     return;
   }
   const part=diagram.components.find(c=>c.id===selected.id);
@@ -484,7 +493,8 @@ async function initialize() {
       getRegistry:()=>structuredClone(registry),
       validate:validateDiagram,
       diagnostics,
-      exportSVG:exportedSvg
+      exportSVG:exportedSvg,
+      routeWire:w=>CircuitRouting.route(w,diagram.components,registry)
     };
   }catch(error) {
     const element=$('#app-error');element.textContent='Cannot load Circuit Atlas: '+error.message+'. Open through a web server, not file://.';

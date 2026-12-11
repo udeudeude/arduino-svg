@@ -188,5 +188,45 @@ class HarnessTests(unittest.TestCase):
                          ["POWER_SHORT"])
 
 
+    def test_svg_document_roundtrips_pins_and_circuit(self):
+        original=json.loads((ROOT/"examples"/"board-footprints.json").read_text())
+        svg=atlas.render(original)
+        self.assertIn('id="circuit-atlas-document"',svg)
+        self.assertEqual(atlas.extract_svg(svg),original)
+        self.assertEqual(atlas.portable_envelope(original)["registrySchemaVersion"],1)
+        self.assertEqual(len(atlas.extract_svg(svg)["components"]),2)
+
+    def test_svg_rejects_stale_connector_positions(self):
+        original=json.loads((ROOT/"examples"/"led-circuit.json").read_text())
+        svg=atlas.render(original)
+        root=ET.fromstring(svg)
+        metadata=next(e for e in root if e.attrib.get("id")=="circuit-atlas-document")
+        envelope=json.loads(metadata.text)
+        envelope["connectorGeometry"]["uno"][0][1]+=0.1
+        metadata.text=json.dumps(envelope)
+        with self.assertRaisesRegex(ValueError,"Connector geometry"):
+            atlas.extract_svg(ET.tostring(root,encoding="unicode"))
+
+    def test_svg_rejects_untrusted_or_legacy_markup(self):
+        sample=atlas.render(self.data)
+        with self.assertRaisesRegex(ValueError,"entity declarations"):
+            atlas.extract_svg('<!DOCTYPE svg [<!ENTITY example "x">]>'+sample)
+        with self.assertRaisesRegex(ValueError,"diagram metadata"):
+            atlas.extract_svg(sample.replace('id="circuit-atlas-document"','id="legacy-document"'))
+        with self.assertRaises(ValueError):
+            atlas.extract_svg('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+        with self.assertRaises(ValueError):
+            atlas.extract_svg('<html></html>')
+
+    def test_svg_rejects_corrupt_embedded_connection(self):
+        root=ET.fromstring(atlas.render(self.data))
+        metadata=next(e for e in root if e.attrib.get("id")=="circuit-atlas-document")
+        envelope=json.loads(metadata.text)
+        envelope["diagram"]["connections"][0]["from"]["pin"]="D998"
+        metadata.text=json.dumps(envelope)
+        with self.assertRaisesRegex(ValueError,"Invalid embedded diagram"):
+            atlas.extract_svg(ET.tostring(root,encoding="unicode"))
+
+
 if __name__=="__main__":
     unittest.main()

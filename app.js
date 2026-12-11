@@ -130,7 +130,7 @@ function diagnostics() {
     if(part.type==='uno'&&find(key(part.id,'5V'))===find(key(part.id,'GND')))
       issues.push({level:'error',message:'Power short: '+part.id+' has 5V connected to GND (including breadboard buses).'});
   diagram.connections.forEach((wire,index)=>{
-    if(!CircuitRouting.route(wire,diagram.components,registry).routed)
+    if(!CircuitRouting.route(wire,diagram.components,registry,index).routed)
       issues.push({level:'warning',message:'Wire '+(index+1)+' crosses an obstacle. Move overlapping components to clear the route.'});
   });
   return issues;
@@ -174,7 +174,7 @@ function render() {
     if(!a||!b)continue;
     // Route outside component outlines rather than forcing a midpoint zigzag.
     // The Python harness uses the same clearance and bend rules.
-    const route=CircuitRouting.route(w,diagram.components,registry);
+    const route=CircuitRouting.route(w,diagram.components,registry,i);
     const d=CircuitRouting.path(route.points);
     const g=node('g',{'data-wire-index':i,'data-route-status':route.routed?'clear':'blocked'},wireLayer);
     const highlighted=selected?.kind==='wire'&&selected.index===i;
@@ -240,7 +240,7 @@ function inspector() {
     const w=diagram.connections[selected.index];if(!w)return;
     const t=document.createElement('div');t.className='info-title';t.textContent='Connection '+(selected.index+1);target.append(t);
     const m=document.createElement('div');m.className='info-meta';m.textContent=w.from.component+' / '+w.from.pin+' → '+w.to.component+' / '+w.to.pin;target.append(m);
-    const route=CircuitRouting.route(w,diagram.components,registry);
+    const route=CircuitRouting.route(w,diagram.components,registry,selected.index);
     const hint=document.createElement('p');hint.className='mini';
     hint.textContent=route.routed?'Automatically routed around components.':'Route blocked by overlapping parts; move a component to clear the wire.';
     if(!route.routed)hint.style.color='#f1a879';
@@ -506,7 +506,7 @@ async function initialize() {
       validate:validateDiagram,
       diagnostics,
       exportSVG:exportedSvg,
-      routeWire:w=>CircuitRouting.route(w,diagram.components,registry)
+      routeWire:(w,index=0)=>CircuitRouting.route(w,diagram.components,registry,index)
     };
   }catch(error) {
     const element=$('#app-error');element.textContent='Cannot load Circuit Atlas: '+error.message+'. Open through a web server, not file://.';

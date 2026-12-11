@@ -1,6 +1,6 @@
 # Pinned KiCad footprint source (redistributed)
 
-The nine files in this directory are copied verbatim from the official
+The eleven files in this directory are copied verbatim from the official
 [KiCad footprint repository](https://github.com/KiCad/kicad-footprints)
 at commit `7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd` (2 October 2020).
 
@@ -16,6 +16,8 @@ at commit `7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd` (2 October 2020).
 | `TO-220-3_Vertical.kicad_mod` | [Source](https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_THT.pretty/TO-220-3_Vertical.kicad_mod) |
 | `R_0805_2012Metric.kicad_mod` | [Source](https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod) |
 | `C_0805_2012Metric.kicad_mod` | [Source](https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod) |
+| `Arduino_UNO_R3.kicad_mod` | [Source](https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Module.pretty/Arduino_UNO_R3.kicad_mod) |
+| `Arduino_Nano.kicad_mod` | [Source](https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Module.pretty/Arduino_Nano.kicad_mod) |
 
 **Creator:** KiCad library contributors.
 
@@ -35,3 +37,11 @@ realistic plastic packages, solderless breadboard views, or circuit schematics.
 Source art is reproduced locally; nothing is downloaded in the running editor.
 
 **Regenerate:** `python3 tools/sync_kicad.py --write`.
+
+## Arduino mechanical mating footprints
+
+The Uno R3 and Nano Module source files were copied from the **same pinned KiCad revision** as the other nine assets. The converted components use the source board perimeter and copper pad centers at 14 vector units per millimeter, with no invented connector positions. Their source footprints contain 32 and 30 numeric pad identifiers, respectively.
+
+These are **mating footprints** for circuit-board layout, not photographs, assembled-board models, or Arduino pinout diagrams. Pad number `28` in the Uno module is an upstream footprint pad identifier, **not** digital pin 28. The artwork deliberately does not scatter numbers across the board outline; identify connectors with the editor's pin inspector. The original simplified `uno` illustration is retained separately and remains nonmechanical.
+
+The source footprints do not establish manufacturer-verified accuracy of the finished populated board, and this release does not attach functional signals to their numbered pads. Do not infer signal roles or electrical safety from numbered pads. Their derived art remains CC BY-SA 4.0 under the KiCad library exception, with attribution in the exported SVG.

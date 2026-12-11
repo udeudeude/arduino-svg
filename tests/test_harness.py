@@ -99,6 +99,27 @@ class HarnessTests(unittest.TestCase):
         self.assertTrue(any("itself" in e for e in atlas.validate(self.data)))
         self.data["connections"]=[self.data["connections"][0]]*2
         self.assertTrue(any("duplicates" in e for e in atlas.validate(self.data)))
+    def test_agent_netlist_has_three_connected_nets(self):
+        graph=atlas.netlist(self.data)
+        self.assertEqual(len(graph["nets"]),3)
+        endpoint_sets=[{(p["component"],p["pin"]) for p in net["members"]}
+                       for net in graph["nets"]]
+        self.assertIn({("board","D13"),("resistor1","1")},endpoint_sets)
+        self.assertIn({("resistor1","2"),("lamp","A")},endpoint_sets)
+    def test_agent_netlist_expands_breadboard_bus(self):
+        self.data["components"].append({"id":"bb","type":"breadboard","x":200,"y":250})
+        self.data["connections"].append(
+            {"from":{"component":"board","pin":"5V"},"to":{"component":"bb","pin":"P1"}})
+        graph=atlas.netlist(self.data)
+        matching=[n for n in graph["nets"]
+                  if {"component":"board","pin":"5V"} in n["members"]]
+        self.assertEqual(len(matching),1)
+        self.assertTrue(all({"component":"bb","pin":f"P{i}"} in matching[0]["members"]
+                            for i in range(1,11)))
+    def test_agent_netlist_rejects_invalid_endpoints(self):
+        self.data["connections"][0]["from"]["pin"]="D999"
+        with self.assertRaises(ValueError):
+            atlas.netlist(self.data)
     def test_detect_direct_power_short(self):
         self.data["connections"]=[{"from":{"component":"board","pin":"5V"},
                                    "to":{"component":"board","pin":"GND"}}]

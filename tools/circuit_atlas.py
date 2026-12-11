@@ -8,6 +8,7 @@ import pathlib
 import sys
 
 from wire_routing import route_wire, svg_path
+from wire_crossings import decorate
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTRY = json.loads((ROOT / "registry" / "components.json").read_text(encoding="utf-8"))
@@ -175,12 +176,21 @@ def render(data):
     errors = validate(data)
     if errors:
         raise ValueError("\n".join(errors))
-    # Use the same bounds calculation as the browser's content-fit export.
+    # Include detours outside all component bounds to avoid clipped SVG wires.
+    routes = [route_wire(wire, data["components"], PARTS, index)
+              for index, wire in enumerate(data["connections"])]
+    visuals = decorate(routes)
     if data["components"]:
         left = min(part["x"] for part in data["components"])
         top = min(part["y"] for part in data["components"])
         right = max(part["x"] + PARTS[part["type"]]["size"]["w"] for part in data["components"])
         bottom = max(part["y"] + PARTS[part["type"]]["size"]["h"] for part in data["components"])
+        for route in routes:
+            for px, py in route["points"]:
+                left=min(left,px)
+                top=min(top,py)
+                right=max(right,px)
+                bottom=max(bottom,py)
         x, y = math.floor(left-58), math.floor(top-58)
         w, h = math.ceil(max(280,right-left+116)), math.ceil(max(230,bottom-top+116))
     else:
@@ -195,10 +205,14 @@ def render(data):
                html.escape(json.dumps({"generator":"Circuit Atlas", "assets":credits},ensure_ascii=False)) +
                '</metadata>')
     for index, wire in enumerate(data["connections"]):
-        route = route_wire(wire, data["components"], PARTS, index)
-        d = svg_path(route["points"])
+        route = routes[index]
+        visual = visuals[index]
+        d = visual["d"]
         color = wire.get("color","#c45138") if route["routed"] else "#dd5e47"
         dash = ' stroke-dasharray="7 5"' if not route["routed"] else ""
+        # Back the bridge arcs with canvas color to visibly separate crossings.
+        for arc in visual["arches"]:
+            out.append(f'<path d="{arc}" stroke="#f7f8fa" stroke-width="8" stroke-linecap="round" fill="none"/>')
         out.append(f'<path d="{d}" stroke="{color}" stroke-width="3" stroke-linejoin="round" fill="none"{dash}/>')
     for part in data["components"]:
         definition = PARTS[part["type"]]

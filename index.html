@@ -66,6 +66,7 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #app-error.visible{display:block}
 a{color:#8bcfca}
 .mobile-only{display:none}
+.mobile-resize,.library-scrim{display:none}
 @media(max-width:850px){
  header{padding:9px 12px;gap:8px}
  .brand small{display:none}
@@ -89,12 +90,18 @@ a{color:#8bcfca}
  .toolbar{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:3px;scrollbar-width:thin}
  .toolbar .btn{flex:none}
  .mobile-only{display:inline-block}
- main{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,58%) minmax(150px,42%)}
+ main{position:relative;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(165px,var(--canvas-flex,58fr)) 14px minmax(150px,var(--details-flex,42fr))}
+ .library-scrim.open{display:block;position:absolute;inset:0;background:#06151baa;z-index:7}
+ .mobile-resize{display:flex;grid-column:1;grid-row:2;align-items:center;justify-content:center;
+   background:#10232d;border-block:1px solid #45606c;cursor:ns-resize;touch-action:none;z-index:5}
+ .mobile-resize::after{content:"";width:50px;height:4px;border-radius:8px;background:#8ca9b1}
+ .mobile-resize:focus-visible{outline:2px solid #71c5c1;outline-offset:-2px}
  .panel-left{position:absolute;top:0;bottom:0;left:0;z-index:8;width:min(280px,85vw);height:100%;max-height:none;
    transform:translateX(-105%);transition:transform .16s ease;box-shadow:5px 0 26px #0410188c}
  .panel-left.open{transform:translateX(0)}
  #viewport{grid-column:1;grid-row:1}
- .panel-right{grid-column:1;grid-row:2;max-height:none;height:100%;overflow:auto}
+ .panel-right{grid-column:1;grid-row:3;max-height:none;height:100%;overflow:auto}
  #drawing{margin:20px auto}
  .workspace-controls{left:10px}
 }
@@ -121,6 +128,7 @@ a{color:#8bcfca}
 </header>
 <div id="app-error" role="alert"></div>
 <main>
+ <div class="library-scrim" id="library-scrim" aria-hidden="true"></div>
  <aside class="panel panel-left" id="library-panel" aria-label="Component library">
   <section><h2>Component library</h2><input id="component-search" type="search" placeholder="Search components" aria-label="Search components"><div id="library"></div></section>
   <section><h2>Example gallery</h2><button class="btn" id="routing-demo" style="width:100%;text-align:left;margin-bottom:7px">Try obstacle-aware routing</button><button class="btn" id="fanout-demo" style="width:100%;text-align:left;margin-bottom:7px">See separated wire fan-out</button><button class="btn" id="bridges-demo" style="width:100%;text-align:left;margin-bottom:7px">Explore insulated wire bridges</button><button class="btn" id="footprint-demo" style="width:100%;text-align:left;margin-bottom:7px">View real-scale DIP footprints</button><button class="btn" id="unsafe-led-demo" style="width:100%;text-align:left">Diagnose an unsafe LED circuit</button><p class="muted">Move the breadboard and watch the wires reroute. Fan-out branches are separated to reduce ambiguous overlaps. Footprint geometry is derived from an attributed KiCad revision.</p></section>
@@ -133,6 +141,7 @@ a{color:#8bcfca}
   <svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-label="Vector circuit diagram"><title>Circuit Atlas diagram</title><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e4e8eb" stroke-width=".7"/></pattern></defs><rect data-ui="grid" width="1000" height="700" fill="url(#grid)"/><g id="wires"></g><g id="parts"></g><g id="selection"></g></svg>
   <div id="status" role="status" aria-live="polite">Loading component registry…</div>
  </div>
+ <div class="mobile-resize" id="mobile-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize canvas and inspector" aria-valuemin="30" aria-valuemax="70" aria-valuenow="58" aria-valuetext="Canvas 58 percent"></div>
  <aside class="panel panel-right" aria-label="Details and validation">
   <section><h2>Inspector</h2><div id="details" class="muted">Select a component to inspect its connections.</div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
   <section><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><div id="net-list" aria-label="Connected electrical nets"></div><button class="btn" id="netlist-export" title="Download connected nets as JSON" style="margin-top:8px">Export netlist</button><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>

@@ -115,6 +115,20 @@ The component picker now shows the actual registry vector artwork, not generic p
 3. Build deeper electrical-rule checks, board variant selection, layout controls, and circuit examples.
 4. Avoid collinear wire overlaps via routing penalties, add user-adjustable waypoints and expand browser screenshot comparisons.
 
+## Conditional switch hazard analysis
+
+Normally-open momentary switches do not conduct at rest. However, the
+editor and Python harness now find the **fewest simultaneous switch presses**
+(up to four) that could connect a board's 5V or 3V3 rail directly to ground,
+or 5V to 3V3. The analysis respects breadboard buses and resists inventing
+conductivity through resistors or diodes. These are conditional warnings,
+not permanent shorts. Try **Find a short requiring two switch presses** in
+the gallery or run:
+
+    python3 tools/circuit_atlas.py analyze examples/switch-dependent-short.json
+
+This is topology analysis, not current simulation or certification of safety.
+
 ## Tests and deployment
 
 [GitHub Actions](.github/workflows/test.yml) runs Python tests, JavaScript syntax checks, harness validation and sample SVG generation. The site deploys automatically through GitHub Pages after changes to `main`. Regression tests cover both Python and browser crossing notation, portable SVG bridge geometry, and inclusion of routed detours within export bounds.

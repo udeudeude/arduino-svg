@@ -261,7 +261,15 @@ try{
   assert((await page.evaluate(()=>document.querySelector('#diagnostics').textContent))
     .includes('Voltage rail conflict'));
   await page.screenshot({path:join(output,'voltage-rail-conflict.png'),fullPage:true});
-  // The browser must route wires around intervening components, and update
+  await page.click('#switch-short-demo');
+   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.id==='sw-a'));
+   const conditional=await page.evaluate(()=>window.CircuitAtlas.diagnostics());
+   assert(conditional.some(d=>d.code==='SWITCH_POWER_SHORT'&&d.message.includes('pressing sw-a and sw-b')));
+   assert((await page.$eval('#diagnostics',node=>node.textContent)).includes('Switch-dependent power short'));
+   const conditionalSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+   assert(conditionalSvg.includes('sw-a')&&conditionalSvg.includes('sw-b'));
+   await page.screenshot({path:join(output,'switch-dependent-short.png'),fullPage:true});
+   // The browser must route wires around intervening components, and update
   // them when the obstacle moves. Verify the exported SVG uses the same path.
   await page.click('#routing-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.id==='protoboard'));

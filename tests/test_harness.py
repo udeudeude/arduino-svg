@@ -188,6 +188,21 @@ class HarnessTests(unittest.TestCase):
                          ["POWER_SHORT"])
 
 
+
+    def test_switch_dependent_faults(self):
+        diagram = json.loads((ROOT/"examples"/"switch-dependent-short.json").read_text())
+        self.assertEqual(atlas.validate(diagram), [])
+        issues = atlas.analyze(diagram)
+        self.assertEqual([i["code"] for i in issues], ["SWITCH_POWER_SHORT"])
+        self.assertIn("pressing sw-a and sw-b", issues[0]["message"])
+        # Resistors are never interpreted as direct net connections.
+        diagram["components"].append({"id":"res","type":"resistor","x":875,"y":310})
+        diagram["connections"][2]["from"] = {"component":"res","pin":"2"}
+        diagram["connections"].append({
+            "from":{"component":"sw-b","pin":"2"},
+            "to":{"component":"res","pin":"1"}})
+        self.assertEqual(atlas.analyze(diagram), [])
+
     def test_svg_document_roundtrips_pins_and_circuit(self):
         original=json.loads((ROOT/"examples"/"board-footprints.json").read_text())
         svg=atlas.render(original)

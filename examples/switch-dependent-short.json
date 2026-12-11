@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "board",
+      "type": "uno",
+      "x": 95,
+      "y": 105,
+      "label": "Arduino Uno | 5 V"
+    },
+    {
+      "id": "sw-a",
+      "type": "button",
+      "x": 465,
+      "y": 115,
+      "label": "Switch A"
+    },
+    {
+      "id": "sw-b",
+      "type": "button",
+      "x": 655,
+      "y": 320,
+      "label": "Switch B"
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "board",
+        "pin": "5V"
+      },
+      "to": {
+        "component": "sw-a",
+        "pin": "1"
+      },
+      "color": "#c45138"
+    },
+    {
+      "from": {
+        "component": "sw-a",
+        "pin": "2"
+      },
+      "to": {
+        "component": "sw-b",
+        "pin": "1"
+      },
+      "color": "#d08e45"
+    },
+    {
+      "from": {
+        "component": "sw-b",
+        "pin": "2"
+      },
+      "to": {
+        "component": "board",
+        "pin": "GND"
+      },
+      "color": "#247b9b"
+    }
+  ]
+}

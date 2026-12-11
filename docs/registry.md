@@ -79,7 +79,7 @@ The web editor preserves legacy version-1 documents from the initial prototype.
 ## Electrical diagnostics
 
 The browser and Python harness run matching topology-only rules
-(`electrical.js` and `tools/electrical.py`), with 13 cross-language
+(`electrical.js` and `tools/electrical.py`), with 20 cross-language
 regression scenarios. Electrical nets join explicit wire endpoints and
 declared internal conductors, regardless of visual wire crossings.
 
@@ -94,6 +94,17 @@ are *not* assumed to represent a particular voltage.
 - `LED_NO_LIMITING_RESISTOR` (warning): a bare LED is directly across
   either 5V/GND or 3V3/GND without a series resistor.
 - `LED_REVERSED` (warning): a bare LED is reversed across these rails.
+- `SWITCH_POWER_SHORT` (warning): closing normally-open momentary
+  pushbuttons connects 5V or 3V3 directly to ground.
+- `SWITCH_RAIL_CONFLICT` (warning): closing buttons joins 5V and 3V3.
+
+Switch diagnostics name a shortest set of up to four button presses.
+They search the existing net topology, including breadboard buses and
+cross-board connections, without enumerating every switch configuration.
+Series resistors interrupt direct shorts; a known permanent rail short
+suppresses duplicate conditional warnings. Try
+`examples/switch-dependent-short.json`. This does not simulate switch
+timing, firmware, or real currents.
 
 Messages identify actual board/pin endpoints. Repeated ground contacts
 are deduplicated, and a power conflict suppresses redundant LED warnings
@@ -101,7 +112,7 @@ on that affected net. Run the deliberately unsafe
 `examples/voltage-rail-conflict.json` in the gallery or agent harness.
 
 **Limitations:** These checks do not model current, component values,
-switch states, digital outputs, firmware, external supplies, rail
+switch timing, digital outputs, firmware, external supplies, rail
 protection, or voltage regulation. Two independently driven boards
 sharing their nominal 5V rails may also be unsafe, but no warning is
 inferred without sufficient information. A clean result does not

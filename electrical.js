@@ -64,6 +64,56 @@
        if(warned)break;
      }
    }
+
+   // Search the physical netlist through hypothetical closures of
+   // normally-open momentary switches. BFS returns the fewest presses;
+   // resistors and other nonconductive components never become edges.
+   const adjacency=new Map();
+   const link=(from,to,id)=>{
+     if(!adjacency.has(from))adjacency.set(from,[]);
+     adjacency.get(from).push({to,id});
+   };
+   for(const button of diagram.components.filter(p=>p.type==='button')
+       .sort((a,b)=>cmp(a.id,b.id))){
+     const a=netOf(button.id,'1'),b=netOf(button.id,'2');
+     if(a===b)continue;
+     link(a,b,button.id);link(b,a,button.id);
+   }
+   for(const edges of adjacency.values())
+     edges.sort((a,b)=>cmp(a.id,b.id)||cmp(a.to,b.to));
+   function shortestClosures(start,end){
+     const queue=[{net:start,via:[]}],seen=new Set([start]);
+     for(let i=0;i<queue.length;i++){
+       const current=queue[i];
+       if(current.via.length>=4)continue;
+       for(const edge of adjacency.get(current.net)||[]){
+         if(seen.has(edge.to))continue;
+         const via=[...current.via,edge.id];
+         if(edge.to===end)return via;
+         seen.add(edge.to);
+         queue.push({net:edge.to,via});
+       }
+     }
+     return null;
+   }
+   const railContacts=rail=>[...byNet].filter(([,entries])=>entries.some(x=>x.rail===rail))
+     .map(([net,entries])=>({net,entry:entries.find(x=>x.rail===rail)}))
+     .sort((a,b)=>cmp(a.net,b.net));
+   for(const [supply,target,code] of [
+     ['5V','GND','SWITCH_POWER_SHORT'],
+     ['3V3','GND','SWITCH_POWER_SHORT'],
+     ['5V','3V3','SWITCH_RAIL_CONFLICT']
+   ]){
+     for(const a of railContacts(supply))for(const b of railContacts(target)){
+       if(a.net===b.net||bad.has(a.net)||bad.has(b.net))continue;
+       const via=shortestClosures(a.net,b.net);
+       if(!via)continue;
+       issues.push({severity:'warning',code,message:
+         'Switch-dependent '+(target==='GND'?'power short':'voltage rail conflict')+
+         ': pressing '+via.join(' and ')+' connects '+supply+' ('+loc(a.entry)+
+         ') to '+target+' ('+loc(b.entry)+').'});
+     }
+   }
    return issues;
  }
  const api={analyze};

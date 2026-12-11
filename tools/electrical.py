@@ -1,6 +1,6 @@
 """Conservative topology-only electrical rules; no current or analog simulation."""
 import json
-from collections import defaultdict
+from collections import defaultdict, deque
 
 
 def _rail(pin):
@@ -83,4 +83,57 @@ def analyze_electrical(diagram, parts, graph):
                     break
             if warned:
                 break
+
+    # Search hypothetical button closures rather than all 2^N states.
+    # The shortest path is the minimum set of simultaneous button presses.
+    adjacency = defaultdict(list)
+    for button in sorted((p for p in diagram["components"] if p["type"] == "button"),
+                         key=lambda p: p["id"]):
+        a, b = net_of(button["id"], "1"), net_of(button["id"], "2")
+        if a == b:
+            continue
+        adjacency[a].append((button["id"], b))
+        adjacency[b].append((button["id"], a))
+    for edges in adjacency.values():
+        edges.sort()
+
+    def shortest_closures(start, end):
+        queue = deque([(start, ())])
+        seen = {start}
+        while queue:
+            net, via = queue.popleft()
+            if len(via) >= 4:
+                continue
+            for button, to in adjacency[net]:
+                if to in seen:
+                    continue
+                path = via + (button,)
+                if to == end:
+                    return path
+                seen.add(to)
+                queue.append((to, path))
+        return None
+
+    def rail_contacts(rail):
+        return [(net, next(x for x in entries if x["rail"] == rail))
+                for net, entries in sorted(by_net.items())
+                if any(x["rail"] == rail for x in entries)]
+
+    for supply, target, code in (
+        ("5V", "GND", "SWITCH_POWER_SHORT"),
+        ("3V3", "GND", "SWITCH_POWER_SHORT"),
+        ("5V", "3V3", "SWITCH_RAIL_CONFLICT"),
+    ):
+        for anet, a in rail_contacts(supply):
+            for bnet, b in rail_contacts(target):
+                if anet == bnet or anet in bad or bnet in bad:
+                    continue
+                via = shortest_closures(anet, bnet)
+                if via is None:
+                    continue
+                kind = "power short" if target == "GND" else "voltage rail conflict"
+                issues.append(dict(severity="warning", code=code,
+                                   message=f"Switch-dependent {kind}: pressing "
+                                           f"{' and '.join(via)} connects {supply} "
+                                           f"({loc(a)}) to {target} ({loc(b)})."))
     return issues

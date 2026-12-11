@@ -23,7 +23,22 @@ const cases=[
  ['3V3 reversed LED',{version:1,components:[part('nano','nano-connector'),part('lamp','led')],connections:[wire('nano','17','lamp','K'),wire('nano','4','lamp','A')]},['LED_REVERSED']],
  ['3V3 LED with resistor',{version:1,components:[part('nano','nano-connector'),part('lamp','led'),part('res','resistor')],connections:[wire('nano','17','res','1'),wire('res','2','lamp','A'),wire('nano','4','lamp','K')]},[]],
  ['short supersedes LED',{version:1,components:[part('nano','nano-connector'),part('lamp','led')],connections:[wire('nano','27','nano','4'),wire('nano','27','lamp','A'),wire('nano','4','lamp','K')]},['POWER_SHORT']],
- ['duplicate ground pads',{version:1,components:[part('uno','uno-r3-connector')],connections:[wire('uno','5','uno','29')]},['POWER_SHORT']]
+ ['duplicate ground pads',{version:1,components:[part('uno','uno-r3-connector')],connections:[wire('uno','5','uno','29')]},['POWER_SHORT']],
+
+ ['switch 5V ground',{version:1,components:[part('uno','uno'),part('sw','button')],connections:[
+   wire('uno','5V','sw','1'),wire('sw','2','uno','GND')]},['SWITCH_POWER_SHORT']],
+ ['two buttons',{version:1,components:[part('uno','uno'),part('b','button'),part('a','button')],connections:[
+   wire('uno','5V','a','1'),wire('a','2','b','1'),wire('b','2','uno','GND')]},['SWITCH_POWER_SHORT']],
+ ['3V3 5V switch',{version:1,components:[part('nano','nano-connector'),part('sw','button')],connections:[
+   wire('nano','17','sw','1'),wire('sw','2','nano','27')]},['SWITCH_RAIL_CONFLICT']],
+ ['switch breadboard',{version:1,components:[part('uno','uno'),part('bread','breadboard'),part('sw','button')],connections:[
+   wire('uno','5V','bread','P1'),wire('bread','P2','sw','1'),wire('sw','2','uno','GND')]},['SWITCH_POWER_SHORT']],
+ ['resistor interrupts press short',{version:1,components:[part('uno','uno'),part('sw','button'),part('r','resistor')],connections:[
+   wire('uno','5V','sw','1'),wire('sw','2','r','1'),wire('r','2','uno','GND')]},[]],
+ ['direct short supersedes conditional',{version:1,components:[part('uno','uno'),part('sw','button')],connections:[
+   wire('uno','5V','uno','GND'),wire('uno','5V','sw','1'),wire('sw','2','uno','GND')]},['POWER_SHORT']],
+ ['open button is safe',{version:1,components:[part('uno','uno'),part('sw','button')],connections:[
+   wire('uno','5V','sw','1')]},[]]
 ];
 const dir=mkdtempSync(join(tmpdir(),'circuit-electrical-'));
 try {

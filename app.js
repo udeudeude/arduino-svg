@@ -856,6 +856,14 @@ function bindControls() {
       markStatus('Unsafe example: Arduino Nano 3.3 V and 5 V power rails are directly connected.',true);
     }catch(error){markStatus(error.message,true);}
   };
+  $('#switch-short-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/switch-dependent-short.json');
+      if(!response.ok)throw Error('Switch-state demonstration unavailable');
+      setDocument(await response.json());
+      markStatus('Conditional hazard: pressing both buttons shorts 5 V to ground.',true);
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#board-footprint-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/board-footprints.json');

@@ -8,10 +8,11 @@
 
 - Search a growing library of **ten** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer) plus three scale-accurate **KiCad-derived DIP-8, DIP-14 and DIP-16 footprints**.
 - Place, drag, label, and delete components; click their gold connector pads to draw wires.
-- Select and delete wires, undo and redo changes, zoom and fit the canvas.
+- Mobile: open the **Parts** drawer to choose a component; the circuit occupies the full workspace rather than a narrow column.
+- Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.
 - Automatically save the draft locally in the browser.
-- Load a sample circuit with **Example**.
+- Load a sample circuit with **Example**, or open the new **real-scale DIP footprint gallery** from the left sidebar.
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
@@ -52,7 +53,7 @@ window.CircuitAtlas.diagnostics();
 window.CircuitAtlas.exportSVG();
 ```
 
-The harness accepts the [LED example](examples/led-circuit.json). Component `id` must be unique; `type` must match a registry key; connector names are case-sensitive.
+The harness accepts the [LED example](examples/led-circuit.json) and the [scale-accurate footprint gallery](examples/kicad-footprints.json), also accessible from the web app's sidebar. Component `id` must be unique; `type` must match a registry key; connector names are case-sensitive.
 
 ## KiCad footprint importer
 

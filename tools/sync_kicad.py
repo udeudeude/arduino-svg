@@ -10,9 +10,11 @@ from import_kicad import convert
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 REV="7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd"
 REGISTRY=ROOT/"registry"/"components.json"
+SIGNALS=ROOT/"sources"/"kicad"/"module-symbol-pin-map.json"
 
 def generated():
     out={}
+    pinmap=json.loads(SIGNALS.read_text(encoding="utf-8"))
     footprints = [
         ("dip8", "DIP-8 footprint", "Package_DIP", "DIP-8_W7.62mm"),
         ("dip14", "DIP-14 footprint", "Package_DIP", "DIP-14_W7.62mm"),
@@ -29,9 +31,32 @@ def generated():
     for component_id, label, library, stem in footprints:
         source=ROOT/"sources"/"kicad"/(stem+".kicad_mod")
         url=f"https://github.com/KiCad/kicad-footprints/blob/{REV}/{library}.pretty/{stem}.kicad_mod"
-        out[component_id]=convert(source.read_text(encoding="utf-8"),
+        definition=convert(source.read_text(encoding="utf-8"),
               label,component_id,url,REV,
               board_footprint=component_id in ("uno-r3-connector","nano-connector"))
+        if component_id in pinmap["parts"]:
+            # Functional pin names come from a separate, pinned KiCad symbol
+            # rather than guessed numerical Arduino pin identities.
+            names=pinmap["parts"][component_id]["pins"]
+            if set(names)!={pin["id"] for pin in definition["pins"]}:
+                raise ValueError(f"Symbol-to-footprint pad mismatch: {component_id}")
+            for pin in definition["pins"]:
+                pin["signal"]=names[pin["id"]]
+            repeated={}
+            for pad,signal in names.items():
+                repeated.setdefault(signal,[]).append(pad)
+            definition["nets"]=[sorted(group,key=int)
+                 for group in repeated.values() if len(group)>1]
+            definition["nets"].sort(key=lambda group:int(group[0]))
+            supplies=[pad for pad,signal in names.items() if signal=="+5V"]
+            grounds=[pad for pad,signal in names.items() if signal=="GND"]
+            if len(supplies)!=1 or not grounds:
+                raise ValueError(f"Missing unambiguous supply metadata: {component_id}")
+            definition["powerPins"]={"supply":supplies[0],
+                                       "ground":sorted(grounds,key=int)[0]}
+            definition["artwork"]["pinoutSourceUrl"]=pinmap["sourceUrl"]
+            definition["artwork"]["pinoutRevision"]=pinmap["revision"]
+        out[component_id]=definition
     return out
 
 def main():

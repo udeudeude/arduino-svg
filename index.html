@@ -59,6 +59,7 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #app-error{display:none;background:#672e30;color:#fff;padding:10px 16px}
 #app-error.visible{display:block}
 a{color:#8bcfca}
+.mobile-only{display:none}
 @media(max-width:850px){
  header{padding:9px 12px;gap:8px}
  .brand small{display:none}
@@ -75,12 +76,25 @@ a{color:#8bcfca}
  .separator{display:none}
 }
 @media(max-width:510px){.brand-name{font-size:16px}.panel-right{max-height:135px}.toolbar .btn{font-size:11px;padding:6px}}
+
+@media(max-width:650px){
+ .mobile-only{display:inline-block}
+ main{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 145px}
+ .panel-left{position:absolute;top:0;bottom:0;left:0;z-index:8;width:min(280px,85vw);height:100%;max-height:none;
+   transform:translateX(-105%);transition:transform .16s ease;box-shadow:5px 0 26px #0410188c}
+ .panel-left.open{transform:translateX(0)}
+ #viewport{grid-column:1;grid-row:1}
+ .panel-right{grid-column:1;grid-row:2;max-height:145px}
+ #drawing{margin:20px auto}
+ .workspace-controls{left:10px}
+}
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><div class="mark" aria-hidden="true">⌁</div><div><div class="brand-name">Circuit Atlas</div><small>Vector circuit studio</small></div></div>
  <div class="toolbar" aria-label="Editor commands">
+  <button class="btn mobile-only" id="toggle-library" aria-controls="library-panel" aria-expanded="false" title="Open component library">Parts</button>
   <button class="btn" id="new" title="Clear the current diagram">New</button>
   <button class="btn" id="example" title="Load a sample circuit">Example</button>
   <div class="separator"></div>
@@ -97,7 +111,7 @@ a{color:#8bcfca}
 </header>
 <div id="app-error" role="alert"></div>
 <main>
- <aside class="panel panel-left" aria-label="Component library">
+ <aside class="panel panel-left" id="library-panel" aria-label="Component library">
   <section><h2>Component library</h2><input id="component-search" type="search" placeholder="Search components" aria-label="Search components"><div id="library"></div></section>
   <section><h2>Example gallery</h2><button class="btn" id="footprint-demo" style="width:100%;text-align:left">View real-scale DIP footprints</button><p class="muted">Pin geometry adapted from an attributed KiCad library revision.</p></section>
   <section><h2>Shortcuts</h2><p class="muted">Drag to move · Select Wire and tap two gold pads · <kbd>Del</kbd> removes · <kbd>Esc</kbd> cancels wiring · <kbd>Ctrl Z</kbd> undoes.</p></section>

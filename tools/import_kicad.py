@@ -153,7 +153,7 @@ def convert(source, name, component_id, source_url, revision,
     size = {"w":round((maxx-minx)*MM_TO_UNITS+2*MARGIN,3),
             "h":round((maxy-miny)*MM_TO_UNITS+2*MARGIN,3)}
     art.append(rect_shape(1,1,size["w"]-2,size["h"]-2,8,
-                          fill="#f1f5f4",stroke="#c4d3d4","stroke-width":1))
+                          **{"fill":"#f1f5f4","stroke":"#c4d3d4","stroke-width":1}))
     # Silkscreen geometry is derived from the footprint; no invented body outline.
     for primitive in primitives:
         kind=primitive[0]
@@ -166,7 +166,7 @@ def convert(source, name, component_id, source_url, revision,
             _,a,b,color=primitive
             art.append(rect_shape(xx(min(a[0],b[0])),yy(min(a[1],b[1])),
                       abs(b[0]-a[0])*MM_TO_UNITS,abs(b[1]-a[1])*MM_TO_UNITS,
-                      fill="none",stroke=color,"stroke-width":1.9))
+                      **{"fill":"none","stroke":color,"stroke-width":1.9}))
         elif kind=="circle":
             _,center,radius,color=primitive
             art.append({"tag":"circle","attrs":{"cx":xx(center[0]),"cy":yy(center[1]),
@@ -182,7 +182,7 @@ def convert(source, name, component_id, source_url, revision,
                             "stroke":color,"stroke-width":1.9}})
     pins=[]
     used=set()
-    for number,at,(width,height),pad_type,pad_shape,drill in pads:
+    for number,at,width,height,pad_type,pad_shape,drill in pads:
         if number in used:
             # Repeated pad numbers may legitimately be internally connected,
             # but the current registry assumes one point per ID.
@@ -198,7 +198,7 @@ def convert(source, name, component_id, source_url, revision,
         else:
             rad=min(w,h)/2 if pad_shape=="oval" else (min(w,h)*0.23 if pad_shape=="roundrect" else 1.5)
             art.append(rect_shape(x-w/2,y-h/2,w,h,rad,
-                                 fill="#e5b66d",stroke="#926b34","stroke-width":1.1))
+                                 **{"fill":"#e5b66d","stroke":"#926b34","stroke-width":1.1}))
         if drill and pad_type in ("thru_hole","np_thru_hole"):
             art.append({"tag":"circle","attrs":{"cx":x,"cy":y,
                        "r":round(drill*MM_TO_UNITS/2,3),

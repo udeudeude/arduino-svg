@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer-core';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const types={'.html':'text/html','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{
-  const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+  const requestPath=decodeURIComponent(new URL(req.url,'http://localhost').pathname);\n  const path=resolve(root,'.'+(requestPath==='/'?'/index.html':requestPath));
   if(!path.startsWith(root+'/')||!existsSync(path)){res.writeHead(404);res.end('Not found');return;}
   res.setHeader('Content-Type',types[extname(path)]||'text/plain');
   res.end(readFileSync(path));

@@ -126,6 +126,24 @@ try{
   assert.equal(routingAfter.route.routed,true);
   assert.notEqual(routingAfter.path,routingBefore.path,'Wires should recompute when components move');
 
+  // Parallel fan-out wires should run in separate corridors whenever possible
+  // rather than obscuring one another for hundreds of SVG units.
+  await page.click('#fanout-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.id==='source'));
+  const fanout=await page.evaluate(()=>{
+    const {getDocument,inspectRoutes,exportSVG}=window.CircuitAtlas;
+    const d=getDocument(),routes=inspectRoutes();
+    const old=d.connections.map((w,i)=>window.CircuitRouting.route(w,d.components,window.CircuitAtlas.getRegistry(),i));
+    return {original:window.CircuitRouting.overlapLength(old[1].points,[old[0]]),
+      improved:window.CircuitRouting.overlapLength(routes[1].points,[routes[0]]),
+      routed:routes.every(r=>r.routed),
+      svg:exportSVG(),path:routes[1].path};
+  });
+  assert(fanout.routed,'Fan-out corridors should avoid component geometry');
+  assert(fanout.improved<fanout.original-100,'Parallel wire overlap must be substantially reduced');
+  assert(fanout.svg.includes(fanout.path),'SVG export must use the same separated path');
+  await page.screenshot({path:join(output,'fanout-routing.png'),fullPage:true});
+
   // Crossing lines without a declared endpoint must render with an insulated
   // bridge. The jump is vector geometry and survives standalone SVG export.
   await page.click('#bridges-demo');
@@ -202,7 +220,7 @@ try{
     'Pin picker should create a valid wire without touching a connector pad');
   await page.screenshot({path:join(output,'mobile-pin-picker.png'),fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware wire rerouting, insulated wire bridges, mobile drawer and content-fit rendering.');
+  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware wire rerouting, cleaner fan-outs, insulated wire bridges, mobile drawer and content-fit rendering.');
 } finally {
   await browser.close();
   server.close();

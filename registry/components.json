@@ -2607,7 +2607,7 @@
     "dip8": {
       "name": "DIP-8 footprint",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Through-hole · 2.54 mm pitch",
       "size": {
         "w": 161.08,
         "h": 189.92
@@ -3117,7 +3117,7 @@
     "dip14": {
       "name": "DIP-14 footprint",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Through-hole · 2.54 mm pitch",
       "size": {
         "w": 161.08,
         "h": 296.6
@@ -3885,7 +3885,7 @@
     "dip16": {
       "name": "DIP-16 footprint",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Through-hole · 2.54 mm pitch",
       "size": {
         "w": 161.08,
         "h": 332.16
@@ -4739,7 +4739,7 @@
     "soic8": {
       "name": "SOIC-8 footprint",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Surface-mount · 1.27 mm pitch",
       "size": {
         "w": 128.6,
         "h": 103.68
@@ -4943,12 +4943,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 29.17,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 28.67,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "1"
@@ -4969,12 +4969,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 46.95,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 46.45,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "2"
@@ -4995,12 +4995,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 64.73,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 64.23,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "3"
@@ -5021,12 +5021,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 82.51,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 82.01,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "4"
@@ -5047,12 +5047,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 82.51,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 82.01,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "5"
@@ -5073,12 +5073,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 64.73,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 64.23,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "6"
@@ -5099,12 +5099,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 46.95,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 46.45,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "7"
@@ -5125,12 +5125,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 29.17,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 28.67,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "8"
@@ -5140,7 +5140,7 @@
     "soic14": {
       "name": "SOIC-14 footprint",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Surface-mount · 1.27 mm pitch",
       "size": {
         "w": 128.6,
         "h": 156.18
@@ -5380,12 +5380,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 28.75,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 28.25,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "1"
@@ -5406,12 +5406,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 46.53,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 46.03,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "2"
@@ -5432,12 +5432,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 64.31,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 63.81,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "3"
@@ -5458,12 +5458,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 82.09,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 81.59,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "4"
@@ -5484,12 +5484,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 99.87,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 99.37,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "5"
@@ -5510,12 +5510,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 117.65,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 117.15,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "6"
@@ -5536,12 +5536,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 135.43,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 134.93,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "7"
@@ -5562,12 +5562,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 135.43,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 134.93,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "8"
@@ -5588,12 +5588,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 117.65,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 117.15,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "9"
@@ -5614,12 +5614,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 99.87,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 99.37,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "10"
@@ -5640,12 +5640,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 82.09,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 81.59,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "11"
@@ -5666,12 +5666,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 64.31,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 63.81,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "12"
@@ -5692,12 +5692,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 46.53,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 46.03,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "13"
@@ -5718,12 +5718,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 28.75,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 28.25,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "14"
@@ -5733,7 +5733,7 @@
     "soic16": {
       "name": "SOIC-16 footprint",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Surface-mount · 1.27 mm pitch",
       "size": {
         "w": 128.6,
         "h": 173.68
@@ -5985,12 +5985,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 28.61,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 28.11,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "1"
@@ -6011,12 +6011,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 46.39,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 45.89,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "2"
@@ -6037,12 +6037,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 64.17,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 63.67,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "3"
@@ -6063,12 +6063,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 81.95,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 81.45,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "4"
@@ -6089,12 +6089,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 99.73,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 99.23,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "5"
@@ -6115,12 +6115,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 117.51,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 117.01,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "6"
@@ -6141,12 +6141,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 135.29,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 134.79,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "7"
@@ -6167,12 +6167,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 65.3,
-            "y": 153.07,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "start",
+            "x": 29.65,
+            "y": 152.57,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "8"
@@ -6193,12 +6193,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 153.07,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 152.57,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "9"
@@ -6219,12 +6219,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 135.29,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 134.79,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "10"
@@ -6245,12 +6245,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 117.51,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 117.01,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "11"
@@ -6271,12 +6271,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 99.73,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 99.23,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "12"
@@ -6297,12 +6297,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 81.95,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 81.45,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "13"
@@ -6323,12 +6323,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 64.17,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 63.67,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "14"
@@ -6349,12 +6349,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 46.39,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 45.89,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "15"
@@ -6375,12 +6375,12 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 63.3,
-            "y": 28.61,
-            "font-size": 11,
-            "fill": "#203d47",
-            "font-weight": 600,
-            "text-anchor": "end",
+            "x": 98.95,
+            "y": 28.11,
+            "font-size": 10,
+            "fill": "#47341b",
+            "font-weight": 700,
+            "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
           "text": "16"
@@ -6390,7 +6390,7 @@
     "to220": {
       "name": "TO-220-3 footprint",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Through-hole · 2.54 mm pitch",
       "size": {
         "w": 175.36,
         "h": 96.974
@@ -6685,7 +6685,7 @@
     "r0805": {
       "name": "0805 resistor land pattern",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Surface-mount · 2012 metric",
       "size": {
         "w": 71.9,
         "h": 52.58
@@ -6832,7 +6832,7 @@
     "c0805": {
       "name": "0805 capacitor land pattern",
       "category": "PCB footprints",
-      "subtitle": "KiCad-derived physical pad layout; not a schematic symbol",
+      "subtitle": "Surface-mount · 2012 metric",
       "size": {
         "w": 72.6,
         "h": 52.58

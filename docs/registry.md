@@ -108,3 +108,9 @@ Unlike the original illustrations, these have `render: "kicad-footprint"`, `pinD
 Exports from both renderers now fit the content bounds with a margin; the original component coordinates do not change. Empty diagrams continue to use a 1000 by 700 unit sheet.
 
 **Licensing:** These three adapted entries are Creative Commons Attribution-ShareAlike 4.0, subject to the KiCad library license and its electronic-design-output exception, not the registry's original-art CC0. See [official license](https://www.kicad.org/libraries/license/). Avoid confusing a PCB land pattern with a complete integrated circuit or breadboard component.
+
+## Automatic connector routing
+
+The web and Python renderers use corresponding orthogonal routing engines in `routing.js` and `tools/wire_routing.py`. Connector locations come exclusively from the shared registry. A wire leaves its source component and approaches its destination through *escape stubs*, then a bend-penalized router keeps its intermediate segments outside every part's bounding box inflated by 16 SVG user units. A fast search for zero-, one-, or two-bend routes precedes direction-aware shortest-path search on a sparse grid of obstacle boundaries.
+
+The routing geometry is **view-only**: electrical identity remains the connection's pair of pins in the document. Moving, adding or deleting a part recomputes the visual route; it never silently rewires the circuit. For overlapping arrangements without a clear path, both renderers show a dashed red fallback. The editor additionally reports this in diagnostics. Since wires are not yet considered obstacles to each other, parallel paths can overlap; a future router will add crossing and separation semantics. Routes are illustrations and should not be interpreted as physical copper traces or validated printed-circuit-board clearance rules.

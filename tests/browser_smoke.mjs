@@ -185,9 +185,38 @@ try{
   const mobileInspectorHeight=await page.evaluate(()=>document.querySelector('.panel-right').getBoundingClientRect().height);
   assert(mobileInspectorHeight>=250,'Mobile inspector should not be clipped to a narrow 145px strip');
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  // A genuine touch-sized divider lets users allocate room to a crowded pin
+  // inspector without hiding their canvas. Pointer, keyboard and persistence
+  // must agree on the chosen split.
+  const divider=await page.$('#mobile-resize');
+  const grip=await divider.boundingBox();
+  assert(grip && grip.height>=12,'Mobile splitter needs a usable grip');
+  await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x+grip.width/2,grip.y-72,{steps:7});
+  await page.mouse.up();
+  const expandedInspectorHeight=await page.evaluate(()=>document.querySelector('.panel-right').getBoundingClientRect().height);
+  assert(expandedInspectorHeight>mobileInspectorHeight+35,'Moving separator must expand the inspector');
+  const ratio=Number(await page.$eval('#mobile-resize',el=>el.getAttribute('aria-valuenow')));
+  await divider.focus();
+  await page.keyboard.press('ArrowDown');
+  const keyboardRatio=Number(await page.$eval('#mobile-resize',el=>el.getAttribute('aria-valuenow')));
+  assert(keyboardRatio>ratio,'Keyboard should also resize the workspace');
+  await page.screenshot({path:join(output,'mobile-resized-inspector.png'),fullPage:true});
+  await page.reload({waitUntil:'networkidle0'});
+  await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  assert.equal(Number(await page.$eval('#mobile-resize',el=>el.getAttribute('aria-valuenow'))),keyboardRatio,
+    'Mobile workspace proportions should survive a reload');
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
   await page.click('#toggle-library');
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),true);
+  assert.equal(await page.evaluate(()=>document.querySelector('#library-scrim').classList.contains('open')),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false,
+    'Escape should dismiss the mobile drawer');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'toggle-library',
+    'Focus should return to the Parts button');
+  await page.click('#toggle-library');
   // Allow the 160 ms drawer transition to settle before targeting a part
   // that is below the fold in its independently scrollable library.
   await page.waitForFunction(()=>{

@@ -7,7 +7,7 @@ import math
 import pathlib
 import sys
 
-from wire_routing import route_wire, svg_path
+from wire_routing import route_wire, route_wires, svg_path
 from wire_crossings import decorate
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -193,8 +193,7 @@ def render(data):
     if errors:
         raise ValueError("\n".join(errors))
     # Include detours outside all component bounds to avoid clipped SVG wires.
-    routes = [route_wire(wire, data["components"], PARTS, index)
-              for index, wire in enumerate(data["connections"])]
+    routes = route_wires(data["connections"], data["components"], PARTS)
     visuals = decorate(routes)
     if data["components"]:
         left = min(part["x"] for part in data["components"])
@@ -293,8 +292,7 @@ def main():
             print(json.dumps(warnings, indent=2))
             return 1 if any(x["severity"] == "error" for x in warnings) else 0
         elif args.command == "routes":
-            routed=[route_wire(wire,data["components"],PARTS,i)
-                    for i,wire in enumerate(data["connections"])]
+            routed=route_wires(data["connections"],data["components"],PARTS)
             visuals=decorate(routed)
             print(json.dumps({"wires":[{
                 "index":i,"from":wire["from"],"to":wire["to"],

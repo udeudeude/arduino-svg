@@ -1,60 +1,118 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Circuit Atlas</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15252f">
+<title>Circuit Atlas — Vector Circuit Studio</title>
 <style>
-:root{font:15px system-ui,sans-serif;color:#e9eef5;background:#111820}*{box-sizing:border-box}body{margin:0}header{padding:13px 18px;background:#1c2934;display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:19px;margin:0 20px 0 0}button,select{background:#304352;color:white;border:1px solid #567080;border-radius:6px;padding:9px;cursor:pointer}button:hover{background:#426076}main{display:grid;grid-template-columns:210px 1fr 240px;height:calc(100dvh - 65px)}aside{background:#1a2530;padding:15px;overflow:auto}aside button{display:block;width:100%;margin:7px 0;text-align:left}h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:#9bb1bf}#viewport{overflow:auto;background:#25313c;display:grid;place-items:center;padding:20px}svg{background:#f7f8fa;box-shadow:0 6px 30px #0005;max-width:100%;touch-action:none}#status{color:#aabac8;font-size:13px;line-height:1.5}.selected{outline:3px solid #f4a340}label{display:block;margin:12px 0}input{max-width:100%;padding:7px;background:#263746;color:white;border:1px solid #526879;border-radius:4px}@media(max-width:750px){main{grid-template-columns:125px 1fr;height:calc(100dvh - 110px)}aside{padding:8px}aside:last-child{grid-column:1 / -1;max-height:140px}header{gap:5px}header button{padding:6px}h1{font-size:16px}}
+:root{color-scheme:dark;font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101d25;color:#e3edf0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;height:100dvh;display:flex;flex-direction:column}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #71c5c1;outline-offset:2px}
+header{flex:none;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 18px;background:#142630;border-bottom:1px solid #2a4552;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:35px;height:35px;border:2px solid #6fc5bb;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:21px;color:#82d9ce}
+.brand-name{font-weight:780;font-size:19px;letter-spacing:-.04em}
+.brand small{display:block;font-size:11px;color:#8baab5;letter-spacing:.06em;text-transform:uppercase}
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{background:#29404c;color:#e8f4f6;border:1px solid #405a66;border-radius:7px;padding:8px 11px;min-height:35px;transition:background .15s}
+.btn:hover{background:#395667}
+.btn.primary{background:#357d77;border-color:#54a99f}
+.btn.primary:hover{background:#449a90}
+.btn[aria-pressed="true"]{background:#c69242;color:#13202b;border-color:#e8b968}
+.btn:disabled{opacity:.45;cursor:default}
+.separator{width:1px;height:24px;background:#39515c;margin:0 3px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:229px minmax(0,1fr) 258px}
+.panel{overflow:auto;background:#172934;padding:18px 15px;min-width:0}
+.panel-left{border-right:1px solid #344b55}
+.panel-right{border-left:1px solid #344b55}
+section+section{margin-top:25px}
+h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#9bbcc6;margin:0 0 13px}
+.muted{font-size:12px;color:#9db2bb;line-height:1.55}
+#component-search,.field{width:100%;background:#10232e;border:1px solid #3c5968;border-radius:7px;color:white;padding:9px}
+#library{margin-top:14px}
+.category{font-size:11px;text-transform:uppercase;font-weight:740;letter-spacing:.075em;color:#79a5ae;margin:15px 0 7px}
+.part-btn{display:flex;width:100%;padding:10px 9px;gap:10px;align-items:center;text-align:left;color:#edf5f6;background:#213641;border:1px solid transparent;border-radius:8px;margin:4px 0}
+.part-btn:hover{border-color:#60979b;background:#294751}
+.part-icon{width:26px;height:26px;flex:none;border-radius:7px;background:#2c626e;display:grid;place-items:center;color:#bcf1ea;font-weight:700}
+.part-btn small{display:block;color:#9db1ba;font-size:11px}
+#viewport{overflow:auto;background:#253744;position:relative;min-width:0;min-height:0}
+#drawing{display:block;flex:none;margin:26px;background:#f7f8fa;box-shadow:0 12px 40px #0e1c2599;border-radius:3px;touch-action:none}
+.workspace-controls{position:sticky;top:14px;left:14px;z-index:3;width:max-content;display:flex;gap:5px;padding:5px;border-radius:9px;background:#152630ee;border:1px solid #425a67;box-shadow:0 6px 20px #0003}
+.workspace-controls .btn{padding:6px 10px;min-height:30px}
+#zoom-label{padding:6px 4px;min-width:46px;text-align:center;color:#bfd1d7;font-size:12px}
+#status{position:sticky;bottom:13px;left:13px;z-index:2;max-width:max-content;color:#d6e6e7;background:#152b35ee;border:1px solid #44606a;border-radius:8px;padding:8px 11px;font-size:12px}
+#status[data-error="true"]{border-color:#ca8b55;color:#ffd8a1}
+.info-title{font-weight:700;font-size:17px;margin:2px 0 6px}
+.info-meta{font-size:12px;color:#9ab5bc}
+.field-label{display:block;font-size:12px;color:#bed0d5;margin:13px 0 5px}
+.coord-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{font-size:12px;color:#a3bac2;margin-top:8px}
+#pin-list{font-size:11px;color:#b8d4d9;line-height:1.75;overflow-wrap:anywhere;max-height:130px;overflow:auto}
+#diagnostics{font-size:12px;color:#c7d8dc}
+#diagnostics .warning{background:#4b3425;color:#f9d9aa;border:1px solid #b78851;padding:9px;border-radius:6px}
+#diagnostics .okay{color:#9dc5b5}
+kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5px}
+#app-error{display:none;background:#672e30;color:#fff;padding:10px 16px}
+#app-error.visible{display:block}
+a{color:#8bcfca}
+@media(max-width:850px){
+ header{padding:9px 12px;gap:8px}
+ .brand small{display:none}
+ .toolbar{gap:4px}
+ .btn{min-height:32px;padding:6px 8px;font-size:12px}
+ main{grid-template-columns:152px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .panel{padding:12px 9px}
+ .panel-right{grid-column:1/-1;border-left:0;border-top:1px solid #344b55;max-height:160px;display:flex;gap:20px;align-items:flex-start}
+ .panel-right>section{flex:1;min-width:0}
+ .panel-right section+section{margin-top:0}
+ .part-btn{padding:8px 5px;gap:5px;font-size:12px}
+ .part-icon{width:23px;height:23px}
+ #drawing{margin:14px}
+ .separator{display:none}
+}
+@media(max-width:510px){.brand-name{font-size:16px}.panel-right{max-height:135px}.toolbar .btn{font-size:11px;padding:6px}}
 </style>
-<header><h1>Circuit Atlas</h1><button id="new">New</button><button id="undo">Undo</button><button id="wire">Wire: off</button><button id="save">Export SVG</button><button id="json">Export JSON</button><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden></header>
-<main><aside><h2>Add components</h2><button data-add="uno">Arduino Uno</button><button data-add="breadboard">Breadboard</button><button data-add="led">LED</button><button data-add="resistor">Resistor</button><button data-add="button">Pushbutton</button><h2>Instructions</h2><p id="status">Drag parts to move. Enable Wire, then tap two pins to connect them. Select a part to delete it.</p></aside>
-<div id="viewport"><svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" aria-label="Editable circuit diagram"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e5e9ed" stroke-width=".7"/></pattern></defs><rect width="1000" height="700" fill="url(#grid)"/><g id="wires"></g><g id="parts"></g></svg></div>
-<aside><h2>Selection</h2><div id="details">Select a component.</div><button id="delete">Delete selected</button><h2>Project</h2><p>Standalone editable vector output. Local browser storage. No account or server required.</p><p>Artwork in this prototype is original schematic-style geometry, not imported manufacturer artwork.</p></aside></main>
-<script>
-'use strict';
-const NS='http://www.w3.org/2000/svg', svg=document.querySelector('#drawing'), parts=document.querySelector('#parts'), wires=document.querySelector('#wires');
-const definitions={
-uno:{name:'Arduino Uno (schematic-style)',w:230,h:320,pins:[...Array.from({length:14},(_,i)=>({id:'D'+i,x:220,y:28+i*19})),...Array.from({length:6},(_,i)=>({id:'A'+i,x:10,y:95+i*24})),{id:'5V',x:10,y:260},{id:'GND',x:10,y:286}]},
-breadboard:{name:'Breadboard (simplified)',w:310,h:180,pins:Array.from({length:20},(_,i)=>({id:'R'+(i+1),x:22+(i%10)*29,y:i<10?35:145}))},
-led:{name:'LED',w:92,h:80,pins:[{id:'A',x:8,y:40},{id:'K',x:84,y:40}]},
-resistor:{name:'Resistor',w:110,h:55,pins:[{id:'1',x:5,y:27},{id:'2',x:105,y:27}]},
-button:{name:'Pushbutton',w:100,h:80,pins:[{id:'1',x:8,y:40},{id:'2',x:92,y:40}]}
-};
-let state={version:1,components:[],connections:[]},selected=null,wireMode=false,firstPin=null,history=[];
-const el=(tag,attrs={},parent)=>{const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(parent)parent.append(n);return n};
-function textNode(parent,x,y,value,size=12,color='#172c39'){const n=el('text',{x,y,'font-size':size,fill:color,'font-family':'system-ui,sans-serif'},parent);n.textContent=value;return n}
-function snapshot(){history.push(JSON.stringify(state));if(history.length>80)history.shift()}
-function id(){return 'c'+Math.random().toString(36).slice(2,10)}
-function add(type){snapshot();state.components.push({id:id(),type,x:110+state.components.length*36,y:100+state.components.length*35});render();persist()}
-function pinPoint(c,p){return{x:c.x+p.x,y:c.y+p.y}}
-function render(){
-parts.replaceChildren();wires.replaceChildren();
-for(const c of state.components){const d=definitions[c.type];if(!d)continue;const g=el('g',{transform:'translate('+c.x+' '+c.y+')','data-id':c.id},parts);if(selected===c.id)g.setAttribute('class','selected');
-el('rect',{x:0,y:0,width:d.w,height:d.h,rx:9,fill:c.type==='uno'?'#087b91':c.type==='breadboard'?'#f4f1e8':'#e4e9ef',stroke:'#324c5b','stroke-width':2},g);
-if(c.type==='uno'){el('rect',{x:28,y:45,width:75,height:100,rx:5,fill:'#172b36'},g);el('rect',{x:30,y:190,width:60,height:45,rx:4,fill:'#283844'},g);textNode(g,115,74,'UNO',24,'white')}
-if(c.type==='breadboard'){el('rect',{x:8,y:77,width:294,height:25,fill:'#d8d3c7'},g);for(let i=0;i<10;i++)for(let j=0;j<4;j++)el('circle',{cx:22+i*29,cy:50+j*27,r:3,fill:'#6d7780'},g)}
-if(c.type==='led'){el('path',{d:'M30 18L65 40 30 62Z',fill:'#d34b4b',stroke:'#7a2525','stroke-width':2},g);el('path',{d:'M65 17V63 M8 40H30 M65 40H84',stroke:'#26333a','stroke-width':3},g)}
-if(c.type==='resistor'){el('path',{d:'M5 27H25L34 14 46 40 58 14 70 40 82 27H105',fill:'none',stroke:'#a86a29','stroke-width':3},g)}
-if(c.type==='button'){el('path',{d:'M8 40H34 M66 40H92 M34 40L66 22 M50 12V22',stroke:'#253e4b','stroke-width':3,fill:'none'},g)}
-textNode(g,9,15,d.name,11,c.type==='uno'?'white':'#1b3440');
-for(const p of d.pins){el('circle',{cx:p.x,cy:p.y,r:5,fill:'#f8c45b',stroke:'#755f27','stroke-width':1.5,'data-pin':p.id},g);if(c.type==='uno')textNode(g,p.x>100?p.x-37:p.x+10,p.y+4,p.id,10,'white')}
-}
-for(const w of state.connections){const a=state.components.find(c=>c.id===w.from.component),b=state.components.find(c=>c.id===w.to.component);if(!a||!b)continue;const pa=definitions[a.type]?.pins.find(p=>p.id===w.from.pin),pb=definitions[b.type]?.pins.find(p=>p.id===w.to.pin);if(!pa||!pb)continue;const x=pinPoint(a,pa),y=pinPoint(b,pb);el('path',{d:'M'+x.x+' '+x.y+' L'+((x.x+y.x)/2)+' '+x.y+' L'+((x.x+y.x)/2)+' '+y.y+' L'+y.x+' '+y.y,fill:'none',stroke:w.color||'#c45138','stroke-width':3,'stroke-linejoin':'round'},wires)}
-document.querySelector('#details').textContent=selected?(definitions[state.components.find(c=>c.id===selected)?.type]?.name||'Select a component.'):'Select a component.';
-}
-function persist(){localStorage.setItem('circuit-atlas',JSON.stringify(state))}
-function position(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
-let dragging=null;
-svg.addEventListener('pointerdown',e=>{const node=e.target.closest('[data-id]');if(!node){selected=null;render();return}const c=state.components.find(x=>x.id===node.dataset.id);if(!c)return;const pin=e.target.getAttribute('data-pin');if(wireMode&&pin){if(!firstPin){firstPin={component:c.id,pin};document.querySelector('#status').textContent='Select destination pin.'}else{if(firstPin.component!==c.id||firstPin.pin!==pin){snapshot();state.connections.push({from:firstPin,to:{component:c.id,pin},color:'#c45138'});persist()}firstPin=null;render()}return}selected=c.id;const p=position(e);dragging={id:c.id,dx:p.x-c.x,dy:p.y-c.y,original:JSON.stringify(state)};svg.setPointerCapture(e.pointerId);render()});
-svg.addEventListener('pointermove',e=>{if(!dragging)return;const c=state.components.find(x=>x.id===dragging.id),p=position(e);c.x=Math.round(p.x-dragging.dx);c.y=Math.round(p.y-dragging.dy);render()});
-svg.addEventListener('pointerup',()=>{if(dragging){if(dragging.original!==JSON.stringify(state)){history.push(dragging.original);persist()}dragging=null}});
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
-document.querySelector('#wire').onclick=e=>{wireMode=!wireMode;firstPin=null;e.target.textContent='Wire: '+(wireMode?'on':'off')};
-document.querySelector('#undo').onclick=()=>{if(history.length){state=JSON.parse(history.pop());selected=null;render();persist()}};
-document.querySelector('#delete').onclick=()=>{if(!selected)return;snapshot();state.components=state.components.filter(c=>c.id!==selected);state.connections=state.connections.filter(w=>w.from.component!==selected&&w.to.component!==selected);selected=null;render();persist()};
-document.querySelector('#new').onclick=()=>{snapshot();state={version:1,components:[],connections:[]};selected=null;render();persist()};
-function download(name,body,type){const blob=new Blob([body],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-document.querySelector('#save').onclick=()=>{const copy=svg.cloneNode(true);copy.querySelector('#grid')?.remove();copy.querySelector('rect')?.remove();copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.removeAttribute('style');download('circuit.svg',new XMLSerializer().serializeToString(copy),'image/svg+xml')};
-document.querySelector('#json').onclick=()=>download('circuit.json',JSON.stringify(state,null,2),'application/json');
-document.querySelector('#import').onclick=()=>document.querySelector('#file').click();
-document.querySelector('#file').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(obj.version!==1||!Array.isArray(obj.components)||!Array.isArray(obj.connections)||obj.components.some(c=>!definitions[c.type]))throw Error('Unsupported diagram');snapshot();state=obj;selected=null;render();persist()}catch(err){alert('Could not import: '+err.message)}e.target.value=''};
-try{const old=JSON.parse(localStorage.getItem('circuit-atlas'));if(old?.version===1&&Array.isArray(old.components)&&Array.isArray(old.connections))state=old}catch{}render();
-</script></html>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark" aria-hidden="true">⌁</div><div><div class="brand-name">Circuit Atlas</div><small>Vector circuit studio</small></div></div>
+ <div class="toolbar" aria-label="Editor commands">
+  <button class="btn" id="new" title="Clear the current diagram">New</button>
+  <button class="btn" id="example" title="Load a sample circuit">Example</button>
+  <div class="separator"></div>
+  <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+  <div class="separator"></div>
+  <button class="btn" id="wire" aria-pressed="false" title="Click two connection pads to wire them">Wire</button>
+  <div class="separator"></div>
+  <button class="btn" id="import" title="Import diagram JSON">Import</button>
+  <button class="btn" id="json" title="Export an agent-readable diagram">JSON</button>
+  <button class="btn primary" id="save" title="Export a standalone editable vector">Export SVG</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+ </div>
+</header>
+<div id="app-error" role="alert"></div>
+<main>
+ <aside class="panel panel-left" aria-label="Component library">
+  <section><h2>Component library</h2><input id="component-search" type="search" placeholder="Search components" aria-label="Search components"><div id="library"></div></section>
+  <section><h2>Shortcuts</h2><p class="muted">Drag to move · Select Wire and tap two gold pads · <kbd>Del</kbd> removes · <kbd>Esc</kbd> cancels wiring · <kbd>Ctrl Z</kbd> undoes.</p></section>
+ </aside>
+ <div id="viewport" aria-label="Circuit drawing workspace">
+  <div class="workspace-controls" aria-label="Canvas zoom">
+   <button class="btn" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button class="btn" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" id="zoom-fit">Fit</button>
+  </div>
+  <svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-label="Vector circuit diagram"><title>Circuit Atlas diagram</title><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e4e8eb" stroke-width=".7"/></pattern></defs><rect data-ui="grid" width="1000" height="700" fill="url(#grid)"/><g id="wires"></g><g id="parts"></g><g id="selection"></g></svg>
+  <div id="status" role="status" aria-live="polite">Loading component registry…</div>
+ </div>
+ <aside class="panel panel-right" aria-label="Details and validation">
+  <section><h2>Inspector</h2><div id="details" class="muted">Select a component to inspect its connections.</div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
+  <section><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
+ </aside>
+</main>
+<script src="./app.js" defer></script>
+</body>
+</html>

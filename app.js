@@ -584,6 +584,14 @@ function bindControls() {
       markStatus('Blue and orange wires cross without connecting. The orange jumper arc marks insulation.');
     }catch(error){markStatus(error.message,true);}
   };
+  $('#unsafe-led-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/unsafe-led.json');
+      if(!response.ok)throw Error('Safety demonstration unavailable');
+      setDocument(await response.json());
+      markStatus('Educational unsafe circuit: this bare LED has no series current-limiting resistor.',true);
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#footprint-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/kicad-footprints.json');

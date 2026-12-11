@@ -766,6 +766,14 @@ function bindControls() {
       markStatus('Educational unsafe circuit: this bare LED has no series current-limiting resistor.',true);
     }catch(error){markStatus(error.message,true);}
   };
+  $('#board-footprint-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/board-footprints.json');
+      if(!response.ok)throw Error('Board footprint gallery unavailable');
+      setDocument(await response.json());
+      markStatus('Physical Arduino connector footprints from KiCad: 2.54 mm pad pitch. These are not assembled-board pictures.');
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#footprint-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/kicad-footprints.json');

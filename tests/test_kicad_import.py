@@ -86,6 +86,35 @@ class FootprintImporterTests(unittest.TestCase):
                     self.assertTrue(all(abs(corner-3.5)<0.001 for corner in corners),
                         '0805 copper corners must match the source 0.25/0.243902 radius ratios')
 
+    def test_mechanically_scaled_arduino_board_footprints(self):
+        fixtures = [
+            ("uno-r3-connector", "Arduino Uno R3 mating footprint", "Arduino_UNO_R3", 32),
+            ("nano-connector", "Arduino Nano mating footprint", "Arduino_Nano", 30),
+        ]
+        for ident, name, stem, pin_count in fixtures:
+            with self.subTest(part=ident):
+                source=(ROOT/"sources"/"kicad"/(stem+".kicad_mod")).read_text()
+                url=f"https://github.com/KiCad/kicad-footprints/blob/{REVISION}/Module.pretty/{stem}.kicad_mod"
+                definition=converter.convert(source,name,ident,url,REVISION,board_footprint=True)
+                self.assertEqual(definition,atlas.PARTS[ident])
+                self.assertEqual(definition["category"],"Board footprints")
+                self.assertEqual(definition["artwork"]["representation"],"pcb-footprint")
+                self.assertEqual(definition["artwork"]["license"],"CC-BY-SA-4.0")
+                self.assertEqual(len(definition["pins"]),pin_count)
+                self.assertEqual({p["id"] for p in definition["pins"]},
+                                 {str(i) for i in range(1,pin_count+1)})
+                self.assertFalse(any(shape["tag"]=="text" for shape in definition["art"]),
+                                 "Never scatter abstract pad indices over a board outline")
+                pads={pin["id"]:pin for pin in definition["pins"]}
+                if ident=="nano-connector":
+                    self.assertAlmostEqual(pads["2"]["y"]-pads["1"]["y"],2.54*14,places=2)
+                    self.assertAlmostEqual(pads["30"]["x"]-pads["1"]["x"],15.24*14,places=2)
+                else:
+                    self.assertAlmostEqual(pads["2"]["x"]-pads["1"]["x"],2.54*14,places=2)
+                    self.assertAlmostEqual(pads["17"]["y"]-pads["1"]["y"],48.26*14,places=2)
+                self.assertTrue(all(0<=v[axis]<=definition["size"]["w" if axis=="x" else "h"]
+                                    for v in definition["pins"] for axis in ("x","y")))
+
     def test_reject_malformed_or_unmapped_pads(self):
         for s in ("not a footprint","(module fake (pad 1 thru_hole rect (at 0 0) (size 1 1))",
                   '(module empty (fp_line (start 0 0) (end 1 1)))'):

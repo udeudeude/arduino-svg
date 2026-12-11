@@ -134,7 +134,7 @@ a{color:#8bcfca}
  </div>
  <aside class="panel panel-right" aria-label="Details and validation">
   <section><h2>Inspector</h2><div id="details" class="muted">Select a component to inspect its connections.</div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
-  <section><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><div id="net-list" aria-label="Connected electrical nets"></div><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
+  <section><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><div id="net-list" aria-label="Connected electrical nets"></div><button class="btn" id="netlist-export" title="Download connected nets as JSON" style="margin-top:8px">Export netlist</button><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
  </aside>
 </main>
 <script src="./routing.js" defer></script>

@@ -147,7 +147,7 @@ a{color:#8bcfca}
   <section><h2>Component library</h2><input id="component-search" type="search" placeholder="Search components" aria-label="Search components"><div id="library"></div></section>
   <section><h2>Example gallery</h2><button class="btn" id="routing-demo" style="width:100%;text-align:left;margin-bottom:7px">Try obstacle-aware routing</button><button class="btn" id="fanout-demo" style="width:100%;text-align:left;margin-bottom:7px">See separated wire fan-out</button><button class="btn" id="bridges-demo" style="width:100%;text-align:left;margin-bottom:7px">Explore insulated wire bridges</button><button class="btn" id="board-footprint-demo" style="width:100%;text-align:left;margin-bottom:7px">Inspect Arduino mating footprints</button><button class="btn" id="footprint-demo" style="width:100%;text-align:left;margin-bottom:7px">Explore precise PCB footprints</button><button class="btn" id="unsafe-led-demo" style="width:100%;text-align:left">Diagnose an unsafe LED circuit</button><p class="muted">Move the breadboard and watch the wires reroute. Fan-out branches are separated to reduce ambiguous overlaps. Footprint geometry is derived from an attributed KiCad revision.</p></section>
   <section><h2>Portable files</h2><p class="muted">Export SVG for self-contained vector art <strong>and</strong> embedded circuit connections. Use Open to restore that SVG for further wiring edits, or exchange plain diagram JSON with automated tools. Direct edits made in another vector editor do not update the embedded circuit data.</p></section>
-  <section><h2>Shortcuts</h2><p class="muted">Drag to move · Wires route around parts · Crossing arcs mean no electrical junction · Select Wire and tap two gold pads · <kbd>Del</kbd> removes · <kbd>Esc</kbd> cancels wiring · <kbd>Ctrl Z</kbd> undoes. On touch screens: drag empty canvas to pan, pinch to zoom, and drag the divider to resize the inspector.</p></section>
+  <section><h2>Shortcuts</h2><p class="muted">New parts find an open position. Drag to move; teal guides align edges and centers, or hold <kbd>Alt</kbd> to bypass snapping. Selected parts move with arrow keys (1 unit), or <kbd>Shift</kbd> + arrow (10 units). Wires route around parts · Crossing arcs mean no junction · Select Wire and tap two gold pads · <kbd>Del</kbd> removes · <kbd>Esc</kbd> cancels wiring · <kbd>Ctrl Z</kbd> undoes. On touch screens: drag empty canvas to pan, pinch to zoom, and resize the inspector with its divider.</p></section>
  </aside>
  <div id="viewport" aria-label="Circuit drawing workspace">
   <div class="workspace-controls" aria-label="Canvas zoom">
@@ -166,6 +166,7 @@ a{color:#8bcfca}
 <script src="./routing.js" defer></script>
 <script src="./crossings.js" defer></script>
 <script src="./networks.js" defer></script>
+<script src="./placement.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>

@@ -87,6 +87,8 @@ try{
     ]
   }));
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics()[0].level),'error');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#diagnostics .warning.error').length),1,
+    'Power-short errors need a distinct visual severity');
   // A bare LED directly across a board's 5V/GND rails must warn even
   // though the two terminals are not an electrical short.
   await page.click('#unsafe-led-demo');
@@ -174,6 +176,8 @@ try{
   await page.screenshot({path:join(output,'mobile-library.png'),fullPage:true});
   await page.click('[data-add="dip8"]');
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
+  await page.waitForFunction(()=>document.querySelector('#library-panel').getBoundingClientRect().right<=1,
+    {timeout:5000}); // Wait for the mobile drawer's closing animation.
   await page.click('#example');
   const canvasWidth=await page.evaluate(()=>document.querySelector('#drawing').getBoundingClientRect().width);
   assert(canvasWidth>280,'Mobile circuit workspace should not be a tiny thumbnail');

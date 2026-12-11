@@ -353,9 +353,16 @@ function inspector(routes,visuals) {
     addBend.onclick=()=>{
       const points=routes[selected.index]?.points||[];
       let best=null,length=0;
-      // Choose the longest open middle segment, not a pin escape stub.
+      // Initial bend: take the longest open middle segment. Further bends
+      // are appended near the destination, preserving their ordered path.
+      const existing=w.waypoints?.length||0;
+      const segments=[];
       for(let j=2;j<points.length-1;j++){
         const p=points[j-1],q=points[j],distance=Math.abs(p.x-q.x)+Math.abs(p.y-q.y);
+        if(distance>0)segments.push({j,p,q,distance});
+      }
+      const choices=existing?segments.slice(-1):segments;
+      for(const {p,q,distance} of choices){
         if(distance>length){best={x:Math.round((p.x+q.x)/20)*10,y:Math.round((p.y+q.y)/20)*10};length=distance;}
       }
       if(!best){markStatus('No clear middle segment for a bend. Reposition the parts.',true);return;}

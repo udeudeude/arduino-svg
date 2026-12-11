@@ -297,6 +297,51 @@ try{
   assert.equal(routingAfter.route.routed,true);
   assert.notEqual(routingAfter.path,routingBefore.path,'Wires should recompute when components move');
 
+  // Mandatory bend points are editable on-screen and survive both SVG formats.
+  await page.click('#waypoint-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().connections[0]?.waypoints?.length===1);
+  const initialBend=await page.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument(),route=window.CircuitAtlas.inspectRoutes()[0];
+    return {bend:doc.connections[0].waypoints[0],route};
+  });
+  assert(initialBend.route.routed,'The authored bend must have a clean route');
+  assert(initialBend.route.points.some(p=>p.x===initialBend.bend.x&&p.y===initialBend.bend.y),
+    'The wire must pass through the required bend, not merely near it');
+  await page.evaluate(()=>{
+    document.querySelector('#wires [data-wire-index="0"] [data-ui="wire-hit"]')
+      .dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerType:'mouse',pointerId:1}));
+  });
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="waypoint-handle"]').length),1);
+  assert.equal(await page.$eval('#add-waypoint',b=>b.textContent),'Add bend point');
+  const handleCenter=await page.$eval('[data-ui="waypoint-handle"]',node=>{
+    const b=node.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};
+  });
+  await page.mouse.move(handleCenter.x,handleCenter.y);
+  await page.mouse.down();
+  await page.mouse.move(handleCenter.x+36,handleCenter.y-28,{steps:4});
+  await page.mouse.up();
+  const movedBend=await page.evaluate(()=>window.CircuitAtlas.getDocument().connections[0].waypoints[0]);
+  assert.notDeepEqual(movedBend,initialBend.bend,'Dragging a gold handle changes its stored coordinates');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="waypoint-handle"]').length),1);
+  await page.click('#add-waypoint');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections[0].waypoints.length),2);
+  const savedBends=await page.evaluate(()=>{
+    const svg=window.CircuitAtlas.exportSVG();
+    return {svg,recovered:window.CircuitAtlas.recoverSVG(svg),
+      original:window.CircuitAtlas.getDocument()};
+  });
+  assert.deepEqual(savedBends.recovered,savedBends.original,'Portable SVG must preserve edited visual bends');
+  assert(!savedBends.svg.includes('waypoint-handle'),'Selected bend controls are editor-only, not exported artwork');
+  await page.screenshot({path:join(output,'editable-wire-bends.png'),fullPage:true});
+  await page.click('#clear-waypoints');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections[0].waypoints),undefined);
+  const invalidBend=await page.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument();
+    doc.connections[0].waypoints=[{x:Infinity,y:10}];
+    return window.CircuitAtlas.validate(doc);
+  });
+  assert(invalidBend.some(message=>message.includes('waypoints')),'Browser must refuse nonfinite bend points');
+
   // Parallel fan-out wires should run in separate corridors whenever possible
   // rather than obscuring one another for hundreds of SVG units.
   await page.click('#fanout-demo');

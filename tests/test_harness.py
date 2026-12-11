@@ -54,6 +54,17 @@ class HarnessTests(unittest.TestCase):
     def test_example_valid(self):
         self.assertEqual(atlas.validate(self.data),[])
         self.assertEqual(atlas.analyze(self.data),[])
+
+    def test_wire_bend_validation(self):
+        wire=self.data["connections"][0]
+        wire["waypoints"]=[{"x":720,"y":570}]
+        self.assertEqual(atlas.validate(self.data),[])
+        for invalid in ([{"x":float("inf"),"y":0}],
+                        [{"x":"400","y":0}], [{"x":0,"y":0}]*13,
+                        [{"x":1000001,"y":0}],"not a list"):
+            with self.subTest(value=str(invalid)[:50]):
+                wire["waypoints"]=invalid
+                self.assertTrue(any("waypoints" in error for error in atlas.validate(self.data)))
     def test_render_is_svg_and_has_components(self):
         svg=atlas.render(self.data)
         root=ET.fromstring(svg)

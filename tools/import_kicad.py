@@ -203,9 +203,16 @@ def convert(source, name, component_id, source_url, revision,
             art.append({"tag":"circle","attrs":{"cx":x,"cy":y,
                        "r":round(drill*MM_TO_UNITS/2,3),
                        "fill":"#334955","stroke":"#132e39","stroke-width":0.6}})
-        art.append({"tag":"text","attrs":{"x":round(x+min(w/2+3,14),3),
-                    "y":round(y-5,3),"font-size":10,
-                    "fill":"#3b555e","font-family":"system-ui,Arial,sans-serif"},
+        # Print numbers *inside* the package outline, not across the silk
+        # stroke or through the drilled pad. DIP row numbering stays legible
+        # at reduced zoom, including two-digit numbers.
+        is_left=at[0] < (minx+maxx)/2
+        text_x=x+w/2+22 if is_left else x-w/2-22
+        art.append({"tag":"text","attrs":{
+                    "x":round(text_x,3),"y":round(y+4,3),
+                    "font-size":11,"fill":"#203d47","font-weight":600,
+                    "text-anchor":"start" if is_left else "end",
+                    "font-family":"system-ui,Arial,sans-serif"},
                     "text":number})
     pins.sort(key=lambda p:(not p["id"].isdigit(),int(p["id"]) if p["id"].isdigit() else p["id"]))
     return {

@@ -19,14 +19,14 @@
     if (!pin) return null;
     return {part, definition:def, point:{x:coord(part.x+pin.x),y:coord(part.y+pin.y)}};
   }
-  function bounds(component, registry) {
+  function bounds(component, registry, clearance=CLEARANCE) {
     const size = registry.components[component.type].size;
-    return {left:component.x-CLEARANCE,top:component.y-CLEARANCE,
-            right:component.x+size.w+CLEARANCE,
-            bottom:component.y+size.h+CLEARANCE};
+    return {left:component.x-clearance,top:component.y-clearance,
+            right:component.x+size.w+clearance,
+            bottom:component.y+size.h+clearance};
   }
-  function exitPoint(g, others) {
-    const b = bounds(g.part,{components:{[g.part.type]:g.definition}});
+  function exitPoint(g, others, clearance) {
+    const b = bounds(g.part,{components:{[g.part.type]:g.definition}},clearance);
     const p = g.point;
     const options = [
       {distance:Math.abs(p.x-(g.part.x+g.definition.size.w)),point:{x:b.right,y:p.y}},
@@ -142,15 +142,16 @@
     }
     return compact(path.reverse());
   }
-  function route(wire, components, registry) {
+  function route(wire, components, registry, lane=0) {
+    const clearance=CLEARANCE+8*Math.min(6,Math.max(0,Math.trunc(lane)));
     const from=geometry(wire.from,components,registry),
           to=geometry(wire.to,components,registry);
     if(!from||!to)return {points:[],routed:false};
-    const rects=components.map(c=>bounds(c,registry));
-    const a=exitPoint(from,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry)));
-    const b=exitPoint(to,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry)));
-    const stubsClear=clearSegment(from.point,a,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry))) &&
-      clearSegment(to.point,b,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry)));
+    const rects=components.map(c=>bounds(c,registry,clearance));
+    const a=exitPoint(from,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry,clearance)),clearance);
+    const b=exitPoint(to,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry,clearance)),clearance);
+    const stubsClear=clearSegment(from.point,a,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry,clearance)),clearance) &&
+      clearSegment(to.point,b,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry,clearance)),clearance);
     const xs=[a.x,b.x],ys=[a.y,b.y];
     for(const r of rects){xs.push(r.left,r.right);ys.push(r.top,r.bottom);}
     const xx=[...new Set(xs.map(coord))].sort((x,y)=>x-y),

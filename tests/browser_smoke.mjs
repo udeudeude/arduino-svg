@@ -57,7 +57,9 @@ try{
       'Newly inserted component geometry must not overlap');
   }
   const beforeNudge=placed.at(-1);
-  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.down('Shift');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.up('Shift');
   const afterNudge=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.at(-1).x);
   assert.equal(afterNudge,beforeNudge.x+10,'Shift+Arrow must move the selected part ten units');
   await page.screenshot({path:join(output,'spaced-components.png'),fullPage:true});

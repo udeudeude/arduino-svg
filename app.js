@@ -399,6 +399,14 @@ function bindControls() {
       setDocument(await response.json());
     }catch(error){markStatus(error.message,true);}
   };
+  $('#footprint-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/kicad-footprints.json');
+      if(!response.ok)throw Error('Footprint gallery unavailable');
+      setDocument(await response.json());
+      markStatus('Viewing scale-accurate KiCad-derived PCB footprints. Gold pads are editable connection targets.');
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#save').onclick=()=>download('circuit-atlas.svg',exportedSvg(),'image/svg+xml');
   $('#json').onclick=()=>download('circuit-atlas.json',JSON.stringify(diagram,null,2)+'\n','application/json');
   $('#import').onclick=()=>$('#file').click();

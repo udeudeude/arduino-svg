@@ -33,4 +33,17 @@ for (const name of ['led-circuit.json','routing-obstacles.json']) {
   const r=router.route(d.connections[0],d.components,registry);
   assert.equal(r.routed,false);
 }
-console.log('Orthogonal router checks passed: clear routes, detours, and visible obstruction fallback.');
+
+{
+  const data=load('fanout-routing.json');
+  const baseline=data.connections.map((wire,i)=>router.route(wire,data.components,registry,i));
+  const improved=router.routeAll(data.connections,data.components,registry);
+  assert(improved.every(r=>r.routed),'Fan-out should route without component collisions');
+  const oldOverlap=router.overlapLength(baseline[1].points,[baseline[0]]);
+  const newOverlap=router.overlapLength(improved[1].points,[improved[0]]);
+  assert(oldOverlap>100,'Fixture must have a substantial original shared segment');
+  assert(newOverlap<oldOverlap-100,
+    'Second fan-out branch must separate from earlier wire: '+oldOverlap+' -> '+newOverlap);
+  assert(newOverlap>0,'Shared source-pad stub remains physically unavoidable');
+}
+console.log('Orthogonal router checks passed: clear routes, detours, fan-out separation, and visible obstruction fallback.');

@@ -35,6 +35,24 @@ try{
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics().length),0);
+  // Select an electrical net and verify that all its pins, including
+  // implicit breadboard connections, receive editor-only highlighting.
+  const netCount=await page.evaluate(()=>window.CircuitAtlas.netlist().nets.length);
+  assert(netCount>0,'Example must expose connected electrical nets');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.net-row').length),netCount);
+  await page.click('.net-row');
+  const selectedNet=await page.evaluate(()=>{
+    const nets=window.CircuitAtlas.netlist().nets;
+    const highlighted=document.querySelectorAll('[data-ui="net-highlight"]').length;
+    return {highlighted,pins:nets[0].members.length,pressed:document.querySelector('.net-row').getAttribute('aria-pressed')};
+  });
+  assert.equal(selectedNet.highlighted,selectedNet.pins,'All endpoints in the selected net must be highlighted');
+  assert.equal(selectedNet.pressed,'true');
+  await page.screenshot({path:join(output,'connectivity.png'),fullPage:true});
+  const highlightedSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert(!highlightedSvg.includes('net-highlight'),'Electrical net selection must not contaminate exported artwork');
+  await page.click('.net-row');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="net-highlight"]').length),0);
   const svg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(svg.startsWith('<svg'));
   assert(svg.includes('ATmega328P'));

@@ -126,4 +126,4 @@ Both browsers and the Python renderer also include all detoured wire points when
 
 ## Component picker thumbnails
 
-Each entry in the component picker displays a scaled miniature of the **same sanitized registry SVG primitives** used on the canvas and in vector exports, with the tiny text intentionally omitted. This makes the distinction between conceptual drawings and physically dimensioned footprints visible during selection. The miniature artwork is built locally from the bundled registry and requires no network access, image files, or raster generation.
+Each entry in the component picker displays a scaled miniature of the **same sanitized registry SVG primitives** used on the canvas and in vector exports, with the tiny text intentionally omitted. This makes the distinction between conceptual drawings and physically dimensioned footprints visible during selection. The miniature artwork is built locally from the bundled registry and requires no network access, image files, or raster generation. Pin numbers for fine-pitch SOIC packages are overlaid on individual landing pads for legibility; through-hole DIP packages retain inset numbering.

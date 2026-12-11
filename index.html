@@ -66,7 +66,7 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #app-error.visible{display:block}
 a{color:#8bcfca}
 .mobile-only{display:none}
-.mobile-resize,.library-scrim{display:none}
+.mobile-resize,.library-scrim,.mobile-panel-tabs{display:none}
 @media(max-width:850px){
  header{padding:9px 12px;gap:8px}
  .brand small{display:none}
@@ -101,7 +101,14 @@ a{color:#8bcfca}
    transform:translateX(-105%);transition:transform .16s ease;box-shadow:5px 0 26px #0410188c}
  .panel-left.open{transform:translateX(0)}
  #viewport{grid-column:1;grid-row:1}
- .panel-right{grid-column:1;grid-row:3;max-height:none;height:100%;overflow:auto}
+ .panel-right{grid-column:1;grid-row:3;max-height:none;height:100%;overflow:auto;display:block;padding:0 15px 18px}
+ .panel-right[data-mobile-tab="inspector"] #checks-panel{display:none}
+ .panel-right[data-mobile-tab="checks"] #inspector-panel{display:none}
+ .panel-right>section{width:100%;padding-top:15px}
+ .mobile-panel-tabs{display:flex;position:sticky;top:0;z-index:3;gap:4px;padding:8px 0 5px;
+   background:#172934;border-bottom:1px solid #3b5360}
+ .mobile-panel-tabs .btn{flex:1;text-align:center;font-size:13px;padding:8px 10px}
+ .mobile-panel-tabs .btn[aria-pressed="true"]{background:#275f62;border-color:#57b0a8;color:#e8f8f5}
  #drawing{margin:20px auto}
  .workspace-controls{left:10px}
 }
@@ -142,9 +149,10 @@ a{color:#8bcfca}
   <div id="status" role="status" aria-live="polite">Loading component registry…</div>
  </div>
  <div class="mobile-resize" id="mobile-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize canvas and inspector" aria-valuemin="30" aria-valuemax="70" aria-valuenow="58" aria-valuetext="Canvas 58 percent"></div>
- <aside class="panel panel-right" aria-label="Details and validation">
-  <section><h2>Inspector</h2><div id="details" class="muted">Select a component to inspect its connections.</div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
-  <section><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><div id="net-list" aria-label="Connected electrical nets"></div><button class="btn" id="netlist-export" title="Download connected nets as JSON" style="margin-top:8px">Export netlist</button><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
+ <aside class="panel panel-right" aria-label="Details and validation" data-mobile-tab="inspector">
+  <div class="mobile-panel-tabs" aria-label="Inspector view"><button class="btn" id="show-inspector" type="button" aria-pressed="true" aria-controls="inspector-panel">Inspector</button><button class="btn" id="show-checks" type="button" aria-pressed="false" aria-controls="checks-panel">Electrical checks</button></div>
+  <section id="inspector-panel"><h2>Inspector</h2><div id="details" class="muted">Select a component to inspect its connections.</div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
+  <section id="checks-panel"><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><div id="net-list" aria-label="Connected electrical nets"></div><button class="btn" id="netlist-export" title="Download connected nets as JSON" style="margin-top:8px">Export netlist</button><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
  </aside>
 </main>
 <script src="./routing.js" defer></script>

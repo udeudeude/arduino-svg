@@ -161,10 +161,21 @@ try{
   await page.select('#inspect-pin','27');
   const preview=await page.evaluate(()=>({
     selected:document.querySelector('#inspect-pin')?.selectedOptions[0]?.textContent,
-    highlighted:document.querySelectorAll('[data-ui="pin-preview"]').length
+    highlighted:document.querySelectorAll('[data-ui="pin-preview"]').length,
+    vectorShapes:document.querySelectorAll('.inspector-preview svg > *').length,
+    shownPin:document.querySelector('.inspector-preview [data-preview-pin]')?.getAttribute('cy'),
+    expectedPin:window.CircuitAtlas.getRegistry().components['nano-connector'].pins.find(p=>p.id==='27').y,
+    caption:document.querySelector('.inspector-preview-caption')?.textContent,
+    external:!!document.querySelector('.inspector-preview image, .inspector-preview foreignObject')
   }));
   assert(preview.selected.includes('+5V') && preview.highlighted===1,
     'Selecting a physical pin must identify its signal and locate its copper pad');
+  assert(preview.vectorShapes>20 && !preview.external,
+    'Inspector must show substantial original registry vector artwork, not a thumbnail or remote image');
+  assert.equal(Number(preview.shownPin),preview.expectedPin,
+    'Inspector pin marker must align with the same precisely sourced pad as the canvas');
+  assert(preview.caption.includes('+5V') && preview.caption.includes('CC-BY-SA-4.0'),
+    'Preview must display the active signal and its artwork license');
   await page.screenshot({path:join(output,'arduino-mechanical-footprints.png'),fullPage:true});
   await page.click('#footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===9);
@@ -412,6 +423,14 @@ try{
     connections:[]
   }));
   await page.click('[data-part-id="board"] rect');
+  const inspectorArtwork=await page.evaluate(()=>{
+    const box=document.querySelector('.inspector-preview')?.getBoundingClientRect();
+    const panel=document.querySelector('.panel-right')?.getBoundingClientRect();
+    return {width:box?.width||0,panelWidth:panel?.width||0,vectorChildren:document.querySelector('.inspector-preview svg')?.children.length||0};
+  });
+  assert(inspectorArtwork.width>240 && inspectorArtwork.width<=inspectorArtwork.panelWidth,
+    'Mobile inspector artwork must fill the available panel without horizontal clipping');
+  assert(inspectorArtwork.vectorChildren>10);
   await page.screenshot({path:join(output,'mobile-inspector.png'),fullPage:true});
   await page.select('#inspect-pin','D13');
   await page.click('#connect-pin');

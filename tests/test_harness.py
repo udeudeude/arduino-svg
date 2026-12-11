@@ -62,6 +62,16 @@ class HarnessTests(unittest.TestCase):
         self.assertGreaterEqual(len(root.findall(".//{http://www.w3.org/2000/svg}rect")),3)
         self.assertIn("ATmega328P",svg)
         self.assertNotIn("<image",svg)
+    def test_cli_svg_fits_content_and_retains_license_metadata(self):
+        self.data["components"].append({"id":"package","type":"dip8","x":800,"y":500})
+        svg=atlas.render(self.data)
+        root=ET.fromstring(svg)
+        self.assertIn("viewBox",root.attrib)
+        self.assertNotEqual(root.attrib["viewBox"],"0 0 1000 700")
+        self.assertIn("CC-BY-SA-4.0",svg)
+        self.assertIn("circuit-atlas-provenance",svg)
+        self.assertIn("KiCad official footprint library",svg)
+        self.assertNotIn("<image",svg)
     def test_labels_are_escaped(self):
         self.data["components"][0]["label"]="<script>alert('x')</script>"
         svg=atlas.render(self.data)

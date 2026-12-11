@@ -272,6 +272,16 @@ try{
   await page.click('#example');
   const canvasWidth=await page.evaluate(()=>document.querySelector('#drawing').getBoundingClientRect().width);
   assert(canvasWidth>280,'Mobile circuit workspace should not be a tiny thumbnail');
+  assert.equal(await page.$eval('#inspector-panel',el=>getComputedStyle(el).display==='none'),false,
+    'Inspector is the default mobile view');
+  await page.click('#show-checks');
+  assert.equal(await page.$eval('#checks-panel',el=>getComputedStyle(el).display==='none'),false);
+  assert.equal(await page.$eval('#inspector-panel',el=>getComputedStyle(el).display==='none'),true,
+    'Electrical checks should receive the whole phone width, not half of it');
+  await page.screenshot({path:join(output,'mobile-electrical-checks.png'),fullPage:true});
+  await page.click('#show-inspector');
+  assert.equal(await page.$eval('#checks-panel',el=>getComputedStyle(el).display==='none'),true);
+  assert.equal(await page.$eval('#show-inspector',el=>el.getAttribute('aria-pressed')),'true');
   const crop=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(!crop.includes('viewBox="0 0 1000 700"'),'SVG should trim unused canvas');
   await page.screenshot({path:join(output,'mobile.png'),fullPage:true});

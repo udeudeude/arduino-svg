@@ -365,6 +365,17 @@ function inspector(routes,visuals) {
     option.textContent=pin.id+' · '+(pin.signal||pin.role);
     picker.append(option);
   }
+  // Keep tiny connector pads discoverable: preview the precise pad on the
+  // canvas as the user explores the inspector's signal-labeled pin chooser.
+  picker.onchange=()=>{
+    selectionLayer.querySelectorAll('[data-ui="pin-preview"]').forEach(n=>n.remove());
+    const pin=d.pins.find(p=>p.id===picker.value);
+    if(!pin)return;
+    node('circle',{cx:part.x+pin.x,cy:part.y+pin.y,r:14,
+      fill:'none',stroke:'#e9a34b','stroke-width':3.5,
+      'pointer-events':'none','data-ui':'pin-preview'},selectionLayer);
+    markStatus('Pad '+pin.id+(pin.signal?' · '+pin.signal:'')+' · '+d.name);
+  };
   const pickerButton=document.createElement('button');pickerButton.className='btn';
   pickerButton.id='connect-pin';pickerButton.style.marginTop='7px';
   pickerButton.textContent=firstPin?'Connect selected pin':'Use selected pin';

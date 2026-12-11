@@ -129,6 +129,10 @@ function diagnostics() {
   for(const part of diagram.components)
     if(part.type==='uno'&&find(key(part.id,'5V'))===find(key(part.id,'GND')))
       issues.push({level:'error',message:'Power short: '+part.id+' has 5V connected to GND (including breadboard buses).'});
+  diagram.connections.forEach((wire,index)=>{
+    if(!CircuitRouting.route(wire,diagram.components,registry).routed)
+      issues.push({level:'warning',message:'Wire '+(index+1)+' crosses an obstacle. Move overlapping components to clear the route.'});
+  });
   return issues;
 }
 function add(type) {

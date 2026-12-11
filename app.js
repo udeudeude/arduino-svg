@@ -352,6 +352,13 @@ function exportedSvg() {
   const bg=document.createElementNS(NS,'rect');
   bg.setAttribute('width',String(DRAW_WIDTH));bg.setAttribute('height',String(DRAW_HEIGHT));bg.setAttribute('fill','#f7f8fa');
   copy.insertBefore(bg,copy.querySelector('#wires'));
+  // Keep asset origin and licensing attached to the standalone, editable SVG.
+  const assets=[...new Set(diagram.components.map(part=>part.type))].sort()
+    .map(id=>({part:id,...registry.components[id].artwork}));
+  const metadata=document.createElementNS(NS,'metadata');
+  metadata.id='circuit-atlas-provenance';
+  metadata.textContent=JSON.stringify({generator:'Circuit Atlas',assets});
+  copy.insertBefore(metadata,copy.querySelector('#wires'));
   copy.removeAttribute('style');
   copy.setAttribute('width',String(DRAW_WIDTH));
   copy.setAttribute('height',String(DRAW_HEIGHT));

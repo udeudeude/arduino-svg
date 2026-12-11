@@ -7,8 +7,8 @@
 ## What works
 
 - Search a growing library of **ten** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer) plus three scale-accurate **KiCad-derived DIP-8, DIP-14 and DIP-16 footprints**.
-- Place, drag, label, and delete components; click their gold connector pads to draw wires.
-- Mobile: open the **Parts** drawer to choose a component; the circuit occupies the full workspace rather than a narrow column.
+- Place, drag, label, and delete components; click their gold connector pads to draw wires. **Alternatively, select a component and use the Inspector pin chooser** to start a wire, then select the destination component and its pin. This is particularly useful on phones at reduced zoom.
+- Mobile: open the **Parts** drawer to choose a component; the circuit occupies the full workspace rather than a narrow column. Commands now live in a horizontally scrollable toolbar to avoid wasting vertical space.
 - Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
 - **Obstacle-aware Manhattan wiring**: connectors escape part outlines, then wires choose short right-angle paths around spaced clearance boundaries. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.

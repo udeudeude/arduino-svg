@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "board",
+      "type": "uno",
+      "x": 75,
+      "y": 80
+    },
+    {
+      "id": "resistor1",
+      "type": "resistor",
+      "x": 425,
+      "y": 135
+    },
+    {
+      "id": "lamp",
+      "type": "led",
+      "x": 675,
+      "y": 120
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "board",
+        "pin": "D13"
+      },
+      "to": {
+        "component": "resistor1",
+        "pin": "1"
+      },
+      "color": "#d97732"
+    },
+    {
+      "from": {
+        "component": "resistor1",
+        "pin": "2"
+      },
+      "to": {
+        "component": "lamp",
+        "pin": "A"
+      },
+      "color": "#d97732"
+    },
+    {
+      "from": {
+        "component": "lamp",
+        "pin": "K"
+      },
+      "to": {
+        "component": "board",
+        "pin": "GND"
+      },
+      "color": "#394c59"
+    }
+  ]
+}

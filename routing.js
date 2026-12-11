@@ -21,8 +21,13 @@
   }
   function bounds(component, registry, clearance=CLEARANCE) {
     const size = registry.components[component.type].size;
-    return {left:component.x-clearance,top:component.y-clearance,
-            right:component.x+size.w+clearance,
+    // Component labels sit above the artwork and can extend beyond a small
+    // part's width. Reserve that ink area before choosing wire corridors.
+    const label=typeof component.label==='string'?component.label:'';
+    const labelWidth=label?[...label].length*7:0;
+    return {left:component.x-clearance,
+            top:component.y-clearance-(label?20:0),
+            right:component.x+Math.max(size.w,labelWidth)+clearance,
             bottom:component.y+size.h+clearance};
   }
   function exitPoint(g, others, clearance) {

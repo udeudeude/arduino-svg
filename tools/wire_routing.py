@@ -38,8 +38,13 @@ def _geometry(endpoint, by_id, registry):
 
 def _rect(component, registry, clearance=CLEARANCE):
     size = registry[component["type"]]["size"]
-    return (component["x"] - clearance, component["y"] - clearance,
-            component["x"] + size["w"] + clearance,
+    # Label text is anchored above the component and can be wider than
+    # the housing. Treat its approximate ink extents as an obstacle too.
+    label = component.get("label", "")
+    label_width = len(label) * 7 if label else 0
+    return (component["x"] - clearance,
+            component["y"] - clearance - (20 if label else 0),
+            component["x"] + max(size["w"], label_width) + clearance,
             component["y"] + size["h"] + clearance)
 
 

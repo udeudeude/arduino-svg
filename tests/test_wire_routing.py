@@ -79,6 +79,19 @@ class RoutingTests(unittest.TestCase):
         route=route_wire(data["connections"][0],data["components"],atlas.PARTS)
         self.assertFalse(route["routed"])
         self.assertIn("L",svg_path(route["points"]))
+
+    def test_routes_respect_component_labels(self):
+        data=load("switch-dependent-short.json")
+        routes=route_wires(data["connections"],data["components"],atlas.PARTS)
+        self.assertTrue(all(r["routed"] for r in routes))
+        board=next(c for c in data["components"] if c["id"]=="board")
+        label=(board["x"],board["y"]-24,board["x"]+145,board["y"]-6)
+        for route in routes:
+            points=route["points"]
+            for i in range(2,len(points)-1):
+                self.assertTrue(clear_segment(points[i-1],points[i],[label]),
+                                "A wire passed through the board label")
+
     def test_export_uses_detour(self):
         data=load("routing-obstacles.json")
         svg=atlas.render(data)

@@ -118,6 +118,15 @@ sharing their nominal 5V rails may also be unsafe, but no warning is
 inferred without sufficient information. A clean result does not
 certify electrical safety.
 
+## Label-aware wire clearance
+
+An optional component label is drawn above its original artwork. The web
+editor and Python renderer both reserve extra top clearance and an estimated
+label width as routing obstacles, instead of drawing wires through captions.
+This is a visual heuristic based on 12-unit system-font text, not a
+typographic measuring engine; extremely long or unusually shaped labels
+may still need manual placement.
+
 ## Future hybrid artwork sources
 
 We plan a versioned asset registry with entries including:

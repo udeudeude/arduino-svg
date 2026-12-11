@@ -46,4 +46,16 @@ for (const name of ['led-circuit.json','routing-obstacles.json']) {
     'Second fan-out branch must separate from earlier wire: '+oldOverlap+' -> '+newOverlap);
   assert(newOverlap>0,'Shared source-pad stub remains physically unavoidable');
 }
+
+{
+  const d=load('switch-dependent-short.json');
+  const routes=router.routeAll(d.connections,d.components,registry);
+  assert(routes.every(r=>r.routed),'Switch demonstration must route clearly');
+  const board=d.components.find(c=>c.id==='board');
+  const label={left:board.x,top:board.y-24,right:board.x+145,bottom:board.y-6};
+  for(const route of routes)
+    for(let i=2;i<route.points.length-1;i++)
+      assert(router.clearSegment(route.points[i-1],route.points[i],[label]),
+        'Routed wire must not strike the board label');
+}
 console.log('Orthogonal router checks passed: clear routes, detours, fan-out separation, and visible obstruction fallback.');

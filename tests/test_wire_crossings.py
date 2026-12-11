@@ -1,4 +1,5 @@
 """Python/browser parity tests for insulated wire-crossing glyphs."""
+import json
 import pathlib
 import sys
 import unittest
@@ -6,6 +7,8 @@ import unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
 from wire_crossings import decorate
+from wire_routing import route_wire
+import circuit_atlas as atlas
 
 class CrossingTests(unittest.TestCase):
     def setUp(self):
@@ -39,6 +42,29 @@ class CrossingTests(unittest.TestCase):
         result=decorate([self.vertical,wire,self.horizontal])[2]
         self.assertEqual(len(result["arches"]),2)
         self.assertIn("Q150 34 158 50",result["d"])
+
+class IntegrationTests(unittest.TestCase):
+    def test_demo_exports_real_bridge_and_accurate_bounds(self):
+        diagram=json.loads((ROOT/"examples"/"wire-bridges.json").read_text())
+        self.assertEqual(atlas.validate(diagram),[])
+        routes=[route_wire(wire,diagram["components"],atlas.PARTS,i)
+                for i,wire in enumerate(diagram["connections"])]
+        visuals=decorate(routes)
+        self.assertTrue(all(route["routed"] for route in routes))
+        self.assertEqual(sum(len(v["arches"]) for v in visuals),1)
+        svg=atlas.render(diagram)
+        self.assertIn('Q',svg)
+        self.assertIn('stroke-width="8"',svg)
+        self.assertIn(visuals[1]["d"],svg)
+        import xml.etree.ElementTree as ET
+        root=ET.fromstring(svg)
+        x,y,w,h=map(float,root.attrib["viewBox"].split())
+        for route in routes:
+            for px,py in route["points"]:
+                self.assertLessEqual(x+8,px)
+                self.assertLessEqual(y+8,py)
+                self.assertGreaterEqual(x+w-8,px)
+                self.assertGreaterEqual(y+h-8,py)
 
 if __name__=="__main__":
     unittest.main()

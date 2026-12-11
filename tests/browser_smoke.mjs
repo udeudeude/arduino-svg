@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {existsSync, mkdirSync, readFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
 import {join, dirname, extname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -83,6 +84,46 @@ try{
   assert(!svg.includes('data-ui'));
   assert(!svg.includes('<image'));
   assert(svg.includes('circuit-atlas-provenance'));
+  assert(svg.includes('circuit-atlas-document'),'Reversible SVG must carry source diagram metadata');
+  const originalDiagram=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  const saved=join(output,'roundtrip.svg');
+  writeFileSync(saved,svg);
+  const restoredPython=JSON.parse(execFileSync('python3',
+    [join(root,'tools/circuit_atlas.py'),'extract',saved],{encoding:'utf8'}));
+  assert.deepEqual(restoredPython,originalDiagram,
+    'Python must recover exactly the diagram exported by the browser');
+  const pythonSvg=execFileSync('python3',
+    [join(root,'tools/circuit_atlas.py'),'render',join(root,'examples/led-circuit.json')],
+    {encoding:'utf8'});
+  const restoredBrowser=await page.evaluate(text=>window.CircuitAtlas.recoverSVG(text),pythonSvg);
+  assert.deepEqual(restoredBrowser,originalDiagram,
+    'Browser must recover exactly the diagram exported by Python');
+  const unsafeSvg=svg.replace('id="circuit-atlas-document"','id="external-svg"');
+  const rejects=await page.evaluate(source=>{
+    try{window.CircuitAtlas.recoverSVG(source);return false;}catch{return true;}
+  },unsafeSvg);
+  assert(rejects,'Arbitrary SVG must not masquerade as an editable circuit');
+  const doctypeRejects=await page.evaluate(source=>{
+    try{window.CircuitAtlas.recoverSVG('<!DOCTYPE svg>'+source);return false;}catch{return true;}
+  },svg);
+  assert(doctypeRejects,'SVG importer must refuse DTD declarations');
+  const alteredGeometry=await page.evaluate(source=>{
+    const xml=new DOMParser().parseFromString(source,'image/svg+xml');
+    const metadata=xml.getElementById('circuit-atlas-document');
+    const content=JSON.parse(metadata.textContent);
+    content.connectorGeometry.uno[0][1]+=2;
+    metadata.textContent=JSON.stringify(content);
+    try{window.CircuitAtlas.recoverSVG(new XMLSerializer().serializeToString(xml));return false;}catch{return true;}
+  },svg);
+  assert(alteredGeometry,'Connector drift must be detected before importing a circuit');
+  // Exercise the visible Open control with a real file input, not merely a helper.
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({version:1,components:[],connections:[]}));
+  const input=await page.$('#file');
+  await input.uploadFile(saved);
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),originalDiagram);
+  assert.match(await page.$eval('#status',el=>el.textContent),/Circuit restored from SVG/);
+  await page.screenshot({path:join(output,'svg-reopened.png'),fullPage:true});
   await page.screenshot({path:join(output,'desktop.png'),fullPage:true});
   await page.click('#board-footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===2 &&
@@ -381,7 +422,7 @@ try{
     'Pin picker should create a valid wire without touching a connector pad');
   await page.screenshot({path:join(output,'mobile-pin-picker.png'),fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware wire rerouting, cleaner fan-outs, insulated wire bridges, mobile drawer and content-fit rendering.');
+  console.log('Browser smoke test passed: registry, SVG and JSON bidirectional recovery, geometry tamper rejection, sample, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware routing, fan-outs, insulated bridges and mobile layouts.');
 } finally {
   await browser.close();
   server.close();

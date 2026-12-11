@@ -101,13 +101,13 @@ unsafely as remote HTML; exported diagrams must be self-contained.
 
 ## Scale-accurate KiCad footprint entries
 
-The first mechanically scaled components are `dip8`, `dip14` and `dip16`. Their sources are pinned and vendored in [sources/kicad](../sources/kicad/README.md). Regenerate them with `python3 tools/sync_kicad.py --write`; verify any proposed changes with `--check` and the regression tests. Their pads use 14 SVG units per millimetre and preserve 2.54 mm pitch and 7.62 mm row spacing. The pin centres therefore align geometrically with the authored copper pads.
+Nine mechanically scaled components are now included: `dip8`, `dip14`, `dip16`, `soic8`, `soic14`, `soic16`, `to220`, `r0805`, and `c0805`. Their sources are pinned and vendored in [sources/kicad](../sources/kicad/README.md). Regenerate them with `python3 tools/sync_kicad.py --write`; verify any proposed changes with `--check` and the regression tests. Their pads use 14 SVG units per millimetre. DIP parts preserve 2.54 mm pitch and 7.62 mm row spacing; SOIC parts preserve 1.27 mm pitch; the TO-220-3 preserves its 2.54 mm pad pitch. 0805 surface-mount land patterns preserve the footprint's original copper-pad widths, spacing, and rounded corners. The pin centres therefore align geometrically with the authored copper pads.
 
 Unlike the original illustrations, these have `render: "kicad-footprint"`, `pinDisplay: "none"`, and an `artwork.representation` value of `pcb-footprint`. The web editor still overlays *transparent, interactive hit targets* while suppressing misleading duplicate gold dots over the actual drill holes. The exported SVG contains editable copper-pad and silkscreen primitives and a machine-readable `circuit-atlas-provenance` metadata element listing the source, revision, author and license for every part type used.
 
 Exports from both renderers now fit the content bounds with a margin; the original component coordinates do not change. Empty diagrams continue to use a 1000 by 700 unit sheet.
 
-**Licensing:** These three adapted entries are Creative Commons Attribution-ShareAlike 4.0, subject to the KiCad library license and its electronic-design-output exception, not the registry's original-art CC0. See [official license](https://www.kicad.org/libraries/license/). Avoid confusing a PCB land pattern with a complete integrated circuit or breadboard component.
+**Licensing:** These nine adapted entries are Creative Commons Attribution-ShareAlike 4.0, subject to the KiCad library license and its electronic-design-output exception, not the registry's original-art CC0. See [official license](https://www.kicad.org/libraries/license/). Avoid confusing a PCB land pattern with a complete integrated circuit or breadboard component.
 
 ## Automatic connector routing
 
@@ -123,3 +123,7 @@ Crossings too close to a bend or connector are deliberately not decorated, since
 
 Both browsers and the Python renderer also include all detoured wire points when computing the fitted SVG viewBox. This prevents an exported diagram from clipping a conductor that passes beyond the rectangular footprint envelope of the placed parts. The remaining outer margin accommodates jump arcs.
 
+
+## Component picker thumbnails
+
+Each entry in the component picker displays a scaled miniature of the **same sanitized registry SVG primitives** used on the canvas and in vector exports, with the tiny text intentionally omitted. This makes the distinction between conceptual drawings and physically dimensioned footprints visible during selection. The miniature artwork is built locally from the bundled registry and requires no network access, image files, or raster generation.

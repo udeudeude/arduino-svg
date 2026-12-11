@@ -69,7 +69,7 @@ def validate(data):
                 errors.append(where + "." + axis + " must be finite")
         if "label" in component and not isinstance(component["label"], str):
             errors.append(where + ".label must be a string")
-        if "rotation" in component and (type(component["rotation"]) is not int or component["rotation"] not in VALID_ROTATIONS):
+        if "rotation" in component and (not _number(component["rotation"]) or component["rotation"] not in VALID_ROTATIONS):
             errors.append(where + ".rotation must be 0, 90, 180 or 270")
         if isinstance(name, str) and name and isinstance(kind, str) and kind in PARTS:
             by_id[name] = component

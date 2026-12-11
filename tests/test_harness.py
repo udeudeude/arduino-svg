@@ -80,10 +80,12 @@ class HarnessTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;",svg)
     def test_rotation_validation_and_svg_round_trip(self):
         from rotation import size, point
-        for invalid in (-90,45,360,True,90.0,'90',None):
+        for invalid in (-90,45,360,True,'90',None):
             with self.subTest(invalid=invalid):
                 self.data['components'][1]['rotation']=invalid
                 self.assertTrue(atlas.validate(self.data))
+        self.data['components'][1]['rotation']=90.0
+        self.assertEqual(atlas.validate(self.data),[])
         part=self.data['components'][1]
         part['rotation']=90
         part['label']='Turned resistor'

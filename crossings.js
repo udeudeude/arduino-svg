@@ -42,6 +42,21 @@
       return {x:round(x),y:round(y)};
     return null;
   }
+  // Multiple wires can legitimately share a connector. The first few units
+  // of a shared pin escape are inherently coincident and should not trigger an
+  // impossible-to-resolve warning. Long shared runs still produce diagnostics.
+  const SHARED_STUB_ALLOWANCE=36;
+  function sharedPadAllowance(route,a,otherRoute,b) {
+    const terminals=(r,segment)=>{
+      const result=[];
+      if(segment.index===1)result.push(segment.a);
+      if(segment.index===(r.points||[]).length-1)result.push(segment.b);
+      return result;
+    };
+    const x=terminals(route,a),y=terminals(otherRoute,b);
+    return x.some(p=>y.some(q=>Math.abs(p.x-q.x)<EPS&&Math.abs(p.y-q.y)<EPS))?
+      SHARED_STUB_ALLOWANCE:0;
+  }
   function decorate(routes) {
     const result=[];
     for(let i=0;i<routes.length;i++) {
@@ -51,8 +66,10 @@
         for(const segment of own) for(const prior of segments(routes[j])) {
           const match=intersection(segment,prior);
           if(!match)continue;
-          if('overlap' in match) overlaps.push({with:j,segment:segment.index,length:round(match.overlap)});
-          else bridges.push({with:j,segment:segment.index,x:match.x,y:match.y});
+          if('overlap' in match) {
+            const excess=round(Math.max(0,match.overlap-sharedPadAllowance(current,segment,routes[j],prior)));
+            if(excess>GAP)overlaps.push({with:j,segment:segment.index,length:excess});
+          } else bridges.push({with:j,segment:segment.index,x:match.x,y:match.y});
         }
       }
       let d=points.length?'M'+point(points[0]):'';

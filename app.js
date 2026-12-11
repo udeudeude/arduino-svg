@@ -443,6 +443,14 @@ function bindControls() {
       setDocument(await response.json());
     }catch(error){markStatus(error.message,true);}
   };
+  $('#routing-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/routing-obstacles.json');
+      if(!response.ok)throw Error('Routing demonstration unavailable');
+      setDocument(await response.json());
+      markStatus('Obstacle routing: drag the breadboard to watch the connection paths change.');
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#footprint-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/kicad-footprints.json');

@@ -10,6 +10,7 @@
 - Place, drag, label, and delete components; click their gold connector pads to draw wires.
 - Mobile: open the **Parts** drawer to choose a component; the circuit occupies the full workspace rather than a narrow column.
 - Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
+- **Obstacle-aware Manhattan wiring**: connectors escape part outlines, then wires choose short right-angle paths around a 16-unit clearance boundary. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.
 - Automatically save the draft locally in the browser.
 - Load a sample circuit with **Example**, or open the new **real-scale DIP footprint gallery** from the left sidebar.
@@ -43,6 +44,8 @@ python3 tools/circuit_atlas.py analyze examples/led-circuit.json
 python3 tools/circuit_atlas.py render examples/led-circuit.json -o circuit.svg
 python3 -m unittest discover -s tests -v
 ```
+
+Both the browser and the Python agent renderer use matched obstacle-aware wiring logic (`routing.js` and `tools/wire_routing.py` respectively). Moving a component recomputes wire geometry without changing pin connections. Route failures are visible; no trace is silently omitted. The test fixture [`examples/routing-obstacles.json`](examples/routing-obstacles.json) deliberately puts a breadboard in the path of two wires.
 
 The `netlist` command lists connected electrical nets, expanding internal breadboard buses and keeping passive component terminals separate. The `describe` command retrieves a single part's geometry, pin semantics, and provenance without dumping the entire catalog. These are connectivity tools, **not** physical simulation.
 
@@ -95,7 +98,7 @@ The goal is a hybrid catalog: keep common parts bundled, lazily retrieve uncommo
 1. Import mechanically accurate board geometry from manufacturers' published CAD sources, and expand the footprint pipeline to newer KiCad formats; distinguish PCB footprints from board illustrations.
 2. Support versioned external asset manifests and hash-pinned, cacheable on-demand imports.
 3. Build deeper electrical-rule checks, board variant selection, layout controls, and circuit examples.
-4. Add automated browser interaction testing and visual comparison screenshots.
+4. Prevent parallel wires from visually overlapping, add user-adjustable waypoints and crossing bridges, and expand browser screenshot comparisons.
 
 ## Tests and deployment
 

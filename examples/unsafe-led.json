@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "board",
+      "type": "uno",
+      "x": 80,
+      "y": 80
+    },
+    {
+      "id": "unprotected-led",
+      "type": "led",
+      "x": 480,
+      "y": 180
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "board",
+        "pin": "5V"
+      },
+      "to": {
+        "component": "unprotected-led",
+        "pin": "A"
+      },
+      "color": "#d45d41"
+    },
+    {
+      "from": {
+        "component": "unprotected-led",
+        "pin": "K"
+      },
+      "to": {
+        "component": "board",
+        "pin": "GND"
+      },
+      "color": "#364954"
+    }
+  ]
+}

@@ -254,6 +254,13 @@ try{
   assert((await page.evaluate(()=>document.querySelector('#diagnostics').textContent))
     .includes('current-limiting resistor'));
   await page.screenshot({path:join(output,'unsafe-led-diagnostic.png'),fullPage:true});
+  await page.click('#rail-conflict-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.id==='nano'));
+  assert((await page.evaluate(()=>window.CircuitAtlas.diagnostics()))
+    .some(d=>d.level==='error'&&d.code==='POWER_RAIL_CONFLICT'));
+  assert((await page.evaluate(()=>document.querySelector('#diagnostics').textContent))
+    .includes('Voltage rail conflict'));
+  await page.screenshot({path:join(output,'voltage-rail-conflict.png'),fullPage:true});
   // The browser must route wires around intervening components, and update
   // them when the obstacle moves. Verify the exported SVG uses the same path.
   await page.click('#routing-demo');

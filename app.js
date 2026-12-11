@@ -114,47 +114,17 @@ function validateDiagram(candidate) {
   return errors;
 }
 function diagnostics(routes=null) {
-  const issues=validateDiagram(diagram).map(message=>({level:'error',message}));
-  if(issues.length) return issues;
-  const parent=new Map();
-  const key=(c,p)=>c+'\u0000'+p;
-  function find(k) {
-    if(!parent.has(k))parent.set(k,k);
-    if(parent.get(k)!==k)parent.set(k,find(parent.get(k)));
-    return parent.get(k);
-  }
-  function union(a,b){parent.set(find(a),find(b));}
-  for(const w of diagram.connections)union(key(w.from.component,w.from.pin),key(w.to.component,w.to.pin));
-  for(const part of diagram.components)for(const net of (definition(part).nets||[]))
-    for(const pin of net.slice(1))union(key(part.id,net[0]),key(part.id,pin));
-  const boards=diagram.components.filter(part=>part.type==='uno'||definition(part).powerPins);
-  const powerPins=board=>definition(board).powerPins||{supply:'5V',ground:'GND'};
-  for(const board of boards)
-    if(find(key(board.id,powerPins(board).supply))===find(key(board.id,powerPins(board).ground)))
-      issues.push({level:'error',message:'Power short: '+board.id+' has 5V connected to GND (including breadboard buses).'});
-  // An unprotected bare LED directly across the same board's supply is a
-  // definite wiring concern. Do not guess about digital-output states.
-  for(const led of diagram.components.filter(part=>part.type==='led')) {
-    const anode=find(key(led.id,'A')),cathode=find(key(led.id,'K'));
-    for(const board of boards) {
-      const supply=find(key(board.id,powerPins(board).supply)),ground=find(key(board.id,powerPins(board).ground));
-      if(supply===ground)continue; // The stronger power-short error suffices.
-      if(anode===supply&&cathode===ground) {
-        issues.push({level:'warning',message:'Bare LED '+led.id+' is directly across '+board.id+
-          ' 5V and GND without a series current-limiting resistor.'});
-        break;
-      }
-      if(anode===ground&&cathode===supply) {
-        issues.push({level:'warning',message:'LED '+led.id+' is reverse-connected across '+
-          board.id+' 5V and GND (anode at GND).'});
-        break;
-      }
-    }
-  }
-  (routes||diagram.connections.map((wire,index)=>CircuitRouting.route(wire,diagram.components,registry,index)))
+  const issues=validateDiagram(diagram).map(message=>({level:'error',code:'INVALID',message}));
+  if(issues.length)return issues;
+  issues.push(...CircuitElectrical.analyze(diagram,registry).map(d=>({
+    level:d.severity,code:d.code,message:d.message
+  })));
+  (routes||diagram.connections.map((wire,index)=>
+    CircuitRouting.route(wire,diagram.components,registry,index)))
     .forEach((route,index)=>{
       if(!route.routed)
-        issues.push({level:'warning',message:'Wire '+(index+1)+' crosses an obstacle. Move overlapping components to clear the route.'});
+        issues.push({level:'warning',code:'WIRE_OBSTACLE',
+          message:'Wire '+(index+1)+' crosses an obstacle. Move overlapping components to clear the route.'});
     });
   return issues;
 }
@@ -321,7 +291,7 @@ function showDiagnostics(routes,visuals) {
     const e=document.createElement('div');e.className=issue.level==='error'?'warning error':'warning';e.textContent=issue.message;area.append(e);
   } else {
     const e=document.createElement('div');e.className='okay';
-    e.textContent='No modeled supply shorts or direct bare-LED rail errors found. This is not a full electrical safety analysis.';
+    e.textContent='No modeled power-net conflicts or bare-LED rail errors found. This is not a full electrical safety analysis.';
     area.append(e);
   }
   const crossings=visuals.reduce((count,v)=>count+v.arches.length,0);
@@ -876,6 +846,14 @@ function bindControls() {
       if(!response.ok)throw Error('Safety demonstration unavailable');
       setDocument(await response.json());
       markStatus('Educational unsafe circuit: this bare LED has no series current-limiting resistor.',true);
+    }catch(error){markStatus(error.message,true);}
+  };
+  $('#rail-conflict-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/voltage-rail-conflict.json');
+      if(!response.ok)throw Error('Mixed-voltage demonstration unavailable');
+      setDocument(await response.json());
+      markStatus('Unsafe example: Arduino Nano 3.3 V and 5 V power rails are directly connected.',true);
     }catch(error){markStatus(error.message,true);}
   };
   $('#board-footprint-demo').onclick=async()=>{

@@ -20,17 +20,19 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify imported footprints reproduce exactly from their licensed source
         run: |
-          python -m py_compile tools/import_kicad.py tools/sync_kicad.py tools/wire_routing.py tools/wire_crossings.py
+          python -m py_compile tools/import_kicad.py tools/sync_kicad.py tools/wire_routing.py tools/wire_crossings.py tools/electrical.py
           python tools/sync_kicad.py --check
       - name: Browser routing and script syntax
         run: |
           node --check routing.js
           node --check crossings.js
           node --check networks.js
+          node --check electrical.js
           node --check placement.js
           node --check app.js
           node tests/placement.mjs
           node tests/networks.mjs
+          node tests/electrical.mjs
           node tests/router.mjs
           node tests/crossings.mjs
       - name: Agent CLI smoke tests

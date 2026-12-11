@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 
 from wire_routing import route_wire, route_wires, svg_path
 from wire_crossings import decorate
+from electrical import analyze_electrical
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTRY = json.loads((ROOT / "registry" / "components.json").read_text(encoding="utf-8"))
@@ -134,50 +135,11 @@ def netlist(data):
 
 
 def analyze(data):
-    """Conservative diagnostics: direct supply shorts and bare LEDs across supply rails."""
+    """Conservative, board-source-aware electrical rule checks."""
     problems = validate(data)
     if problems:
         return [{"severity":"error","code":"INVALID","message":item} for item in problems]
-    parent = {}
-    def root(node):
-        parent.setdefault(node, node)
-        if parent[node] != node:
-            parent[node] = root(parent[node])
-        return parent[node]
-    def union(a, b):
-        parent[root(a)] = root(b)
-    for wire in data["connections"]:
-        a, b = wire["from"], wire["to"]
-        union((a["component"], a["pin"]), (b["component"], b["pin"]))
-    for part in data["components"]:
-        for net in PARTS[part["type"]].get("nets", []):
-            for pin in net[1:]:
-                union((part["id"], net[0]), (part["id"], pin))
-    errors = []
-    boards = [part for part in data["components"]
-              if part["type"] == "uno" or PARTS[part["type"]].get("powerPins")]
-    def power_pins(part):
-        return PARTS[part["type"]].get("powerPins", {"supply":"5V","ground":"GND"})
-    for board in boards:
-        if root((board["id"], power_pins(board)["supply"])) == root((board["id"], power_pins(board)["ground"])):
-            errors.append({"severity":"error","code":"POWER_SHORT",
-                           "message":f"Board {board['id']}: 5V and GND are joined by wires or breadboard buses."})
-    for led in (part for part in data["components"] if part["type"] == "led"):
-        anode, cathode = root((led["id"], "A")), root((led["id"], "K"))
-        for board in boards:
-            supply = root((board["id"], power_pins(board)["supply"]))
-            ground = root((board["id"], power_pins(board)["ground"]))
-            if supply == ground:
-                continue
-            if anode == supply and cathode == ground:
-                errors.append({"severity":"warning","code":"LED_NO_LIMITING_RESISTOR",
-                               "message":f"Bare LED {led['id']} is directly across {board['id']} 5V and GND without a series current-limiting resistor."})
-                break
-            if anode == ground and cathode == supply:
-                errors.append({"severity":"warning","code":"LED_REVERSED",
-                               "message":f"LED {led['id']} is reverse-connected across {board['id']} 5V and GND (anode at GND)."})
-                break
-    return errors
+    return analyze_electrical(data, PARTS, netlist(data))
 
 def _attrs(attrs):
     return " ".join(f'{html.escape(str(k), quote=True)}="{html.escape(str(v), quote=True)}"'

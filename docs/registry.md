@@ -78,12 +78,34 @@ The web editor preserves legacy version-1 documents from the initial prototype.
 
 ## Electrical diagnostics
 
-Current rule: combine explicit wires and the breadboard's conductive nets;
-detect when an Arduino Uno's own `5V` and `GND` connectors are joined by
-a conductor. Errors are conservative and deterministic. **No** current limits,
-diode conduction, bus voltages, firmware behavior, switches, current through
-components, or simulators are modeled yet. A clean check does not certify a
-safe, correct, or working circuit.
+The browser and Python harness run matching topology-only rules
+(`electrical.js` and `tools/electrical.py`), with 13 cross-language
+regression scenarios. Electrical nets join explicit wire endpoints and
+declared internal conductors, regardless of visual wire crossings.
+
+Only recognized **board power pins** are classified as supplies:
+`GND`, `5V`/`+5V` and `3V3` on the original Uno illustration or
+source-verified Uno R3/Nano mating footprints. Breadboard rail colors
+are *not* assumed to represent a particular voltage.
+
+- `POWER_SHORT` (error): ground and a 5V or 3V3 contact share a net,
+  including through another board or a breadboard strip.
+- `POWER_RAIL_CONFLICT` (error): 3V3 and 5V power contacts share a net.
+- `LED_NO_LIMITING_RESISTOR` (warning): a bare LED is directly across
+  either 5V/GND or 3V3/GND without a series resistor.
+- `LED_REVERSED` (warning): a bare LED is reversed across these rails.
+
+Messages identify actual board/pin endpoints. Repeated ground contacts
+are deduplicated, and a power conflict suppresses redundant LED warnings
+on that affected net. Run the deliberately unsafe
+`examples/voltage-rail-conflict.json` in the gallery or agent harness.
+
+**Limitations:** These checks do not model current, component values,
+switch states, digital outputs, firmware, external supplies, rail
+protection, or voltage regulation. Two independently driven boards
+sharing their nominal 5V rails may also be unsafe, but no warning is
+inferred without sufficient information. A clean result does not
+certify electrical safety.
 
 ## Future hybrid artwork sources
 

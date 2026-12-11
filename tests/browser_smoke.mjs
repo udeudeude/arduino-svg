@@ -30,7 +30,7 @@ try{
   await page.setViewport({width:1440,height:920});
   await page.goto(base,{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
-  assert.equal(await page.$$eval('.part-btn',nodes=>nodes.length),7);
+  assert.equal(await page.$eval('.part-btn',nodes=>nodes.length),10);
   await page.click('#example');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),3);
@@ -40,6 +40,7 @@ try{
   assert(svg.includes('ATmega328P'));
   assert(!svg.includes('data-ui'));
   assert(!svg.includes('<image'));
+  assert(svg.includes('circuit-atlas-provenance'));
   await page.screenshot({path:join(output,'desktop.png'),fullPage:true});
 
   await page.click('[data-add="potentiometer"]');
@@ -68,13 +69,29 @@ try{
     ]
   }));
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics()[0].level),'error');
+  // Real KiCad-derived footprints must retain their measured copper geometry.
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({
+    version:1,
+    components:[{id:'dip8a',type:'dip8',x:80,y:100},
+      {id:'dip14a',type:'dip14',x:360,y:100},
+      {id:'dip16a',type:'dip16',x:630,y:100}], connections:[]
+  }));
+  const foot=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert(foot.includes('CC-BY-SA-4.0'));
+  assert(foot.includes('7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd'));
+  assert(!foot.includes('<image'));
+  assert(!foot.includes('data-ui'));
+  assert.equal(await page.$eval('#parts [data-part-id="dip8a"] [data-ui="hit"]',els=>els.length),8);
+  assert.equal(await page.$eval('#parts [data-part-id="dip8a"] [data-pin]:not([data-ui])',els=>els.length),0);
+  await page.screenshot({path:join(output,'footprints.png'),fullPage:true});
+
   await page.setViewport({width:430,height:840});
   await page.reload({waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
   await page.click('#example');
   await page.screenshot({path:join(output,'mobile.png'),fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, mobile render.');
+  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, mobile render.');
 } finally {
   await browser.close();
   server.close();

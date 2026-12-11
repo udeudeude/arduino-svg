@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "nano",
+      "type": "nano-connector",
+      "x": 100,
+      "y": 90
+    },
+    {
+      "id": "breadboard",
+      "type": "breadboard",
+      "x": 430,
+      "y": 90
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "nano",
+        "pin": "17"
+      },
+      "to": {
+        "component": "breadboard",
+        "pin": "P1"
+      },
+      "color": "#c45138"
+    },
+    {
+      "from": {
+        "component": "nano",
+        "pin": "27"
+      },
+      "to": {
+        "component": "breadboard",
+        "pin": "P10"
+      },
+      "color": "#426fa5"
+    }
+  ]
+}

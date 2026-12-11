@@ -372,7 +372,7 @@ function inspector(routes,visuals) {
   const previewCaption=document.createElement('div');
   previewCaption.className='inspector-preview-caption';
   previewCaption.textContent='Original vector artwork · '+d.artwork.license;
-  previewFrame.append(previewCaption);target.append(previewFrame);
+  previewFrame.append(previewCaption);
   // Select pins in the inspector rather than tapping tiny pads on a phone.
   const pinLabel=document.createElement('label');pinLabel.className='field-label';
   pinLabel.textContent=firstPin?'Connect to pin':'Start connection from pin';
@@ -405,7 +405,8 @@ function inspector(routes,visuals) {
     if(!wireMode)setWireMode(true);
     pinClick(part.id,id);
   };
-  target.append(picker,pickerButton);
+  // Keep the actionable pin selector above the artwork on small screens.
+  target.append(picker,pickerButton,previewFrame);
   const label=document.createElement('label');label.className='field-label';label.textContent='Custom label';label.htmlFor='inspect-label';target.append(label);
   const input=document.createElement('input');input.id='inspect-label';input.className='field';input.value=part.label||'';input.placeholder='Optional';
   input.onchange=()=>commit(()=>part.label=input.value.slice(0,120));

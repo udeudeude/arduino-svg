@@ -52,7 +52,11 @@ When a diagram includes `uno-r3-populated`, the standalone SVG includes
 202 independent, editable vector elements from
 [Arduino's official UNO Rev3 documentation](../sources/arduino/README.md).
 No image file, remote resource, stylesheet or special font is required to
-render the exported board. Per-asset SVG provenance retains the original
+render the exported board. A separate layer of 32 original, CC0-licensed
+pin labels is generated from the independent KiCad signal mapping so users
+can read the sockets without needing the inspector. These are functional
+annotations, not a representation of Arduino's factory silkscreen.
+Per-asset SVG provenance retains the original
 revision, creator credit, and **Creative Commons Attribution-ShareAlike 4.0**
 license. Redistributors must comply with that license's attribution and
 ShareAlike obligations for the licensed material. Original Circuit Atlas CC0

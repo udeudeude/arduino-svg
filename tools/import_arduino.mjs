@@ -71,11 +71,35 @@ for(const [id,pad] of Object.entries(map)){
   assert(Math.abs(p.x+17.96-f.x)<0.07,'Header X drift at '+id);
   assert(Math.abs(764.58-p.y-f.y)<0.07,'Header Y drift at '+id);
 }
+// Semantic pin labels are a separate CC0 overlay. The official source itself
+// contains no silkscreen text; the overlay is generated from the separately
+// verified KiCad symbol-to-pad mapping, never copied from Fritzing.
+const annotation=(pin,signal)=>{
+  let label=signal.replace(/^~/,'').replace(/^\+/,'');
+  if(label.includes('/'))label=label.split('/')[0];
+  const top=pin.y<100;
+  const x=pin.x+2,y=top?86:671;
+  return {tag:'text',attrs:{
+    x,y,transform:'rotate('+(top?90:-90)+' '+x+' '+y+')',
+    'font-family':'system-ui,Arial,sans-serif',
+    'font-size':'12.8','font-weight':'650',fill:'#e5f2f3'
+  },text:label};
+};
+for(const [id,pad] of Object.entries(map)){
+  const pin=board.pins.find(p=>p.id===id),reference=footprint.pins.find(p=>p.id===pad);
+  art.push(annotation(pin,reference.signal));
+}
+provenance.annotation={
+  source:'Circuit Atlas functional pin labels',
+  author:'Circuit Atlas contributors',
+  license:'CC0-1.0',
+  scope:'32 overlay labels derived from KiCad signal names; not Arduino factory silkscreen'
+};
 if(process.argv.includes('--check')){
   assert.deepStrictEqual(board.art,art);
   assert.deepStrictEqual(board.artwork,provenance);
   assert.equal(board.render,'arduino-official-vector');
-  console.log('Verified official Arduino art: 202 editable shapes, 32 KiCad-checked headers, 44 legacy connectors.');
+  console.log('Verified official Arduino art: 202 native shapes + 32 CC0 pin labels, 32 KiCad-checked headers, 44 legacy connectors.');
 }else{
   board.art=art;
   board.artwork=provenance;

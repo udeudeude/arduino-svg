@@ -9705,7 +9705,13 @@
         "accuracy": "Official populated-board vector registered to the Uno R3 physical outline. All 32 shield-header positions independently match the pinned KiCad footprint within 0.07 Atlas units; 12 auxiliary contacts retain historic positions.",
         "representation": "populated-board-illustration",
         "pinoutSourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Module.pretty/Arduino_UNO_R3.kicad_mod",
-        "pinoutRevision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd"
+        "pinoutRevision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "annotation": {
+          "source": "Circuit Atlas functional pin labels",
+          "author": "Circuit Atlas contributors",
+          "license": "CC0-1.0",
+          "scope": "32 overlay labels derived from KiCad signal names; not Arduino factory silkscreen"
+        }
       },
       "pins": [
         {
@@ -11574,6 +11580,422 @@
             "d": "M48.7 3.3h7.9v6.6h-7.9zM62 128.4h5.1v6.6H62z",
             "transform": "translate(1048.8817 746.76) scale(-5.405)"
           }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 801.9617,
+            "y": 671,
+            "transform": "rotate(-90 801.9617 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "A0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 837.5217,
+            "y": 671,
+            "transform": "rotate(-90 837.5217 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "A1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 873.0817,
+            "y": 671,
+            "transform": "rotate(-90 873.0817 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "A2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 908.6467,
+            "y": 671,
+            "transform": "rotate(-90 908.6467 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "A3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 944.2017,
+            "y": 671,
+            "transform": "rotate(-90 944.2017 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "SDA"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 979.7617,
+            "y": 671,
+            "transform": "rotate(-90 979.7617 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "SCL"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 673.9408,
+            "y": 86,
+            "transform": "rotate(90 673.9408 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D8"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 638.3857,
+            "y": 86,
+            "transform": "rotate(90 638.3857 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D9"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 602.8257,
+            "y": 86,
+            "transform": "rotate(90 602.8257 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D10"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 567.2657,
+            "y": 86,
+            "transform": "rotate(90 567.2657 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D11"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 531.7057,
+            "y": 86,
+            "transform": "rotate(90 531.7057 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D12"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 496.1457,
+            "y": 86,
+            "transform": "rotate(90 496.1457 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D13"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 460.5857,
+            "y": 86,
+            "transform": "rotate(90 460.5857 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "GND"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 425.0257,
+            "y": 86,
+            "transform": "rotate(90 425.0257 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "AREF"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 389.4657,
+            "y": 86,
+            "transform": "rotate(90 389.4657 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "SDA"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 353.9008,
+            "y": 86,
+            "transform": "rotate(90 353.9008 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "SCL"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 979.7617,
+            "y": 86,
+            "transform": "rotate(90 979.7617 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 944.2017,
+            "y": 86,
+            "transform": "rotate(90 944.2017 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 908.6467,
+            "y": 86,
+            "transform": "rotate(90 908.6467 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 873.0817,
+            "y": 86,
+            "transform": "rotate(90 873.0817 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 837.5217,
+            "y": 86,
+            "transform": "rotate(90 837.5217 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 801.9617,
+            "y": 86,
+            "transform": "rotate(90 801.9617 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D5"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 766.4017,
+            "y": 86,
+            "transform": "rotate(90 766.4017 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D6"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 730.8467,
+            "y": 86,
+            "transform": "rotate(90 730.8467 86)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "D7"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 517.4817,
+            "y": 671,
+            "transform": "rotate(-90 517.4817 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "IOREF"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 553.0466,
+            "y": 671,
+            "transform": "rotate(-90 553.0466 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "RESET"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 588.6017,
+            "y": 671,
+            "transform": "rotate(-90 588.6017 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "3V3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 624.1617,
+            "y": 671,
+            "transform": "rotate(-90 624.1617 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "5V"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 659.7217,
+            "y": 671,
+            "transform": "rotate(-90 659.7217 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "GND"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 695.2817,
+            "y": 671,
+            "transform": "rotate(-90 695.2817 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "GND"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 730.8467,
+            "y": 671,
+            "transform": "rotate(-90 730.8467 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "VIN"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 481.9217,
+            "y": 671,
+            "transform": "rotate(-90 481.9217 671)",
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-size": "12.8",
+            "font-weight": "650",
+            "fill": "#e5f2f3"
+          },
+          "text": "NC"
         }
       ]
     }

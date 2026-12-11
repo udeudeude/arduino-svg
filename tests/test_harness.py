@@ -33,7 +33,9 @@ class RegistryTests(unittest.TestCase):
         self.assertNotIn("reuseStatus",board["artwork"])
         self.assertEqual(board["artwork"]["representation"],"populated-board-illustration")
         self.assertEqual(len(board["pins"]),44)
-        self.assertEqual(len(board["art"]),202)
+        self.assertEqual(len(board["art"]),234)
+        self.assertEqual(sum(s["tag"]=="text" for s in board["art"]),32)
+        self.assertEqual(board["artwork"]["annotation"]["license"],"CC0-1.0")
         self.assertEqual(len(board["nets"]),8)
         pins={p["id"]:p for p in board["pins"]}
         self.assertAlmostEqual(pins["connector1"]["x"]-pins["connector0"]["x"],35.56,places=2)

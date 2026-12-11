@@ -166,8 +166,8 @@ try{
       attribution:drawing.includes('CC-BY-SA-4.0') && drawing.includes('Arduino official UNO R3 documentation vector') && !drawing.includes('permission-unresolved'),
       portable:!/<image|<foreignObject|xlink:href/i.test(drawing)};
   });
-  assert.deepEqual([populated.pins,populated.shapes,populated.buses],[44,202,8]);
-  assert(populated.rendered>=202 && populated.attribution && populated.portable,
+  assert.deepEqual([populated.pins,populated.shapes,populated.buses],[44,234,8]);
+  assert(populated.rendered>=234 && populated.attribution && populated.portable,
     'Populated-board gallery must render all editable, attributed vector geometry offline');
   await page.screenshot({path:join(output,'populated-uno-r3.png'),fullPage:true});
   await page.click('#board-footprint-demo');

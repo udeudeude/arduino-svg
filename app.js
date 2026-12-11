@@ -258,7 +258,7 @@ function render() {
   $('#delete').disabled=!selected;
 }
 function renderConnectivity(connectivity) {
-  const target=$('#net-list');target.replaceChildren();
+  const target=$('#net-list');const previousScroll=target.scrollTop;target.replaceChildren();
   const summary=document.createElement('p');summary.className='mini';
   summary.textContent=connectivity.nets.length+' connected nets · '+
     connectivity.isolatedPins+' isolated pins';
@@ -289,6 +289,7 @@ function renderConnectivity(connectivity) {
     more.textContent='Showing the first 30 nets; export the JSON netlist for the full connectivity model.';
     target.append(more);
   }
+  target.scrollTop=previousScroll;
 }
 function showDiagnostics(routes,visuals) {
   const area=$('#diagnostics');area.replaceChildren();
@@ -602,6 +603,10 @@ function bindControls() {
   };
   $('#save').onclick=()=>download('circuit-atlas.svg',exportedSvg(),'image/svg+xml');
   $('#json').onclick=()=>download('circuit-atlas.json',JSON.stringify(diagram,null,2)+'\n','application/json');
+  $('#netlist-export').onclick=()=>{
+    const {nets,isolatedPins}=CircuitNetworks.build(diagram,registry);
+    download('circuit-netlist.json',JSON.stringify({nets,isolatedPins},null,2)+'\n','application/json');
+  };
   $('#import').onclick=()=>$('#file').click();
   $('#file').onchange=async event=>{
     try{if(event.target.files[0])setDocument(JSON.parse(await event.target.files[0].text()));}

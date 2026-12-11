@@ -134,9 +134,19 @@ def render(data):
     errors = validate(data)
     if errors:
         raise ValueError("\n".join(errors))
-    out = [f'<svg xmlns="{SVG_NS}" viewBox="0 0 1000 700" width="1000" height="700">',
+    # Use the same bounds calculation as the browser's content-fit export.
+    if data["components"]:
+        left = min(part["x"] for part in data["components"])
+        top = min(part["y"] for part in data["components"])
+        right = max(part["x"] + PARTS[part["type"]]["size"]["w"] for part in data["components"])
+        bottom = max(part["y"] + PARTS[part["type"]]["size"]["h"] for part in data["components"])
+        x, y = math.floor(left-58), math.floor(top-58)
+        w, h = math.ceil(max(280,right-left+116)), math.ceil(max(230,bottom-top+116))
+    else:
+        x, y, w, h = 0, 0, 1000, 700
+    out = [f'<svg xmlns="{SVG_NS}" viewBox="{x} {y} {w} {h}" width="{w}" height="{h}">',
            '<title>Circuit Atlas diagram</title>',
-           '<rect width="1000" height="700" fill="#f7f8fa"/>']
+           f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#f7f8fa"/>']
     # Self-contained licensing and provenance records travel with the exported SVG.
     used = sorted({part["type"] for part in data["components"]})
     credits = [{"part":key, **PARTS[key]["artwork"]} for key in used]

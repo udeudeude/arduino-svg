@@ -355,6 +355,24 @@ function inspector(routes,visuals) {
   const d=definition(part);
   const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
   const meta=document.createElement('div');meta.className='info-meta';meta.textContent=d.subtitle||'';target.append(meta);
+  // Inspect full-resolution registered artwork even when the canvas is fitted
+  // to a small phone. Preview uses only vetted local SVG primitives.
+  const previewFrame=document.createElement('div');previewFrame.className='inspector-preview';
+  const previewSvg=node('svg',{viewBox:`-12 -12 ${d.size.w+24} ${d.size.h+24}`,
+    preserveAspectRatio:'xMidYMid meet',role:'img',
+    'aria-label':d.name+' vector component preview'},previewFrame);
+  for(const shape of d.art) {
+    if(!allowedTags.has(shape.tag))continue;
+    node(shape.tag,shape.attrs,previewSvg,shape.tag==='text'?shape.text:null);
+  }
+  const previewHighlight=node('circle',{
+    cx:d.pins[0]?.x??0,cy:d.pins[0]?.y??0,r:13,
+    stroke:'#cf5533','stroke-width':3,fill:'none','pointer-events':'none',
+    'data-preview-pin':'true'},previewSvg);
+  const previewCaption=document.createElement('div');
+  previewCaption.className='inspector-preview-caption';
+  previewCaption.textContent='Original vector artwork · '+d.artwork.license;
+  previewFrame.append(previewCaption);target.append(previewFrame);
   // Select pins in the inspector rather than tapping tiny pads on a phone.
   const pinLabel=document.createElement('label');pinLabel.className='field-label';
   pinLabel.textContent=firstPin?'Connect to pin':'Start connection from pin';
@@ -371,6 +389,9 @@ function inspector(routes,visuals) {
     selectionLayer.querySelectorAll('[data-ui="pin-preview"]').forEach(n=>n.remove());
     const pin=d.pins.find(p=>p.id===picker.value);
     if(!pin)return;
+    previewHighlight.setAttribute('cx',String(pin.x));
+    previewHighlight.setAttribute('cy',String(pin.y));
+    previewCaption.textContent='Pad '+pin.id+(pin.signal?' · '+pin.signal:'')+' · '+d.artwork.license;
     node('circle',{cx:part.x+pin.x,cy:part.y+pin.y,r:14,
       fill:'none',stroke:'#e9a34b','stroke-width':3.5,
       'pointer-events':'none','data-ui':'pin-preview'},selectionLayer);

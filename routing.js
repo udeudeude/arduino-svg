@@ -25,7 +25,7 @@
             right:component.x+size.w+CLEARANCE,
             bottom:component.y+size.h+CLEARANCE};
   }
-  function exitPoint(g) {
+  function exitPoint(g, others) {
     const b = bounds(g.part,{components:{[g.part.type]:g.definition}});
     const p = g.point;
     const options = [
@@ -35,7 +35,7 @@
       {distance:Math.abs(p.y-(g.part.y+g.definition.size.h)),point:{x:p.x,y:b.bottom}}
     ];
     options.sort((a,b)=>a.distance-b.distance);
-    return options[0].point;
+    return (options.find(o=>clearSegment(g.point,o.point,others))||options[0]).point;
   }
   function clearSegment(a,b,rects) {
     if (Math.abs(a.y-b.y)<EPS) {
@@ -146,15 +146,18 @@
     const from=geometry(wire.from,components,registry),
           to=geometry(wire.to,components,registry);
     if(!from||!to)return {points:[],routed:false};
-    const a=exitPoint(from),b=exitPoint(to);
     const rects=components.map(c=>bounds(c,registry));
+    const a=exitPoint(from,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry)));
+    const b=exitPoint(to,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry)));
+    const stubsClear=clearSegment(from.point,a,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry))) &&
+      clearSegment(to.point,b,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry)));
     const xs=[a.x,b.x],ys=[a.y,b.y];
     for(const r of rects){xs.push(r.left,r.right);ys.push(r.top,r.bottom);}
     const xx=[...new Set(xs.map(coord))].sort((x,y)=>x-y),
           yy=[...new Set(ys.map(coord))].sort((x,y)=>x-y);
     let middle=simple(a,b,rects,xx,yy);
     if(!middle)middle=search(a,b,rects,xx,yy);
-    if(middle)return {points:compact([from.point,...middle,to.point]),routed:true};
+    if(middle && stubsClear)return {points:compact([from.point,...middle,to.point]),routed:true};
     // Deliberately visible fallback for overlapping/unroutable component
     // arrangements. Never silently drop an electrical connection.
     return {points:compact([from.point,a,{x:(a.x+b.x)/2,y:a.y},

@@ -4,23 +4,65 @@
     {
       "id": "dip8",
       "type": "dip8",
-      "x": 95,
-      "y": 115,
-      "label": "DIP-8 · 7.62 mm row spacing"
+      "x": 75,
+      "y": 35,
+      "label": "DIP-8 · through-hole 2.54 mm"
     },
     {
       "id": "dip14",
       "type": "dip14",
-      "x": 365,
-      "y": 115,
+      "x": 360,
+      "y": 35,
       "label": "DIP-14"
     },
     {
       "id": "dip16",
       "type": "dip16",
-      "x": 635,
-      "y": 115,
+      "x": 650,
+      "y": 35,
       "label": "DIP-16"
+    },
+    {
+      "id": "soic8",
+      "type": "soic8",
+      "x": 75,
+      "y": 400,
+      "label": "SOIC-8 · 1.27 mm"
+    },
+    {
+      "id": "soic14",
+      "type": "soic14",
+      "x": 360,
+      "y": 400,
+      "label": "SOIC-14"
+    },
+    {
+      "id": "soic16",
+      "type": "soic16",
+      "x": 650,
+      "y": 400,
+      "label": "SOIC-16"
+    },
+    {
+      "id": "to220",
+      "type": "to220",
+      "x": 75,
+      "y": 600,
+      "label": "TO-220-3"
+    },
+    {
+      "id": "r0805",
+      "type": "r0805",
+      "x": 360,
+      "y": 600,
+      "label": "0805 resistor"
+    },
+    {
+      "id": "c0805",
+      "type": "c0805",
+      "x": 650,
+      "y": 600,
+      "label": "0805 capacitor"
     }
   ],
   "connections": []

@@ -39,7 +39,7 @@ function xy(endpoint) {
   const component = diagram.components.find(c=>c.id===endpoint.component);
   if (!component) return null;
   const pin = pinOf(component,endpoint.pin);
-  return pin ? {x:component.x+pin.x,y:component.y+pin.y} : null;
+  return pin ? CircuitRotation.point(component,pin,definition(component)) : null;
 }
 function objectId() {
   return 'part-' + (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2,12));
@@ -86,6 +86,7 @@ function validateDiagram(candidate) {
     if(typeof c.type!=='string'||!registry.components[c.type]) errors.push('Component '+i+' has an unknown type');
     if(!Number.isFinite(c.x)||!Number.isFinite(c.y)) errors.push('Component '+i+' has invalid coordinates');
     if(c.label!==undefined && typeof c.label!=='string')errors.push('Component '+i+' has an invalid label');
+    if(c.rotation!==undefined&&!CircuitRotation.valid(c.rotation))errors.push('Component '+i+' has an invalid rotation');
     if(typeof c.id==='string' && c.id && registry.components[c.type])ids.set(c.id,c);
   }
   const edges=new Set();
@@ -197,12 +198,13 @@ function render() {
   }
   for(const part of diagram.components) {
     const d=definition(part);
-    const group=node('g',{transform:'translate('+part.x+' '+part.y+')','data-part-id':part.id},partLayer);
+    const group=node('g',{transform:CircuitRotation.svgTransform(part,d),'data-part-id':part.id},partLayer);
     for(const shape of d.art) {
       if(!allowedTags.has(shape.tag))continue;
       node(shape.tag,shape.attrs,group,shape.tag==='text'?shape.text:null);
     }
-    if(part.label)node('text',{x:0,y:-10,'font-size':12,fill:'#243a45','font-family':'system-ui,Arial,sans-serif'},group,part.label);
+    // Captions remain horizontal above rotated artwork.
+    if(part.label)node('text',{x:part.x,y:part.y-10,'font-size':12,fill:'#243a45','font-family':'system-ui,Arial,sans-serif','data-part-id':part.id},partLayer,part.label);
     for(const pin of d.pins) {
       const hole=part.type==='breadboard';
       const fill=pin.role==='rail+'?'#cd5952':pin.role==='rail-'?'#4d7faf':hole?'#40505a':'#f8cb67';
@@ -219,7 +221,7 @@ function render() {
   if(selected?.kind==='component') {
     const c=diagram.components.find(part=>part.id===selected.id);
     if(c) {
-      const s=definition(c).size;
+      const s=CircuitRotation.size(c,definition(c));
       node('rect',{x:c.x-5,y:c.y-5,width:s.w+10,height:s.h+10,rx:9,fill:'none',stroke:'#edb660','stroke-width':2,'stroke-dasharray':'6 4','pointer-events':'none','data-ui':'selection'},selectionLayer);
     }
   }
@@ -249,6 +251,7 @@ function render() {
   $('#undo').disabled=!undoStack.length;
   $('#redo').disabled=!redoStack.length;
   $('#delete').disabled=!selected;
+  $('#rotate').disabled=selected?.kind!=='component';
 }
 function renderConnectivity(connectivity) {
   const target=$('#net-list');const previousScroll=target.scrollTop;target.replaceChildren();
@@ -335,21 +338,23 @@ function inspector(routes,visuals) {
   if(!part)return;
   const d=definition(part);
   const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
-  const meta=document.createElement('div');meta.className='info-meta';meta.textContent=d.subtitle||'';target.append(meta);
+  const meta=document.createElement('div');meta.className='info-meta';meta.textContent=(d.subtitle||'')+' · '+CircuitRotation.angle(part)+'°';target.append(meta);
   // Inspect full-resolution registered artwork even when the canvas is fitted
   // to a small phone. Preview uses only vetted local SVG primitives.
   const previewFrame=document.createElement('div');previewFrame.className='inspector-preview';
-  const previewSvg=node('svg',{viewBox:`-12 -12 ${d.size.w+24} ${d.size.h+24}`,
+  const previewSize=CircuitRotation.size(part,d);
+  const previewSvg=node('svg',{viewBox:`-12 -12 ${previewSize.w+24} ${previewSize.h+24}`,
     preserveAspectRatio:'xMidYMid meet',role:'img',
     'aria-label':d.name+' vector component preview'},previewFrame);
+  const previewArt=node('g',{transform:CircuitRotation.localTransform(part,d)},previewSvg);
   for(const shape of d.art) {
     if(!allowedTags.has(shape.tag))continue;
-    node(shape.tag,shape.attrs,previewSvg,shape.tag==='text'?shape.text:null);
+    node(shape.tag,shape.attrs,previewArt,shape.tag==='text'?shape.text:null);
   }
   const previewHighlight=node('circle',{
     cx:d.pins[0]?.x??0,cy:d.pins[0]?.y??0,r:13,
     stroke:'#cf5533','stroke-width':3,fill:'none','pointer-events':'none',
-    'data-preview-pin':'true'},previewSvg);
+    'data-preview-pin':'true'},previewArt);
   const previewCaption=document.createElement('div');
   previewCaption.className='inspector-preview-caption';
   previewCaption.textContent='Original vector artwork · '+d.artwork.license;
@@ -373,7 +378,8 @@ function inspector(routes,visuals) {
     previewHighlight.setAttribute('cx',String(pin.x));
     previewHighlight.setAttribute('cy',String(pin.y));
     previewCaption.textContent='Pad '+pin.id+(pin.signal?' · '+pin.signal:'')+' · '+d.artwork.license;
-    node('circle',{cx:part.x+pin.x,cy:part.y+pin.y,r:14,
+    const at=CircuitRotation.point(part,pin,d);
+    node('circle',{cx:at.x,cy:at.y,r:14,
       fill:'none',stroke:'#e9a34b','stroke-width':3.5,
       'pointer-events':'none','data-ui':'pin-preview'},selectionLayer);
     markStatus('Pad '+pin.id+(pin.signal?' · '+pin.signal:'')+' · '+d.name);
@@ -568,6 +574,20 @@ function finishPointer(event) {
 svg.addEventListener('pointerup',finishPointer);
 svg.addEventListener('pointercancel',finishPointer);
 
+function rotateSelection(){
+  if(selected?.kind!=='component')return;
+  const part=diagram.components.find(p=>p.id===selected.id);
+  if(!part)return;
+  commit(()=>{
+    const before=CircuitRotation.size(part,definition(part));
+    part.rotation=(CircuitRotation.angle(part)+90)%360;
+    const after=CircuitRotation.size(part,definition(part));
+    part.x+=(before.w-after.w)/2;
+    part.y+=(before.h-after.h)/2;
+  });
+  fit();
+  markStatus('Rotated '+definition(part).name+' to '+part.rotation+'°. Connected wires follow original pads.');
+}
 function removeSelection() {
   if(!selected)return;
   commit(()=>{
@@ -670,8 +690,9 @@ function documentBounds() {
   for(const part of diagram.components) {
     const d=definition(part);
     left=Math.min(left,part.x);top=Math.min(top,part.y);
-    right=Math.max(right,part.x+d.size.w);
-    bottom=Math.max(bottom,part.y+d.size.h);
+    const rotated=CircuitRotation.size(part,d);
+    right=Math.max(right,part.x+rotated.w);
+    bottom=Math.max(bottom,part.y+rotated.h);
   }
   // Routes may detour beyond every part: include them to prevent clipped wires.
   // The outer margin also accommodates the 8-unit crossing-arc curvature.
@@ -802,6 +823,7 @@ function bindControls() {
   $('#wire').onclick=()=>setWireMode(!wireMode);
   $('#undo').onclick=undo;$('#redo').onclick=redo;
   $('#delete').onclick=removeSelection;
+  $('#rotate').onclick=rotateSelection;
   $('#new').onclick=()=>{
     if(diagram.components.length&&!confirm('Clear the entire diagram?'))return;
     commit(()=>{diagram=blank();selected=null;selectedNet=null;firstPin=null;});
@@ -864,6 +886,14 @@ function bindControls() {
       markStatus('Conditional hazard: pressing both buttons shorts 5 V to ground.',true);
     }catch(error){markStatus(error.message,true);}
   };
+  $('#rotation-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/rotated-components.json');
+      if(!response.ok)throw Error('Rotation demonstration unavailable');
+      setDocument(await response.json());
+      markStatus('Rotated components retain the correct physical connector locations.');
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#board-footprint-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/board-footprints.json');
@@ -913,6 +943,8 @@ function bindControls() {
       event.preventDefault();if(event.shiftKey)redo();else undo();
     }else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='y'){
       event.preventDefault();redo();
+    }else if(event.key.toLowerCase()==='r'&&selected?.kind==='component'&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+      event.preventDefault();rotateSelection();
     }else if((event.key==='Delete'||event.key==='Backspace')&&selected) {
       event.preventDefault();removeSelection();
     }else if(selected?.kind==='component' && /^Arrow(Up|Down|Left|Right)$/.test(event.key)

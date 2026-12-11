@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 from wire_routing import route_wire, route_wires, svg_path
 from wire_crossings import decorate
 from electrical import analyze_electrical
+from rotation import VALID_ROTATIONS, size as rotated_size, svg_transform
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTRY = json.loads((ROOT / "registry" / "components.json").read_text(encoding="utf-8"))
@@ -68,6 +69,8 @@ def validate(data):
                 errors.append(where + "." + axis + " must be finite")
         if "label" in component and not isinstance(component["label"], str):
             errors.append(where + ".label must be a string")
+        if "rotation" in component and (type(component["rotation"]) is not int or component["rotation"] not in VALID_ROTATIONS):
+            errors.append(where + ".rotation must be 0, 90, 180 or 270")
         if isinstance(name, str) and name and isinstance(kind, str) and kind in PARTS:
             by_id[name] = component
     edges = set()
@@ -228,8 +231,8 @@ def render(data):
     if data["components"]:
         left = min(part["x"] for part in data["components"])
         top = min(part["y"] for part in data["components"])
-        right = max(part["x"] + PARTS[part["type"]]["size"]["w"] for part in data["components"])
-        bottom = max(part["y"] + PARTS[part["type"]]["size"]["h"] for part in data["components"])
+        right = max(part["x"] + rotated_size(part,PARTS[part["type"]])[0] for part in data["components"])
+        bottom = max(part["y"] + rotated_size(part,PARTS[part["type"]])[1] for part in data["components"])
         for route in routes:
             for px, py in route["points"]:
                 left=min(left,px)
@@ -264,10 +267,9 @@ def render(data):
         out.append(f'<path d="{d}" stroke="{color}" stroke-width="3" stroke-linejoin="round" fill="none"{dash}/>')
     for part in data["components"]:
         definition = PARTS[part["type"]]
-        out.append(f'<g data-part-id="{html.escape(part["id"],quote=True)}" transform="translate({part["x"]} {part["y"]})">')
+        out.append(f'<g data-part-id="{html.escape(part["id"],quote=True)}" transform="{svg_transform(part,definition)}">')
         out.extend(_svg_element(shape) for shape in definition["art"])
-        if part.get("label"):
-            out.append(f'<text x="0" y="-10" font-size="12" fill="#243a45" font-family="system-ui,Arial,sans-serif">{html.escape(part["label"])}</text>')
+        # Captions stay horizontal when the footprint turns.
         for pin in definition["pins"]:
             # KiCad-derived art includes real pads and drill holes; don't mask them
             # with the editor's generic connector dots.
@@ -283,6 +285,8 @@ def render(data):
                 x = pin["x"] - 37 if pin["x"] > 100 else pin["x"] + 12
                 out.append(f'<text x="{x}" y="{pin["y"]+4}" font-size="10" fill="#fff" font-family="system-ui,Arial,sans-serif">{pin["id"]}</text>')
         out.append("</g>")
+        if part.get("label"):
+            out.append(f'<text x="{part["x"]}" y="{part["y"]-10}" font-size="12" fill="#243a45" font-family="system-ui,Arial,sans-serif">{html.escape(part["label"])}</text>')
     out.append("</svg>")
     return "\n".join(out) + "\n"
 

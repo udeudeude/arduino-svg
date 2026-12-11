@@ -23,3 +23,21 @@ jobs:
           python tools/circuit_atlas.py validate examples/led-circuit.json
           python tools/circuit_atlas.py analyze examples/led-circuit.json
           python tools/circuit_atlas.py render examples/led-circuit.json -o /tmp/led-circuit.svg
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser harness
+        run: npm install --no-save --no-package-lock puppeteer-core@24.29.0
+      - name: Exercise real browser editor
+        run: node tests/browser_smoke.mjs
+      - name: Preserve visual test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: circuit-atlas-browser-screenshots
+          path: browser-artifacts/
+          if-no-files-found: ignore

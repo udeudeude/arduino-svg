@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 // Reproduce the board artwork from vendored, pinned Fritzing SVG and FZP.
-const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
 const root=path.resolve(__dirname,'..');
 const convertFritzing=function convertFritzing(svg, fzp) {
   // Only supported, inert SVG primitives and their exact group transforms

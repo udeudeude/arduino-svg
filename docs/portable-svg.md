@@ -28,6 +28,8 @@ The SVG contains two separate metadata elements:
 
 The connectorGeometry mapping contains each used type's exact [pinId, x, y] triples. Both importers reject an SVG if the installed registry would place a connector differently. They also validate diagram structure. This prevents silently relocating wires after a registry update.
 
+The diagram's optional `connections[].waypoints` contains up to twelve ordered absolute vector coordinates (`{"x":720,"y":570}`), used as mandatory visual routing stops by both renderers. They remain editable after SVG import, but do not change electrical connectivity. A waypoint inside a component clearance region yields a conspicuous dashed, blocked wire rather than being ignored. The browser supports dragging gold bend handles and editing coordinates in the wire inspector.
+
 The embedded document represents the **electrical circuit**. The SVG can also be edited in Inkscape, Illustrator or another vector tool, but **manual edits to vector paths do not change embedded connections**. Reopening the file in Circuit Atlas regenerates the artwork from embedded JSON and the locally installed registry. For cross-editor circuit modifications, extract the JSON, edit it, and rerender.
 
 Legacy vector-only SVG exports remain valid drawings, but cannot automatically recover circuit data. Use an earlier JSON backup for those.

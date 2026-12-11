@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "uno",
+      "type": "uno",
+      "x": 55,
+      "y": 85,
+      "label": "Controller"
+    },
+    {
+      "id": "protoboard",
+      "type": "breadboard",
+      "x": 370,
+      "y": 250,
+      "label": "Move me to change the route"
+    },
+    {
+      "id": "indicator",
+      "type": "led",
+      "x": 765,
+      "y": 330,
+      "label": "Indicator"
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "uno",
+        "pin": "D13"
+      },
+      "to": {
+        "component": "indicator",
+        "pin": "A"
+      },
+      "color": "#c45138",
+      "waypoints": [
+        {
+          "x": 720,
+          "y": 570
+        }
+      ]
+    },
+    {
+      "from": {
+        "component": "indicator",
+        "pin": "K"
+      },
+      "to": {
+        "component": "uno",
+        "pin": "GND"
+      },
+      "color": "#2c819e"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ const require=createRequire(import.meta.url);
 const routing=require(join(root,'routing.js'));
 const crossings=require(join(root,'crossings.js'));
 const registry=JSON.parse(readFileSync(join(root,'registry/components.json'),'utf8'));
-const fixtures=['led-circuit.json','routing-obstacles.json','wire-bridges.json','fanout-routing.json','rotated-components.json'];
+const fixtures=['led-circuit.json','routing-obstacles.json','wire-bridges.json','fanout-routing.json','rotated-components.json','waypoint-routing.json'];
 const out={};
 for(const name of fixtures) {
   const diagram=JSON.parse(readFileSync(join(root,'examples',name),'utf8'));

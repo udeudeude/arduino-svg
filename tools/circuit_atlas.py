@@ -96,6 +96,13 @@ def validate(data):
             and all(ch in "0123456789abcdefABCDEF" for ch in color[1:])
         ):
             errors.append(where + ".color must be a hex color")
+        if "waypoints" in wire:
+            points=wire["waypoints"]
+            if (not isinstance(points,list) or len(points)>12 or
+                any(not isinstance(p,dict) or
+                    any(not _number(p.get(axis)) or abs(p[axis])>1000000
+                        for axis in ("x","y")) for p in points)):
+                errors.append(where + ".waypoints must contain at most 12 finite vector points")
     return errors
 
 def netlist(data):

@@ -211,8 +211,10 @@ def route_wire(wire, components, registry, lane=0, previous_routes=()):
     end_obstacles=[_rect(c,registry,clearance) for c in components if c["id"]!=t[0]["id"]]
     a,b=_exit(f,start_obstacles,clearance),_exit(t,end_obstacles,clearance)
     stubs_clear=clear_segment(start,a,start_obstacles) and clear_segment(end,b,end_obstacles)
-    xs=sorted(set([a[0],b[0]]+[r[0] for r in rects]+[r[2] for r in rects]))
-    ys=sorted(set([a[1],b[1]]+[r[1] for r in rects]+[r[3] for r in rects]))
+    # Circuit-authored bend points are ordered stops, not new electrical nodes.
+    stops=[a]+[(p["x"],p["y"]) for p in wire.get("waypoints",[])]+[b]
+    xs=sorted(set([p[0] for p in stops]+[r[0] for r in rects]+[r[2] for r in rects]))
+    ys=sorted(set([p[1] for p in stops]+[r[1] for r in rects]+[r[3] for r in rects]))
     # Parallel channels are available even without intervening components.
     prior = previous_routes[-24:]
     for previous in prior:
@@ -224,16 +226,35 @@ def route_wire(wire, components, registry, lane=0, previous_routes=()):
                 xs.extend((round(p[0]-14,3),round(p[0]+14,3)))
     xs=sorted(set(xs))
     ys=sorted(set(ys))
-    middle=_simple(a,b,rects,xs,ys,prior)
-    if prior:
-        alternate=_search(a,b,rects,xs,ys,prior)
-        if alternate is not None and (middle is None or
-               _route_cost(alternate,prior)+EPS < _route_cost(middle,prior)):
-            middle=alternate
-    elif middle is None:
-        middle=_search(a,b,rects,xs,ys)
-    if middle is not None and stubs_clear:
+    # Invalid stops are drawn as visibly blocked paths, never omitted.
+    clear=stubs_clear and all(
+        not (r[0]+EPS < p[0] < r[2]-EPS and r[1]+EPS < p[1] < r[3]-EPS)
+        for p in stops[1:-1] for r in rects)
+    middle=[]
+    if clear:
+        for index,(one,two) in enumerate(zip(stops,stops[1:])):
+            leg=_simple(one,two,rects,xs,ys,prior)
+            if prior:
+                alternate=_search(one,two,rects,xs,ys,prior)
+                if alternate is not None and (leg is None or
+                       _route_cost(alternate,prior)+EPS < _route_cost(leg,prior)):
+                    leg=alternate
+            elif leg is None:
+                leg=_search(one,two,rects,xs,ys)
+            if leg is None:
+                clear=False
+                break
+            middle.extend(leg if index==0 else leg[1:])
+    if clear:
         return {"points":_compact([start,*middle,end]),"routed":True}
+    if wire.get("waypoints"):
+        fallback=[start,a]
+        last=a
+        for point in stops[1:-1]:
+            fallback.extend(((point[0],last[1]),point))
+            last=point
+        fallback.extend(((b[0],last[1]),b,end))
+        return {"points":_compact(fallback),"routed":False}
     halfway=(a[0]+b[0])/2
     return {"points":_compact([start,a,(halfway,a[1]),
                                (halfway,b[1]),b,end]),"routed":False}

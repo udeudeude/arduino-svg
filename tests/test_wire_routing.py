@@ -101,5 +101,18 @@ class RoutingTests(unittest.TestCase):
         self.assertTrue(any(p.attrib.get("d")==svg_path(route["points"]) for p in paths))
         self.assertIn('circuit-atlas-provenance',svg)
 
+    def test_authored_wire_bends_and_blocked_fallback(self):
+        data=load("waypoint-routing.json")
+        route=route_wires(data["connections"],data["components"],atlas.PARTS)[0]
+        self.assertTrue(route["routed"])
+        self.assertIn((720,570),route["points"])
+        svg=atlas.render(data)
+        recovered=atlas.extract_svg(svg)
+        self.assertEqual(recovered["connections"][0]["waypoints"],[{"x":720,"y":570}])
+        data["connections"][0]["waypoints"]=[{"x":490,"y":360}]
+        blocked=route_wires(data["connections"],data["components"],atlas.PARTS)[0]
+        self.assertFalse(blocked["routed"])
+        self.assertIn((490,360),blocked["points"])
+
 if __name__=="__main__":
     unittest.main()

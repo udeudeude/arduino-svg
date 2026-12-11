@@ -111,6 +111,10 @@ function validateDiagram(candidate) {
     }
     if(w.color!==undefined && (typeof w.color!=='string'||!/^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(w.color)))
       errors.push('Wire '+i+' has an invalid color');
+    if(w.waypoints!==undefined && (!Array.isArray(w.waypoints)||w.waypoints.length>12||
+      w.waypoints.some(p=>!p||typeof p!=='object'||!Number.isFinite(p.x)||!Number.isFinite(p.y)||
+        Math.abs(p.x)>1000000||Math.abs(p.y)>1000000)))
+      errors.push('Wire '+i+' must have at most 12 finite vector waypoints');
   }
   return errors;
 }
@@ -216,6 +220,17 @@ function render() {
         node('text',{x:pin.x>100?pin.x-37:pin.x+12,y:pin.y+4,'font-size':10,fill:'#fff','font-family':'system-ui,Arial,sans-serif'},group,pin.id);
       const hit=node('circle',{cx:pin.x,cy:pin.y,r:10,fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
       node('title',{},hit,pin.id+' · '+(pin.signal||pin.role));
+    }
+  }
+  if(selected?.kind==='wire') {
+    // Selection-only editable bend handles; neither circles nor UI identifiers
+    // are included in SVG exports or in electrical net definitions.
+    for(const [index,point] of (diagram.connections[selected.index]?.waypoints||[]).entries()) {
+      const handle=node('circle',{cx:point.x,cy:point.y,r:9,
+        fill:'#e8a94e',stroke:'#fffdf8','stroke-width':2.7,
+        'data-wire-waypoint':index,'data-ui':'waypoint-handle',
+        style:'cursor:move'},selectionLayer);
+      node('title',{},handle,'Drag bend '+(index+1)+' to reroute this wire');
     }
   }
   if(selected?.kind==='component') {
@@ -324,9 +339,59 @@ function inspector(routes,visuals) {
     const m=document.createElement('div');m.className='info-meta';m.textContent=w.from.component+' / '+w.from.pin+' → '+w.to.component+' / '+w.to.pin;target.append(m);
     const route=routes[selected.index];
     const hint=document.createElement('p');hint.className='mini';
-    hint.textContent=route.routed?'Automatically routed around components.':'Route blocked by overlapping parts; move a component to clear the wire.';
+    hint.textContent=route.routed
+      ? 'Automatically routed around components'+(w.waypoints?.length?' through your bend points.':'.')
+      : 'Route blocked by an obstacle. Move the bend point or component to clear the wire.';
     if(!route.routed)hint.style.color='#f1a879';
     target.append(hint);
+    const help=document.createElement('p');help.className='mini';
+    help.textContent='Drag the gold bend handles on the canvas, or edit their coordinates below. Bend points are visual constraints, not electrical junctions.';
+    target.append(help);
+    const addBend=document.createElement('button');addBend.className='btn';
+    addBend.id='add-waypoint';addBend.textContent='Add bend point';
+    addBend.disabled=(w.waypoints?.length||0)>=12;
+    addBend.onclick=()=>{
+      const points=routes[selected.index]?.points||[];
+      let best=null,length=0;
+      // Choose the longest open middle segment, not a pin escape stub.
+      for(let j=2;j<points.length-1;j++){
+        const p=points[j-1],q=points[j],distance=Math.abs(p.x-q.x)+Math.abs(p.y-q.y);
+        if(distance>length){best={x:Math.round((p.x+q.x)/20)*10,y:Math.round((p.y+q.y)/20)*10};length=distance;}
+      }
+      if(!best){markStatus('No clear middle segment for a bend. Reposition the parts.',true);return;}
+      const index=selected.index;
+      commit(()=>{(diagram.connections[index].waypoints??=[]).push(best);});
+      markStatus('Bend point added. Drag its gold handle or edit coordinates in the inspector.');
+    };
+    target.append(addBend);
+    if(w.waypoints?.length){
+      const clear=document.createElement('button');clear.className='btn';
+      clear.id='clear-waypoints';clear.textContent='Clear bends';clear.style.marginLeft='6px';
+      clear.onclick=()=>{const index=selected.index;commit(()=>{delete diagram.connections[index].waypoints;});};
+      target.append(clear);
+    }
+    for(const [pointIndex,point] of (w.waypoints||[]).entries()){
+      const row=document.createElement('div');row.className='bend-row';
+      for(const axis of ['x','y']){
+        const label=document.createElement('label');label.textContent='Bend '+(pointIndex+1)+' '+axis.toUpperCase();
+        const input=document.createElement('input');input.type='number';input.className='field';
+        input.value=point[axis];input.setAttribute('aria-label',label.textContent);
+        input.onchange=()=>{
+          const value=Number(input.value);
+          if(!Number.isFinite(value)||Math.abs(value)>1000000){markStatus('Bend coordinate must be finite and within ±1,000,000.',true);render();return;}
+          const index=selected.index;
+          commit(()=>{diagram.connections[index].waypoints[pointIndex][axis]=value;});
+        };
+        label.append(input);row.append(label);
+      }
+      const remove=document.createElement('button');remove.className='btn';remove.textContent='Remove';
+      remove.setAttribute('aria-label','Remove bend '+(pointIndex+1));
+      remove.onclick=()=>{const index=selected.index;commit(()=>{
+        diagram.connections[index].waypoints.splice(pointIndex,1);
+        if(!diagram.connections[index].waypoints.length)delete diagram.connections[index].waypoints;
+      });};
+      row.append(remove);target.append(row);
+    }
     const bridges=visuals[selected.index]?.arches.length||0;
     if(bridges){const note=document.createElement('p');note.className='mini';
       note.textContent=bridges+' bridge'+(bridges===1?'':'s')+
@@ -491,6 +556,13 @@ svg.addEventListener('pointerdown',event=>{
     return;
   }
   if(event.button!==0)return;
+  const bend=event.target.closest('[data-wire-waypoint]');
+  if(bend&&selected?.kind==='wire'){
+    drag={kind:'waypoint',index:selected.index,pointIndex:Number(bend.dataset.wireWaypoint),
+      before:JSON.stringify(diagram)};
+    svg.setPointerCapture(event.pointerId);
+    event.preventDefault();return;
+  }
   const pin=event.target.closest('[data-pin]');
   const group=event.target.closest('[data-part-id]');
   if(isTouch&&!group&&!event.target.closest('[data-wire-index]')){
@@ -539,6 +611,14 @@ svg.addEventListener('pointermove',event=>{
     return;
   }
   if(!drag)return;
+  if(drag.kind==='waypoint') {
+    const waypoint=diagram.connections[drag.index]?.waypoints?.[drag.pointIndex];
+    if(!waypoint)return;
+    const p=position(event),step=event.altKey?1:10;
+    waypoint.x=Math.round(p.x/step)*step;
+    waypoint.y=Math.round(p.y/step)*step;
+    render();return;
+  }
   const component=diagram.components.find(c=>c.id===drag.id);
   if(!component)return;
   const p=position(event);
@@ -844,6 +924,14 @@ function bindControls() {
       if(!response.ok)throw Error('Routing demonstration unavailable');
       setDocument(await response.json());
       markStatus('Obstacle routing: drag the breadboard to watch the connection paths change.');
+    }catch(error){markStatus(error.message,true);}
+  };
+  $('#waypoint-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/waypoint-routing.json');
+      if(!response.ok)throw Error('Bend-point example unavailable');
+      setDocument(await response.json());
+      markStatus('Select the orange wire, then drag its gold bend point. The route still avoids obstacles.');
     }catch(error){markStatus(error.message,true);}
   };
   $('#fanout-demo').onclick=async()=>{

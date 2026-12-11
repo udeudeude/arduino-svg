@@ -58,4 +58,17 @@ for (const name of ['led-circuit.json','routing-obstacles.json']) {
       assert(router.clearSegment(route.points[i-1],route.points[i],[label]),
         'Routed wire must not strike the board label');
 }
-console.log('Orthogonal router checks passed: clear routes, detours, fan-out separation, and visible obstruction fallback.');
+{
+  const d=load('waypoint-routing.json');
+  const original=d.connections[0].waypoints[0];
+  const route=router.routeAll(d.connections,d.components,registry)[0];
+  assert.equal(route.routed,true,'Explicit bend must route around board obstacle');
+  assert(route.points.some(p=>p.x===original.x&&p.y===original.y),
+    'Successful route must pass through the authored point');
+  d.connections[0].waypoints=[{x:490,y:360}]; // inside the breadboard
+  const blocked=router.routeAll(d.connections,d.components,registry)[0];
+  assert.equal(blocked.routed,false,'Bend inside obstacle must not be silently ignored');
+  assert(blocked.points.some(p=>p.x===490&&p.y===360),
+    'Blocked route must display the requested location');
+}
+console.log('Orthogonal router checks passed: detours, fan-outs, mandatory waypoints and visible obstruction fallback.');

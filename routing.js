@@ -188,7 +188,10 @@
     const b=exitPoint(to,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry,clearance)),clearance);
     const stubsClear=clearSegment(from.point,a,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry,clearance))) &&
       clearSegment(to.point,b,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry,clearance)));
-    const xs=[a.x,b.x],ys=[a.y,b.y];
+    // Ordered, absolute vector waypoints are mandatory routing stops.
+    // Electrical connectivity remains defined only by from/to endpoints.
+    const stops=[a,...(wire.waypoints||[]),b];
+    const xs=stops.map(p=>coord(p.x)),ys=stops.map(p=>coord(p.y));
     for(const r of rects){xs.push(r.left,r.right);ys.push(r.top,r.bottom);}
     // Include modest offset channels beside existing traces. This gives
     // ordinary fan-outs a clean escape even when there are no obstacles.
@@ -205,15 +208,35 @@
     }
     const xx=[...new Set(xs.map(coord))].sort((x,y)=>x-y),
           yy=[...new Set(ys.map(coord))].sort((x,y)=>x-y);
-    let middle=simple(a,b,rects,xx,yy,prior);
-    if(prior.length) {
-      const alternate=search(a,b,rects,xx,yy,prior);
-      if(alternate && (!middle || routeCost(alternate,prior)+EPS<routeCost(middle,prior)))
-        middle=alternate;
-    } else if(!middle)middle=search(a,b,rects,xx,yy);
-    if(middle && stubsClear)return {points:compact([from.point,...middle,to.point]),routed:true};
-    // Deliberately visible fallback for overlapping/unroutable component
-    // arrangements. Never silently drop an electrical connection.
+    // A waypoint inside an expanded component or its caption is not silently
+    // displaced. Show the blocked trace so its author can correct it.
+    let clear=stubsClear && (wire.waypoints||[]).every(p=>!rects.some(r=>
+      p.x>r.left+EPS&&p.x<r.right-EPS&&p.y>r.top+EPS&&p.y<r.bottom-EPS));
+    const middle=[];
+    for(let i=1;i<stops.length&&clear;i++) {
+      const start=stops[i-1],end=stops[i];
+      let leg=simple(start,end,rects,xx,yy,prior);
+      if(prior.length) {
+        const alternate=search(start,end,rects,xx,yy,prior);
+        if(alternate && (!leg||routeCost(alternate,prior)+EPS<routeCost(leg,prior)))
+          leg=alternate;
+      } else if(!leg)leg=search(start,end,rects,xx,yy);
+      if(!leg){clear=false;break;}
+      middle.push(...(i===1?leg:leg.slice(1)));
+    }
+    if(clear)return {points:compact([from.point,...middle,to.point]),routed:true};
+    // Preserve the requested waypoints even when the route is impossible:
+    // dashed red geometry is preferable to pretending they were respected.
+    if(wire.waypoints?.length) {
+      const fallback=[from.point,a];
+      let last=a;
+      for(const point of wire.waypoints) {
+        fallback.push({x:point.x,y:last.y},point);
+        last=point;
+      }
+      fallback.push({x:b.x,y:last.y},b,to.point);
+      return {points:compact(fallback),routed:false};
+    }
     return {points:compact([from.point,a,{x:(a.x+b.x)/2,y:a.y},
       {x:(a.x+b.x)/2,y:b.y},b,to.point]),routed:false};
   }

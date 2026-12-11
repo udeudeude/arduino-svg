@@ -70,19 +70,16 @@ try{
   }));
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics()[0].level),'error');
   // Real KiCad-derived footprints must retain their measured copper geometry.
-  await page.evaluate(()=>window.CircuitAtlas.loadDocument({
-    version:1,
-    components:[{id:'dip8a',type:'dip8',x:80,y:100},
-      {id:'dip14a',type:'dip14',x:360,y:100},
-      {id:'dip16a',type:'dip16',x:630,y:100}], connections:[]
-  }));
+  await page.click('#footprint-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3 &&
+    window.CircuitAtlas.getDocument().components[0].type==='dip8');
   const foot=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(foot.includes('CC-BY-SA-4.0'));
   assert(foot.includes('7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd'));
   assert(!foot.includes('<image'));
   assert(!foot.includes('data-ui'));
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('#parts [data-part-id="dip8a"] [data-ui="hit"]').length),8);
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('#parts [data-part-id="dip8a"] [data-pin]:not([data-ui])').length),0);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#parts [data-part-id="dip8"] [data-ui="hit"]').length),8);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#parts [data-part-id="dip8"] [data-pin]:not([data-ui])').length),0);
   await page.screenshot({path:join(output,'footprints.png'),fullPage:true});
 
   await page.setViewport({width:430,height:840});

@@ -27,7 +27,9 @@ jobs:
           node --check routing.js
           node --check crossings.js
           node --check networks.js
+          node --check placement.js
           node --check app.js
+          node tests/placement.mjs
           node tests/networks.mjs
           node tests/router.mjs
           node tests/crossings.mjs

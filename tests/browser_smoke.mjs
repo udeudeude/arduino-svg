@@ -87,6 +87,15 @@ try{
     ]
   }));
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics()[0].level),'error');
+  // A bare LED directly across a board's 5V/GND rails must warn even
+  // though the two terminals are not an electrical short.
+  await page.click('#unsafe-led-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.id==='unprotected-led'));
+  assert((await page.evaluate(()=>window.CircuitAtlas.diagnostics()))
+    .some(d=>d.level==='warning'&&d.message.includes('current-limiting resistor')));
+  assert((await page.evaluate(()=>document.querySelector('#diagnostics').textContent))
+    .includes('current-limiting resistor'));
+  await page.screenshot({path:join(output,'unsafe-led-diagnostic.png'),fullPage:true});
   // The browser must route wires around intervening components, and update
   // them when the obstacle moves. Verify the exported SVG uses the same path.
   await page.click('#routing-demo');

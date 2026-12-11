@@ -57,9 +57,15 @@ try{
   assert.equal(selectedNet.highlighted,selectedNet.pins,'All endpoints in the selected net must be highlighted');
   assert.equal(selectedNet.pressed,'true');
   await page.screenshot({path:join(output,'connectivity.png'),fullPage:true});
+  const afterConnectivityShot=await page.$eval('#zoom-label',el=>el.textContent);
+  console.log('Zoom after connectivity screenshot:',afterConnectivityShot);
+  assert(parseInt(afterConnectivityShot,10)>=50,'Capturing a screenshot must not shrink the editor');
   const highlightedSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(!highlightedSvg.includes('net-highlight'),'Electrical net selection must not contaminate exported artwork');
   await page.click('.net-row');
+  const zoomAfterClearingNet=await page.$eval('#zoom-label',el=>el.textContent);
+  console.log('Zoom after clearing selected net:',zoomAfterClearingNet);
+  assert(parseInt(zoomAfterClearingNet,10)>=50,'Clearing a net highlight must preserve canvas scale');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="net-highlight"]').length),0);
   const svg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(svg.startsWith('<svg'));

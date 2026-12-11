@@ -207,6 +207,46 @@ try{
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
   assert.equal(Number(await page.$eval('#mobile-resize',el=>el.getAttribute('aria-valuenow'))),keyboardRatio,
     'Mobile workspace proportions should survive a reload');
+  // Test real compositor touch events, not synthetic PointerEvents: the SVG
+  // disables browser-native touch scrolling, so our gesture handlers must
+  // permit users to zoom and pan without accidentally moving a component.
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({version:1,components:[],connections:[]}));
+  const beforeTouchZoom=await page.$eval('#zoom-label',el=>parseInt(el.textContent,10));
+  const center=await page.evaluate(()=>{
+    const r=document.querySelector('#drawing').getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  });
+  const touch=await page.createCDPSession();
+  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+    {x:center.x-25,y:center.y,id:1},{x:center.x+25,y:center.y,id:2}
+  ]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[
+    {x:center.x-65,y:center.y,id:1},{x:center.x+65,y:center.y,id:2}
+  ]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const afterTouchZoom=await page.$eval('#zoom-label',el=>parseInt(el.textContent,10));
+  assert(afterTouchZoom>beforeTouchZoom*1.6,'Two-finger spread should zoom the SVG');
+  const panStart=await page.evaluate(()=>{
+    const r=document.querySelector('#drawing').getBoundingClientRect();
+    const v=document.querySelector('#viewport').getBoundingClientRect();
+    return {x:(Math.max(r.left,v.left)+Math.min(r.right,v.right))/2,
+      y:(Math.max(r.top,v.top)+Math.min(r.bottom,v.bottom))/2,
+      left:document.querySelector('#viewport').scrollLeft};
+  });
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+    {x:panStart.x,y:panStart.y,id:3}
+  ]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[
+    {x:panStart.x-65,y:panStart.y,id:3}
+  ]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const panEnd=await page.$eval('#viewport',el=>el.scrollLeft);
+  assert(panEnd>panStart.left+25,'One-finger drag over empty canvas should pan a zoomed drawing');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.length),0,
+    'Viewport navigation must never add or move circuit components');
+  await page.screenshot({path:join(output,'mobile-touch-navigation.png'),fullPage:true});
+  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
   await page.click('#toggle-library');
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),true);

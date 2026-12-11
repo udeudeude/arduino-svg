@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "board",
+      "type": "uno",
+      "x": 75,
+      "y": 80,
+      "label": "Controller"
+    },
+    {
+      "id": "resistor1",
+      "type": "resistor",
+      "x": 460,
+      "y": 190,
+      "rotation": 90,
+      "label": "90° series resistor"
+    },
+    {
+      "id": "lamp",
+      "type": "led",
+      "x": 670,
+      "y": 170,
+      "rotation": 270,
+      "label": "270° indicator"
+    },
+    {
+      "id": "footprint",
+      "type": "soic8",
+      "x": 800,
+      "y": 425,
+      "rotation": 90,
+      "label": "90° SOIC-8 land pattern"
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "board",
+        "pin": "D13"
+      },
+      "to": {
+        "component": "resistor1",
+        "pin": "1"
+      },
+      "color": "#d97732"
+    },
+    {
+      "from": {
+        "component": "resistor1",
+        "pin": "2"
+      },
+      "to": {
+        "component": "lamp",
+        "pin": "A"
+      },
+      "color": "#d97732"
+    },
+    {
+      "from": {
+        "component": "lamp",
+        "pin": "K"
+      },
+      "to": {
+        "component": "board",
+        "pin": "GND"
+      },
+      "color": "#394c59"
+    }
+  ]
+}

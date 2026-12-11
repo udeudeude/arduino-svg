@@ -63,6 +63,22 @@ try{
   const afterNudge=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.at(-1).x);
   assert.equal(afterNudge,beforeNudge.x+10,'Shift+Arrow must move the selected part ten units');
   await page.screenshot({path:join(output,'spaced-components.png'),fullPage:true});
+  await page.click('#rotate');
+  const turned=await page.evaluate(()=>({part:window.CircuitAtlas.getDocument().components.at(-1),
+    preview:document.querySelector('.inspector-preview svg > g')?.getAttribute('transform'),
+    svg:window.CircuitAtlas.exportSVG()}));
+  assert.equal(turned.part.rotation,90,'Toolbar rotates the selected part');
+  assert(turned.preview.includes('rotate(90)'),'Inspector preview must rotate');
+  assert(turned.svg.includes('rotate(90)'),'Standalone export carries the rotation');
+  assert.equal(await page.evaluate(source=>window.CircuitAtlas.recoverSVG(source).components.at(-1).rotation,turned.svg),90);
+  await page.keyboard.press('r');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.at(-1).rotation),180,'R is a rotation shortcut');
+  await page.screenshot({path:join(output,'rotated-component.png'),fullPage:true});
+  await page.click('#rotation-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===4);
+  const rotatedRoutes=await page.evaluate(()=>window.CircuitAtlas.inspectRoutes());
+  assert(rotatedRoutes.every(route=>route.routed),'Rotated gallery must have clear wire paths');
+  await page.screenshot({path:join(output,'rotated-circuit-gallery.png'),fullPage:true});
   await page.click('#example');
   // A three-component draft already exists. Wait for the example wires.
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().connections.length===3);

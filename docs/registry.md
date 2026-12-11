@@ -73,6 +73,8 @@ make diagram documents pin a registry revision or content hash.
 }
 ```
 
+Diagram components optionally accept integer `rotation`: `0`, `90`, `180`, or `270` (clockwise in SVG screen coordinates). Omitting it means zero for older documents. Their `x` and `y` locate the **top-left of the rotated bounding rectangle**; width and height exchange at 90°/270°. The editor, Python renderer, router, and inspector use transformed connector centers, but the canonical registry remains unmodified. Captions stay horizontal. Both standalone SVG and diagram JSON preserve the rotation field.
+
 Pin IDs are electrical identity; artwork coordinates are a rendering concern.
 The web editor preserves legacy version-1 documents from the initial prototype.
 

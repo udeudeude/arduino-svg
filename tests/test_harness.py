@@ -78,6 +78,28 @@ class HarnessTests(unittest.TestCase):
         ET.fromstring(svg)
         self.assertNotIn("<script>",svg)
         self.assertIn("&lt;script&gt;",svg)
+    def test_rotation_validation_and_svg_round_trip(self):
+        from rotation import size, point
+        for invalid in (-90,45,360,True,90.0,'90',None):
+            with self.subTest(invalid=invalid):
+                self.data['components'][1]['rotation']=invalid
+                self.assertTrue(atlas.validate(self.data))
+        part=self.data['components'][1]
+        part['rotation']=90
+        part['label']='Turned resistor'
+        d=atlas.PARTS[part['type']]
+        self.assertEqual(size(part,d),(d['size']['h'],d['size']['w']))
+        p=d['pins'][0]
+        self.assertEqual(point(part,p,d),(part['x']+d['size']['h']-p['y'],part['y']+p['x']))
+        svg=atlas.render(self.data)
+        root=ET.fromstring(svg)
+        ns={'s':'http://www.w3.org/2000/svg'}
+        group=next(g for g in root.findall('s:g',ns) if g.get('data-part-id')=='resistor1')
+        self.assertIn('rotate(90)',group.get('transform'))
+        caption=next(t for t in root.findall('s:text',ns) if t.text=='Turned resistor')
+        self.assertEqual(caption.get('x'),str(part['x']))
+        self.assertEqual(atlas.extract_svg(svg),self.data)
+
     def test_reject_unknown_pin(self):
         self.data["connections"][0]["from"]["pin"]="D99"
         self.assertTrue(any("unknown pin" in e for e in atlas.validate(self.data)))

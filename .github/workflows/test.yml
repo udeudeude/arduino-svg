@@ -20,16 +20,18 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify imported footprints reproduce exactly from their licensed source
         run: |
-          python -m py_compile tools/import_kicad.py tools/sync_kicad.py tools/wire_routing.py tools/wire_crossings.py tools/electrical.py
+          python -m py_compile tools/import_kicad.py tools/sync_kicad.py tools/wire_routing.py tools/wire_crossings.py tools/electrical.py tools/rotation.py
           python tools/sync_kicad.py --check
       - name: Browser routing and script syntax
         run: |
+          node --check rotation.js
           node --check routing.js
           node --check crossings.js
           node --check networks.js
           node --check electrical.js
           node --check placement.js
           node --check app.js
+          node tests/rotation.mjs
           node tests/placement.mjs
           node tests/networks.mjs
           node tests/electrical.mjs
@@ -45,6 +47,8 @@ jobs:
           python tools/circuit_atlas.py routes examples/wire-bridges.json > /tmp/crossing-routes.json
           python tools/circuit_atlas.py render examples/wire-bridges.json -o /tmp/wire-bridges.svg
           python tools/circuit_atlas.py render examples/led-circuit.json -o /tmp/led-circuit.svg
+          python tools/circuit_atlas.py render examples/rotated-components.json -o /tmp/rotated.svg
+          python tools/circuit_atlas.py validate /tmp/rotated.svg
           python tools/circuit_atlas.py render examples/routing-obstacles.json -o /tmp/routed.svg
           python tools/circuit_atlas.py extract /tmp/led-circuit.svg -o /tmp/recovered.json
           python tools/circuit_atlas.py validate /tmp/led-circuit.svg

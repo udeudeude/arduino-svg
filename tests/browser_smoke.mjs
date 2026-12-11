@@ -137,11 +137,15 @@ try{
     return {original:window.CircuitRouting.overlapLength(old[1].points,[old[0]]),
       improved:window.CircuitRouting.overlapLength(routes[1].points,[routes[0]]),
       routed:routes.every(r=>r.routed),
-      svg:exportSVG(),path:routes[1].path};
+      svg:exportSVG(),path:routes[1].path,
+      warnings:routes.reduce((total,r)=>total+r.overlaps.length,0),
+      diagnostic:document.querySelector('#diagnostics').textContent};
   });
   assert(fanout.routed,'Fan-out corridors should avoid component geometry');
   assert(fanout.improved<fanout.original-100,'Parallel wire overlap must be substantially reduced');
   assert(fanout.svg.includes(fanout.path),'SVG export must use the same separated path');
+  assert.equal(fanout.warnings,0,'Unavoidable short shared-pin departure should not be warned about');
+  assert(!fanout.diagnostic.includes('overlapping wire segment'));
   await page.screenshot({path:join(output,'fanout-routing.png'),fullPage:true});
 
   // Crossing lines without a declared endpoint must render with an insulated

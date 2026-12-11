@@ -33,6 +33,13 @@ class CrossingTests(unittest.TestCase):
         self.assertEqual(view["arches"],[])
         self.assertEqual(view["overlaps"][0]["length"],50)
 
+    def test_short_shared_pin_stub_does_not_warn(self):
+        shared=[{"points":[(0,0),(200,0)]},
+                {"points":[(0,0),(28,0),(28,80)]}]
+        self.assertEqual(decorate(shared)[1]["overlaps"],[])
+        shared[1]["points"]=[(0,0),(130,0),(130,80)]
+        self.assertEqual(decorate(shared)[1]["overlaps"][0]["length"],94)
+
     def test_near_pin_no_bridge(self):
         other={"points":[(95,50),(150,50)]}
         self.assertEqual(decorate([self.vertical,other])[1]["arches"],[])

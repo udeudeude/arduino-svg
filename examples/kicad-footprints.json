@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "dip8",
+      "type": "dip8",
+      "x": 95,
+      "y": 115,
+      "label": "DIP-8 · 7.62 mm row spacing"
+    },
+    {
+      "id": "dip14",
+      "type": "dip14",
+      "x": 365,
+      "y": 115,
+      "label": "DIP-14"
+    },
+    {
+      "id": "dip16",
+      "type": "dip16",
+      "x": 635,
+      "y": 115,
+      "label": "DIP-16"
+    }
+  ],
+  "connections": []
+}

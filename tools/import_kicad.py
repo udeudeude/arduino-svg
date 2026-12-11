@@ -189,7 +189,9 @@ def convert(source, name, component_id, source_url, revision,
     # Small two-terminal surface-mount packages and single-row lead frames
     # cannot accommodate numeric labels beside their pads. Pin identities
     # remain available through the interactive pin hit targets and inspector.
-    show_side_labels=(max(pad[1][1] for pad in pads)-min(pad[1][1] for pad in pads))>2.8
+    y_rows=sorted({pad[1][1] for pad in pads})
+    show_side_labels=(y_rows[-1]-y_rows[0])>2.8
+    fine_pitch=(len(y_rows)>1 and min(b-a for a,b in zip(y_rows,y_rows[1:]))<1.8)
     for number,at,width,height,pad_type,pad_shape,drill,ratio in pads:
         if number in used:
             # Repeated pad numbers may legitimately be internally connected,
@@ -211,6 +213,16 @@ def convert(source, name, component_id, source_url, revision,
             art.append({"tag":"circle","attrs":{"cx":x,"cy":y,
                        "r":round(drill*MM_TO_UNITS/2,3),
                        "fill":"#334955","stroke":"#132e39","stroke-width":0.6}})
+        if fine_pitch and pad_type=="smd":
+            # SOIC's 1.27 mm pitch has no room for two inside number columns.
+            # Put each number centrally on its own wide copper landing pad.
+            art.append({"tag":"text","attrs":{
+                        "x":x,"y":round(y+3.5,3),
+                        "font-size":10,"fill":"#47341b","font-weight":700,
+                        "text-anchor":"middle",
+                        "font-family":"system-ui,Arial,sans-serif"},
+                        "text":number})
+            continue
         if not show_side_labels:
             continue
         # Print numbers *inside* the package outline, not across the silk
@@ -225,9 +237,17 @@ def convert(source, name, component_id, source_url, revision,
                     "font-family":"system-ui,Arial,sans-serif"},
                     "text":number})
     pins.sort(key=lambda p:(not p["id"].isdigit(),int(p["id"]) if p["id"].isdigit() else p["id"]))
+    if name.startswith("SOIC-"):
+        subtitle="Surface-mount · 1.27 mm pitch"
+    elif name.startswith("DIP-") or name.startswith("TO-220"):
+        subtitle="Through-hole · 2.54 mm pitch"
+    elif name.startswith("0805"):
+        subtitle="Surface-mount · 2012 metric"
+    else:
+        subtitle="KiCad-derived physical pad layout"
     return {
         "name":name, "category":"PCB footprints",
-        "subtitle":"KiCad-derived physical pad layout; not a schematic symbol",
+        "subtitle":subtitle,
         "size":size,"render":"kicad-footprint","pinDisplay":"none",
         "artwork":{
           "source":"KiCad official footprint library",

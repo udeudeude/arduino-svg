@@ -226,8 +226,16 @@ function render() {
     // Selection-only editable bend handles; neither circles nor UI identifiers
     // are included in SVG exports or in electrical net definitions.
     for(const [index,point] of (diagram.connections[selected.index]?.waypoints||[]).entries()) {
-      const handle=node('circle',{cx:point.x,cy:point.y,r:9,
-        fill:'#e8a94e',stroke:'#fffdf8','stroke-width':2.7,
+      // Keep touch targets readable at fitted zoom without growing the
+      // visible marker enough to obscure the component drawing.
+      const radius=Math.min(24,Math.max(9,10/zoom));
+      node('circle',{cx:point.x,cy:point.y,
+        r:Math.min(56,Math.max(16,18/zoom)),
+        fill:'transparent',stroke:'none','data-wire-waypoint':index,
+        'data-ui':'waypoint-hit',style:'cursor:move'},selectionLayer);
+      const handle=node('circle',{cx:point.x,cy:point.y,r:radius,
+        fill:'#e8a94e',stroke:'#fffdf8',
+        'stroke-width':Math.max(2.7,2/zoom),
         'data-wire-waypoint':index,'data-ui':'waypoint-handle',
         style:'cursor:move'},selectionLayer);
       node('title',{},handle,'Drag bend '+(index+1)+' to reroute this wire');

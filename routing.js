@@ -66,7 +66,7 @@
       while(kept.length>2) {
         const n=kept.length,a=kept[n-3],b=kept[n-2],c=kept[n-1];
         if(((a.x===b.x&&b.x===c.x)||(a.y===b.y&&b.y===c.y))&&
-          !protectedPoints.some(p=>p.x===b.x&&p.y===b.y))kept.splice(n-2,1);
+          !protectedPoints.some(p=>coord(p.x)===b.x&&coord(p.y)===b.y))kept.splice(n-2,1);
         else break;
       }
     }

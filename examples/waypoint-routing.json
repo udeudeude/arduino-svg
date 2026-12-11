@@ -40,17 +40,6 @@
           "y": 570
         }
       ]
-    },
-    {
-      "from": {
-        "component": "indicator",
-        "pin": "K"
-      },
-      "to": {
-        "component": "uno",
-        "pin": "GND"
-      },
-      "color": "#2c819e"
     }
   ]
 }

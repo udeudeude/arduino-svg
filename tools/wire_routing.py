@@ -14,6 +14,7 @@ EPS = 1e-7
 
 def _compact(points, protected=()):
     result = []
+    protected={(round(p[0],3),round(p[1],3)) for p in protected}
     for p in points:
         q = (round(p[0], 3), round(p[1], 3))
         if result and result[-1] == q:

@@ -171,14 +171,19 @@ function render() {
   if(!registry)return;
   partLayer.replaceChildren();wireLayer.replaceChildren();selectionLayer.replaceChildren();
   const routes=diagram.connections.map((w,i)=>CircuitRouting.route(w,diagram.components,registry,i));
+  const visuals=CircuitCrossings.decorate(routes);
   for(const [i,w] of diagram.connections.entries()) {
     const route=routes[i];
     if(!route.points.length)continue;
     // Route outside component outlines rather than forcing a midpoint zigzag.
     // The Python harness uses the same clearance and bend rules.
-    const d=CircuitRouting.path(route.points);
+    const visual=visuals[i];
+    const d=visual.d;
     const g=node('g',{'data-wire-index':i,'data-route-status':route.routed?'clear':'blocked'},wireLayer);
     const highlighted=selected?.kind==='wire'&&selected.index===i;
+    // Only jumper arcs get an opaque backing, not every wire segment.
+    for(const arc of visual.arches)
+      node('path',{d:arc,fill:'none',stroke:'#f7f8fa','stroke-width':8,'stroke-linecap':'round'},g);
     node('path',{d,fill:'none',stroke:highlighted?'#f0b352':route.routed?(w.color||'#c45138'):'#dd5e47',
       'stroke-width':highlighted?5:3,'stroke-linecap':'round','stroke-linejoin':'round',
       ...(route.routed?{}:{'stroke-dasharray':'7 5'})},g);
@@ -216,13 +221,13 @@ function render() {
     const p=xy(firstPin);
     if(p)node('circle',{cx:p.x,cy:p.y,r:13,stroke:'#e0a64e','stroke-width':3,fill:'none','pointer-events':'none','data-ui':'source'},selectionLayer);
   }
-  inspector(routes);
-  showDiagnostics(routes);
+  inspector(routes,visuals);
+  showDiagnostics(routes,visuals);
   $('#undo').disabled=!undoStack.length;
   $('#redo').disabled=!redoStack.length;
   $('#delete').disabled=!selected;
 }
-function showDiagnostics(routes) {
+function showDiagnostics(routes,visuals) {
   const area=$('#diagnostics');area.replaceChildren();
   const issues=diagnostics(routes);
   if(issues.length)for(const issue of issues) {
@@ -232,9 +237,23 @@ function showDiagnostics(routes) {
     e.textContent='No direct 5V-to-ground shorts detected. This is not a full electrical safety analysis.';
     area.append(e);
   }
+  const crossings=visuals.reduce((count,v)=>count+v.arches.length,0);
+  const overlaps=visuals.reduce((count,v)=>count+v.overlaps.length,0);
+  if(overlaps) {
+    const warning=document.createElement('div');warning.className='warning';
+    warning.textContent=overlaps+' overlapping wire segment'+(overlaps===1?'':'s')+
+      ' may be visually ambiguous. Reposition parts to separate them.';
+    area.append(warning);
+  }
+  if(crossings) {
+    const note=document.createElement('p');note.className='mini';
+    note.textContent=crossings+' insulated crossing'+(crossings===1?'':'s')+
+      ' shown as wire bridges; a crossing never creates a connection.';
+    area.append(note);
+  }
   const info=document.createElement('p');info.className='mini';info.textContent=diagram.components.length+' components · '+diagram.connections.length+' wires';area.append(info);
 }
-function inspector(routes) {
+function inspector(routes,visuals) {
   const target=$('#details');target.replaceChildren();
   if(!selected) {const p=document.createElement('p');p.textContent='Select a component or wire to inspect it.';target.append(p);return;}
   if(selected.kind==='wire'){
@@ -246,6 +265,11 @@ function inspector(routes) {
     hint.textContent=route.routed?'Automatically routed around components.':'Route blocked by overlapping parts; move a component to clear the wire.';
     if(!route.routed)hint.style.color='#f1a879';
     target.append(hint);
+    const bridges=visuals[selected.index]?.arches.length||0;
+    if(bridges){const note=document.createElement('p');note.className='mini';
+      note.textContent=bridges+' bridge'+(bridges===1?'':'s')+
+        ': each arc indicates a crossing without an electrical junction.';
+      target.append(note);}
     return;
   }
   const part=diagram.components.find(c=>c.id===selected.id);
@@ -424,6 +448,15 @@ function documentBounds() {
     left=Math.min(left,part.x);top=Math.min(top,part.y);
     right=Math.max(right,part.x+d.size.w);
     bottom=Math.max(bottom,part.y+d.size.h);
+  }
+  // Routes may detour beyond every part: include them to prevent clipped wires.
+  // The outer margin also accommodates the 8-unit crossing-arc curvature.
+  for(const [i,w] of diagram.connections.entries()) {
+    const route=CircuitRouting.route(w,diagram.components,registry,i);
+    for(const point of route.points) {
+      left=Math.min(left,point.x);top=Math.min(top,point.y);
+      right=Math.max(right,point.x);bottom=Math.max(bottom,point.y);
+    }
   }
   return {x:Math.floor(left-inset),y:Math.floor(top-inset),
           w:Math.ceil(Math.max(280,right-left+inset*2)),

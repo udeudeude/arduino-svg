@@ -139,7 +139,11 @@ def convert(source, name, component_id, source_url, revision,
             point(at[0]+width/2,at[1]+height/2)
             drill_node=child(item,"drill")
             drill=float(drill_node[1]) if drill_node and len(drill_node)>1 else 0
-            pads.append((number,at,width,height,pad_type,pad_shape,drill))
+            roundness=child(item,"roundrect_rratio")
+            ratio=float(roundness[1]) if roundness else 0.23
+            if pad_shape=="roundrect" and not 0<=ratio<=0.5:
+                raise ValueError("Invalid pad corner ratio")
+            pads.append((number,at,width,height,pad_type,pad_shape,drill,ratio))
     if not pads:
         raise ValueError("Footprint has no pads")
     if not bounds:
@@ -182,7 +186,11 @@ def convert(source, name, component_id, source_url, revision,
                             "stroke":color,"stroke-width":1.9}})
     pins=[]
     used=set()
-    for number,at,width,height,pad_type,pad_shape,drill in pads:
+    # Small two-terminal surface-mount packages and single-row lead frames
+    # cannot accommodate numeric labels beside their pads. Pin identities
+    # remain available through the interactive pin hit targets and inspector.
+    show_side_labels=(max(pad[1][1] for pad in pads)-min(pad[1][1] for pad in pads))>2.8
+    for number,at,width,height,pad_type,pad_shape,drill,ratio in pads:
         if number in used:
             # Repeated pad numbers may legitimately be internally connected,
             # but the current registry assumes one point per ID.
@@ -196,13 +204,15 @@ def convert(source, name, component_id, source_url, revision,
             art.append({"tag":"circle","attrs":{"cx":x,"cy":y,"r":round(w/2,3),
                             "fill":"#e5b66d","stroke":"#926b34","stroke-width":1.1}})
         else:
-            rad=min(w,h)/2 if pad_shape=="oval" else (min(w,h)*0.23 if pad_shape=="roundrect" else 1.5)
+            rad=min(w,h)/2 if pad_shape=="oval" else (min(w,h)*ratio if pad_shape=="roundrect" else 1.5)
             art.append(rect_shape(x-w/2,y-h/2,w,h,rad,
                                  **{"fill":"#e5b66d","stroke":"#926b34","stroke-width":1.1}))
         if drill and pad_type in ("thru_hole","np_thru_hole"):
             art.append({"tag":"circle","attrs":{"cx":x,"cy":y,
                        "r":round(drill*MM_TO_UNITS/2,3),
                        "fill":"#334955","stroke":"#132e39","stroke-width":0.6}})
+        if not show_side_labels:
+            continue
         # Print numbers *inside* the package outline, not across the silk
         # stroke or through the drilled pad. DIP row numbering stays legible
         # at reduced zoom, including two-digit numbers.

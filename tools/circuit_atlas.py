@@ -152,16 +152,19 @@ def analyze(data):
             for pin in net[1:]:
                 union((part["id"], net[0]), (part["id"], pin))
     errors = []
-    boards = [part for part in data["components"] if part["type"] == "uno"]
+    boards = [part for part in data["components"]
+              if part["type"] == "uno" or PARTS[part["type"]].get("powerPins")]
+    def power_pins(part):
+        return PARTS[part["type"]].get("powerPins", {"supply":"5V","ground":"GND"})
     for board in boards:
-        if root((board["id"], "5V")) == root((board["id"], "GND")):
+        if root((board["id"], power_pins(board)["supply"])) == root((board["id"], power_pins(board)["ground"])):
             errors.append({"severity":"error","code":"POWER_SHORT",
                            "message":f"Board {board['id']}: 5V and GND are joined by wires or breadboard buses."})
     for led in (part for part in data["components"] if part["type"] == "led"):
         anode, cathode = root((led["id"], "A")), root((led["id"], "K"))
         for board in boards:
-            supply = root((board["id"], "5V"))
-            ground = root((board["id"], "GND"))
+            supply = root((board["id"], power_pins(board)["supply"]))
+            ground = root((board["id"], power_pins(board)["ground"]))
             if supply == ground:
                 continue
             if anode == supply and cathode == ground:

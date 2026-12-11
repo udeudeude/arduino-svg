@@ -4,6 +4,7 @@ import argparse
 import html
 import json
 import math
+import re
 import pathlib
 import sys
 import xml.etree.ElementTree as ET
@@ -215,7 +216,7 @@ def extract_svg(source):
     """
     if not isinstance(source, str) or len(source) > 10_000_000:
         raise ValueError("SVG exceeds 10 MB import limit")
-    if __import__("re").search(r"<!\\s*(?:DOCTYPE|ENTITY)\\b", source, __import__("re").I):
+    if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", source, re.I):
         raise ValueError("Document types and entity declarations are not supported")
     try:
         root = ET.fromstring(source)
@@ -231,9 +232,10 @@ def extract_svg(source):
         envelope = json.loads(metadata[0].text or "")
     except (json.JSONDecodeError, TypeError) as exc:
         raise ValueError("Invalid Circuit Atlas diagram metadata") from exc
-    if not isinstance(envelope, dict) or envelope.get("format") != "circuit-atlas/diagram+json" \\
-            or envelope.get("envelopeVersion") != 1 \\
-            or envelope.get("registrySchemaVersion") != REGISTRY["schemaVersion"]:
+    if (not isinstance(envelope, dict)
+            or envelope.get("format") != "circuit-atlas/diagram+json"
+            or envelope.get("envelopeVersion") != 1
+            or envelope.get("registrySchemaVersion") != REGISTRY["schemaVersion"]):
         raise ValueError("Unsupported Circuit Atlas SVG metadata or registry version")
     diagram = envelope.get("diagram")
     problems = validate(diagram)
@@ -353,7 +355,7 @@ def main():
                 print("ERROR:", error, file=sys.stderr)
             return 1
         if args.command == "extract":
-            content = json.dumps(data, indent=2, ensure_ascii=False) + "\\n"
+            content = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
             if args.output:
                 pathlib.Path(args.output).write_text(content,encoding="utf-8")
                 print(args.output)

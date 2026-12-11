@@ -1,0 +1,429 @@
+'use strict';
+/* Circuit Atlas web editor. The shared registry owns all geometry and pin locations. */
+const $ = selector => document.querySelector(selector);
+const NS = 'http://www.w3.org/2000/svg';
+const svg = $('#drawing');
+const partLayer = $('#parts');
+const wireLayer = $('#wires');
+const selectionLayer = $('#selection');
+const blank = () => ({version:1, components:[], connections:[]});
+let registry = null;
+let diagram = blank();
+let selected = null;
+let firstPin = null;
+let wireMode = false;
+let drag = null;
+let zoom = 1;
+let undoStack = [];
+let redoStack = [];
+const allowedTags = new Set(['rect','circle','path','line','ellipse','polygon','polyline','text']);
+const DRAW_WIDTH = 1000;
+const DRAW_HEIGHT = 700;
+
+function node(tag, attrs={}, parent=null, body=null) {
+  const n = document.createElementNS(NS,tag);
+  for (const [k,v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (body !== null) n.textContent = String(body);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function markStatus(message, error=false) {
+  $('#status').textContent = message;
+  $('#status').dataset.error = error ? 'true' : 'false';
+}
+function definition(part) {return registry.components[part.type];}
+function pinOf(component,pinId) {return definition(component).pins.find(p=>p.id===pinId);}
+function xy(endpoint) {
+  const component = diagram.components.find(c=>c.id===endpoint.component);
+  if (!component) return null;
+  const pin = pinOf(component,endpoint.pin);
+  return pin ? {x:component.x+pin.x,y:component.y+pin.y} : null;
+}
+function objectId() {
+  return 'part-' + (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2,12));
+}
+function historyPush(snapshot=JSON.stringify(diagram)) {
+  undoStack.push(snapshot);
+  if (undoStack.length>100) undoStack.shift();
+  redoStack=[];
+}
+function persist() {
+  try {localStorage.setItem('circuit-atlas',JSON.stringify(diagram));}catch{}
+}
+function commit(mutator) {
+  historyPush();
+  mutator();
+  render();
+  persist();
+}
+function restore(snapshot) {
+  diagram=JSON.parse(snapshot);
+  selected=null;
+  firstPin=null;
+  render();
+  persist();
+}
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(JSON.stringify(diagram));
+  restore(undoStack.pop());
+}
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(diagram));
+  restore(redoStack.pop());
+}
+function validateDiagram(candidate) {
+  const errors=[];
+  if (!candidate || typeof candidate!=='object' || candidate.version!==1) return ['Unsupported diagram version'];
+  if (!Array.isArray(candidate.components)||!Array.isArray(candidate.connections)) return ['Components and connections must be arrays'];
+  const ids=new Map();
+  for (const [i,c] of candidate.components.entries()) {
+    if (!c || typeof c!=='object') {errors.push('Component '+i+' must be an object');continue;}
+    if(typeof c.id!=='string'||!c.id||ids.has(c.id)) errors.push('Component '+i+' has a missing or duplicate ID');
+    if(typeof c.type!=='string'||!registry.components[c.type]) errors.push('Component '+i+' has an unknown type');
+    if(!Number.isFinite(c.x)||!Number.isFinite(c.y)) errors.push('Component '+i+' has invalid coordinates');
+    if(c.label!==undefined && typeof c.label!=='string')errors.push('Component '+i+' has an invalid label');
+    if(typeof c.id==='string' && c.id && registry.components[c.type])ids.set(c.id,c);
+  }
+  const edges=new Set();
+  for (const [i,w] of candidate.connections.entries()) {
+    if (!w||typeof w!=='object') {errors.push('Wire '+i+' must be an object');continue;}
+    const ends=[];
+    for (const side of ['from','to']) {
+      const end=w[side];
+      if(!end || typeof end!=='object' || typeof end.component!=='string'||!ids.has(end.component)) {
+        errors.push('Wire '+i+' has an unknown '+side+' component');
+        continue;
+      }
+      const d=registry.components[ids.get(end.component).type];
+      if(typeof end.pin!=='string'||!d.pins.some(p=>p.id===end.pin))errors.push('Wire '+i+' has an unknown '+side+' pin');
+      ends.push(end.component+'\u0000'+end.pin);
+    }
+    if(ends.length===2) {
+      if(ends[0]===ends[1])errors.push('Wire '+i+' connects a pin to itself');
+      const key=ends.sort().join('\u0001');
+      if(edges.has(key))errors.push('Wire '+i+' duplicates a connection');
+      edges.add(key);
+    }
+    if(w.color!==undefined && (typeof w.color!=='string'||!/^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(w.color)))
+      errors.push('Wire '+i+' has an invalid color');
+  }
+  return errors;
+}
+function diagnostics() {
+  const issues=validateDiagram(diagram).map(message=>({level:'error',message}));
+  if(issues.length) return issues;
+  const parent=new Map();
+  const key=(c,p)=>c+'\u0000'+p;
+  function find(k) {
+    if(!parent.has(k))parent.set(k,k);
+    if(parent.get(k)!==k)parent.set(k,find(parent.get(k)));
+    return parent.get(k);
+  }
+  function union(a,b){parent.set(find(a),find(b));}
+  for(const w of diagram.connections)union(key(w.from.component,w.from.pin),key(w.to.component,w.to.pin));
+  for(const part of diagram.components)for(const net of (definition(part).nets||[]))
+    for(const pin of net.slice(1))union(key(part.id,net[0]),key(part.id,pin));
+  for(const part of diagram.components)
+    if(part.type==='uno'&&find(key(part.id,'5V'))===find(key(part.id,'GND')))
+      issues.push({level:'error',message:'Power short: '+part.id+' has 5V connected to GND (including breadboard buses).'});
+  return issues;
+}
+function add(type) {
+  if (!registry.components[type]) return;
+  const count=diagram.components.length;
+  const c={id:objectId(),type,x:95+(count%5)*45,y:85+(count%4)*40};
+  commit(()=>{diagram.components.push(c);selected={kind:'component',id:c.id};});
+  markStatus('Added '+registry.components[type].name+'. Drag to position.');
+}
+function renderLibrary() {
+  const filter=$('#component-search').value.trim().toLocaleLowerCase();
+  const list=$('#library');
+  list.replaceChildren();
+  const categories=new Map();
+  for(const [id,d] of Object.entries(registry.components)) {
+    if(filter && !(d.name+' '+d.category+' '+id+' '+(d.subtitle||'')).toLocaleLowerCase().includes(filter))continue;
+    if(!categories.has(d.category))categories.set(d.category,[]);
+    categories.get(d.category).push({id,d});
+  }
+  for(const [category,entries] of categories) {
+    const heading=document.createElement('div');heading.className='category';heading.textContent=category;list.append(heading);
+    for(const {id,d} of entries) {
+      const button=document.createElement('button');button.className='part-btn';button.dataset.add=id;
+      const icon=document.createElement('span');icon.className='part-icon';icon.textContent=(d.category==='Boards'?'▦':d.category==='Prototyping'?'⠿':d.category==='Controls'?'◉':'◈');
+      const caption=document.createElement('span');caption.textContent=d.name;
+      const sub=document.createElement('small');sub.textContent=d.subtitle||'';
+      caption.append(sub);button.append(icon,caption);button.onclick=()=>add(id);list.append(button);
+    }
+  }
+  if(!categories.size){const p=document.createElement('p');p.className='muted';p.textContent='No matching components';list.append(p);}
+}
+function render() {
+  if(!registry)return;
+  partLayer.replaceChildren();wireLayer.replaceChildren();selectionLayer.replaceChildren();
+  for(const [i,w] of diagram.connections.entries()) {
+    const a=xy(w.from),b=xy(w.to);
+    if(!a||!b)continue;
+    const middle=(a.x+b.x)/2;
+    const d='M'+a.x+' '+a.y+'L'+middle+' '+a.y+'L'+middle+' '+b.y+'L'+b.x+' '+b.y;
+    const g=node('g',{'data-wire-index':i},wireLayer);
+    const highlighted=selected?.kind==='wire'&&selected.index===i;
+    node('path',{d,fill:'none',stroke:highlighted?'#f0b352':w.color||'#c45138','stroke-width':highlighted?5:3,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+    node('path',{d,fill:'none',stroke:'transparent','stroke-width':14,'data-ui':'wire-hit'},g);
+  }
+  for(const part of diagram.components) {
+    const d=definition(part);
+    const group=node('g',{transform:'translate('+part.x+' '+part.y+')','data-part-id':part.id},partLayer);
+    for(const shape of d.art) {
+      if(!allowedTags.has(shape.tag))continue;
+      node(shape.tag,shape.attrs,group,shape.tag==='text'?shape.text:null);
+    }
+    if(part.label)node('text',{x:0,y:-10,'font-size':12,fill:'#243a45','font-family':'system-ui,Arial,sans-serif'},group,part.label);
+    for(const pin of d.pins) {
+      node('circle',{cx:pin.x,cy:pin.y,r:4,fill:'#f8cb67',stroke:'#624e2e','stroke-width':1.3,'data-pin':pin.id},group);
+      if(part.type==='uno')
+        node('text',{x:pin.x>100?pin.x-37:pin.x+12,y:pin.y+4,'font-size':10,fill:'#fff','font-family':'system-ui,Arial,sans-serif'},group,pin.id);
+      node('circle',{cx:pin.x,cy:pin.y,r:10,fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
+    }
+  }
+  if(selected?.kind==='component') {
+    const c=diagram.components.find(part=>part.id===selected.id);
+    if(c) {
+      const s=definition(c).size;
+      node('rect',{x:c.x-5,y:c.y-5,width:s.w+10,height:s.h+10,rx:9,fill:'none',stroke:'#edb660','stroke-width':2,'stroke-dasharray':'6 4','pointer-events':'none','data-ui':'selection'},selectionLayer);
+    }
+  }
+  if(firstPin) {
+    const p=xy(firstPin);
+    if(p)node('circle',{cx:p.x,cy:p.y,r:13,stroke:'#e0a64e','stroke-width':3,fill:'none','pointer-events':'none','data-ui':'source'},selectionLayer);
+  }
+  inspector();
+  showDiagnostics();
+  $('#undo').disabled=!undoStack.length;
+  $('#redo').disabled=!redoStack.length;
+  $('#delete').disabled=!selected;
+}
+function showDiagnostics() {
+  const area=$('#diagnostics');area.replaceChildren();
+  const issues=diagnostics();
+  if(issues.length)for(const issue of issues) {
+    const e=document.createElement('div');e.className='warning';e.textContent=issue.message;area.append(e);
+  } else {
+    const e=document.createElement('div');e.className='okay';
+    e.textContent='No direct 5V-to-ground shorts detected. This is not a full electrical safety analysis.';
+    area.append(e);
+  }
+  const info=document.createElement('p');info.className='mini';info.textContent=diagram.components.length+' components · '+diagram.connections.length+' wires';area.append(info);
+}
+function inspector() {
+  const target=$('#details');target.replaceChildren();
+  if(!selected) {const p=document.createElement('p');p.textContent='Select a component or wire to inspect it.';target.append(p);return;}
+  if(selected.kind==='wire'){
+    const w=diagram.connections[selected.index];if(!w)return;
+    const t=document.createElement('div');t.className='info-title';t.textContent='Connection '+(selected.index+1);target.append(t);
+    const m=document.createElement('div');m.className='info-meta';m.textContent=w.from.component+' / '+w.from.pin+' → '+w.to.component+' / '+w.to.pin;target.append(m);
+    return;
+  }
+  const part=diagram.components.find(c=>c.id===selected.id);
+  if(!part)return;
+  const d=definition(part);
+  const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
+  const meta=document.createElement('div');meta.className='info-meta';meta.textContent=d.subtitle||'';target.append(meta);
+  const label=document.createElement('label');label.className='field-label';label.textContent='Custom label';label.htmlFor='inspect-label';target.append(label);
+  const input=document.createElement('input');input.id='inspect-label';input.className='field';input.value=part.label||'';input.placeholder='Optional';
+  input.onchange=()=>commit(()=>part.label=input.value.slice(0,120));
+  target.append(input);
+  const row=document.createElement('div');row.className='coord-row';
+  for(const axis of ['x','y']){
+    const wrap=document.createElement('div'),l=document.createElement('label'),box=document.createElement('input');
+    l.className='field-label';l.textContent=axis.toUpperCase();box.className='field';box.type='number';box.value=part[axis];box.setAttribute('aria-label',axis+' coordinate');
+    box.onchange=()=>{const v=Number(box.value);if(Number.isFinite(v))commit(()=>part[axis]=v);else render();};
+    wrap.append(l,box);row.append(wrap);
+  }
+  target.append(row);
+  const p=document.createElement('p');p.className='mini';p.textContent='Pins ('+d.pins.length+'): '+d.pins.slice(0,32).map(x=>x.id).join(', ')+(d.pins.length>32?'…':'');
+  target.append(p);
+  const prov=document.createElement('p');prov.className='mini';prov.textContent='Artwork: '+d.artwork.source+' · '+d.artwork.license;target.append(prov);
+}
+function position(event) {
+  const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function setWireMode(on) {
+  wireMode=on;firstPin=null;
+  $('#wire').setAttribute('aria-pressed',String(on));
+  markStatus(on?'Wire mode: select a gold connection pad.':'Select and drag components to move them.');
+  render();
+}
+function pinClick(component,pin) {
+  if(!firstPin) {
+    firstPin={component,pin};
+    markStatus('From '+component+'/'+pin+': choose the destination pad. Escape cancels.');
+    render();return;
+  }
+  const to={component,pin};
+  if(to.component===firstPin.component&&to.pin===firstPin.pin) {
+    firstPin=null;markStatus('Connection canceled.');render();return;
+  }
+  const wire={from:{...firstPin},to,color:'#c45138'};
+  const proposed=structuredClone(diagram);
+  proposed.connections.push(wire);
+  const errors=validateDiagram(proposed);
+  if(errors.length) {markStatus(errors[0],true);firstPin=null;render();return;}
+  commit(()=>{diagram.connections.push(wire);selected={kind:'wire',index:diagram.connections.length-1};firstPin=null;});
+  markStatus('Wire connected. Choose another pair of pins.');
+}
+svg.addEventListener('pointerdown',event=>{
+  if(!registry||event.button!==0)return;
+  const pin=event.target.closest('[data-pin]');
+  const group=event.target.closest('[data-part-id]');
+  if(wireMode&&pin&&group) {
+    pinClick(group.dataset.partId,pin.dataset.pin);
+    return;
+  }
+  if(wireMode) {firstPin=null;render();return;}
+  if(group) {
+    const component=diagram.components.find(c=>c.id===group.dataset.partId);
+    if(!component)return;
+    selected={kind:'component',id:component.id};
+    const p=position(event);
+    drag={id:component.id,dx:p.x-component.x,dy:p.y-component.y,before:JSON.stringify(diagram)};
+    svg.setPointerCapture(event.pointerId);
+  }else{
+    const wire=event.target.closest('[data-wire-index]');
+    selected=wire?{kind:'wire',index:Number(wire.dataset.wireIndex)}:null;
+  }
+  render();
+});
+svg.addEventListener('pointermove',event=>{
+  if(!drag)return;
+  const component=diagram.components.find(c=>c.id===drag.id);
+  if(!component)return;
+  const p=position(event);
+  component.x=Math.round(p.x-drag.dx);
+  component.y=Math.round(p.y-drag.dy);
+  render();
+});
+function stopDrag() {
+  if(!drag)return;
+  if(drag.before!==JSON.stringify(diagram)) {historyPush(drag.before);persist();}
+  drag=null;render();
+}
+svg.addEventListener('pointerup',stopDrag);
+svg.addEventListener('pointercancel',stopDrag);
+
+function removeSelection() {
+  if(!selected)return;
+  commit(()=>{
+    if(selected.kind==='wire')diagram.connections.splice(selected.index,1);
+    else {
+      diagram.components=diagram.components.filter(c=>c.id!==selected.id);
+      diagram.connections=diagram.connections.filter(w=>w.from.component!==selected.id&&w.to.component!==selected.id);
+    }
+    selected=null;
+  });
+}
+function setDocument(data) {
+  const errors=validateDiagram(data);
+  if(errors.length)throw Error(errors.slice(0,4).join('; '));
+  commit(()=>{diagram=structuredClone(data);selected=null;firstPin=null;});
+  markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.');
+}
+function exportedSvg() {
+  const copy=svg.cloneNode(true);
+  copy.querySelectorAll('[data-ui],defs').forEach(element=>element.remove());
+  const bg=document.createElementNS(NS,'rect');
+  bg.setAttribute('width',String(DRAW_WIDTH));bg.setAttribute('height',String(DRAW_HEIGHT));bg.setAttribute('fill','#f7f8fa');
+  copy.insertBefore(bg,copy.querySelector('#wires'));
+  copy.removeAttribute('style');
+  copy.setAttribute('width',String(DRAW_WIDTH));
+  copy.setAttribute('height',String(DRAW_HEIGHT));
+  return new XMLSerializer().serializeToString(copy);
+}
+function download(filename,content,type) {
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function setZoom(value) {
+  zoom=Math.max(.25,Math.min(2.5,value));
+  svg.style.width=(DRAW_WIDTH*zoom)+'px';
+  svg.style.height=(DRAW_HEIGHT*zoom)+'px';
+  $('#zoom-label').textContent=Math.round(zoom*100)+'%';
+}
+function fit() {
+  const viewport=$('#viewport');
+  setZoom(Math.min(1.3,(viewport.clientWidth-60)/DRAW_WIDTH,(viewport.clientHeight-90)/DRAW_HEIGHT));
+}
+function bindControls() {
+  $('#component-search').oninput=renderLibrary;
+  $('#zoom-in').onclick=()=>setZoom(zoom*1.2);
+  $('#zoom-out').onclick=()=>setZoom(zoom/1.2);
+  $('#zoom-fit').onclick=fit;
+  $('#wire').onclick=()=>setWireMode(!wireMode);
+  $('#undo').onclick=undo;$('#redo').onclick=redo;
+  $('#delete').onclick=removeSelection;
+  $('#new').onclick=()=>{
+    if(diagram.components.length&&!confirm('Clear the entire diagram?'))return;
+    commit(()=>{diagram=blank();selected=null;firstPin=null;});
+    markStatus('New diagram created.');
+  };
+  $('#example').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/led-circuit.json');
+      if(!response.ok)throw Error('Example unavailable');
+      setDocument(await response.json());
+    }catch(error){markStatus(error.message,true);}
+  };
+  $('#save').onclick=()=>download('circuit-atlas.svg',exportedSvg(),'image/svg+xml');
+  $('#json').onclick=()=>download('circuit-atlas.json',JSON.stringify(diagram,null,2)+'\n','application/json');
+  $('#import').onclick=()=>$('#file').click();
+  $('#file').onchange=async event=>{
+    try{if(event.target.files[0])setDocument(JSON.parse(await event.target.files[0].text()));}
+    catch(error){markStatus('Import failed: '+error.message,true);}
+    event.target.value='';
+  };
+  document.addEventListener('keydown',event=>{
+    const typing=['INPUT','TEXTAREA'].includes(document.activeElement?.tagName);
+    if(event.key==='Escape') {if(firstPin)setWireMode(false);else{selected=null;render();}return;}
+    if(typing)return;
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z') {
+      event.preventDefault();if(event.shiftKey)redo();else undo();
+    }else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='y'){
+      event.preventDefault();redo();
+    }else if((event.key==='Delete'||event.key==='Backspace')&&selected) {
+      event.preventDefault();removeSelection();
+    }
+  });
+}
+async function initialize() {
+  try {
+    const response=await fetch('./registry/components.json');
+    if(!response.ok)throw Error('Registry unavailable (HTTP '+response.status+')');
+    registry=await response.json();
+    if(registry.schemaVersion!==1||!registry.components)throw Error('Unsupported registry');
+    bindControls();
+    renderLibrary();
+    try {
+      const saved=JSON.parse(localStorage.getItem('circuit-atlas'));
+      if(saved&&!validateDiagram(saved).length)diagram=saved;
+    }catch{}
+    fit();
+    render();
+    markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
+    window.CircuitAtlas={
+      getDocument:()=>structuredClone(diagram),
+      loadDocument:setDocument,
+      getRegistry:()=>structuredClone(registry),
+      validate:validateDiagram,
+      diagnostics,
+      exportSVG:exportedSvg
+    };
+  }catch(error) {
+    const element=$('#app-error');element.textContent='Cannot load Circuit Atlas: '+error.message+'. Open through a web server, not file://.';
+    element.classList.add('visible');
+    markStatus('Component registry failed to load.',true);
+  }
+}
+initialize();

@@ -24,6 +24,8 @@ jobs:
       - name: Agent CLI smoke tests
         run: |
           python tools/circuit_atlas.py catalog > /tmp/catalog.json
+          python tools/circuit_atlas.py describe dip8 > /tmp/dip8.json
+          python tools/circuit_atlas.py netlist examples/led-circuit.json > /tmp/netlist.json
           python tools/circuit_atlas.py validate examples/led-circuit.json
           python tools/circuit_atlas.py analyze examples/led-circuit.json
           python tools/circuit_atlas.py render examples/led-circuit.json -o /tmp/led-circuit.svg

@@ -127,16 +127,17 @@ function diagnostics(routes=null) {
   for(const w of diagram.connections)union(key(w.from.component,w.from.pin),key(w.to.component,w.to.pin));
   for(const part of diagram.components)for(const net of (definition(part).nets||[]))
     for(const pin of net.slice(1))union(key(part.id,net[0]),key(part.id,pin));
-  const boards=diagram.components.filter(part=>part.type==='uno');
+  const boards=diagram.components.filter(part=>part.type==='uno'||definition(part).powerPins);
+  const powerPins=board=>definition(board).powerPins||{supply:'5V',ground:'GND'};
   for(const board of boards)
-    if(find(key(board.id,'5V'))===find(key(board.id,'GND')))
+    if(find(key(board.id,powerPins(board).supply))===find(key(board.id,powerPins(board).ground)))
       issues.push({level:'error',message:'Power short: '+board.id+' has 5V connected to GND (including breadboard buses).'});
   // An unprotected bare LED directly across the same board's supply is a
   // definite wiring concern. Do not guess about digital-output states.
   for(const led of diagram.components.filter(part=>part.type==='led')) {
     const anode=find(key(led.id,'A')),cathode=find(key(led.id,'K'));
     for(const board of boards) {
-      const supply=find(key(board.id,'5V')),ground=find(key(board.id,'GND'));
+      const supply=find(key(board.id,powerPins(board).supply)),ground=find(key(board.id,powerPins(board).ground));
       if(supply===ground)continue; // The stronger power-short error suffices.
       if(anode===supply&&cathode===ground) {
         issues.push({level:'warning',message:'Bare LED '+led.id+' is directly across '+board.id+
@@ -242,7 +243,7 @@ function render() {
       if(part.type==='uno')
         node('text',{x:pin.x>100?pin.x-37:pin.x+12,y:pin.y+4,'font-size':10,fill:'#fff','font-family':'system-ui,Arial,sans-serif'},group,pin.id);
       const hit=node('circle',{cx:pin.x,cy:pin.y,r:10,fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
-      node('title',{},hit,pin.id+' · '+pin.role);
+      node('title',{},hit,pin.id+' · '+(pin.signal||pin.role));
     }
   }
   if(selected?.kind==='component') {
@@ -361,7 +362,7 @@ function inspector(routes,visuals) {
   const picker=document.createElement('select');picker.className='field';picker.id='inspect-pin';
   for(const pin of d.pins){
     const option=document.createElement('option');option.value=pin.id;
-    option.textContent=pin.id+' · '+pin.role;
+    option.textContent=pin.id+' · '+(pin.signal||pin.role);
     picker.append(option);
   }
   const pickerButton=document.createElement('button');pickerButton.className='btn';
@@ -392,6 +393,11 @@ function inspector(routes,visuals) {
     const link=document.createElement('a');link.href=d.artwork.sourceUrl;
     link.target='_blank';link.rel='noopener noreferrer';link.textContent='View source and attribution';
     const p=document.createElement('p');p.className='mini';p.append(link);target.append(p);
+  }
+  if(d.artwork.pinoutSourceUrl) {
+    const note=document.createElement('p');note.className='mini';
+    note.textContent='Physical connector numbers and signal names are cross-referenced to an attributed, pinned KiCad schematic symbol. Power and repeated ground pads are recognized in electrical checks.';
+    target.append(note);
   }
   if(d.artwork.representation==='pcb-footprint') {
     const note=document.createElement('p');note.className='mini';

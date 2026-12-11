@@ -25,11 +25,11 @@ assert(!placement.overlaps(placement.rectangle({id:'next',type:'tiny',...next},r
   placement.rectangle(big,registry)),'Parts must not be placed inside large board footprints');
 const anchor={id:'anchor',type:'medium',x:100,y:200};
 const floating={id:'moving',type:'tiny',x:500,y:400};
-const snapped=placement.align(floating,{x:322,y:209},[anchor,floating],9);
+const snapped=placement.align(floating,{x:322,y:209},[anchor,floating],registry,9);
 assert.equal(snapped.x,330,'Near right-edge alignment should snap');
 assert.equal(snapped.guideX,330);
 assert.equal(snapped.y,200,'Near top-edge alignment should snap');
 assert.equal(snapped.guideY,200);
-const free=placement.align(floating,{x:322,y:209},[anchor,floating],0);
+const free=placement.align(floating,{x:322,y:209},[anchor,floating],registry,0);
 assert.deepEqual([free.x,free.y],[322,209],'Zero tolerance disables magnetism');
 console.log('Placement and alignment tests passed: 35 collision-free inserts, wide boards, and snapping.');

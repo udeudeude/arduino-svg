@@ -202,7 +202,7 @@ try{
 
   // Real KiCad-derived footprints must retain their measured copper geometry.
   await page.click('#footprint-demo');
-  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3 &&
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===9 &&
     window.CircuitAtlas.getDocument().components[0].type==='dip8');
   const foot=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(foot.includes('CC-BY-SA-4.0'));

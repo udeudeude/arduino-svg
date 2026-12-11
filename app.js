@@ -316,6 +316,8 @@ function showDiagnostics(routes,visuals) {
     area.append(note);
   }
   const info=document.createElement('p');info.className='mini';info.textContent=diagram.components.length+' components · '+diagram.connections.length+' wires';area.append(info);
+  const issueCount=issues.length+overlaps;
+  $('#show-checks').textContent=issueCount?'Electrical checks ('+issueCount+')':'Electrical checks';
 }
 function inspector(routes,visuals) {
   const target=$('#details');target.replaceChildren();
@@ -677,8 +679,16 @@ function setupMobileSplit(){
     }
   });
 }
+function setMobileTab(tab) {
+  const active=tab==='checks'?'checks':'inspector';
+  $('.panel-right').dataset.mobileTab=active;
+  $('#show-inspector').setAttribute('aria-pressed',String(active==='inspector'));
+  $('#show-checks').setAttribute('aria-pressed',String(active==='checks'));
+}
 function bindControls() {
   setupMobileSplit();
+  $('#show-inspector').onclick=()=>setMobileTab('inspector');
+  $('#show-checks').onclick=()=>setMobileTab('checks');
   $('#library-scrim').onclick=()=>closeLibrary(true);
   $('#toggle-library').onclick=()=>{
     const opened=$('#library-panel').classList.toggle('open');

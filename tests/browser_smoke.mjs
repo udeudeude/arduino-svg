@@ -192,7 +192,7 @@ try{
   const preview=await page.evaluate(()=>({
     selected:document.querySelector('#inspect-pin')?.selectedOptions[0]?.textContent,
     highlighted:document.querySelectorAll('[data-ui="pin-preview"]').length,
-    vectorShapes:document.querySelectorAll('.inspector-preview svg > *').length,
+    vectorShapes:document.querySelectorAll('.inspector-preview svg rect, .inspector-preview svg circle, .inspector-preview svg path, .inspector-preview svg line, .inspector-preview svg text, .inspector-preview svg ellipse, .inspector-preview svg polygon, .inspector-preview svg polyline').length,
     shownPin:document.querySelector('.inspector-preview [data-preview-pin]')?.getAttribute('cy'),
     expectedPin:window.CircuitAtlas.getRegistry().components['nano-connector'].pins.find(p=>p.id==='27').y,
     caption:document.querySelector('.inspector-preview-caption')?.textContent,
@@ -471,7 +471,7 @@ try{
   const inspectorArtwork=await page.evaluate(()=>{
     const box=document.querySelector('.inspector-preview')?.getBoundingClientRect();
     const panel=document.querySelector('.panel-right')?.getBoundingClientRect();
-    return {width:box?.width||0,panelWidth:panel?.width||0,vectorChildren:document.querySelector('.inspector-preview svg')?.children.length||0};
+    return {width:box?.width||0,panelWidth:panel?.width||0,vectorChildren:document.querySelector('.inspector-preview svg')?.querySelectorAll('rect,circle,path,line,text,ellipse,polygon,polyline').length||0};
   });
   assert(inspectorArtwork.width>240 && inspectorArtwork.width<=inspectorArtwork.panelWidth,
     'Mobile inspector artwork must fill the available panel without horizontal clipping');

@@ -46,14 +46,23 @@ Legacy vector-only SVG exports remain valid drawings, but cannot automatically r
 The browser-to-Python and Python-to-browser tests in tests/browser_smoke.mjs verify round trips across both implementations. Python tests additionally reject corrupt metadata, mismatched pin coordinates and non-Circuit-Atlas SVGs.
 
 
-## Fritzing-derived illustrations and ShareAlike
+## Official Arduino populated-board illustrations and ShareAlike
 
-When a diagram includes `uno-r3-populated`, the exported drawing contains
-hundreds of directly editable, embedded paths and other vector primitives.
-No Fritzing package, remote image, or external font download is required.
-Per-component SVG provenance records Fritzing Parts contributors, the pinned
-source commit, and **CC BY-SA 3.0**. Redistributing a drawing incorporating
-this artwork requires compliance with that license's attribution and
-ShareAlike terms. The original, independent CC0 drawings retain their own
-license. The drawing is a detailed board visual, not a manufacturer-certified
-mechanical model.
+When a diagram includes `uno-r3-populated`, the standalone SVG includes
+202 independent, editable vector elements from
+[Arduino's official UNO Rev3 documentation](../sources/arduino/README.md).
+No image file, remote resource, stylesheet or special font is required to
+render the exported board. Per-asset SVG provenance retains the original
+revision, creator credit, and **Creative Commons Attribution-ShareAlike 4.0**
+license. Redistributors must comply with that license's attribution and
+ShareAlike obligations for the licensed material. Original Circuit Atlas CC0
+drawings remain independently licensed.
+
+The 32 main shield contact positions were independently compared with
+KiCad footprint geometry; twelve auxiliary positions retain historical
+coordinates and are not independently certified. The board is a visual
+illustration, not a fabrication-ready mechanical drawing.
+
+The previous Fritzing-derived art was removed because its permission for
+reuse in other applications was disputed. Historical project revisions
+preserve those source records, but new exports use Arduino's official art.

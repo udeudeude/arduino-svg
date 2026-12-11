@@ -1048,7 +1048,7 @@ function bindControls() {
       const response=await fetch('./examples/populated-uno-r3.json');
       if(!response.ok)throw Error('Populated-board example unavailable');
       setDocument(await response.json());
-      markStatus('Populated Uno: detailed, editable Fritzing vector art with 44 source-mapped contacts. Select a pin in the Inspector.');
+      markStatus('Populated Uno: official Arduino vector art, with 32 KiCad-verified shield pads and 44 preserved connectors. Select a pin in the Inspector.');
     }catch(error){markStatus(error.message,true);}
   };
   $('#board-footprint-demo').onclick=async()=>{

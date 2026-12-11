@@ -181,10 +181,14 @@ function render() {
     }
     if(part.label)node('text',{x:0,y:-10,'font-size':12,fill:'#243a45','font-family':'system-ui,Arial,sans-serif'},group,part.label);
     for(const pin of d.pins) {
-      node('circle',{cx:pin.x,cy:pin.y,r:4,fill:'#f8cb67',stroke:'#624e2e','stroke-width':1.3,'data-pin':pin.id},group);
+      const hole=part.type==='breadboard';
+      const fill=pin.role==='rail+'?'#cd5952':pin.role==='rail-'?'#4d7faf':hole?'#40505a':'#f8cb67';
+      const stroke=hole?'#c6cdc8':'#624e2e';
+      node('circle',{cx:pin.x,cy:pin.y,r:hole?3.4:4,fill,stroke,'stroke-width':hole?1:1.3,'data-pin':pin.id},group);
       if(part.type==='uno')
         node('text',{x:pin.x>100?pin.x-37:pin.x+12,y:pin.y+4,'font-size':10,fill:'#fff','font-family':'system-ui,Arial,sans-serif'},group,pin.id);
-      node('circle',{cx:pin.x,cy:pin.y,r:10,fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
+      const hit=node('circle',{cx:pin.x,cy:pin.y,r:10,fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
+      node('title',{},hit,pin.id+' · '+pin.role);
     }
   }
   if(selected?.kind==='component') {

@@ -575,7 +575,8 @@ async function initialize() {
       routeWire:(w,index=0)=>CircuitRouting.route(w,diagram.components,registry,index),
       inspectRoutes:()=>{
         const routes=diagram.connections.map((w,i)=>CircuitRouting.route(w,diagram.components,registry,i));
-        return routes.map((r,i)=>({...r,...CircuitCrossings.decorate(routes)[i]}));
+        const visuals=CircuitCrossings.decorate(routes);
+        return routes.map((r,i)=>({...r,...visuals[i],path:visuals[i].d}));
       }
     };
   }catch(error) {

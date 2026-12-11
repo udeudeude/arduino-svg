@@ -6,7 +6,7 @@
 
 ## What works
 
-- Search a growing library of **sixteen** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer) plus nine pinned, scale-accurate **KiCad-derived PCB footprints** (DIP-8/14/16, SOIC-8/14/16, TO-220-3, and 0805 resistor and capacitor land patterns).
+- Search a growing library of **eighteen** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer) plus eleven pinned, scale-accurate **KiCad-derived connector and PCB footprints** (DIP-8/14/16, SOIC-8/14/16, TO-220-3, and 0805 resistor and capacitor land patterns).
 - Place, drag, label, and delete components; click their gold connector pads to draw wires. **Alternatively, select a component and use the Inspector pin chooser** to start a wire, then select the destination component and its pin. This is particularly useful on phones at reduced zoom.
 - Mobile: open the **Parts** drawer to choose components, then dismiss it with **Escape** or by tapping outside. The editor supports **one-finger panning over empty canvas**, **two-finger pinch zoom**, and an adjustable horizontal divider between canvas and inspector. Drag the divider or focus it and press **Up/Down**; the chosen proportion is saved locally. **Inspector** and **Electrical checks** use separate full-width tabs rather than two cramped side-by-side phone columns. Commands remain in a horizontally scrollable toolbar.
 - Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
@@ -15,11 +15,11 @@
 - Automatically save the draft locally in the browser.
 - Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **mechanically scaled footprint gallery** from the left sidebar.
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses. Warn about a **bare LED wired directly across a board's 5V/GND rails without a series current-limiting resistor**, or connected backwards. See the **Diagnose an unsafe LED circuit** example; warnings also appear in the Python analyzer.
-- Try **See separated wire fan-out** in the gallery. Parallel runs are separated when possible, while actual wire intersections continue to use explicit insulated bridges. Routing is deterministic but depends on connection order, and heavily congested diagrams can still have documented visual overlaps.
+- Inspect the **Arduino Uno R3 and Nano mating footprints** in the dedicated board gallery. They reproduce the physical 2.54 mm connector pitch and pad positions from pinned KiCad Module source files, but are **PCB mating templates**, not populated-board illustrations or signal-labeled Arduino pinouts. Pad indices are reference numbers, not Arduino digital pin numbers.\n- Try **See separated wire fan-out** in the gallery. Parallel runs are separated when possible, while actual wire intersections continue to use explicit insulated bridges. Routing is deterministic but depends on connection order, and heavily congested diagrams can still have documented visual overlaps.
 - **Explore electrical connectivity in the browser:** select a numbered net in the Inspector's Connectivity section to highlight every electrically connected connector and wire. The view expands breadboard internal buses without confusing crossing wires with junctions; click the selected net again to clear highlighting. Isolated pins are counted separately. Net highlights are editor-only and never contaminate exported SVGs. The **Export netlist** button downloads the same connected-net data available to the Python harness.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
-> Most artwork is illustrative and is **not** a mechanical reference. Nine KiCad footprint views have correctly scaled pad centers but are **PCB footprints**, not assembled product illustrations. Circuit analysis catches a narrow class of direct shorts, not general electrical safety.
+> Most artwork is illustrative and is **not** a mechanical reference. Eleven KiCad footprint views have correctly scaled pad centers but are **PCB footprints**, not assembled product illustrations. Circuit analysis catches a narrow class of direct shorts, not general electrical safety.
 
 ## Try it locally
 
@@ -75,7 +75,7 @@ The harness accepts the [LED example](examples/led-circuit.json) and the [scale-
 
 ## KiCad footprint importer
 
-A **reproducible, standard-library-only pipeline** converts KiCad footprint files into SVG primitives and physical pad coordinates. Nine pinned source files are included for reproducibility and future audit. No remote artwork is loaded at runtime.
+A **reproducible, standard-library-only pipeline** converts KiCad footprint files into SVG primitives and physical pad coordinates. Eleven pinned source files are included for reproducibility and future audit. No remote artwork is loaded at runtime.
 
 ```sh
 python3 tools/sync_kicad.py --check  # prove bundled entries match source
@@ -98,7 +98,7 @@ The [registry](registry/components.json) is the authority for component geometry
 
 - Application code: **MIT**, see [LICENSE](LICENSE).
 - Original artwork in the registry: **CC0-1.0**, see [ARTWORK-LICENSE.md](ARTWORK-LICENSE.md).
-- Nine imported [KiCad footprints](sources/kicad/README.md): **CC BY-SA 4.0**, with explicit KiCad library exception, pinned revision and creator attribution. Their converted registry shapes retain their original license. SVG exports embed an asset-provenance record.
+- Eleven imported [KiCad footprints](sources/kicad/README.md): **CC BY-SA 4.0**, with explicit KiCad library exception, pinned revision and creator attribution. Their converted registry shapes retain their original license. SVG exports embed an asset-provenance record.
 - Imported artwork retains **its own per-asset license and provenance**. We do not relicense external art as CC0.
 - Sources under evaluation include [Adafruit](https://github.com/adafruit/Fritzing-Library), [SparkFun](https://github.com/sparkfun/Fritzing_Parts), and [µsini diagrams](https://github.com/usini/diagrams). **Do not import Fritzing's own graphics** without further permission: its [FAQ](https://fritzing.org/faq) expressly restricts use in other software despite the separate CC BY-SA statement. See [licensing audit](docs/source-audit.md).
 
@@ -106,7 +106,7 @@ The component picker now shows the actual registry vector artwork, not generic p
 
 ## Next priorities
 
-1. Import mechanically accurate board geometry from manufacturers' published CAD sources, and expand the footprint pipeline to newer KiCad formats; distinguish PCB footprints from board illustrations.
+1. Add manufacturer-derived **assembled-board illustrations** with verified connector labeling. The new Arduino Uno R3 and Nano mating footprints solve physical connector placement but deliberately do not masquerade as assembled boards or pinout diagrams. Expand the footprint pipeline to newer KiCad formats.
 2. Support versioned external asset manifests and hash-pinned, cacheable on-demand imports.
 3. Build deeper electrical-rule checks, board variant selection, layout controls, and circuit examples.
 4. Avoid collinear wire overlaps via routing penalties, add user-adjustable waypoints and expand browser screenshot comparisons.

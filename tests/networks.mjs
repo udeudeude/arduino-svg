@@ -7,7 +7,7 @@ import Networks from '../networks.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const registry=JSON.parse(readFileSync(join(root,'registry/components.json'),'utf8'));
-for(const name of ['led-circuit','routing-obstacles','wire-bridges','kicad-footprints']){
+for(const name of ['led-circuit','unsafe-led','routing-obstacles','wire-bridges','kicad-footprints']){
   const relative='examples/'+name+'.json';
   const data=JSON.parse(readFileSync(join(root,relative),'utf8'));
   const js=Networks.build(data,registry);
@@ -37,4 +37,4 @@ const joined=Networks.build(custom,registry);
 assert.equal(joined.membership[Networks.endpointKey('one',q)],joined.membership[Networks.endpointKey('two',q)]);
 assert(joined.nets.length<untouched.nets.length,'Joining two isolated strips merges their nets');
 assert.throws(()=>Networks.build({version:1,components:[{id:'bad',type:'no-such-component'}],connections:[]},registry),/Unknown component/);
-console.log('Connectivity parity passed: four examples, internal buses, isolation, and merged nets');
+console.log('Connectivity parity passed: five examples, internal buses, isolation, and merged nets');

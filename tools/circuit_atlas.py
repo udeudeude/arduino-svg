@@ -194,8 +194,8 @@ def render(data):
     out.append('<metadata id="circuit-atlas-provenance">' +
                html.escape(json.dumps({"generator":"Circuit Atlas", "assets":credits},ensure_ascii=False)) +
                '</metadata>')
-    for wire in data["connections"]:
-        route = route_wire(wire, data["components"], PARTS)
+    for index, wire in enumerate(data["connections"]):
+        route = route_wire(wire, data["components"], PARTS, index)
         d = svg_path(route["points"])
         color = wire.get("color","#c45138") if route["routed"] else "#dd5e47"
         dash = ' stroke-dasharray="7 5"' if not route["routed"] else ""

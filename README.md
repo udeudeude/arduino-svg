@@ -36,11 +36,15 @@ Both editor and harness read [registry/components.json](registry/components.json
 ```sh
 python3 tools/circuit_atlas.py catalog
 python3 tools/circuit_atlas.py pins
+python3 tools/circuit_atlas.py describe dip8
+python3 tools/circuit_atlas.py netlist examples/led-circuit.json
 python3 tools/circuit_atlas.py validate examples/led-circuit.json
 python3 tools/circuit_atlas.py analyze examples/led-circuit.json
 python3 tools/circuit_atlas.py render examples/led-circuit.json -o circuit.svg
 python3 -m unittest discover -s tests -v
 ```
+
+The `netlist` command lists connected electrical nets, expanding internal breadboard buses and keeping passive component terminals separate. The `describe` command retrieves a single part's geometry, pin semantics, and provenance without dumping the entire catalog. These are connectivity tools, **not** physical simulation.
 
 The web editor also exposes a browser harness for automation:
 

@@ -127,9 +127,29 @@ function diagnostics(routes=null) {
   for(const w of diagram.connections)union(key(w.from.component,w.from.pin),key(w.to.component,w.to.pin));
   for(const part of diagram.components)for(const net of (definition(part).nets||[]))
     for(const pin of net.slice(1))union(key(part.id,net[0]),key(part.id,pin));
-  for(const part of diagram.components)
-    if(part.type==='uno'&&find(key(part.id,'5V'))===find(key(part.id,'GND')))
-      issues.push({level:'error',message:'Power short: '+part.id+' has 5V connected to GND (including breadboard buses).'});
+  const boards=diagram.components.filter(part=>part.type==='uno');
+  for(const board of boards)
+    if(find(key(board.id,'5V'))===find(key(board.id,'GND')))
+      issues.push({level:'error',message:'Power short: '+board.id+' has 5V connected to GND (including breadboard buses).'});
+  // An unprotected bare LED directly across the same board's supply is a
+  // definite wiring concern. Do not guess about digital-output states.
+  for(const led of diagram.components.filter(part=>part.type==='led')) {
+    const anode=find(key(led.id,'A')),cathode=find(key(led.id,'K'));
+    for(const board of boards) {
+      const supply=find(key(board.id,'5V')),ground=find(key(board.id,'GND'));
+      if(supply===ground)continue; // The stronger power-short error suffices.
+      if(anode===supply&&cathode===ground) {
+        issues.push({level:'warning',message:'Bare LED '+led.id+' is directly across '+board.id+
+          ' 5V and GND without a series current-limiting resistor.'});
+        break;
+      }
+      if(anode===ground&&cathode===supply) {
+        issues.push({level:'warning',message:'LED '+led.id+' is reverse-connected across '+
+          board.id+' 5V and GND (anode at GND).'});
+        break;
+      }
+    }
+  }
   (routes||diagram.connections.map((wire,index)=>CircuitRouting.route(wire,diagram.components,registry,index)))
     .forEach((route,index)=>{
       if(!route.routed)
@@ -277,7 +297,7 @@ function showDiagnostics(routes,visuals) {
     const e=document.createElement('div');e.className='warning';e.textContent=issue.message;area.append(e);
   } else {
     const e=document.createElement('div');e.className='okay';
-    e.textContent='No direct 5V-to-ground shorts detected. This is not a full electrical safety analysis.';
+    e.textContent='No modeled supply shorts or direct bare-LED rail errors found. This is not a full electrical safety analysis.';
     area.append(e);
   }
   const crossings=visuals.reduce((count,v)=>count+v.arches.length,0);

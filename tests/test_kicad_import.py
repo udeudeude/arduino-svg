@@ -78,7 +78,8 @@ class FootprintImporterTests(unittest.TestCase):
                     corners=[s["attrs"]["rx"] for s in definition["art"]
                              if s["tag"]=="rect" and s["attrs"].get("fill")=="#e5b66d"]
                     self.assertEqual(len(corners),2)
-                    self.assertTrue(all(0<corner<3 for corner in corners))
+                    self.assertTrue(all(abs(corner-3.5)<0.001 for corner in corners),
+                        '0805 copper corners must match the source 0.25/0.243902 radius ratios')
 
     def test_reject_malformed_or_unmapped_pads(self):
         for s in ("not a footprint","(module fake (pad 1 thru_hole rect (at 0 0) (size 1 1))",

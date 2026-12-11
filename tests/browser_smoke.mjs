@@ -85,10 +85,19 @@ try{
   await page.setViewport({width:430,height:840});
   await page.reload({waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
+  await page.click('#toggle-library');
+  assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),true);
+  await page.click('[data-add="dip8"]');
+  assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
   await page.click('#example');
+  const canvasWidth=await page.evaluate(()=>document.querySelector('#drawing').getBoundingClientRect().width);
+  assert(canvasWidth>280,'Mobile circuit workspace should not be a tiny thumbnail');
+  const crop=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert(!crop.includes('viewBox="0 0 1000 700"'),'SVG should trim unused canvas');
   await page.screenshot({path:join(output,'mobile.png'),fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, mobile render.');
+  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, mobile drawer and content-fit rendering.');
 } finally {
   await browser.close();
   server.close();

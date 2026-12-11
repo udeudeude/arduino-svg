@@ -53,3 +53,18 @@ Research targets:
 3. Support component rotation, zoom, pan, wire routing, keyboard accessibility, and robust undo/redo.
 4. Build an agent command-line harness to generate, render, and inspect diagrams automatically.
 5. Add circuit topology validation and expand to Raspberry Pi and additional microcontroller families.
+
+## Agent harness (implemented)
+
+The dependency-free Python harness can validate machine-generated circuit documents, enumerate pin locations, and render standalone SVG without opening the browser.
+
+```sh
+python3 tools/circuit_atlas.py pins
+python3 tools/circuit_atlas.py validate examples/led-circuit.json
+python3 tools/circuit_atlas.py render examples/led-circuit.json -o circuit.svg
+python3 -m unittest discover -s tests -v
+```
+
+The harness uses the same first-generation geometry as the web editor. It validates component identifiers, supported part types, finite coordinates, pin references, duplicate connections, and wire colors. These checks are **structural only**, not electrical safety certification. The example LED wiring is a schematic demonstration, not a verified physical build. GitHub Actions runs the regression tests on every push.
+
+The browser currently embeds its own component definitions; the next priority is consolidating browser and harness definitions into a single versioned registry so they cannot drift apart.

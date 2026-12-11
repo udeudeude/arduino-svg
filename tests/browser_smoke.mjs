@@ -30,7 +30,7 @@ try{
   await page.setViewport({width:1440,height:920});
   await page.goto(base,{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
-  assert.equal(await page.$eval('.part-btn',nodes=>nodes.length),10);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),10);
   await page.click('#example');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),3);
@@ -81,8 +81,8 @@ try{
   assert(foot.includes('7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd'));
   assert(!foot.includes('<image'));
   assert(!foot.includes('data-ui'));
-  assert.equal(await page.$eval('#parts [data-part-id="dip8a"] [data-ui="hit"]',els=>els.length),8);
-  assert.equal(await page.$eval('#parts [data-part-id="dip8a"] [data-pin]:not([data-ui])',els=>els.length),0);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#parts [data-part-id="dip8a"] [data-ui="hit"]').length),8);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#parts [data-part-id="dip8a"] [data-pin]:not([data-ui])').length),0);
   await page.screenshot({path:join(output,'footprints.png'),fullPage:true});
 
   await page.setViewport({width:430,height:840});

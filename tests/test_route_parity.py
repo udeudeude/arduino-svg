@@ -23,7 +23,7 @@ class RouteParityTests(unittest.TestCase):
                 data=json.loads((ROOT/"examples"/name).read_text())
                 routes=route_wires(data["connections"],data["components"],atlas.PARTS)
                 views=decorate(routes)
-                actual=[{"points":r["points"],"routed":r["routed"],
+                actual=[{"points":[{"x":x,"y":y} for x,y in r["points"]],"routed":r["routed"],
                          "path":v["d"],"bridges":v["bridges"],"overlaps":v["overlaps"]}
                         for r,v in zip(routes,views)]
                 self.assertEqual(actual,expected)

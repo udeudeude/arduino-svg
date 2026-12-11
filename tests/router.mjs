@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {dirname,resolve,join} from 'node:path';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const require=createRequire(import.meta.url);
+const router=require(join(root,'routing.js'));
+const registry=JSON.parse(readFileSync(join(root,'registry/components.json'),'utf8'));
+function load(name){return JSON.parse(readFileSync(join(root,'examples',name),'utf8'));}
+for (const name of ['led-circuit.json','routing-obstacles.json']) {
+  const d=load(name);
+  for (const w of d.connections) {
+    const r=router.route(w,d.components,registry);
+    assert.equal(r.routed,true,name+': '+JSON.stringify(w));
+    assert(r.points.length>=2);
+    const rects=d.components.map(c=>{
+      const s=registry.components[c.type].size;
+      return {left:c.x-16,top:c.y-16,right:c.x+s.w+16,bottom:c.y+s.h+16};
+    });
+    for(let i=2;i<r.points.length-1;i++)
+      assert(router.clearSegment(r.points[i-1],r.points[i],rects),name+' segment '+i);
+    assert.match(router.path(r.points),/^M[-0-9.]+ [-0-9.]+/);
+  }
+}
+{
+  const d=load('routing-obstacles.json');
+  d.components[1].x=260;d.components[1].y=80;
+  const r=router.route(d.connections[0],d.components,registry);
+  assert.equal(r.routed,false);
+}
+console.log('Orthogonal router checks passed: clear routes, detours, and visible obstruction fallback.');

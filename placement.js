@@ -3,12 +3,14 @@
  * All dimensions are SVG user units, and no registry/artwork is mutated.
  */
 (function(root) {
+  const Rotation=typeof module!=='undefined'&&module.exports?require('./rotation.js'):root.CircuitRotation;
   const ORIGIN={x:60,y:70};
   const GAP=26;
   const GRID=10;
   const roundUp=n=>Math.ceil(n/GRID)*GRID;
   function rectangle(part,registry) {
-    const size=registry.components[part.type]?.size;
+    const def=registry.components[part.type];
+    const size=def&&Rotation.size(part,def);
     if(!size)throw Error('Unknown component type: '+part.type);
     return {left:part.x,top:part.y,right:part.x+size.w,bottom:part.y+size.h};
   }
@@ -32,7 +34,8 @@
     return {x:ORIGIN.x,y:roundUp(Math.max(ORIGIN.y,...bounds.map(b=>b.bottom))+GAP)};
   }
   function align(part,position,components,registry,tolerance=8) {
-    const size=registry.components[part.type]?.size;
+    const def=registry.components[part.type];
+    const size=def&&Rotation.size(part,def);
     if(!size)throw Error('Unknown component type: '+part.type);
     const t=Math.max(0,tolerance);
     const centers=(start,length)=>[start,start+length/2,start+length];

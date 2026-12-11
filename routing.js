@@ -6,6 +6,7 @@
  * Dependency-free so the same module can be tested in Node and in browsers.
  */
 (function(root) {
+  const Rotation=typeof module!=='undefined'&&module.exports?require('./rotation.js'):root.CircuitRotation;
   const CLEARANCE = 16;
   const BEND_COST = 22;
   const EPS = 1e-7;
@@ -17,10 +18,11 @@
     const def = registry.components[part.type];
     const pin = def?.pins.find(p=>p.id===endpoint.pin);
     if (!pin) return null;
-    return {part, definition:def, point:{x:coord(part.x+pin.x),y:coord(part.y+pin.y)}};
+    const pt=Rotation.point(part,pin,def);
+    return {part, definition:def, point:{x:coord(pt.x),y:coord(pt.y)}};
   }
   function bounds(component, registry, clearance=CLEARANCE) {
-    const size = registry.components[component.type].size;
+    const size = Rotation.size(component,registry.components[component.type]);
     // Component labels sit above the artwork and can extend beyond a small
     // part's width. Reserve that ink area before choosing wire corridors.
     const label=typeof component.label==='string'?component.label:'';
@@ -33,11 +35,12 @@
   function exitPoint(g, others, clearance) {
     const b = bounds(g.part,{components:{[g.part.type]:g.definition}},clearance);
     const p = g.point;
+    const size=Rotation.size(g.part,g.definition);
     const options = [
-      {distance:Math.abs(p.x-(g.part.x+g.definition.size.w)),point:{x:b.right,y:p.y}},
+      {distance:Math.abs(p.x-(g.part.x+size.w)),point:{x:b.right,y:p.y}},
       {distance:Math.abs(p.x-g.part.x),point:{x:b.left,y:p.y}},
       {distance:Math.abs(p.y-g.part.y),point:{x:p.x,y:b.top}},
-      {distance:Math.abs(p.y-(g.part.y+g.definition.size.h)),point:{x:p.x,y:b.bottom}}
+      {distance:Math.abs(p.y-(g.part.y+size.h)),point:{x:p.x,y:b.bottom}}
     ];
     options.sort((a,b)=>a.distance-b.distance);
     return (options.find(o=>clearSegment(g.point,o.point,others))||options[0]).point;

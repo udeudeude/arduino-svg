@@ -5,6 +5,7 @@ The first/last wire stubs can cross the endpoints' own component artwork;
 intermediate sections avoid the 16-unit inflated component rectangles.
 """
 import heapq
+from rotation import size as rotated_size, point as rotated_point
 
 CLEARANCE = 16
 BEND_COST = 22
@@ -31,32 +32,31 @@ def _geometry(endpoint, by_id, registry):
     component = by_id[endpoint["component"]]
     definition = registry[component["type"]]
     pin = next(p for p in definition["pins"] if p["id"] == endpoint["pin"])
-    return component, definition, (
-        component["x"] + pin["x"], component["y"] + pin["y"]
-    )
+    return component, definition, rotated_point(component,pin,definition)
 
 
 def _rect(component, registry, clearance=CLEARANCE):
-    size = registry[component["type"]]["size"]
+    width,height=rotated_size(component,registry[component["type"]])
     # Label text is anchored above the component and can be wider than
     # the housing. Treat its approximate ink extents as an obstacle too.
     label = component.get("label", "")
     label_width = len(label) * 7 if label else 0
     return (component["x"] - clearance,
             component["y"] - clearance - (20 if label else 0),
-            component["x"] + max(size["w"], label_width) + clearance,
-            component["y"] + size["h"] + clearance)
+            component["x"] + max(width, label_width) + clearance,
+            component["y"] + height + clearance)
 
 
 def _exit(geometry, others, clearance):
     part, definition, p = geometry
     x, y = p
     left, top, right, bottom = _rect(part, {part["type"]: definition}, clearance)
+    width,height=rotated_size(part,definition)
     options = [
-        (abs(x - (part["x"] + definition["size"]["w"])), (right, y)),
+        (abs(x - (part["x"] + width)), (right, y)),
         (abs(x - part["x"]), (left, y)),
         (abs(y - part["y"]), (x, top)),
-        (abs(y - (part["y"] + definition["size"]["h"])), (x, bottom)),
+        (abs(y - (part["y"] + height)), (x, bottom)),
     ]
     for _,(_,point) in sorted(enumerate(options),key=lambda t:(t[1][0],t[0])):
         if clear_segment(p,point,others):

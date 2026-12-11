@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "upper",
+      "type": "resistor",
+      "x": 250,
+      "y": 40,
+      "label": "Vertical trace: top"
+    },
+    {
+      "id": "lower",
+      "type": "resistor",
+      "x": 250,
+      "y": 340,
+      "label": "Vertical trace: bottom"
+    },
+    {
+      "id": "left",
+      "type": "resistor",
+      "x": 60,
+      "y": 200,
+      "label": "Horizontal trace: left"
+    },
+    {
+      "id": "right",
+      "type": "resistor",
+      "x": 450,
+      "y": 200,
+      "label": "Horizontal trace: right"
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "upper",
+        "pin": "1"
+      },
+      "to": {
+        "component": "lower",
+        "pin": "1"
+      },
+      "color": "#2c819e"
+    },
+    {
+      "from": {
+        "component": "left",
+        "pin": "2"
+      },
+      "to": {
+        "component": "right",
+        "pin": "1"
+      },
+      "color": "#c45138"
+    }
+  ]
+}

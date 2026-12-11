@@ -537,13 +537,81 @@ function fit() {
   const viewport=$('#viewport');
   setZoom(Math.min(1.5,(viewport.clientWidth-42)/camera.w,(viewport.clientHeight-95)/camera.h));
 }
-function closeLibrary(){
+function closeLibrary(restoreFocus=false){
   $('#library-panel').classList.remove('open');
+  $('#library-scrim').classList.remove('open');
   $('#toggle-library').setAttribute('aria-expanded','false');
+  if(restoreFocus)$('#toggle-library').focus();
+}
+// On narrow screens, the user controls how much space belongs to the canvas.
+// A real grid row separator avoids drawing over the inspector's pin picker.
+let mobileCanvasShare=58;
+function setMobileSplit(share,save=false) {
+  const main=$('main');
+  const usable=Math.max(1,main.clientHeight-14);
+  const minimum=Math.min(48,Math.ceil(165/usable*100));
+  const maximum=Math.max(52,Math.floor((usable-150)/usable*100));
+  mobileCanvasShare=Math.round(Math.max(minimum,Math.min(maximum,share)));
+  main.style.setProperty('--canvas-flex',mobileCanvasShare+'fr');
+  main.style.setProperty('--details-flex',(100-mobileCanvasShare)+'fr');
+  const divider=$('#mobile-resize');
+  divider.setAttribute('aria-valuemin',String(minimum));
+  divider.setAttribute('aria-valuemax',String(maximum));
+  divider.setAttribute('aria-valuenow',String(mobileCanvasShare));
+  divider.setAttribute('aria-valuetext','Canvas '+mobileCanvasShare+' percent; inspector '+(100-mobileCanvasShare)+' percent');
+  if(save)try{localStorage.setItem('circuit-atlas-mobile-canvas-share',String(mobileCanvasShare));}catch{}
+}
+function setupMobileSplit(){
+  const handle=$('#mobile-resize');
+  try {
+    const stored=Number(localStorage.getItem('circuit-atlas-mobile-canvas-share'));
+    if(Number.isFinite(stored)&&stored>0)mobileCanvasShare=stored;
+  }catch{}
+  setMobileSplit(mobileCanvasShare);
+  let resizing=false;
+  handle.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;
+    resizing=true;
+    handle.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  handle.addEventListener('pointermove',event=>{
+    if(!resizing)return;
+    const rect=$('main').getBoundingClientRect();
+    setMobileSplit((event.clientY-rect.top-7)/Math.max(1,rect.height-14)*100);
+  });
+  const stop=()=>{
+    if(!resizing)return;
+    resizing=false;
+    setMobileSplit(mobileCanvasShare,true);
+    fit();
+  };
+  handle.addEventListener('pointerup',stop);
+  handle.addEventListener('pointercancel',stop);
+  handle.addEventListener('keydown',event=>{
+    let next=mobileCanvasShare;
+    if(event.key==='ArrowDown')next+=5;
+    else if(event.key==='ArrowUp')next-=5;
+    else if(event.key==='Home')next=0;
+    else if(event.key==='End')next=100;
+    else return;
+    event.preventDefault();
+    setMobileSplit(next,true);
+    fit();
+  });
+  window.addEventListener('resize',()=>{
+    if(window.matchMedia('(max-width:650px)').matches){
+      setMobileSplit(mobileCanvasShare);
+      fit();
+    }
+  });
 }
 function bindControls() {
+  setupMobileSplit();
+  $('#library-scrim').onclick=()=>closeLibrary(true);
   $('#toggle-library').onclick=()=>{
     const opened=$('#library-panel').classList.toggle('open');
+    $('#library-scrim').classList.toggle('open',opened);
     $('#toggle-library').setAttribute('aria-expanded',String(opened));
     if(opened)$('#component-search').focus();
   };
@@ -622,7 +690,12 @@ function bindControls() {
   };
   document.addEventListener('keydown',event=>{
     const typing=['INPUT','TEXTAREA'].includes(document.activeElement?.tagName);
-    if(event.key==='Escape') {if(firstPin)setWireMode(false);else{selected=null;render();}return;}
+    if(event.key==='Escape') {
+      if($('#library-panel').classList.contains('open'))closeLibrary(true);
+      else if(firstPin)setWireMode(false);
+      else{selected=null;render();}
+      return;
+    }
     if(typing)return;
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z') {
       event.preventDefault();if(event.shiftKey)redo();else undo();

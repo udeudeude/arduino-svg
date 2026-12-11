@@ -135,6 +135,14 @@ try{
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
   await page.click('#toggle-library');
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),true);
+  // Allow the 160 ms drawer transition to settle before targeting a part
+  // that is below the fold in its independently scrollable library.
+  await page.waitForFunction(()=>{
+    const rect=document.querySelector('#library-panel').getBoundingClientRect();
+    return rect.left>=-1 && rect.right>100;
+  });
+  await page.$eval('[data-add="dip8"]',button=>button.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.screenshot({path:join(output,'mobile-library.png'),fullPage:true});
   await page.click('[data-add="dip8"]');
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
   await page.click('#example');

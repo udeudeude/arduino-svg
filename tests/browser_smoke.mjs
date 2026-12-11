@@ -124,6 +124,22 @@ try{
   const crop=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(!crop.includes('viewBox="0 0 1000 700"'),'SVG should trim unused canvas');
   await page.screenshot({path:join(output,'mobile.png'),fullPage:true});
+  // At fit-to-screen zoom the connector targets are tiny. The inspector pin
+  // picker must provide an alternative requiring no pinpoint pad tapping.
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({
+    version:1,
+    components:[{id:'board',type:'uno',x:85,y:90},{id:'lamp',type:'led',x:490,y:175}],
+    connections:[]
+  }));
+  await page.click('[data-part-id="board"] rect');
+  await page.select('#inspect-pin','D13');
+  await page.click('#connect-pin');
+  await page.click('[data-part-id="lamp"] rect');
+  await page.select('#inspect-pin','A');
+  await page.click('#connect-pin');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),1,
+    'Pin picker should create a valid wire without touching a connector pad');
+  await page.screenshot({path:join(output,'mobile-pin-picker.png'),fullPage:true});
   assert.deepEqual(errors,[]);
   console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware wire rerouting, mobile drawer and content-fit rendering.');
 } finally {

@@ -576,6 +576,14 @@ function bindControls() {
       markStatus('Obstacle routing: drag the breadboard to watch the connection paths change.');
     }catch(error){markStatus(error.message,true);}
   };
+  $('#fanout-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/fanout-routing.json');
+      if(!response.ok)throw Error('Fan-out demonstration unavailable');
+      setDocument(await response.json());
+      markStatus('Two branches share one source pin, but their long wire runs occupy separate corridors.');
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#bridges-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/wire-bridges.json');

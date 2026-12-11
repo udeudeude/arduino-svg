@@ -132,7 +132,7 @@ def netlist(data):
 
 
 def analyze(data):
-    """Conservative topology diagnostics: only unequivocal supply-to-ground shorts."""
+    """Conservative diagnostics: direct supply shorts and bare LEDs across supply rails."""
     problems = validate(data)
     if problems:
         return [{"severity":"error","code":"INVALID","message":item} for item in problems]
@@ -152,10 +152,26 @@ def analyze(data):
             for pin in net[1:]:
                 union((part["id"], net[0]), (part["id"], pin))
     errors = []
-    for part in data["components"]:
-        if part["type"] == "uno" and root((part["id"],"5V")) == root((part["id"],"GND")):
+    boards = [part for part in data["components"] if part["type"] == "uno"]
+    for board in boards:
+        if root((board["id"], "5V")) == root((board["id"], "GND")):
             errors.append({"severity":"error","code":"POWER_SHORT",
-                           "message":f"Board {part['id']}: 5V and GND are joined by wires or breadboard buses."})
+                           "message":f"Board {board['id']}: 5V and GND are joined by wires or breadboard buses."})
+    for led in (part for part in data["components"] if part["type"] == "led"):
+        anode, cathode = root((led["id"], "A")), root((led["id"], "K"))
+        for board in boards:
+            supply = root((board["id"], "5V"))
+            ground = root((board["id"], "GND"))
+            if supply == ground:
+                continue
+            if anode == supply and cathode == ground:
+                errors.append({"severity":"warning","code":"LED_NO_LIMITING_RESISTOR",
+                               "message":f"Bare LED {led['id']} is directly across {board['id']} 5V and GND without a series current-limiting resistor."})
+                break
+            if anode == ground and cathode == supply:
+                errors.append({"severity":"warning","code":"LED_REVERSED",
+                               "message":f"LED {led['id']} is reverse-connected across {board['id']} 5V and GND (anode at GND)."})
+                break
     return errors
 
 def _attrs(attrs):

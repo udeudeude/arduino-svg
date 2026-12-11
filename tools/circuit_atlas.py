@@ -24,7 +24,8 @@ def _endpoint(endpoint, parts_by_id, where, errors):
     if not isinstance(name, str) or name not in parts_by_id:
         errors.append(where + " references unknown component")
         return None
-    if not isinstance(pin, str) or pin not in {p["id"] for p in PARTS[parts_by_id[name]["type"]]["pins"]}:
+    kind = parts_by_id[name].get("type")
+    if kind not in PARTS or not isinstance(pin, str) or pin not in {p["id"] for p in PARTS[kind]["pins"]}:
         errors.append(where + " references unknown pin")
         return None
     return (name, pin)
@@ -136,6 +137,12 @@ def render(data):
     out = [f'<svg xmlns="{SVG_NS}" viewBox="0 0 1000 700" width="1000" height="700">',
            '<title>Circuit Atlas diagram</title>',
            '<rect width="1000" height="700" fill="#f7f8fa"/>']
+    # Self-contained licensing and provenance records travel with the exported SVG.
+    used = sorted({part["type"] for part in data["components"]})
+    credits = [{"part":key, **PARTS[key]["artwork"]} for key in used]
+    out.append('<metadata id="circuit-atlas-provenance">' +
+               html.escape(json.dumps({"generator":"Circuit Atlas", "assets":credits},ensure_ascii=False)) +
+               '</metadata>')
     by_id = {part["id"]:part for part in data["components"]}
     def xy(endpoint):
         part = by_id[endpoint["component"]]
@@ -153,6 +160,10 @@ def render(data):
         if part.get("label"):
             out.append(f'<text x="0" y="-10" font-size="12" fill="#243a45" font-family="system-ui,Arial,sans-serif">{html.escape(part["label"])}</text>')
         for pin in definition["pins"]:
+            # KiCad-derived art includes real pads and drill holes; don't mask them
+            # with the editor's generic connector dots.
+            if definition.get("pinDisplay") == "none":
+                continue
             hole = part["type"] == "breadboard"
             fill = ("#cd5952" if pin.get("role") == "rail+" else
                     "#4d7faf" if pin.get("role") == "rail-" else

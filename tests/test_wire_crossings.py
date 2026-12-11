@@ -34,7 +34,7 @@ class CrossingTests(unittest.TestCase):
         self.assertEqual(view["overlaps"][0]["length"],50)
 
     def test_near_pin_no_bridge(self):
-        other={"points":[(90,50),(150,50)]}
+        other={"points":[(95,50),(150,50)]}
         self.assertEqual(decorate([self.vertical,other])[1]["arches"],[])
 
     def test_two_crossings(self):

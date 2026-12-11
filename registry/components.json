@@ -6975,6 +6975,2612 @@
           }
         }
       ]
+    },
+    "uno-r3-connector": {
+      "name": "Arduino Uno R3 mating footprint",
+      "category": "Board footprints",
+      "subtitle": "Mating footprint · physical connector geometry; not a populated board",
+      "size": {
+        "w": 1084.66,
+        "h": 782.4
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Module.pretty/Arduino_UNO_R3.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 497.88,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 533.44,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 569,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "4",
+          "x": 604.56,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "5",
+          "x": 640.12,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "6",
+          "x": 675.68,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "7",
+          "x": 711.24,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "8",
+          "x": 746.8,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "9",
+          "x": 817.92,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "10",
+          "x": 853.48,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "11",
+          "x": 889.04,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "12",
+          "x": 924.6,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "13",
+          "x": 960.16,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "14",
+          "x": 995.72,
+          "y": 53.38,
+          "role": "passive"
+        },
+        {
+          "id": "15",
+          "x": 995.72,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "16",
+          "x": 960.16,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "17",
+          "x": 924.6,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "18",
+          "x": 889.04,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "19",
+          "x": 853.48,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "20",
+          "x": 817.92,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "21",
+          "x": 782.36,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "22",
+          "x": 746.8,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "23",
+          "x": 689.96,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "24",
+          "x": 654.4,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "25",
+          "x": 618.84,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "26",
+          "x": 583.28,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "27",
+          "x": 547.72,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "28",
+          "x": 512.16,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "29",
+          "x": 476.6,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "30",
+          "x": 441.04,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "31",
+          "x": 405.48,
+          "y": 729.02,
+          "role": "passive"
+        },
+        {
+          "id": "32",
+          "x": 369.92,
+          "y": 729.02,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 1082.66,
+            "height": 780.4,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1068.66,
+            "y1": 547.72,
+            "x2": 1068.66,
+            "y2": 88.94,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1068.66,
+            "y1": 88.94,
+            "x2": 1033.1,
+            "y2": 53.38,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1033.1,
+            "y1": 53.38,
+            "x2": 1033.1,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1033.1,
+            "y1": 16,
+            "x2": 104.9,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 104.9,
+            "y1": 16,
+            "x2": 104.9,
+            "y2": 60.52,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 104.9,
+            "y1": 60.52,
+            "x2": 78.3,
+            "y2": 60.52,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 78.3,
+            "y1": 60.52,
+            "x2": 78.3,
+            "y2": 188.48,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 78.3,
+            "y1": 188.48,
+            "x2": 104.9,
+            "y2": 188.48,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 104.9,
+            "y1": 188.48,
+            "x2": 104.9,
+            "y2": 469.46,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 104.9,
+            "y1": 469.46,
+            "x2": 16,
+            "y2": 469.46,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 469.46,
+            "x2": 16,
+            "y2": 632.98,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 632.98,
+            "x2": 104.9,
+            "y2": 632.98,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 104.9,
+            "y1": 632.98,
+            "x2": 104.9,
+            "y2": 766.4,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 104.9,
+            "y1": 766.4,
+            "x2": 1010,
+            "y2": 766.4,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1010,
+            "y1": 766.4,
+            "x2": 1033.1,
+            "y2": 743.3,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1033.1,
+            "y1": 743.3,
+            "x2": 1033.1,
+            "y2": 583.28,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1033.1,
+            "y1": 583.28,
+            "x2": 1068.66,
+            "y2": 547.72,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 17.82,
+            "y1": 471.14,
+            "x2": 240.14,
+            "y2": 471.14,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 240.14,
+            "y1": 471.14,
+            "x2": 240.14,
+            "y2": 631.16,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 240.14,
+            "y1": 631.16,
+            "x2": 17.82,
+            "y2": 631.16,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 17.82,
+            "y1": 631.16,
+            "x2": 17.82,
+            "y2": 471.14,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 80.12,
+            "y1": 62.34,
+            "x2": 266.74,
+            "y2": 62.34,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 266.74,
+            "y1": 62.34,
+            "x2": 266.74,
+            "y2": 186.8,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 266.74,
+            "y1": 186.8,
+            "x2": 80.12,
+            "y2": 186.8,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 80.12,
+            "y1": 186.8,
+            "x2": 80.12,
+            "y2": 62.34,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1031.28,
+            "y1": 583.28,
+            "x2": 1031.28,
+            "y2": 743.3,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1066.84,
+            "y1": 88.94,
+            "x2": 1066.84,
+            "y2": 547.72,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1066.84,
+            "y1": 547.72,
+            "x2": 1031.28,
+            "y2": 583.28,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1031.28,
+            "y1": 17.82,
+            "x2": 1031.28,
+            "y2": 53.38,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1031.28,
+            "y1": 53.38,
+            "x2": 1066.84,
+            "y2": 88.94,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1031.28,
+            "y1": 743.3,
+            "x2": 1010,
+            "y2": 764.58,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 1010,
+            "y1": 764.58,
+            "x2": 106.72,
+            "y2": 764.58,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 106.72,
+            "y1": 764.58,
+            "x2": 106.72,
+            "y2": 17.82,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 106.72,
+            "y1": 17.82,
+            "x2": 1031.28,
+            "y2": 17.82,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 358.72,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 369.92,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 394.28,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 405.48,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 486.68,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 1.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 497.88,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 913.4,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 924.6,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 522.24,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 533.44,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 877.84,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 889.04,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 557.8,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 569,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 842.28,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 853.48,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 593.36,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 604.56,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 806.72,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 817.92,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 628.92,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 640.12,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 771.16,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 782.36,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 664.48,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 675.68,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 735.6,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 746.8,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 700.04,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 711.24,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 678.76,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 689.96,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 735.6,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 746.8,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 643.2,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 654.4,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 806.72,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 817.92,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 607.64,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 618.84,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 842.28,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 853.48,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 572.08,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 583.28,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 877.84,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 889.04,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 536.52,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 547.72,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 913.4,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 924.6,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 500.96,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 512.16,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 948.96,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 960.16,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 465.4,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 476.6,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 984.52,
+            "y": 42.18,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 995.72,
+            "cy": 53.38,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 429.84,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 441.04,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 984.52,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 995.72,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 948.96,
+            "y": 717.82,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 960.16,
+            "cy": 729.02,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        }
+      ]
+    },
+    "nano-connector": {
+      "name": "Arduino Nano mating footprint",
+      "category": "Board footprints",
+      "subtitle": "Mating footprint · physical connector geometry; not a populated board",
+      "size": {
+        "w": 284.56,
+        "h": 673.9
+      },
+      "render": "kicad-footprint",
+      "pinDisplay": "none",
+      "artwork": {
+        "source": "KiCad official footprint library",
+        "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Module.pretty/Arduino_Nano.kicad_mod",
+        "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+        "author": "KiCad Library Contributors",
+        "license": "CC-BY-SA-4.0",
+        "accuracy": "Footprint geometry from pinned KiCad source; 14 SVG units/mm. Pad centres are physically scaled; not an assembled-component drawing.",
+        "representation": "pcb-footprint"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 35.6,
+          "y": 71.16,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 35.6,
+          "y": 106.72,
+          "role": "passive"
+        },
+        {
+          "id": "3",
+          "x": 35.6,
+          "y": 142.28,
+          "role": "passive"
+        },
+        {
+          "id": "4",
+          "x": 35.6,
+          "y": 177.84,
+          "role": "passive"
+        },
+        {
+          "id": "5",
+          "x": 35.6,
+          "y": 213.4,
+          "role": "passive"
+        },
+        {
+          "id": "6",
+          "x": 35.6,
+          "y": 248.96,
+          "role": "passive"
+        },
+        {
+          "id": "7",
+          "x": 35.6,
+          "y": 284.52,
+          "role": "passive"
+        },
+        {
+          "id": "8",
+          "x": 35.6,
+          "y": 320.08,
+          "role": "passive"
+        },
+        {
+          "id": "9",
+          "x": 35.6,
+          "y": 355.64,
+          "role": "passive"
+        },
+        {
+          "id": "10",
+          "x": 35.6,
+          "y": 391.2,
+          "role": "passive"
+        },
+        {
+          "id": "11",
+          "x": 35.6,
+          "y": 426.76,
+          "role": "passive"
+        },
+        {
+          "id": "12",
+          "x": 35.6,
+          "y": 462.32,
+          "role": "passive"
+        },
+        {
+          "id": "13",
+          "x": 35.6,
+          "y": 497.88,
+          "role": "passive"
+        },
+        {
+          "id": "14",
+          "x": 35.6,
+          "y": 533.44,
+          "role": "passive"
+        },
+        {
+          "id": "15",
+          "x": 35.6,
+          "y": 569,
+          "role": "passive"
+        },
+        {
+          "id": "16",
+          "x": 248.96,
+          "y": 569,
+          "role": "passive"
+        },
+        {
+          "id": "17",
+          "x": 248.96,
+          "y": 533.44,
+          "role": "passive"
+        },
+        {
+          "id": "18",
+          "x": 248.96,
+          "y": 497.88,
+          "role": "passive"
+        },
+        {
+          "id": "19",
+          "x": 248.96,
+          "y": 462.32,
+          "role": "passive"
+        },
+        {
+          "id": "20",
+          "x": 248.96,
+          "y": 426.76,
+          "role": "passive"
+        },
+        {
+          "id": "21",
+          "x": 248.96,
+          "y": 391.2,
+          "role": "passive"
+        },
+        {
+          "id": "22",
+          "x": 248.96,
+          "y": 355.64,
+          "role": "passive"
+        },
+        {
+          "id": "23",
+          "x": 248.96,
+          "y": 320.08,
+          "role": "passive"
+        },
+        {
+          "id": "24",
+          "x": 248.96,
+          "y": 284.52,
+          "role": "passive"
+        },
+        {
+          "id": "25",
+          "x": 248.96,
+          "y": 248.96,
+          "role": "passive"
+        },
+        {
+          "id": "26",
+          "x": 248.96,
+          "y": 213.4,
+          "role": "passive"
+        },
+        {
+          "id": "27",
+          "x": 248.96,
+          "y": 177.84,
+          "role": "passive"
+        },
+        {
+          "id": "28",
+          "x": 248.96,
+          "y": 142.28,
+          "role": "passive"
+        },
+        {
+          "id": "29",
+          "x": 248.96,
+          "y": 106.72,
+          "role": "passive"
+        },
+        {
+          "id": "30",
+          "x": 248.96,
+          "y": 71.16,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 1,
+            "y": 1,
+            "width": 282.56,
+            "height": 671.9,
+            "rx": 8,
+            "fill": "#f1f5f4",
+            "stroke": "#c4d3d4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 53.38,
+            "y1": 88.94,
+            "x2": 53.38,
+            "y2": 53.38,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 53.38,
+            "y1": 53.38,
+            "x2": 16,
+            "y2": 53.38,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 88.94,
+            "x2": 16,
+            "y2": 624.16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 16,
+            "x2": 16,
+            "y2": 53.38,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 231.18,
+            "y1": 53.38,
+            "x2": 268.56,
+            "y2": 53.38,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 231.18,
+            "y1": 53.38,
+            "x2": 231.18,
+            "y2": 586.78,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 231.18,
+            "y1": 586.78,
+            "x2": 268.56,
+            "y2": 586.78,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 53.38,
+            "y1": 88.94,
+            "x2": 16,
+            "y2": 88.94,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 53.38,
+            "y1": 88.94,
+            "x2": 53.38,
+            "y2": 586.78,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 53.38,
+            "y1": 586.78,
+            "x2": 16,
+            "y2": 586.78,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 88.94,
+            "y1": 515.66,
+            "x2": 195.62,
+            "y2": 515.66,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 195.62,
+            "y1": 515.66,
+            "x2": 195.62,
+            "y2": 657.9,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 195.62,
+            "y1": 657.9,
+            "x2": 88.94,
+            "y2": 657.9,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 88.94,
+            "y1": 657.9,
+            "x2": 88.94,
+            "y2": 515.66,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 624.16,
+            "x2": 268.56,
+            "y2": 624.16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 268.56,
+            "y1": 624.16,
+            "x2": 268.56,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 268.56,
+            "y1": 16,
+            "x2": 16,
+            "y2": 16,
+            "stroke": "#263945",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 266.74,
+            "y1": 622.34,
+            "x2": 17.82,
+            "y2": 622.34,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 17.82,
+            "y1": 622.34,
+            "x2": 17.82,
+            "y2": 35.6,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 17.82,
+            "y1": 35.6,
+            "x2": 35.6,
+            "y2": 17.82,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 35.6,
+            "y1": 17.82,
+            "x2": 266.74,
+            "y2": 17.82,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 266.74,
+            "y1": 17.82,
+            "x2": 266.74,
+            "y2": 622.34,
+            "stroke": "#70818a",
+            "stroke-width": 1.9,
+            "stroke-linecap": "round"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 59.96,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 1.5,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 71.16,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 522.24,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 533.44,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 95.52,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 106.72,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 486.68,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 497.88,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 131.08,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 142.28,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 451.12,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 462.32,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 166.64,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 177.84,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 415.56,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 426.76,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 202.2,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 213.4,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 380,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 391.2,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 237.76,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 248.96,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 344.44,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 355.64,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 273.32,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 284.52,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 308.88,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 320.08,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 308.88,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 320.08,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 273.32,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 284.52,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 344.44,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 355.64,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 237.76,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 248.96,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 380,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 391.2,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 202.2,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 213.4,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 415.56,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 426.76,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 166.64,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 177.84,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 451.12,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 462.32,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 131.08,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 142.28,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 486.68,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 497.88,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 95.52,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 106.72,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 522.24,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 533.44,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 59.96,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 71.16,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24.4,
+            "y": 557.8,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 35.6,
+            "cy": 569,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 237.76,
+            "y": 557.8,
+            "width": 22.4,
+            "height": 22.4,
+            "rx": 11.2,
+            "fill": "#e5b66d",
+            "stroke": "#926b34",
+            "stroke-width": 1.1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 248.96,
+            "cy": 569,
+            "r": 7,
+            "fill": "#334955",
+            "stroke": "#132e39",
+            "stroke-width": 0.6
+          }
+        }
+      ]
     }
   }
 }

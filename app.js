@@ -160,12 +160,12 @@ function diagnostics(routes=null) {
 }
 function add(type) {
   if (!registry.components[type]) return;
-  const count=diagram.components.length;
-  const c={id:objectId(),type,x:95+(count%5)*45,y:85+(count%4)*40};
+  // Preserve space around real board and component dimensions.
+  const c={id:objectId(),type,...CircuitPlacement.choose(type,diagram.components,registry)};
   commit(()=>{diagram.components.push(c);selected={kind:'component',id:c.id};});
   closeLibrary();
   fit();
-  markStatus('Added '+registry.components[type].name+'. Drag to position.');
+  markStatus('Placed '+registry.components[type].name+' in an open area. Drag to reposition.');
 }
 function renderLibrary() {
   const filter=$('#component-search').value.trim().toLocaleLowerCase();
@@ -252,6 +252,17 @@ function render() {
       const s=definition(c).size;
       node('rect',{x:c.x-5,y:c.y-5,width:s.w+10,height:s.h+10,rx:9,fill:'none',stroke:'#edb660','stroke-width':2,'stroke-dasharray':'6 4','pointer-events':'none','data-ui':'selection'},selectionLayer);
     }
+  }
+  // Temporary alignment guides never become part of the exported SVG.
+  if(drag?.guides)for(const [axis,at] of Object.entries(drag.guides)) {
+    if(at===null)continue;
+    const vertical=axis==='x';
+    node('line',{
+      x1:vertical?at:camera.x-100,y1:vertical?camera.y-100:at,
+      x2:vertical?at:camera.x+camera.w+100,y2:vertical?camera.y+camera.h+100:at,
+      stroke:'#0b999c','stroke-width':1.6,'stroke-dasharray':'5 4',
+      'pointer-events':'none','data-ui':'alignment-guide'
+    },selectionLayer);
   }
   if(selectedNet)for(const member of connectivity.nets.find(n=>n.id===selectedNet)?.members||[]) {
     const point=xy(member);
@@ -555,8 +566,14 @@ svg.addEventListener('pointermove',event=>{
   const component=diagram.components.find(c=>c.id===drag.id);
   if(!component)return;
   const p=position(event);
-  component.x=Math.round(p.x-drag.dx);
-  component.y=Math.round(p.y-drag.dy);
+  const proposed={x:Math.round(p.x-drag.dx),y:Math.round(p.y-drag.dy)};
+  // Alt allows precise free placement without magnetic alignment.
+  const snapped=event.altKey
+    ? {...proposed,guideX:null,guideY:null}
+    : CircuitPlacement.align(component,proposed,diagram.components,registry,Math.min(14,8/zoom));
+  component.x=Math.round(snapped.x*1000)/1000;
+  component.y=Math.round(snapped.y*1000)/1000;
+  drag.guides={x:snapped.guideX,y:snapped.guideY};
   render();
 });
 function stopDrag() {
@@ -892,7 +909,7 @@ function bindControls() {
     event.target.value='';
   };
   document.addEventListener('keydown',event=>{
-    const typing=['INPUT','TEXTAREA'].includes(document.activeElement?.tagName);
+    const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
     if(event.key==='Escape') {
       if($('#library-panel').classList.contains('open'))closeLibrary(true);
       else if(firstPin)setWireMode(false);
@@ -906,6 +923,16 @@ function bindControls() {
       event.preventDefault();redo();
     }else if((event.key==='Delete'||event.key==='Backspace')&&selected) {
       event.preventDefault();removeSelection();
+    }else if(selected?.kind==='component' && /^Arrow(Up|Down|Left|Right)$/.test(event.key)
+      && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      const step=event.shiftKey?10:1;
+      const delta={ArrowLeft:[-step,0],ArrowRight:[step,0],
+        ArrowUp:[0,-step],ArrowDown:[0,step]}[event.key];
+      commit(()=>{
+        const part=diagram.components.find(c=>c.id===selected.id);
+        if(part){part.x+=delta[0];part.y+=delta[1];}
+      });
     }
   });
 }

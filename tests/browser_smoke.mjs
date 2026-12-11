@@ -100,6 +100,30 @@ try{
   assert.deepEqual(boardGallery.counts,[32,30]);
   assert(boardGallery.metadata&&boardGallery.vectorOnly,'Board exports must embed licensed, self-contained vectors');
   assert(Math.abs(boardGallery.scale-35.56)<.001,'Nano connector must retain 2.54 mm physical pitch');
+  const nanoSignal=await page.evaluate(()=>{
+    const p=window.CircuitAtlas.getRegistry().components['nano-connector'].pins;
+    return p.find(x=>x.id==='27').signal;
+  });
+  assert.equal(nanoSignal,'+5V','Nano pad 27 must map to +5V from the pinned KiCad symbol');
+  const physicalDiagnostic=await page.evaluate(()=>{
+    window.CircuitAtlas.loadDocument({version:1,
+      components:[{id:'physical',type:'nano-connector',x:40,y:40}],
+      connections:[{from:{component:'physical',pin:'27'},to:{component:'physical',pin:'4'}}]
+    });
+    return window.CircuitAtlas.diagnostics().map(d=>d.message);
+  });
+  assert(physicalDiagnostic.some(m=>m.includes('Power short')),
+    'Direct short through physical Arduino numbered pads must be detected');
+  await page.click('#board-footprint-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0].id==='uno-outline');
+  await page.click('#parts [data-part-id="nano-outline"] rect');
+  await page.select('#inspect-pin','27');
+  const preview=await page.evaluate(()=>({
+    selected:document.querySelector('#inspect-pin')?.selectedOptions[0]?.textContent,
+    highlighted:document.querySelectorAll('[data-ui="pin-preview"]').length
+  }));
+  assert(preview.selected.includes('+5V') && preview.highlighted===1,
+    'Selecting a physical pin must identify its signal and locate its copper pad');
   await page.screenshot({path:join(output,'arduino-mechanical-footprints.png'),fullPage:true});
   await page.click('#footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===9);

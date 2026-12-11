@@ -153,7 +153,12 @@ def render(data):
         if part.get("label"):
             out.append(f'<text x="0" y="-10" font-size="12" fill="#243a45" font-family="system-ui,Arial,sans-serif">{html.escape(part["label"])}</text>')
         for pin in definition["pins"]:
-            out.append(f'<circle cx="{pin["x"]}" cy="{pin["y"]}" r="4" fill="#f8cb67" stroke="#624e2e" stroke-width="1.3" data-pin="{html.escape(pin["id"],quote=True)}"/>')
+            hole = part["type"] == "breadboard"
+            fill = ("#cd5952" if pin.get("role") == "rail+" else
+                    "#4d7faf" if pin.get("role") == "rail-" else
+                    "#40505a" if hole else "#f8cb67")
+            stroke = "#c6cdc8" if hole else "#624e2e"
+            out.append(f'<circle cx="{pin["x"]}" cy="{pin["y"]}" r="{3.4 if hole else 4}" fill="{fill}" stroke="{stroke}" stroke-width="{1 if hole else 1.3}" data-pin="{html.escape(pin["id"],quote=True)}"/>')
             if part["type"] == "uno":
                 x = pin["x"] - 37 if pin["x"] > 100 else pin["x"] + 12
                 out.append(f'<text x="{x}" y="{pin["y"]+4}" font-size="10" fill="#fff" font-family="system-ui,Arial,sans-serif">{pin["id"]}</text>')

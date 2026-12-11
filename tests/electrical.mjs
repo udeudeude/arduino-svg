@@ -56,6 +56,17 @@ try {
  for(const [name,data,codes] of cases){
    const js=Electrical.analyze(data,registry);
    assert.deepEqual(js.map(d=>d.code),codes,name+' diagnostic codes');
+   for(const issue of js){
+     assert(issue.endpoints?.length>=2,name+' must expose relevant pins');
+     for(const end of issue.endpoints){
+       const part=data.components.find(c=>c.id===end.component);
+       assert(part&&registry.components[part.type].pins.some(pin=>pin.id===end.pin),name+' must refer to real pins');
+     }
+     if(issue.code.startsWith('SWITCH_')){
+       assert(issue.switches?.length>0,name+' must identify the required button presses');
+       assert(issue.switches.every(id=>data.components.some(c=>c.id===id&&c.type==='button')));
+     }
+   }
    const file=join(dir,'diagram.json');writeFileSync(file,JSON.stringify(data));
    const py=spawnSync('python3',['tools/circuit_atlas.py','analyze',file],{cwd:root,encoding:'utf8'});
    assert([0,1].includes(py.status),name+' Python failure: '+py.stderr);

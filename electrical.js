@@ -8,6 +8,7 @@
    p.signal==='+5V'||p.signal==='5V'?'5V':
    p.id==='GND'||p.id==='3V3'?p.id:p.id==='5V'?'5V':null;
  const loc=s=>s.component+'.'+s.pin;
+ const endpoint=s=>({component:s.component,pin:s.pin});
  function analyze(diagram,registry,graph=N.build(diagram,registry)){
    const netOf=(c,p)=>graph.membership[N.endpointKey(c,p)]||'isolated:'+N.endpointKey(c,p);
    const boards=diagram.components.filter(p=>p.type==='uno'||registry.components[p.type]?.powerPins);
@@ -32,11 +33,11 @@
      const supply=five||three;
      if(ground&&supply){
        bad.add(net);
-       issues.push({severity:'error',code:'POWER_SHORT',message:
+       issues.push({severity:'error',code:'POWER_SHORT',endpoints:[endpoint(supply),endpoint(ground)],message:
          'Power short: '+supply.rail+' ('+loc(supply)+') is directly connected to GND ('+loc(ground)+').'});
      }else if(five&&three){
        bad.add(net);
-       issues.push({severity:'error',code:'POWER_RAIL_CONFLICT',message:
+       issues.push({severity:'error',code:'POWER_RAIL_CONFLICT',endpoints:[endpoint(three),endpoint(five)],message:
          'Voltage rail conflict: 3V3 ('+loc(three)+') is directly connected to 5V ('+loc(five)+').'});
      }
    }
@@ -51,13 +52,13 @@
          const supply=contacts.find(x=>x.rail===voltage);
          if(!supply||supply.net===ground.net||bad.has(supply.net)||bad.has(ground.net))continue;
          if(a===supply.net&&k===ground.net){
-           issues.push({severity:'warning',code:'LED_NO_LIMITING_RESISTOR',message:
+           issues.push({severity:'warning',code:'LED_NO_LIMITING_RESISTOR',endpoints:[endpoint(supply),endpoint(ground),{component:led.id,pin:'A'},{component:led.id,pin:'K'}],message:
              'Bare LED '+led.id+' is directly across '+board.id+' '+voltage+
              ' and GND without a series current-limiting resistor.'});
            warned=true;break;
          }
          if(a===ground.net&&k===supply.net){
-           issues.push({severity:'warning',code:'LED_REVERSED',message:
+           issues.push({severity:'warning',code:'LED_REVERSED',endpoints:[endpoint(supply),endpoint(ground),{component:led.id,pin:'A'},{component:led.id,pin:'K'}],message:
              'LED '+led.id+' is reverse-connected across '+board.id+' '+voltage+' and GND (anode at GND).'});
            warned=true;break;
          }
@@ -129,7 +130,7 @@
            if(via===null)continue;
            const detail=polarity==='forward'?'without a series current-limiting resistor':
              'with reversed polarity (anode at GND)';
-           issues.push({severity:'warning',code,message:
+           issues.push({severity:'warning',code,endpoints:[endpoint(supply),endpoint(ground),{component:led.id,pin:'A'},{component:led.id,pin:'K'}],switches:via,message:
              'Switch-dependent LED hazard: pressing '+via.join(' and ')+
              ' connects '+led.id+' across '+board.id+' '+voltage+'/GND '+detail+'.'});
            found=true;break;
@@ -149,7 +150,7 @@
        if(a.net===b.net||bad.has(a.net)||bad.has(b.net))continue;
        const via=shortestClosures(a.net,b.net);
        if(!via)continue;
-       issues.push({severity:'warning',code,message:
+       issues.push({severity:'warning',code,endpoints:[endpoint(a.entry),endpoint(b.entry)],switches:via,message:
          'Switch-dependent '+(target==='GND'?'power short':'voltage rail conflict')+
          ': pressing '+via.join(' and ')+' connects '+supply+' ('+loc(a.entry)+
          ') to '+target+' ('+loc(b.entry)+').'});

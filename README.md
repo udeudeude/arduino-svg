@@ -136,3 +136,11 @@ This is topology analysis, not current simulation or certification of safety.
 ## Tests and deployment
 
 [GitHub Actions](.github/workflows/test.yml) runs Python tests, JavaScript syntax checks, harness validation and sample SVG generation. The site deploys automatically through GitHub Pages after changes to `main`. Regression tests cover both Python and browser crossing notation, portable SVG bridge geometry, and inclusion of routed detours within export bounds.
+
+## Programmatic fault locations
+
+All modeled electrical diagnostics now expose structured `endpoints` with exact
+component and registered pin identifiers. Switch-dependent faults additionally
+contain `switches` identifying the necessary button closures. Browser and
+Python analyzers use the same ordering and are regression-tested for parity.
+These are electrical topology references, not fabricated image coordinates.

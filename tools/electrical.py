@@ -38,6 +38,9 @@ def analyze_electrical(diagram, parts, graph):
     def loc(entry):
         return entry["component"] + "." + entry["pin"]
 
+    def endpoint(entry):
+        return dict(component=entry["component"], pin=entry["pin"])
+
     for net, entries in sorted(by_net.items()):
         entries.sort(key=lambda x: (x["component"], x["pin"]))
         ground = next((x for x in entries if x["rail"] == "GND"), None)
@@ -46,12 +49,12 @@ def analyze_electrical(diagram, parts, graph):
         supply = five or three
         if ground and supply:
             bad.add(net)
-            issues.append(dict(severity="error", code="POWER_SHORT",
+            issues.append(dict(severity="error", code="POWER_SHORT", endpoints=[endpoint(supply), endpoint(ground)],
                                message=f"Power short: {supply['rail']} ({loc(supply)}) "
                                        f"is directly connected to GND ({loc(ground)})."))
         elif five and three:
             bad.add(net)
-            issues.append(dict(severity="error", code="POWER_RAIL_CONFLICT",
+            issues.append(dict(severity="error", code="POWER_RAIL_CONFLICT", endpoints=[endpoint(three), endpoint(five)],
                                message=f"Voltage rail conflict: 3V3 ({loc(three)}) "
                                        f"is directly connected to 5V ({loc(five)})."))
 
@@ -70,14 +73,14 @@ def analyze_electrical(diagram, parts, graph):
                         or supply["net"] in bad or ground["net"] in bad):
                     continue
                 if a == supply["net"] and k == ground["net"]:
-                    issues.append(dict(severity="warning", code="LED_NO_LIMITING_RESISTOR",
+                    issues.append(dict(severity="warning", code="LED_NO_LIMITING_RESISTOR", endpoints=[endpoint(supply), endpoint(ground), dict(component=led["id"], pin="A"), dict(component=led["id"], pin="K")],
                                        message=f"Bare LED {led['id']} is directly across "
                                                f"{board['id']} {voltage} and GND without "
                                                "a series current-limiting resistor."))
                     warned = True
                     break
                 if a == ground["net"] and k == supply["net"]:
-                    issues.append(dict(severity="warning", code="LED_REVERSED",
+                    issues.append(dict(severity="warning", code="LED_REVERSED", endpoints=[endpoint(supply), endpoint(ground), dict(component=led["id"], pin="A"), dict(component=led["id"], pin="K")],
                                        message=f"LED {led['id']} is reverse-connected across "
                                                f"{board['id']} {voltage} and GND (anode at GND)."))
                     warned = True
@@ -161,6 +164,7 @@ def analyze_electrical(diagram, parts, graph):
                               if polarity == "forward" else
                               "with reversed polarity (anode at GND)")
                     issues.append(dict(severity="warning", code=code,
+                                       endpoints=[endpoint(supply), endpoint(ground), dict(component=led["id"], pin="A"), dict(component=led["id"], pin="K")], switches=list(via),
                                        message=f"Switch-dependent LED hazard: pressing "
                                                f"{' and '.join(via)} connects {led['id']} "
                                                f"across {board['id']} {voltage}/GND {detail}."))
@@ -185,6 +189,7 @@ def analyze_electrical(diagram, parts, graph):
                     continue
                 kind = "power short" if target == "GND" else "voltage rail conflict"
                 issues.append(dict(severity="warning", code=code,
+                                   endpoints=[endpoint(a), endpoint(b)], switches=list(via),
                                    message=f"Switch-dependent {kind}: pressing "
                                            f"{' and '.join(via)} connects {supply} "
                                            f"({loc(a)}) to {target} ({loc(b)})."))

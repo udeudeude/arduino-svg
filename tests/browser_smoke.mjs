@@ -277,8 +277,10 @@ try{
   await page.screenshot({path:join(output,'voltage-rail-conflict.png'),fullPage:true});
   const railIssue=await page.evaluate(()=>window.CircuitAtlas.diagnostics().find(x=>x.code==='POWER_RAIL_CONFLICT'));
   assert.equal(railIssue.endpoints.length,2);
+  assert.match(await page.$eval('#diagnostics .issue-locate',n=>n.textContent),/Locate 2 pins/);
   await page.click('#diagnostics .issue-jump');
   assert.equal(await page.$eval('#diagnostics .issue-jump',n=>n.getAttribute('aria-pressed')),'true');
+  assert.match(await page.$eval('#diagnostics .issue-locate',n=>n.textContent),/Clear pin highlights/);
   assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="diagnostic-pin"]').length),2);
   await page.screenshot({path:join(output,'focused-rail-conflict.png'),fullPage:true});
   await page.click('#diagnostics .issue-jump');
@@ -288,6 +290,7 @@ try{
    const conditional=await page.evaluate(()=>window.CircuitAtlas.diagnostics());
    assert(conditional.some(d=>d.code==='SWITCH_POWER_SHORT'&&d.message.includes('pressing sw-a and sw-b')));
    assert((await page.$eval('#diagnostics',node=>node.textContent)).includes('Switch-dependent power short'));
+   assert.match(await page.$eval('#diagnostics .issue-locate',n=>n.textContent),/Locate 2 pins \+ 2 switches/);
    await page.click('#diagnostics .issue-jump');
    assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="diagnostic-pin"]').length),2);
    assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="diagnostic-switch"]').length),2);

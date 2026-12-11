@@ -340,7 +340,12 @@ function showDiagnostics(routes,visuals,issues=diagnostics(routes)) {
     if(canFocus){
       e.type='button';e.classList.add('issue-jump');
       e.title='Highlight the implicated pins and switches on the circuit';
-      e.setAttribute('aria-pressed',String(selectedIssueKey===issueKey(issue)));
+      const focused=selectedIssueKey===issueKey(issue);
+      e.setAttribute('aria-pressed',String(focused));
+      const action=document.createElement('span');action.className='issue-locate';
+      action.textContent=focused?'Clear pin highlights':
+        'Locate '+issue.endpoints.length+' pins'+(issue.switches?.length?' + '+issue.switches.length+' switches':'')+' on canvas';
+      e.append(action);
       e.onclick=()=>{
         selectedIssueKey=selectedIssueKey===issueKey(issue)?null:issueKey(issue);
         selectedNet=null;selected=null;render();

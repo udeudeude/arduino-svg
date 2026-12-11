@@ -240,7 +240,7 @@ def render(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("catalog","pins","describe","netlist","validate","analyze","render"))
+    parser.add_argument("command", choices=("catalog","pins","describe","netlist","validate","analyze","routes","render"))
     parser.add_argument("file", nargs="?", help="Diagram JSON path")
     parser.add_argument("-o", "--output", help="Write rendered SVG here")
     args = parser.parse_args()
@@ -276,6 +276,17 @@ def main():
             warnings = analyze(data)
             print(json.dumps(warnings, indent=2))
             return 1 if any(x["severity"] == "error" for x in warnings) else 0
+        elif args.command == "routes":
+            routed=[route_wire(wire,data["components"],PARTS,i)
+                    for i,wire in enumerate(data["connections"])]
+            visuals=decorate(routed)
+            print(json.dumps({"wires":[{
+                "index":i,"from":wire["from"],"to":wire["to"],
+                "points":route["points"],"routed":route["routed"],
+                "path":visual["d"],"bridges":visual["bridges"],
+                "overlaps":visual["overlaps"]
+            } for i,(wire,route,visual)
+              in enumerate(zip(data["connections"],routed,visuals))]}, indent=2))
         else:
             content = render(data)
             if args.output:

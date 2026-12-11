@@ -77,7 +77,8 @@ def rect_shape(x, y, width, height, rx=0, **extra):
 
 
 def convert(source, name, component_id, source_url, revision,
-            license_id="CC-BY-SA-4.0", attribution="KiCad Library Contributors"):
+            license_id="CC-BY-SA-4.0", attribution="KiCad Library Contributors",
+            board_footprint=False):
     """Return a Circuit Atlas component definition with source provenance."""
     root = parse_sexpr(source)
     primitives = []
@@ -223,7 +224,7 @@ def convert(source, name, component_id, source_url, revision,
                         "font-family":"system-ui,Arial,sans-serif"},
                         "text":number})
             continue
-        if not show_side_labels:
+        if not show_side_labels or board_footprint:
             continue
         # Print numbers *inside* the package outline, not across the silk
         # stroke or through the drilled pad. DIP row numbering stays legible
@@ -237,7 +238,9 @@ def convert(source, name, component_id, source_url, revision,
                     "font-family":"system-ui,Arial,sans-serif"},
                     "text":number})
     pins.sort(key=lambda p:(not p["id"].isdigit(),int(p["id"]) if p["id"].isdigit() else p["id"]))
-    if name.startswith("SOIC-"):
+    if board_footprint:
+        subtitle="Mating footprint · physical connector geometry; not a populated board"
+    elif name.startswith("SOIC-"):
         subtitle="Surface-mount · 1.27 mm pitch"
     elif name.startswith("DIP-") or name.startswith("TO-220"):
         subtitle="Through-hole · 2.54 mm pitch"
@@ -246,7 +249,7 @@ def convert(source, name, component_id, source_url, revision,
     else:
         subtitle="KiCad-derived physical pad layout"
     return {
-        "name":name, "category":"PCB footprints",
+        "name":name, "category":"Board footprints" if board_footprint else "PCB footprints",
         "subtitle":subtitle,
         "size":size,"render":"kicad-footprint","pinDisplay":"none",
         "artwork":{

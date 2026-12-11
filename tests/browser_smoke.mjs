@@ -42,6 +42,25 @@ try{
     assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
     assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');
   }
+  // Real-browser regression: new parts must respect their registered sizes.
+  for(const type of ['uno','led','resistor'])
+    await page.click('[data-add="'+type+'"]');
+  const placed=await page.evaluate(()=>{
+    const parts=window.CircuitAtlas.getDocument().components;
+    const definitions=window.CircuitAtlas.getRegistry().components;
+    return parts.map(part=>({id:part.id,x:part.x,y:part.y,
+      w:definitions[part.type].size.w,h:definitions[part.type].size.h}));
+  });
+  for(let i=0;i<placed.length;i++)for(let j=0;j<i;j++) {
+    const a=placed[i],b=placed[j];
+    assert(a.x>=b.x+b.w||b.x>=a.x+a.w||a.y>=b.y+b.h||b.y>=a.y+a.h,
+      'Newly inserted component geometry must not overlap');
+  }
+  const beforeNudge=placed.at(-1);
+  await page.keyboard.press('Shift+ArrowRight');
+  const afterNudge=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.at(-1).x);
+  assert.equal(afterNudge,beforeNudge.x+10,'Shift+Arrow must move the selected part ten units');
+  await page.screenshot({path:join(output,'spaced-components.png'),fullPage:true});
   await page.click('#example');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),3);

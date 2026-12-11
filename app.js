@@ -596,7 +596,7 @@ function portableEnvelope() {
 function recoverSvg(svgText) {
   if(typeof svgText!=='string'||svgText.length>10_000_000)
     throw Error('SVG is too large to import (10 MB limit).');
-  if(/<!\\s*(?:DOCTYPE|ENTITY)\\b/i.test(svgText))
+  if(/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(svgText))
     throw Error('SVG with a document type or entity declaration cannot be imported.');
   // DOMParser builds an inert document. Never attach untrusted SVG nodes to
   // the editor: only parse the JSON metadata and render vetted registry shapes.
@@ -862,7 +862,7 @@ function bindControls() {
       if(file) {
         if(file.size>10_000_000)throw Error('File exceeds 10 MB import limit.');
         const source=await file.text();
-        const svgFile=/\\.svg$/i.test(file.name)||/^\\s*<\\?xml\\b/i.test(source)||/^\\s*<svg\\b/i.test(source);
+        const svgFile=/\.svg$/i.test(file.name)||/^\s*<\?xml\b/i.test(source)||/^\s*<svg\b/i.test(source);
         setDocument(svgFile?recoverSvg(source):JSON.parse(source));
         if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
       }

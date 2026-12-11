@@ -58,14 +58,15 @@
     }
     return false;
   }
-  function compact(points) {
+  function compact(points,protectedPoints=[]) {
     const kept=[];
     for (const p of points) {
       if (!p || (kept.length && kept[kept.length-1].x===p.x && kept[kept.length-1].y===p.y))continue;
       kept.push({x:coord(p.x),y:coord(p.y)});
       while(kept.length>2) {
         const n=kept.length,a=kept[n-3],b=kept[n-2],c=kept[n-1];
-        if((a.x===b.x&&b.x===c.x)||(a.y===b.y&&b.y===c.y)) kept.splice(n-2,1);
+        if(((a.x===b.x&&b.x===c.x)||(a.y===b.y&&b.y===c.y))&&
+          !protectedPoints.some(p=>p.x===b.x&&p.y===b.y))kept.splice(n-2,1);
         else break;
       }
     }
@@ -224,7 +225,7 @@
       if(!leg){clear=false;break;}
       middle.push(...(i===1?leg:leg.slice(1)));
     }
-    if(clear)return {points:compact([from.point,...middle,to.point]),routed:true};
+    if(clear)return {points:compact([from.point,...middle,to.point],wire.waypoints||[]),routed:true};
     // Preserve the requested waypoints even when the route is impossible:
     // dashed red geometry is preferable to pretending they were respected.
     if(wire.waypoints?.length) {
@@ -235,7 +236,7 @@
         last=point;
       }
       fallback.push({x:b.x,y:last.y},b,to.point);
-      return {points:compact(fallback),routed:false};
+      return {points:compact(fallback,wire.waypoints),routed:false};
     }
     return {points:compact([from.point,a,{x:(a.x+b.x)/2,y:a.y},
       {x:(a.x+b.x)/2,y:b.y},b,to.point]),routed:false};

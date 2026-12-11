@@ -12,7 +12,7 @@ BEND_COST = 22
 EPS = 1e-7
 
 
-def _compact(points):
+def _compact(points, protected=()):
     result = []
     for p in points:
         q = (round(p[0], 3), round(p[1], 3))
@@ -21,7 +21,7 @@ def _compact(points):
         result.append(q)
         while len(result) > 2:
             a, b, c = result[-3:]
-            if a[0] == b[0] == c[0] or a[1] == b[1] == c[1]:
+            if (a[0] == b[0] == c[0] or a[1] == b[1] == c[1]) and b not in protected:
                 result.pop(-2)
             else:
                 break
@@ -246,7 +246,7 @@ def route_wire(wire, components, registry, lane=0, previous_routes=()):
                 break
             middle.extend(leg if index==0 else leg[1:])
     if clear:
-        return {"points":_compact([start,*middle,end]),"routed":True}
+        return {"points":_compact([start,*middle,end],stops[1:-1]),"routed":True}
     if wire.get("waypoints"):
         fallback=[start,a]
         last=a
@@ -254,7 +254,7 @@ def route_wire(wire, components, registry, lane=0, previous_routes=()):
             fallback.extend(((point[0],last[1]),point))
             last=point
         fallback.extend(((b[0],last[1]),b,end))
-        return {"points":_compact(fallback),"routed":False}
+        return {"points":_compact(fallback,stops[1:-1]),"routed":False}
     halfway=(a[0]+b[0])/2
     return {"points":_compact([start,a,(halfway,a[1]),
                                (halfway,b[1]),b,end]),"routed":False}

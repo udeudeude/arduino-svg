@@ -97,6 +97,25 @@ try{
   assert.equal(routingAfter.route.routed,true);
   assert.notEqual(routingAfter.path,routingBefore.path,'Wires should recompute when components move');
 
+  // Crossing lines without a declared endpoint must render with an insulated
+  // bridge. The jump is vector geometry and survives standalone SVG export.
+  await page.click('#bridges-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===4);
+  const bridgeTest=await page.evaluate(()=>{
+    const routes=window.CircuitAtlas.inspectRoutes();
+    return {bridges:routes.reduce((n,route)=>n+route.bridges.length,0),
+      overlapCount:routes.reduce((n,route)=>n+route.overlaps.length,0),
+      path:routes[1].path,svg:window.CircuitAtlas.exportSVG(),
+      annotations:document.querySelector('#diagnostics').textContent};
+  });
+  assert.equal(bridgeTest.bridges,1,'Perpendicular crossing needs an insulated wire arc');
+  assert.equal(bridgeTest.overlapCount,0);
+  assert.match(bridgeTest.path,/Q[\\d.]+ [\\d.]+ [\\d.]+ [\\d.]+/);
+  assert.match(bridgeTest.annotations,/insulated crossing/);
+  assert(bridgeTest.svg.includes(bridgeTest.path),'Editable SVG must preserve the jumper geometry');
+  assert(bridgeTest.svg.includes('stroke-width="8"'),'SVG must preserve the knockout behind the jumper');
+  await page.screenshot({path:join(output,'wire-bridges.png'),fullPage:true});
+
   // Real KiCad-derived footprints must retain their measured copper geometry.
   await page.click('#footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3 &&
@@ -141,7 +160,7 @@ try{
     'Pin picker should create a valid wire without touching a connector pad');
   await page.screenshot({path:join(output,'mobile-pin-picker.png'),fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware wire rerouting, mobile drawer and content-fit rendering.');
+  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware wire rerouting, insulated wire bridges, mobile drawer and content-fit rendering.');
 } finally {
   await browser.close();
   server.close();

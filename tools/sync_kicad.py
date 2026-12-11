@@ -23,12 +23,15 @@ def generated():
         ("to220", "TO-220-3 footprint", "Package_TO_SOT_THT", "TO-220-3_Vertical"),
         ("r0805", "0805 resistor land pattern", "Resistor_SMD", "R_0805_2012Metric"),
         ("c0805", "0805 capacitor land pattern", "Capacitor_SMD", "C_0805_2012Metric"),
+        ("uno-r3-connector", "Arduino Uno R3 mating footprint", "Module", "Arduino_UNO_R3"),
+        ("nano-connector", "Arduino Nano mating footprint", "Module", "Arduino_Nano"),
     ]
     for component_id, label, library, stem in footprints:
         source=ROOT/"sources"/"kicad"/(stem+".kicad_mod")
         url=f"https://github.com/KiCad/kicad-footprints/blob/{REV}/{library}.pretty/{stem}.kicad_mod"
         out[component_id]=convert(source.read_text(encoding="utf-8"),
-              label,component_id,url,REV)
+              label,component_id,url,REV,
+              board_footprint=component_id in ("uno-r3-connector","nano-connector"))
     return out
 
 def main():

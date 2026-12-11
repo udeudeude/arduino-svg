@@ -55,6 +55,11 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 #diagnostics{font-size:12px;color:#c7d8dc}
 #diagnostics .warning{background:#4b3425;color:#f9d9aa;border:1px solid #b78851;padding:9px;border-radius:6px}
 #diagnostics .okay{color:#9dc5b5}
+#net-list{margin-top:12px;max-height:245px;overflow-y:auto}
+.net-row{display:block;text-align:left;width:100%;margin:5px 0;padding:8px 10px;background:#203541;border:1px solid #3e5360;border-radius:7px;color:#d9edef}
+.net-row:hover,.net-row[aria-pressed="true"]{background:#285c60;border-color:#4db6ac}
+.net-row strong{display:block;font-size:12px;letter-spacing:.025em}
+.net-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#adcad0;font-size:11px;margin-top:3px}
 kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5px}
 #app-error{display:none;background:#672e30;color:#fff;padding:10px 16px}
 #app-error.visible{display:block}
@@ -129,11 +134,12 @@ a{color:#8bcfca}
  </div>
  <aside class="panel panel-right" aria-label="Details and validation">
   <section><h2>Inspector</h2><div id="details" class="muted">Select a component to inspect its connections.</div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
-  <section><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
+  <section><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><div id="net-list" aria-label="Connected electrical nets"></div><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
  </aside>
 </main>
 <script src="./routing.js" defer></script>
 <script src="./crossings.js" defer></script>
+<script src="./networks.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>

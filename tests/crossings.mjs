@@ -32,4 +32,17 @@ const twin=crossing.decorate([
 assert.equal(twin[2].arches.length,2);
 assert.match(twin[2].d,/Q100 34 108 50/);
 assert.match(twin[2].d,/Q150 34 158 50/);
-console.log('Insulated crossing tests passed: bridges, reverse direction, overlap diagnostics, cramped junction protection and multiple crossings.');
+// The unavoidable initial stub at a shared physical pin is not an error,
+// but an extended coincident run remains a meaningful warning.
+const sharedShort=crossing.decorate([
+  {points:[{x:0,y:0},{x:200,y:0}]},
+  {points:[{x:0,y:0},{x:28,y:0},{x:28,y:80}]}
+]);
+assert.equal(sharedShort[1].overlaps.length,0);
+const sharedLong=crossing.decorate([
+  {points:[{x:0,y:0},{x:200,y:0}]},
+  {points:[{x:0,y:0},{x:130,y:0},{x:130,y:80}]}
+]);
+assert.equal(sharedLong[1].overlaps.length,1);
+assert.equal(sharedLong[1].overlaps[0].length,94);
+console.log('Insulated crossing tests passed: bridges, reverse direction, overlap diagnostics, cramped junction protection, shared pin stubs and multiple crossings.');

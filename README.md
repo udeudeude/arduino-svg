@@ -6,7 +6,7 @@
 
 ## What works
 
-- Search a small growing library of **seven** components: Arduino Uno, a conceptual 10-column breadboard, LED, resistor, pushbutton, potentiometer and active buzzer.
+- Search a growing library of **ten** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer) plus three scale-accurate **KiCad-derived DIP-8, DIP-14 and DIP-16 footprints**.
 - Place, drag, label, and delete components; click their gold connector pads to draw wires.
 - Select and delete wires, undo and redo changes, zoom and fit the canvas.
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.
@@ -15,7 +15,7 @@
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
-> The artwork is **illustrative**, not a scale-accurate mechanical drawing or a verified substitute for an electrical schematic. The seven starter assets are original vector primitives, not imports from Fritzing. Circuit analysis currently detects only a narrow class of direct shorts. It is **not** a general electrical safety checker.
+> Most artwork is illustrative and is **not** a mechanical reference. Three new KiCad footprint views have correctly scaled pad centers but are **PCB footprints**, not assembled product illustrations. Circuit analysis catches a narrow class of direct shorts, not general electrical safety.
 
 ## Try it locally
 
@@ -54,6 +54,21 @@ window.CircuitAtlas.exportSVG();
 
 The harness accepts the [LED example](examples/led-circuit.json). Component `id` must be unique; `type` must match a registry key; connector names are case-sensitive.
 
+## KiCad footprint importer
+
+A **reproducible, standard-library-only pipeline** converts KiCad footprint files into SVG primitives and physical pad coordinates. Three pinned source files are included for reproducibility and future audit. No remote artwork is loaded at runtime.
+
+```sh
+python3 tools/sync_kicad.py --check  # prove bundled entries match source
+python3 tools/sync_kicad.py --write  # regenerate all three entries
+python3 tools/import_kicad.py sources/kicad/DIP-8_W7.62mm.kicad_mod \\
+  --id dip8 --name 'DIP-8 footprint' \\
+  --revision 7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd \\
+  --source-url https://github.com/KiCad/kicad-footprints
+```
+
+**Scope:** KiCad 5-style through-hole footprint lines, arcs, circles, rectangular or oval pads, and drill centers are supported. A PCB footprint is *not* a validated circuit part or a substitute for a breadboard-view illustration. The importer deliberately refuses unsupported pad shapes and duplicate pad numbers. See [source attribution](sources/kicad/README.md).
+
 ## Shared component registry
 
 The [registry](registry/components.json) is the authority for component geometry and semantics. Every part has a name, category, size in SVG user units, pin locations/roles, vector artwork primitives, and artwork provenance. The breadboard also declares electrically connected groups of holes via `nets`. See [registry guide](docs/registry.md).
@@ -64,14 +79,15 @@ The [registry](registry/components.json) is the authority for component geometry
 
 - Application code: **MIT**, see [LICENSE](LICENSE).
 - Original artwork in the registry: **CC0-1.0**, see [ARTWORK-LICENSE.md](ARTWORK-LICENSE.md).
-- Imported artwork, when introduced, will retain **its own per-asset license and provenance**. We will not mislabel external art as CC0.
-- Artwork sources under evaluation include [Fritzing](https://github.com/fritzing/fritzing-parts), [Adafruit](https://github.com/adafruit/Fritzing-Library), [SparkFun](https://github.com/sparkfun/Fritzing_Parts), and [µsini diagrams](https://github.com/usini/diagrams). Their rights differ; no external source artwork has yet been bundled.
+- Three imported [KiCad footprints](sources/kicad/README.md): **CC BY-SA 4.0**, with explicit KiCad library exception, pinned revision and creator attribution. Their converted registry shapes retain their original license. SVG exports embed an asset-provenance record.
+- Imported artwork retains **its own per-asset license and provenance**. We do not relicense external art as CC0.
+- Sources under evaluation include [Adafruit](https://github.com/adafruit/Fritzing-Library), [SparkFun](https://github.com/sparkfun/Fritzing_Parts), and [µsini diagrams](https://github.com/usini/diagrams). **Do not import Fritzing's own graphics** without further permission: its [FAQ](https://fritzing.org/faq) expressly restricts use in other software despite the separate CC BY-SA statement. See [licensing audit](docs/source-audit.md).
 
 The goal is a hybrid catalog: keep common parts bundled, lazily retrieve uncommon vetted sources by immutable content hash, cache their assets, and embed the chosen artwork in exported SVG diagrams. That system is planned, not yet implemented.
 
 ## Next priorities
 
-1. Import verified, mechanically accurate board artwork and map the source connector locations precisely; keep illustrative and mechanically faithful views distinct.
+1. Import mechanically accurate board geometry from manufacturers' published CAD sources, and expand the footprint pipeline to newer KiCad formats; distinguish PCB footprints from board illustrations.
 2. Support versioned external asset manifests and hash-pinned, cacheable on-demand imports.
 3. Build deeper electrical-rule checks, board variant selection, layout controls, and circuit examples.
 4. Add automated browser interaction testing and visual comparison screenshots.

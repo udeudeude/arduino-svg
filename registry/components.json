@@ -1,0 +1,2608 @@
+{
+  "schemaVersion": 1,
+  "coordinateSystem": "SVG user units; connector centers relative to each component top-left",
+  "components": {
+    "uno": {
+      "name": "Arduino Uno",
+      "category": "Boards",
+      "size": {
+        "w": 230,
+        "h": 320
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original artwork",
+        "license": "CC0-1.0",
+        "accuracy": "illustrative; not a mechanical drawing"
+      },
+      "pins": [
+        {
+          "id": "D0",
+          "x": 222,
+          "y": 28,
+          "role": "digital"
+        },
+        {
+          "id": "D1",
+          "x": 222,
+          "y": 47,
+          "role": "digital"
+        },
+        {
+          "id": "D2",
+          "x": 222,
+          "y": 66,
+          "role": "digital"
+        },
+        {
+          "id": "D3",
+          "x": 222,
+          "y": 85,
+          "role": "digital"
+        },
+        {
+          "id": "D4",
+          "x": 222,
+          "y": 104,
+          "role": "digital"
+        },
+        {
+          "id": "D5",
+          "x": 222,
+          "y": 123,
+          "role": "digital"
+        },
+        {
+          "id": "D6",
+          "x": 222,
+          "y": 142,
+          "role": "digital"
+        },
+        {
+          "id": "D7",
+          "x": 222,
+          "y": 161,
+          "role": "digital"
+        },
+        {
+          "id": "D8",
+          "x": 222,
+          "y": 180,
+          "role": "digital"
+        },
+        {
+          "id": "D9",
+          "x": 222,
+          "y": 199,
+          "role": "digital"
+        },
+        {
+          "id": "D10",
+          "x": 222,
+          "y": 218,
+          "role": "digital"
+        },
+        {
+          "id": "D11",
+          "x": 222,
+          "y": 237,
+          "role": "digital"
+        },
+        {
+          "id": "D12",
+          "x": 222,
+          "y": 256,
+          "role": "digital"
+        },
+        {
+          "id": "D13",
+          "x": 222,
+          "y": 275,
+          "role": "digital"
+        },
+        {
+          "id": "A0",
+          "x": 10,
+          "y": 95,
+          "role": "analog"
+        },
+        {
+          "id": "A1",
+          "x": 10,
+          "y": 119,
+          "role": "analog"
+        },
+        {
+          "id": "A2",
+          "x": 10,
+          "y": 143,
+          "role": "analog"
+        },
+        {
+          "id": "A3",
+          "x": 10,
+          "y": 167,
+          "role": "analog"
+        },
+        {
+          "id": "A4",
+          "x": 10,
+          "y": 191,
+          "role": "analog"
+        },
+        {
+          "id": "A5",
+          "x": 10,
+          "y": 215,
+          "role": "analog"
+        },
+        {
+          "id": "5V",
+          "x": 10,
+          "y": 260,
+          "role": "power"
+        },
+        {
+          "id": "GND",
+          "x": 10,
+          "y": 286,
+          "role": "ground"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 5,
+            "y": 5,
+            "width": 220,
+            "height": 310,
+            "rx": 10,
+            "fill": "#0b748b",
+            "stroke": "#155161",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 12,
+            "width": 198,
+            "height": 296,
+            "rx": 4,
+            "fill": "none",
+            "stroke": "#5fc3cf",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 27,
+            "y": 41,
+            "width": 79,
+            "height": 102,
+            "rx": 5,
+            "fill": "#263a44",
+            "stroke": "#172c34",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 33,
+            "y": 46,
+            "width": 67,
+            "height": 90,
+            "rx": 3,
+            "fill": "#1b2b34",
+            "stroke": "#3b5963",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 52,
+            "x2": 100,
+            "y2": 52,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 62,
+            "x2": 100,
+            "y2": 62,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 72,
+            "x2": 100,
+            "y2": 72,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 82,
+            "x2": 100,
+            "y2": 82,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 92,
+            "x2": 100,
+            "y2": 92,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 102,
+            "x2": 100,
+            "y2": 102,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 112,
+            "x2": 100,
+            "y2": 112,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 122,
+            "x2": 100,
+            "y2": 122,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 33,
+            "y1": 132,
+            "x2": 100,
+            "y2": 132,
+            "stroke": "#37525b",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 27,
+            "y": 174,
+            "width": 77,
+            "height": 58,
+            "rx": 4,
+            "fill": "#213641",
+            "stroke": "#0e2731",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 180,
+            "width": 62,
+            "height": 38,
+            "rx": 3,
+            "fill": "#283640",
+            "stroke": "#91a5a7",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": -8,
+            "y": 25,
+            "width": 38,
+            "height": 45,
+            "rx": 5,
+            "fill": "#bdc8c7",
+            "stroke": "#596e77",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": -3,
+            "y": 30,
+            "width": 17,
+            "height": 34,
+            "rx": 2,
+            "fill": "#677f87",
+            "stroke": "#344854",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": -5,
+            "y": 228,
+            "width": 35,
+            "height": 48,
+            "rx": 5,
+            "fill": "#171e27",
+            "stroke": "#48515a",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": -9,
+            "y": 238,
+            "width": 15,
+            "height": 28,
+            "rx": 3,
+            "fill": "#252e38",
+            "stroke": "#8899a5",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 22,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 41,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 60,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 79,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 98,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 117,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 136,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 155,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 174,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 193,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 212,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 231,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 250,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 209,
+            "y": 269,
+            "width": 15,
+            "height": 12,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 4,
+            "y": 90,
+            "width": 14,
+            "height": 11,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 4,
+            "y": 114,
+            "width": 14,
+            "height": 11,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 4,
+            "y": 138,
+            "width": 14,
+            "height": 11,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 4,
+            "y": 162,
+            "width": 14,
+            "height": 11,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 4,
+            "y": 186,
+            "width": 14,
+            "height": 11,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 4,
+            "y": 210,
+            "width": 14,
+            "height": 11,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 0.8
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 3,
+            "y": 254,
+            "width": 16,
+            "height": 13,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 3,
+            "y": 280,
+            "width": 16,
+            "height": 13,
+            "rx": 2,
+            "fill": "#1c3038",
+            "stroke": "#091d25",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 28,
+            "cy": 298,
+            "r": 5,
+            "fill": "#d9e4e7",
+            "stroke": "#3b6c75",
+            "stroke-width": 1.2
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 197,
+            "cy": 298,
+            "r": 5,
+            "fill": "#d9e4e7",
+            "stroke": "#3b6c75",
+            "stroke-width": 1.2
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 197,
+            "cy": 18,
+            "r": 5,
+            "fill": "#d9e4e7",
+            "stroke": "#3b6c75",
+            "stroke-width": 1.2
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 28,
+            "cy": 18,
+            "r": 5,
+            "fill": "#d9e4e7",
+            "stroke": "#3b6c75",
+            "stroke-width": 1.2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 116,
+            "y": 66,
+            "fill": "#ffffff",
+            "font-size": 27,
+            "font-weight": 700,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "UNO"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 117,
+            "y": 82,
+            "fill": "#b3e3e6",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "ARDUINO • COMPATIBLE"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 111,
+            "y": 205,
+            "fill": "#d7e5e6",
+            "font-size": 10,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "ATmega328P"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 114,
+            "y": 216,
+            "fill": "#b4dce0",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "schematic view"
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 130,
+            "cy": 240,
+            "r": 9,
+            "fill": "#1d5161",
+            "stroke": "#57b8c9",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 130,
+            "cy": 240,
+            "r": 5,
+            "fill": "#39b99e",
+            "stroke": "#a7e9d1",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 145,
+            "y": 244,
+            "fill": "#e1faf4",
+            "font-size": 9,
+            "font-weight": 600,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "ON"
+        }
+      ],
+      "subtitle": "Arduino Uno R3 conceptual view",
+      "warning": "Illustrative diagram. Header spacing is not mechanically accurate."
+    },
+    "breadboard": {
+      "name": "Mini breadboard, 10 columns",
+      "category": "Prototyping",
+      "size": {
+        "w": 310,
+        "h": 220
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original artwork",
+        "license": "CC0-1.0",
+        "accuracy": "illustrative; not a mechanical drawing"
+      },
+      "pins": [
+        {
+          "id": "P1",
+          "x": 30,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N1",
+          "x": 30,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a1",
+          "x": 30,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b1",
+          "x": 30,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c1",
+          "x": 30,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d1",
+          "x": 30,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e1",
+          "x": 30,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f1",
+          "x": 30,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g1",
+          "x": 30,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h1",
+          "x": 30,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i1",
+          "x": 30,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j1",
+          "x": 30,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P2",
+          "x": 57,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N2",
+          "x": 57,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a2",
+          "x": 57,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b2",
+          "x": 57,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c2",
+          "x": 57,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d2",
+          "x": 57,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e2",
+          "x": 57,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f2",
+          "x": 57,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g2",
+          "x": 57,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h2",
+          "x": 57,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i2",
+          "x": 57,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j2",
+          "x": 57,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P3",
+          "x": 84,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N3",
+          "x": 84,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a3",
+          "x": 84,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b3",
+          "x": 84,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c3",
+          "x": 84,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d3",
+          "x": 84,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e3",
+          "x": 84,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f3",
+          "x": 84,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g3",
+          "x": 84,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h3",
+          "x": 84,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i3",
+          "x": 84,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j3",
+          "x": 84,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P4",
+          "x": 111,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N4",
+          "x": 111,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a4",
+          "x": 111,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b4",
+          "x": 111,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c4",
+          "x": 111,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d4",
+          "x": 111,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e4",
+          "x": 111,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f4",
+          "x": 111,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g4",
+          "x": 111,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h4",
+          "x": 111,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i4",
+          "x": 111,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j4",
+          "x": 111,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P5",
+          "x": 138,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N5",
+          "x": 138,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a5",
+          "x": 138,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b5",
+          "x": 138,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c5",
+          "x": 138,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d5",
+          "x": 138,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e5",
+          "x": 138,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f5",
+          "x": 138,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g5",
+          "x": 138,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h5",
+          "x": 138,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i5",
+          "x": 138,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j5",
+          "x": 138,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P6",
+          "x": 165,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N6",
+          "x": 165,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a6",
+          "x": 165,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b6",
+          "x": 165,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c6",
+          "x": 165,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d6",
+          "x": 165,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e6",
+          "x": 165,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f6",
+          "x": 165,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g6",
+          "x": 165,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h6",
+          "x": 165,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i6",
+          "x": 165,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j6",
+          "x": 165,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P7",
+          "x": 192,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N7",
+          "x": 192,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a7",
+          "x": 192,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b7",
+          "x": 192,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c7",
+          "x": 192,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d7",
+          "x": 192,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e7",
+          "x": 192,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f7",
+          "x": 192,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g7",
+          "x": 192,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h7",
+          "x": 192,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i7",
+          "x": 192,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j7",
+          "x": 192,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P8",
+          "x": 219,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N8",
+          "x": 219,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a8",
+          "x": 219,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b8",
+          "x": 219,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c8",
+          "x": 219,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d8",
+          "x": 219,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e8",
+          "x": 219,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f8",
+          "x": 219,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g8",
+          "x": 219,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h8",
+          "x": 219,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i8",
+          "x": 219,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j8",
+          "x": 219,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P9",
+          "x": 246,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N9",
+          "x": 246,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a9",
+          "x": 246,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b9",
+          "x": 246,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c9",
+          "x": 246,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d9",
+          "x": 246,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e9",
+          "x": 246,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f9",
+          "x": 246,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g9",
+          "x": 246,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h9",
+          "x": 246,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i9",
+          "x": 246,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j9",
+          "x": 246,
+          "y": 173,
+          "role": "breadboard"
+        },
+        {
+          "id": "P10",
+          "x": 273,
+          "y": 28,
+          "role": "rail+"
+        },
+        {
+          "id": "N10",
+          "x": 273,
+          "y": 199,
+          "role": "rail-"
+        },
+        {
+          "id": "a10",
+          "x": 273,
+          "y": 53,
+          "role": "breadboard"
+        },
+        {
+          "id": "b10",
+          "x": 273,
+          "y": 65,
+          "role": "breadboard"
+        },
+        {
+          "id": "c10",
+          "x": 273,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "d10",
+          "x": 273,
+          "y": 89,
+          "role": "breadboard"
+        },
+        {
+          "id": "e10",
+          "x": 273,
+          "y": 101,
+          "role": "breadboard"
+        },
+        {
+          "id": "f10",
+          "x": 273,
+          "y": 125,
+          "role": "breadboard"
+        },
+        {
+          "id": "g10",
+          "x": 273,
+          "y": 137,
+          "role": "breadboard"
+        },
+        {
+          "id": "h10",
+          "x": 273,
+          "y": 149,
+          "role": "breadboard"
+        },
+        {
+          "id": "i10",
+          "x": 273,
+          "y": 161,
+          "role": "breadboard"
+        },
+        {
+          "id": "j10",
+          "x": 273,
+          "y": 173,
+          "role": "breadboard"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 2,
+            "y": 2,
+            "width": 306,
+            "height": 216,
+            "rx": 8,
+            "fill": "#f0f1ec",
+            "stroke": "#8b999b",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 9,
+            "y": 12,
+            "width": 292,
+            "height": 192,
+            "rx": 4,
+            "fill": "#fafbf7",
+            "stroke": "#c4d0ce",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 12,
+            "y": 109,
+            "width": 286,
+            "height": 11,
+            "rx": 1,
+            "fill": "#c4c9c5",
+            "stroke": "none",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 16,
+            "width": 278,
+            "height": 24,
+            "rx": 4,
+            "fill": "#fff1e1",
+            "stroke": "#d4c7b4",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 187,
+            "width": 278,
+            "height": 25,
+            "rx": 4,
+            "fill": "#e8f1ff",
+            "stroke": "#b7cbd7",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 19,
+            "y1": 18,
+            "x2": 290,
+            "y2": 18,
+            "stroke": "#dd5b51",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 19,
+            "y1": 204,
+            "x2": 290,
+            "y2": 204,
+            "stroke": "#4b7eae",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 8,
+            "y": 34,
+            "fill": "#d8574d",
+            "font-size": 13,
+            "font-weight": 700,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "+"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 8,
+            "y": 203,
+            "fill": "#4c79ad",
+            "font-size": 13,
+            "font-weight": 700,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "−"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 27,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 54,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 81,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 108,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 135,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 162,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "6"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 189,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "7"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 216,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "8"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 243,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "9"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 270,
+            "y": 48,
+            "fill": "#5a717b",
+            "font-size": 8,
+            "font-weight": 500,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "10"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 57,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 69,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 81,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "c"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 93,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "d"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 105,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "e"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 129,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "f"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 141,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "g"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 153,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "h"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 165,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "i"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 9,
+            "y": 177,
+            "fill": "#78858c",
+            "font-size": 8,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "j"
+        }
+      ],
+      "subtitle": "10 connected columns per half, two continuous rails",
+      "nets": [
+        [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9",
+          "P10"
+        ],
+        [
+          "N1",
+          "N2",
+          "N3",
+          "N4",
+          "N5",
+          "N6",
+          "N7",
+          "N8",
+          "N9",
+          "N10"
+        ],
+        [
+          "a1",
+          "b1",
+          "c1",
+          "d1",
+          "e1"
+        ],
+        [
+          "f1",
+          "g1",
+          "h1",
+          "i1",
+          "j1"
+        ],
+        [
+          "a2",
+          "b2",
+          "c2",
+          "d2",
+          "e2"
+        ],
+        [
+          "f2",
+          "g2",
+          "h2",
+          "i2",
+          "j2"
+        ],
+        [
+          "a3",
+          "b3",
+          "c3",
+          "d3",
+          "e3"
+        ],
+        [
+          "f3",
+          "g3",
+          "h3",
+          "i3",
+          "j3"
+        ],
+        [
+          "a4",
+          "b4",
+          "c4",
+          "d4",
+          "e4"
+        ],
+        [
+          "f4",
+          "g4",
+          "h4",
+          "i4",
+          "j4"
+        ],
+        [
+          "a5",
+          "b5",
+          "c5",
+          "d5",
+          "e5"
+        ],
+        [
+          "f5",
+          "g5",
+          "h5",
+          "i5",
+          "j5"
+        ],
+        [
+          "a6",
+          "b6",
+          "c6",
+          "d6",
+          "e6"
+        ],
+        [
+          "f6",
+          "g6",
+          "h6",
+          "i6",
+          "j6"
+        ],
+        [
+          "a7",
+          "b7",
+          "c7",
+          "d7",
+          "e7"
+        ],
+        [
+          "f7",
+          "g7",
+          "h7",
+          "i7",
+          "j7"
+        ],
+        [
+          "a8",
+          "b8",
+          "c8",
+          "d8",
+          "e8"
+        ],
+        [
+          "f8",
+          "g8",
+          "h8",
+          "i8",
+          "j8"
+        ],
+        [
+          "a9",
+          "b9",
+          "c9",
+          "d9",
+          "e9"
+        ],
+        [
+          "f9",
+          "g9",
+          "h9",
+          "i9",
+          "j9"
+        ],
+        [
+          "a10",
+          "b10",
+          "c10",
+          "d10",
+          "e10"
+        ],
+        [
+          "f10",
+          "g10",
+          "h10",
+          "i10",
+          "j10"
+        ]
+      ],
+      "warning": "Conceptual 10-column board. Power rails are continuous within this model."
+    },
+    "led": {
+      "name": "Red LED",
+      "category": "Optoelectronics",
+      "size": {
+        "w": 92,
+        "h": 80
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original artwork",
+        "license": "CC0-1.0",
+        "accuracy": "illustrative; not a mechanical drawing"
+      },
+      "pins": [
+        {
+          "id": "A",
+          "x": 8,
+          "y": 40,
+          "role": "anode"
+        },
+        {
+          "id": "K",
+          "x": 84,
+          "y": 40,
+          "role": "cathode"
+        }
+      ],
+      "art": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 8,
+            "y1": 40,
+            "x2": 35,
+            "y2": 40,
+            "stroke": "#a1a7aa",
+            "stroke-width": 4
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 63,
+            "y1": 40,
+            "x2": 84,
+            "y2": 40,
+            "stroke": "#a1a7aa",
+            "stroke-width": 4
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M34 27 Q34 15 47 15 Q61 15 61 27 L61 57 L34 57 Z",
+            "fill": "#ce3641",
+            "stroke": "#9a202b",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M40 22 Q47 18 51 22",
+            "fill": "#f7b8b6",
+            "stroke": "#f7b8b6",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 34,
+            "y": 54,
+            "width": 27,
+            "height": 5,
+            "rx": 1,
+            "fill": "#a9aeb2",
+            "stroke": "#6f7e84",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 8,
+            "y": 13,
+            "fill": "#8a3434",
+            "font-size": 11,
+            "font-weight": 700,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "A"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 74,
+            "y": 13,
+            "fill": "#8a3434",
+            "font-size": 11,
+            "font-weight": 700,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "K"
+        }
+      ],
+      "subtitle": "Polarized, add a current-limiting resistor"
+    },
+    "resistor": {
+      "name": "Resistor",
+      "category": "Passives",
+      "size": {
+        "w": 110,
+        "h": 55
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original artwork",
+        "license": "CC0-1.0",
+        "accuracy": "illustrative; not a mechanical drawing"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 5,
+          "y": 27,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 105,
+          "y": 27,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 5,
+            "y1": 27,
+            "x2": 26,
+            "y2": 27,
+            "stroke": "#8c9a9d",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 84,
+            "y1": 27,
+            "x2": 105,
+            "y2": 27,
+            "stroke": "#8c9a9d",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 17,
+            "width": 62,
+            "height": 20,
+            "rx": 8,
+            "fill": "#e4c78a",
+            "stroke": "#98784d",
+            "stroke-width": 1.4
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 38,
+            "y": 18,
+            "width": 5,
+            "height": 18,
+            "rx": 0,
+            "fill": "#7c4936",
+            "stroke": "none",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 50,
+            "y": 18,
+            "width": 5,
+            "height": 18,
+            "rx": 0,
+            "fill": "#202d39",
+            "stroke": "none",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 62,
+            "y": 18,
+            "width": 5,
+            "height": 18,
+            "rx": 0,
+            "fill": "#be5435",
+            "stroke": "none",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 75,
+            "y": 18,
+            "width": 4,
+            "height": 18,
+            "rx": 0,
+            "fill": "#cfa02c",
+            "stroke": "none",
+            "stroke-width": 1.5
+          }
+        }
+      ],
+      "subtitle": "Generic symbol; color bands illustrative"
+    },
+    "button": {
+      "name": "Momentary pushbutton",
+      "category": "Controls",
+      "size": {
+        "w": 100,
+        "h": 80
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original artwork",
+        "license": "CC0-1.0",
+        "accuracy": "illustrative; not a mechanical drawing"
+      },
+      "pins": [
+        {
+          "id": "1",
+          "x": 8,
+          "y": 40,
+          "role": "passive"
+        },
+        {
+          "id": "2",
+          "x": 92,
+          "y": 40,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 8,
+            "y1": 40,
+            "x2": 30,
+            "y2": 40,
+            "stroke": "#647783",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 70,
+            "y1": 40,
+            "x2": 92,
+            "y2": 40,
+            "stroke": "#647783",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 20,
+            "width": 45,
+            "height": 40,
+            "rx": 5,
+            "fill": "#283945",
+            "stroke": "#12232b",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 38,
+            "y": 14,
+            "width": 24,
+            "height": 28,
+            "rx": 5,
+            "fill": "#6f7d82",
+            "stroke": "#253d4c",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 50,
+            "cy": 27,
+            "r": 11,
+            "fill": "#bfc7c5",
+            "stroke": "#5f737b",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 50,
+            "cy": 27,
+            "r": 5,
+            "fill": "#e2e7e3",
+            "stroke": "#849498",
+            "stroke-width": 1.4
+          }
+        }
+      ],
+      "subtitle": "Normally open, two-terminal model"
+    },
+    "potentiometer": {
+      "name": "Potentiometer",
+      "category": "Controls",
+      "size": {
+        "w": 120,
+        "h": 90
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original artwork",
+        "license": "CC0-1.0",
+        "accuracy": "illustrative; not a mechanical drawing"
+      },
+      "pins": [
+        {
+          "id": "A",
+          "x": 8,
+          "y": 54,
+          "role": "passive"
+        },
+        {
+          "id": "W",
+          "x": 60,
+          "y": 9,
+          "role": "wiper"
+        },
+        {
+          "id": "B",
+          "x": 112,
+          "y": 54,
+          "role": "passive"
+        }
+      ],
+      "art": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 8,
+            "y1": 54,
+            "x2": 31,
+            "y2": 54,
+            "stroke": "#8b9697",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 88,
+            "y1": 54,
+            "x2": 112,
+            "y2": 54,
+            "stroke": "#8b9697",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 60,
+            "y1": 9,
+            "x2": 60,
+            "y2": 32,
+            "stroke": "#8b9697",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 29,
+            "y": 37,
+            "width": 62,
+            "height": 34,
+            "rx": 9,
+            "fill": "#277487",
+            "stroke": "#1e4858",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 60,
+            "cy": 54,
+            "r": 12,
+            "fill": "#aab7bc",
+            "stroke": "#5e7d85",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M60 54L68 46",
+            "fill": "none",
+            "stroke": "#445a60",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 42,
+            "y": 85,
+            "fill": "#536c78",
+            "font-size": 9,
+            "font-weight": 400,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "3-pin pot"
+        }
+      ],
+      "subtitle": "Three terminals including wiper"
+    },
+    "buzzer": {
+      "name": "Active buzzer",
+      "category": "Outputs",
+      "size": {
+        "w": 100,
+        "h": 92
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original artwork",
+        "license": "CC0-1.0",
+        "accuracy": "illustrative; not a mechanical drawing"
+      },
+      "pins": [
+        {
+          "id": "+",
+          "x": 8,
+          "y": 46,
+          "role": "positive"
+        },
+        {
+          "id": "-",
+          "x": 92,
+          "y": 46,
+          "role": "negative"
+        }
+      ],
+      "art": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 8,
+            "y1": 46,
+            "x2": 24,
+            "y2": 46,
+            "stroke": "#8d9a9f",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 76,
+            "y1": 46,
+            "x2": 92,
+            "y2": 46,
+            "stroke": "#8d9a9f",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 50,
+            "cy": 46,
+            "r": 29,
+            "fill": "#232f38",
+            "stroke": "#61737e",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 50,
+            "cy": 46,
+            "r": 17,
+            "fill": "#111c24",
+            "stroke": "#637782",
+            "stroke-width": 1.2
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 50,
+            "cy": 46,
+            "r": 7,
+            "fill": "#15222c",
+            "stroke": "#0b1016",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 28,
+            "y": 15,
+            "fill": "#de6958",
+            "font-size": 13,
+            "font-weight": 700,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "+"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 73,
+            "y": 15,
+            "fill": "#89b9d6",
+            "font-size": 13,
+            "font-weight": 700,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "−"
+        }
+      ],
+      "subtitle": "Two-terminal active buzzer illustration"
+    }
+  }
+}

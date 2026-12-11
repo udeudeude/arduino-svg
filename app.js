@@ -673,10 +673,12 @@ function setupMobileSplit(){
     fit();
   });
   window.addEventListener('resize',()=>{
-    if(window.matchMedia('(max-width:650px)').matches){
+    if(window.matchMedia('(max-width:650px)').matches)
       setMobileSplit(mobileCanvasShare);
-      fit();
-    }
+    // Deliberately preserve the user's zoom on viewport resizes. Full-page
+    // screenshots and transient browser resize measurements can otherwise
+    // collapse a fitted drawing to the 20% minimum. The Fit command remains
+    // available after an orientation change or window resize.
   });
 }
 function setMobileTab(tab) {

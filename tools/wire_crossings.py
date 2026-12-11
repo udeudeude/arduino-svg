@@ -14,7 +14,7 @@ def _round(value):
 
 
 def _point(point):
-    return f"{_round(point[0]):g} {_round(point[1]):g}"
+    return f"{float(_round(point[0])):g} {float(_round(point[1])):g}"
 
 
 def _axis(a,b):

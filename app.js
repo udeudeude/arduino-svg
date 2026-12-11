@@ -10,6 +10,7 @@ const blank = () => ({version:1, components:[], connections:[]});
 let registry = null;
 let diagram = blank();
 let selected = null;
+let selectedNet = null;
 let firstPin = null;
 let wireMode = false;
 let drag = null;
@@ -169,6 +170,8 @@ function renderLibrary() {
 }
 function render() {
   if(!registry)return;
+  const connectivity=CircuitNetworks.build(diagram,registry);
+  if(selectedNet&&!connectivity.nets.some(n=>n.id===selectedNet))selectedNet=null;
   partLayer.replaceChildren();wireLayer.replaceChildren();selectionLayer.replaceChildren();
   const routes=diagram.connections.map((w,i)=>CircuitRouting.route(w,diagram.components,registry,i));
   const visuals=CircuitCrossings.decorate(routes);
@@ -181,11 +184,12 @@ function render() {
     const d=visual.d;
     const g=node('g',{'data-wire-index':i,'data-route-status':route.routed?'clear':'blocked'},wireLayer);
     const highlighted=selected?.kind==='wire'&&selected.index===i;
+    const netSelected=selectedNet===connectivity.membership[CircuitNetworks.endpointKey(w.from.component,w.from.pin)]&&!!selectedNet;
     // Only jumper arcs get an opaque backing, not every wire segment.
     for(const arc of visual.arches)
       node('path',{d:arc,fill:'none',stroke:'#f7f8fa','stroke-width':8,'stroke-linecap':'round'},g);
-    node('path',{d,fill:'none',stroke:highlighted?'#f0b352':route.routed?(w.color||'#c45138'):'#dd5e47',
-      'stroke-width':highlighted?5:3,'stroke-linecap':'round','stroke-linejoin':'round',
+    node('path',{d,fill:'none',stroke:highlighted?'#f0b352':netSelected?'#009c99':route.routed?(w.color||'#c45138'):'#dd5e47',
+      'stroke-width':highlighted||netSelected?5:3,opacity:selectedNet&&!netSelected?.37:1,'stroke-linecap':'round','stroke-linejoin':'round',
       ...(route.routed?{}:{'stroke-dasharray':'7 5'})},g);
     node('path',{d,fill:'none',stroke:'transparent','stroke-width':14,'data-ui':'wire-hit'},g);
   }
@@ -217,15 +221,54 @@ function render() {
       node('rect',{x:c.x-5,y:c.y-5,width:s.w+10,height:s.h+10,rx:9,fill:'none',stroke:'#edb660','stroke-width':2,'stroke-dasharray':'6 4','pointer-events':'none','data-ui':'selection'},selectionLayer);
     }
   }
+  if(selectedNet)for(const member of connectivity.nets.find(n=>n.id===selectedNet)?.members||[]) {
+    const point=xy(member);
+    if(point)node('circle',{cx:point.x,cy:point.y,r:13,fill:'none',stroke:'#008e91',
+      'stroke-width':3,'pointer-events':'none','data-ui':'net-highlight'},selectionLayer);
+  }
   if(firstPin) {
     const p=xy(firstPin);
     if(p)node('circle',{cx:p.x,cy:p.y,r:13,stroke:'#e0a64e','stroke-width':3,fill:'none','pointer-events':'none','data-ui':'source'},selectionLayer);
   }
   inspector(routes,visuals);
   showDiagnostics(routes,visuals);
+  renderConnectivity(connectivity);
   $('#undo').disabled=!undoStack.length;
   $('#redo').disabled=!redoStack.length;
   $('#delete').disabled=!selected;
+}
+function renderConnectivity(connectivity) {
+  const target=$('#net-list');target.replaceChildren();
+  const summary=document.createElement('p');summary.className='mini';
+  summary.textContent=connectivity.nets.length+' connected nets · '+
+    connectivity.isolatedPins+' isolated pins';
+  target.append(summary);
+  if(!connectivity.nets.length)return;
+  const description=document.createElement('p');description.className='mini';
+  description.textContent='Select a net to highlight all connected pins and wires, including hidden breadboard buses.';
+  target.append(description);
+  for(const net of connectivity.nets.slice(0,30)) {
+    const button=document.createElement('button');
+    button.type='button';button.className='net-row';
+    button.setAttribute('aria-pressed',String(selectedNet===net.id));
+    const name=document.createElement('strong');name.textContent=net.id+' · '+net.members.length+' pins';
+    const endpoints=net.members.map(p=>p.component+'/'+p.pin);
+    const info=document.createElement('small');
+    info.textContent=endpoints.slice(0,3).join(' · ')+(endpoints.length>3?' · +'+(endpoints.length-3)+' more':'');
+    button.title=endpoints.join(', ');
+    button.append(name,info);
+    button.onclick=()=>{
+      selectedNet=selectedNet===net.id?null:net.id;
+      selected=null;render();
+      markStatus(selectedNet?'Highlighting net '+selectedNet+'. Click it again to clear.':'Net highlight cleared.');
+    };
+    target.append(button);
+  }
+  if(connectivity.nets.length>30){
+    const more=document.createElement('p');more.className='mini';
+    more.textContent='Showing the first 30 nets; export the JSON netlist for the full connectivity model.';
+    target.append(more);
+  }
 }
 function showDiagnostics(routes,visuals) {
   const area=$('#diagnostics');area.replaceChildren();
@@ -408,7 +451,7 @@ function removeSelection() {
 function setDocument(data) {
   const errors=validateDiagram(data);
   if(errors.length)throw Error(errors.slice(0,4).join('; '));
-  commit(()=>{diagram=structuredClone(data);selected=null;firstPin=null;});
+  commit(()=>{diagram=structuredClone(data);selected=null;selectedNet=null;firstPin=null;});
   wireMode=false;$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.');
@@ -493,7 +536,7 @@ function bindControls() {
   $('#delete').onclick=removeSelection;
   $('#new').onclick=()=>{
     if(diagram.components.length&&!confirm('Clear the entire diagram?'))return;
-    commit(()=>{diagram=blank();selected=null;firstPin=null;});
+    commit(()=>{diagram=blank();selected=null;selectedNet=null;firstPin=null;});
     wireMode=false;$('#wire').setAttribute('aria-pressed','false');
     closeLibrary();fit();
     markStatus('New diagram created.');
@@ -571,6 +614,7 @@ async function initialize() {
       getRegistry:()=>structuredClone(registry),
       validate:validateDiagram,
       diagnostics,
+      netlist:()=>{const {nets,isolatedPins}=CircuitNetworks.build(diagram,registry);return {nets,isolatedPins};},
       exportSVG:exportedSvg,
       routeWire:(w,index=0)=>CircuitRouting.route(w,diagram.components,registry,index),
       inspectRoutes:()=>{

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-const root=path.resolve(__dirname,'..');
+const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const convertFritzing=function convertFritzing(svg, fzp) {
   // Only supported, inert SVG primitives and their exact group transforms
   // are imported. Any new, unsupported upstream feature fails closed.

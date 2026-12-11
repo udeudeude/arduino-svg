@@ -1,6 +1,7 @@
+"""Regression tests for registry, agent harness and circuit topology."""
+import copy
 import json
 import pathlib
-import subprocess
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -9,16 +10,64 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
 import circuit_atlas as atlas
 
+class RegistryTests(unittest.TestCase):
+    def test_version_and_component_counts(self):
+        registry=atlas.REGISTRY
+        self.assertEqual(registry["schemaVersion"],1)
+        self.assertGreaterEqual(len(atlas.PARTS),7)
+        self.assertEqual(len(atlas.PARTS["breadboard"]["pins"]),120)
+    def test_all_pins_within_bounds_and_unique(self):
+        for name,d in atlas.PARTS.items():
+            ids=set()
+            for pin in d["pins"]:
+                with self.subTest(part=name,pin=pin["id"]):
+                    self.assertNotIn(pin["id"],ids)
+                    ids.add(pin["id"])
+                    self.assertGreaterEqual(pin["x"],0)
+                    self.assertGreaterEqual(pin["y"],0)
+                    self.assertLessEqual(pin["x"],d["size"]["w"])
+                    self.assertLessEqual(pin["y"],d["size"]["h"])
+    def test_breadboard_nets_are_disjoint_and_real(self):
+        board=atlas.PARTS["breadboard"]
+        pins={p["id"] for p in board["pins"]}
+        seen=set()
+        self.assertEqual(len(board["nets"]),22)
+        for net in board["nets"]:
+            self.assertGreaterEqual(len(net),2)
+            for pin in net:
+                self.assertIn(pin,pins)
+                self.assertNotIn(pin,seen)
+                seen.add(pin)
+        self.assertEqual(seen,pins)
+    def test_artwork_is_embed_safe(self):
+        tags={"rect","circle","path","line","ellipse","polygon","polyline","text"}
+        for name,d in atlas.PARTS.items():
+            self.assertTrue(d["art"],name)
+            self.assertTrue(d["artwork"]["license"])
+            for shape in d["art"]:
+                self.assertIn(shape["tag"],tags)
+                self.assertIsInstance(shape["attrs"],dict)
+
 class HarnessTests(unittest.TestCase):
     def setUp(self):
         self.data=json.loads((ROOT/"examples"/"led-circuit.json").read_text())
     def test_example_valid(self):
         self.assertEqual(atlas.validate(self.data),[])
-    def test_render_is_svg(self):
+        self.assertEqual(atlas.analyze(self.data),[])
+    def test_render_is_svg_and_has_components(self):
         svg=atlas.render(self.data)
         root=ET.fromstring(svg)
         self.assertEqual(root.tag,"{http://www.w3.org/2000/svg}svg")
         self.assertEqual(len(root.findall("{http://www.w3.org/2000/svg}g")),3)
+        self.assertGreaterEqual(len(root.findall(".//{http://www.w3.org/2000/svg}rect")),3)
+        self.assertIn("ATmega328P",svg)
+        self.assertNotIn("<image",svg)
+    def test_labels_are_escaped(self):
+        self.data["components"][0]["label"]="<script>alert('x')</script>"
+        svg=atlas.render(self.data)
+        ET.fromstring(svg)
+        self.assertNotIn("<script>",svg)
+        self.assertIn("&lt;script&gt;",svg)
     def test_reject_unknown_pin(self):
         self.data["connections"][0]["from"]["pin"]="D99"
         self.assertTrue(any("unknown pin" in e for e in atlas.validate(self.data)))
@@ -31,6 +80,28 @@ class HarnessTests(unittest.TestCase):
     def test_reject_nan(self):
         self.data["components"][0]["x"]=float("nan")
         self.assertTrue(any("finite" in e for e in atlas.validate(self.data)))
+    def test_reject_unhashable_and_invalid_types(self):
+        self.data["components"][0]["type"]=["uno"]
+        self.assertTrue(atlas.validate(self.data))
+    def test_reject_self_wire_and_duplicates(self):
+        self.data["connections"]=[{"from":{"component":"board","pin":"D13"},
+                                   "to":{"component":"board","pin":"D13"}}]
+        self.assertTrue(any("itself" in e for e in atlas.validate(self.data)))
+        self.data["connections"]=[self.data["connections"][0]]*2
+        self.assertTrue(any("duplicates" in e for e in atlas.validate(self.data)))
+    def test_detect_direct_power_short(self):
+        self.data["connections"]=[{"from":{"component":"board","pin":"5V"},
+                                   "to":{"component":"board","pin":"GND"}}]
+        self.assertEqual(atlas.analyze(self.data)[0]["code"],"POWER_SHORT")
+    def test_detect_short_via_breadboard_bus(self):
+        self.data["components"].append({"id":"bb","type":"breadboard","x":300,"y":300})
+        self.data["connections"]=[
+            {"from":{"component":"board","pin":"5V"},"to":{"component":"bb","pin":"P1"}},
+            {"from":{"component":"board","pin":"GND"},"to":{"component":"bb","pin":"P10"}}
+        ]
+        self.assertEqual(atlas.analyze(self.data)[0]["code"],"POWER_SHORT")
+        self.data["connections"][1]["to"]["pin"]="N10"
+        self.assertEqual(atlas.analyze(self.data),[])
 
 if __name__=="__main__":
     unittest.main()

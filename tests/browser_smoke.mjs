@@ -35,6 +35,14 @@ try{
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics().length),0);
+  const desktopLayout=await page.evaluate(()=>{
+    const v=document.querySelector('#viewport'),s=document.querySelector('#drawing');
+    return {viewportWidth:v.clientWidth,viewportHeight:v.clientHeight,
+      drawingWidth:s.getBoundingClientRect().width,drawingHeight:s.getBoundingClientRect().height,
+      zoom:document.querySelector('#zoom-label').textContent};
+  });
+  console.log('Desktop fit measurements:',JSON.stringify(desktopLayout));
+  assert(desktopLayout.drawingWidth>500,'Desktop Fit should show a readable circuit, not a tiny thumbnail');
   // Select an electrical net and verify that all its pins, including
   // implicit breadboard connections, receive editor-only highlighting.
   const netCount=await page.evaluate(()=>window.CircuitAtlas.netlist().nets.length);

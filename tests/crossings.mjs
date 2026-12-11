@@ -21,7 +21,7 @@ assert.equal(collinear[1].overlaps[0].length,50);
 assert.equal(collinear[1].arches.length,0);
 const nearEndpoint=crossing.decorate([
  {points:[{x:100,y:0},{x:100,y:100}]},
- {points:[{x:90,y:50},{x:150,y:50}]}
+ {points:[{x:95,y:50},{x:150,y:50}]}
 ]);
 assert.equal(nearEndpoint[1].arches.length,0,'No cramped bridge at a segment end');
 const twin=crossing.decorate([

@@ -64,8 +64,17 @@ try{
   assert.equal(afterNudge,beforeNudge.x+10,'Shift+Arrow must move the selected part ten units');
   await page.screenshot({path:join(output,'spaced-components.png'),fullPage:true});
   await page.click('#example');
-  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
+  // A three-component draft already exists. Wait for the example wires.
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().connections.length===3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),3);
+  const gridMatchesCamera=await page.evaluate(()=>{
+    const drawing=document.querySelector('#drawing');
+    const grid=drawing.querySelector('[data-ui="grid"]');
+    const bounds=drawing.viewBox.baseVal;
+    return ['x','y','width','height'].every((attr,i)=>
+      Number(grid.getAttribute(attr))===[bounds.x,bounds.y,bounds.width,bounds.height][i]);
+  });
+  assert(gridMatchesCamera,'Editor grid must cover the fitted drawing');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics().length),0);
   const desktopLayout=await page.evaluate(()=>{
     const v=document.querySelector('#viewport'),s=document.querySelector('#drawing');

@@ -10,11 +10,12 @@
 - Place, drag, label, and delete components; click their gold connector pads to draw wires. **Alternatively, select a component and use the Inspector pin chooser** to start a wire, then select the destination component and its pin. This is particularly useful on phones at reduced zoom.
 - Mobile: open the **Parts** drawer to choose a component; the circuit occupies the full workspace rather than a narrow column. Commands now live in a horizontally scrollable toolbar to avoid wasting vertical space.
 - Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
-- **Obstacle-aware Manhattan wiring and insulated crossing bridges**: connectors escape part outlines, then wires choose short right-angle paths around spaced clearance boundaries. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
+- **Obstacle-aware Manhattan wiring, overlap-aware fan-outs, and insulated crossing bridges**: connectors escape part outlines, then wires choose short right-angle paths around spaced clearance boundaries. Later wires consider previous routes and prefer nearby alternative corridors instead of laying long segments on top of existing traces. The unavoidable short departure from a shared pin is not reported as a routing defect. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.
 - Automatically save the draft locally in the browser.
 - Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **real-scale DIP footprint gallery** from the left sidebar.
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses. Warn about a **bare LED wired directly across a board's 5V/GND rails without a series current-limiting resistor**, or connected backwards. See the **Diagnose an unsafe LED circuit** example; warnings also appear in the Python analyzer.
+- Try **See separated wire fan-out** in the gallery. Parallel runs are separated when possible, while actual wire intersections continue to use explicit insulated bridges. Routing is deterministic but depends on connection order, and heavily congested diagrams can still have documented visual overlaps.
 - **Explore electrical connectivity in the browser:** select a numbered net in the Inspector's Connectivity section to highlight every electrically connected connector and wire. The view expands breadboard internal buses without confusing crossing wires with junctions; click the selected net again to clear highlighting. Isolated pins are counted separately. Net highlights are editor-only and never contaminate exported SVGs. The **Export netlist** button downloads the same connected-net data available to the Python harness.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
@@ -44,6 +45,7 @@ python3 tools/circuit_atlas.py validate examples/led-circuit.json
 python3 tools/circuit_atlas.py analyze examples/led-circuit.json
 python3 tools/circuit_atlas.py analyze examples/unsafe-led.json  # deliberately unsafe; emits a warning
 python3 tools/circuit_atlas.py routes examples/wire-bridges.json
+python3 tools/circuit_atlas.py routes examples/fanout-routing.json
 python3 tools/circuit_atlas.py render examples/led-circuit.json -o circuit.svg
 python3 -m unittest discover -s tests -v
 ```

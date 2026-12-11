@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
 import circuit_atlas as atlas
-from wire_routing import route_wire, clear_segment, CLEARANCE, svg_path
+from wire_routing import route_wire, route_wires, overlap_length, clear_segment, CLEARANCE, svg_path
 
 def load(name):
     return json.loads((ROOT/"examples"/name).read_text(encoding="utf-8"))
@@ -57,6 +57,19 @@ class RoutingTests(unittest.TestCase):
         second={y for _,y in routes[1]["points"]}
         self.assertIn(486,first)
         self.assertIn(494,second)
+
+    def test_fanout_reroutes_away_from_long_shared_segment(self):
+        data=load("fanout-routing.json")
+        independent=[route_wire(w,data["components"],atlas.PARTS,i)
+                     for i,w in enumerate(data["connections"])]
+        improved=route_wires(data["connections"],data["components"],atlas.PARTS)
+        self.assertTrue(all(r["routed"] for r in improved))
+        old_overlap=overlap_length(independent[1]["points"],[independent[0]])
+        new_overlap=overlap_length(improved[1]["points"],[improved[0]])
+        self.assertGreater(old_overlap,100)
+        self.assertLess(new_overlap,old_overlap-100)
+        self.assertGreater(new_overlap,0)  # The shared pin escape is unavoidable.
+        self.assertIn('circuit-atlas-provenance',atlas.render(data))
 
     def test_overlapping_components_mark_fallback(self):
         data=load("routing-obstacles.json")

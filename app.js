@@ -253,6 +253,25 @@ function inspector(routes) {
   const d=definition(part);
   const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
   const meta=document.createElement('div');meta.className='info-meta';meta.textContent=d.subtitle||'';target.append(meta);
+  // Select pins in the inspector rather than tapping tiny pads on a phone.
+  const pinLabel=document.createElement('label');pinLabel.className='field-label';
+  pinLabel.textContent=firstPin?'Connect to pin':'Start connection from pin';
+  pinLabel.htmlFor='inspect-pin';target.append(pinLabel);
+  const picker=document.createElement('select');picker.className='field';picker.id='inspect-pin';
+  for(const pin of d.pins){
+    const option=document.createElement('option');option.value=pin.id;
+    option.textContent=pin.id+' · '+pin.role;
+    picker.append(option);
+  }
+  const pickerButton=document.createElement('button');pickerButton.className='btn';
+  pickerButton.id='connect-pin';pickerButton.style.marginTop='7px';
+  pickerButton.textContent=firstPin?'Connect selected pin':'Use selected pin';
+  pickerButton.onclick=()=>{
+    const id=picker.value;
+    if(!wireMode)setWireMode(true);
+    pinClick(part.id,id);
+  };
+  target.append(picker,pickerButton);
   const label=document.createElement('label');label.className='field-label';label.textContent='Custom label';label.htmlFor='inspect-label';target.append(label);
   const input=document.createElement('input');input.id='inspect-label';input.className='field';input.value=part.label||'';input.placeholder='Optional';
   input.onchange=()=>commit(()=>part.label=input.value.slice(0,120));
@@ -314,6 +333,11 @@ svg.addEventListener('pointerdown',event=>{
   if(wireMode&&pin&&group) {
     pinClick(group.dataset.partId,pin.dataset.pin);
     return;
+  }
+  if(wireMode && group) {
+    // Keep destination selected so its pins are available in the inspector.
+    selected={kind:'component',id:group.dataset.partId};
+    render();return;
   }
   if(wireMode) {firstPin=null;render();return;}
   if(group) {

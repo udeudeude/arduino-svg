@@ -578,6 +578,52 @@ function setDocument(data) {
   closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.');
 }
+// Save semantic connections inside the SVG as inert text. An SVG remains
+// independently editable in vector applications; its embedded diagram permits
+// a lossless return to Circuit Atlas without guessing nets from drawn lines.
+function portableEnvelope() {
+  const kinds=[...new Set(diagram.components.map(part=>part.type))].sort();
+  return {
+    format:'circuit-atlas/diagram+json',
+    envelopeVersion:1,
+    registrySchemaVersion:registry.schemaVersion,
+    connectorGeometry:Object.fromEntries(kinds.map(type=>[
+      type,registry.components[type].pins.map(pin=>[pin.id,pin.x,pin.y])
+    ])),
+    diagram:structuredClone(diagram)
+  };
+}
+function recoverSvg(svgText) {
+  if(typeof svgText!=='string'||svgText.length>10_000_000)
+    throw Error('SVG is too large to import (10 MB limit).');
+  if(/<!\\s*(?:DOCTYPE|ENTITY)\\b/i.test(svgText))
+    throw Error('SVG with a document type or entity declaration cannot be imported.');
+  // DOMParser builds an inert document. Never attach untrusted SVG nodes to
+  // the editor: only parse the JSON metadata and render vetted registry shapes.
+  const parsed=new DOMParser().parseFromString(svgText,'image/svg+xml');
+  if(parsed.documentElement?.namespaceURI!==NS||parsed.documentElement.localName!=='svg'
+      ||parsed.getElementsByTagName('parsererror').length)
+    throw Error('Invalid SVG document.');
+  const entries=[...parsed.getElementsByTagNameNS(NS,'metadata')]
+    .filter(element=>element.id==='circuit-atlas-document');
+  if(entries.length!==1)throw Error('No unique Circuit Atlas diagram metadata found. Earlier vector-only exports cannot be reimported.');
+  let data;
+  try{data=JSON.parse(entries[0].textContent);}
+  catch{throw Error('Circuit Atlas SVG contains invalid diagram metadata.');}
+  if(!data||data.format!=='circuit-atlas/diagram+json'||data.envelopeVersion!==1||
+      data.registrySchemaVersion!==registry.schemaVersion)
+    throw Error('Incompatible Circuit Atlas SVG metadata or registry version.');
+  const diagramData=data.diagram;
+  const problems=validateDiagram(diagramData);
+  if(problems.length)throw Error('Invalid embedded diagram: '+problems[0]);
+  const types=[...new Set(diagramData.components.map(part=>part.type))].sort();
+  if(!data.connectorGeometry||typeof data.connectorGeometry!=='object'||
+     Object.keys(data.connectorGeometry).sort().join('|')!==types.join('|')||
+     types.some(type=>JSON.stringify(data.connectorGeometry[type])!==
+       JSON.stringify(registry.components[type].pins.map(pin=>[pin.id,pin.x,pin.y]))))
+    throw Error('Connector geometry differs from the installed registry; importing could silently relocate wires.');
+  return diagramData;
+}
 function exportedSvg() {
   const copy=svg.cloneNode(true);
   copy.querySelectorAll('[data-ui],defs').forEach(element=>element.remove());
@@ -593,6 +639,10 @@ function exportedSvg() {
   metadata.id='circuit-atlas-provenance';
   metadata.textContent=JSON.stringify({generator:'Circuit Atlas',assets});
   copy.insertBefore(metadata,copy.querySelector('#wires'));
+  const documentMetadata=document.createElementNS(NS,'metadata');
+  documentMetadata.id='circuit-atlas-document';
+  documentMetadata.textContent=JSON.stringify(portableEnvelope());
+  copy.insertBefore(documentMetadata,copy.querySelector('#wires'));
   copy.removeAttribute('style');
   copy.setAttribute('viewBox',bounds.x+' '+bounds.y+' '+bounds.w+' '+bounds.h);
   copy.setAttribute('width',String(bounds.w));
@@ -807,8 +857,16 @@ function bindControls() {
   };
   $('#import').onclick=()=>$('#file').click();
   $('#file').onchange=async event=>{
-    try{if(event.target.files[0])setDocument(JSON.parse(await event.target.files[0].text()));}
-    catch(error){markStatus('Import failed: '+error.message,true);}
+    try {
+      const file=event.target.files[0];
+      if(file) {
+        if(file.size>10_000_000)throw Error('File exceeds 10 MB import limit.');
+        const source=await file.text();
+        const svgFile=/\\.svg$/i.test(file.name)||/^\\s*<\\?xml\\b/i.test(source)||/^\\s*<svg\\b/i.test(source);
+        setDocument(svgFile?recoverSvg(source):JSON.parse(source));
+        if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
+      }
+    }catch(error){markStatus('Import failed: '+error.message,true);}
     event.target.value='';
   };
   document.addEventListener('keydown',event=>{
@@ -846,6 +904,7 @@ async function initialize() {
     markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
     window.CircuitAtlas={
       getDocument:()=>structuredClone(diagram),
+      recoverSVG:recoverSvg,
       loadDocument:setDocument,
       getRegistry:()=>structuredClone(registry),
       validate:validateDiagram,

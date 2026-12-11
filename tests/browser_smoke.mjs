@@ -247,6 +247,10 @@ try{
     'Viewport navigation must never add or move circuit components');
   await page.screenshot({path:join(output,'mobile-touch-navigation.png'),fullPage:true});
   await touch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  // The previous test deliberately expanded the inspector. Allocate more
+  // space to the canvas again before asserting the sample's fitted width.
+  await page.focus('#mobile-resize');
+  await page.keyboard.press('End');
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
   await page.click('#toggle-library');
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),true);

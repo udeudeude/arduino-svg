@@ -37,6 +37,17 @@ const cases=[
    wire('uno','5V','sw','1'),wire('sw','2','r','1'),wire('r','2','uno','GND')]},[]],
  ['direct short supersedes conditional',{version:1,components:[part('uno','uno'),part('sw','button')],connections:[
    wire('uno','5V','uno','GND'),wire('uno','5V','sw','1'),wire('sw','2','uno','GND')]},['POWER_SHORT']],
+ ['switch-activated bare LED',JSON.parse(readFileSync(join(root,'examples/switch-led-hazard.json'))),['SWITCH_LED_NO_LIMITING_RESISTOR']],
+ ['switch-activated reversed LED',{version:1,components:[part('uno','uno'),part('a','button'),part('b','button'),part('lamp','led')],connections:[
+   wire('uno','5V','a','1'),wire('a','2','lamp','K'),wire('lamp','A','b','1'),wire('b','2','uno','GND')]},['SWITCH_LED_REVERSED']],
+ ['single switch LED hazard',{version:1,components:[part('uno','uno'),part('a','button'),part('lamp','led')],connections:[
+   wire('uno','5V','a','1'),wire('a','2','lamp','A'),wire('lamp','K','uno','GND')]},['SWITCH_LED_NO_LIMITING_RESISTOR']],
+ ['3V3 switch LED hazard',{version:1,components:[part('nano','nano-connector'),part('a','button'),part('lamp','led')],connections:[
+   wire('nano','17','a','1'),wire('a','2','lamp','A'),wire('lamp','K','nano','4')]},['SWITCH_LED_NO_LIMITING_RESISTOR']],
+ ['series resistor protects switched LED',{version:1,components:[part('uno','uno'),part('a','button'),part('b','button'),part('lamp','led'),part('r','resistor')],connections:[
+   wire('uno','5V','a','1'),wire('a','2','r','1'),wire('r','2','lamp','A'),wire('lamp','K','b','1'),wire('b','2','uno','GND')]},[]],
+ ['open switch does not energize LED',{version:1,components:[part('uno','uno'),part('a','button'),part('lamp','led')],connections:[
+   wire('uno','5V','a','1'),wire('lamp','A','a','2')]},[]],
  ['open button is safe',{version:1,components:[part('uno','uno'),part('sw','button')],connections:[
    wire('uno','5V','sw','1')]},[]]
 ];

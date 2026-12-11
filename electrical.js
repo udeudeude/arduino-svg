@@ -40,6 +40,7 @@
          'Voltage rail conflict: 3V3 ('+loc(three)+') is directly connected to 5V ('+loc(five)+').'});
      }
    }
+   const reportedLedIds=new Set();
    for(const led of diagram.components.filter(p=>p.type==='led')){
      const a=netOf(led.id,'A'),k=netOf(led.id,'K');
      let warned=false;
@@ -61,7 +62,7 @@
            warned=true;break;
          }
        }
-       if(warned)break;
+       if(warned){reportedLedIds.add(led.id);break;}
      }
    }
 
@@ -99,6 +100,46 @@
    const railContacts=rail=>[...byNet].filter(([,entries])=>entries.some(x=>x.rail===rail))
      .map(([net,entries])=>({net,entry:entries.find(x=>x.rail===rail)}))
      .sort((a,b)=>cmp(a.net,b.net));
+   // Both LED terminals must reach their respective rails. The diode
+   // itself never joins nets, and a series resistor breaks this search.
+   const closurePath=(a,b)=>a===b?[]:shortestClosures(a,b);
+   function conditionalLedPath(supply,ground,anode,cathode){
+     const first=closurePath(supply,anode),second=closurePath(cathode,ground);
+     if(first===null||second===null)return null;
+     const via=[...new Set([...first,...second])].sort(cmp);
+     return via.length>0&&via.length<=4?via:null;
+   }
+   for(const led of diagram.components.filter(p=>p.type==='led')){
+     if(reportedLedIds.has(led.id))continue;
+     const anode=netOf(led.id,'A'),cathode=netOf(led.id,'K');
+     if(anode===cathode)continue;
+     let found=false;
+     for(const board of boards){
+       const contacts=byBoard.get(board.id);
+       const ground=contacts.find(x=>x.rail==='GND');
+       if(!ground||bad.has(ground.net))continue;
+       for(const voltage of ['5V','3V3']){
+         const supply=contacts.find(x=>x.rail===voltage);
+         if(!supply||bad.has(supply.net)||supply.net===ground.net)continue;
+         for(const [polarity,start,end,code] of [
+           ['forward',anode,cathode,'SWITCH_LED_NO_LIMITING_RESISTOR'],
+           ['reverse',cathode,anode,'SWITCH_LED_REVERSED']
+         ]){
+           const via=conditionalLedPath(supply.net,ground.net,start,end);
+           if(via===null)continue;
+           const detail=polarity==='forward'?'without a series current-limiting resistor':
+             'with reversed polarity (anode at GND)';
+           issues.push({severity:'warning',code,message:
+             'Switch-dependent LED hazard: pressing '+via.join(' and ')+
+             ' connects '+led.id+' across '+board.id+' '+voltage+'/GND '+detail+'.'});
+           found=true;break;
+         }
+         if(found)break;
+       }
+       if(found)break;
+     }
+   }
+
    for(const [supply,target,code] of [
      ['5V','GND','SWITCH_POWER_SHORT'],
      ['3V3','GND','SWITCH_POWER_SHORT'],

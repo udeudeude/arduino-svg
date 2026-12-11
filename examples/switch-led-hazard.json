@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "board",
+      "type": "uno",
+      "x": 920,
+      "y": 125,
+      "label": "5 V supply and ground"
+    },
+    {
+      "id": "sw-a",
+      "type": "button",
+      "x": 525,
+      "y": 115,
+      "label": "S1 · supply switch"
+    },
+    {
+      "id": "sw-b",
+      "type": "button",
+      "x": 525,
+      "y": 360,
+      "label": "S2 · ground switch"
+    },
+    {
+      "id": "lamp",
+      "type": "led",
+      "x": 260,
+      "y": 245,
+      "label": "No current-limiting resistor"
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "board",
+        "pin": "5V"
+      },
+      "to": {
+        "component": "sw-a",
+        "pin": "1"
+      },
+      "color": "#c45138"
+    },
+    {
+      "from": {
+        "component": "sw-a",
+        "pin": "2"
+      },
+      "to": {
+        "component": "lamp",
+        "pin": "A"
+      },
+      "color": "#c45138"
+    },
+    {
+      "from": {
+        "component": "lamp",
+        "pin": "K"
+      },
+      "to": {
+        "component": "sw-b",
+        "pin": "1"
+      },
+      "color": "#247b9b"
+    },
+    {
+      "from": {
+        "component": "sw-b",
+        "pin": "2"
+      },
+      "to": {
+        "component": "board",
+        "pin": "GND"
+      },
+      "color": "#247b9b"
+    }
+  ]
+}

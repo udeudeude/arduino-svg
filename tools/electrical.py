@@ -55,6 +55,7 @@ def analyze_electrical(diagram, parts, graph):
                                message=f"Voltage rail conflict: 3V3 ({loc(three)}) "
                                        f"is directly connected to 5V ({loc(five)})."))
 
+    reported_leds = set()
     for led in (p for p in diagram["components"] if p["type"] == "led"):
         a, k = net_of(led["id"], "A"), net_of(led["id"], "K")
         warned = False
@@ -82,6 +83,7 @@ def analyze_electrical(diagram, parts, graph):
                     warned = True
                     break
             if warned:
+                reported_leds.add(led["id"])
                 break
 
     # Search hypothetical button closures rather than all 2^N states.
@@ -118,6 +120,56 @@ def analyze_electrical(diagram, parts, graph):
         return [(net, next(x for x in entries if x["rail"] == rail))
                 for net, entries in sorted(by_net.items())
                 if any(x["rail"] == rail for x in entries)]
+
+    # A normally-open switch can connect either LED terminal to a rail.
+    # The LED itself is not a conductive bridge between its two terminals.
+    def closure_path(first, second):
+        return () if first == second else shortest_closures(first, second)
+
+    def conditional_led_path(supply, ground, anode, cathode):
+        first = closure_path(supply, anode)
+        second = closure_path(cathode, ground)
+        if first is None or second is None:
+            return None
+        combined = tuple(sorted(set(first + second)))
+        return combined if 0 < len(combined) <= 4 else None
+
+    for led in (p for p in diagram["components"] if p["type"] == "led"):
+        if led["id"] in reported_leds:
+            continue
+        anode, cathode = net_of(led["id"], "A"), net_of(led["id"], "K")
+        if anode == cathode:
+            continue
+        found = False
+        for board in boards:
+            contacts = by_board[board["id"]]
+            ground = next((x for x in contacts if x["rail"] == "GND"), None)
+            if not ground or ground["net"] in bad:
+                continue
+            for voltage in ("5V", "3V3"):
+                supply = next((x for x in contacts if x["rail"] == voltage), None)
+                if not supply or supply["net"] in bad or supply["net"] == ground["net"]:
+                    continue
+                for polarity, first, second, code in (
+                    ("forward", anode, cathode, "SWITCH_LED_NO_LIMITING_RESISTOR"),
+                    ("reverse", cathode, anode, "SWITCH_LED_REVERSED"),
+                ):
+                    via = conditional_led_path(supply["net"], ground["net"], first, second)
+                    if via is None:
+                        continue
+                    detail = ("without a series current-limiting resistor"
+                              if polarity == "forward" else
+                              "with reversed polarity (anode at GND)")
+                    issues.append(dict(severity="warning", code=code,
+                                       message=f"Switch-dependent LED hazard: pressing "
+                                               f"{' and '.join(via)} connects {led['id']} "
+                                               f"across {board['id']} {voltage}/GND {detail}."))
+                    found = True
+                    break
+                if found:
+                    break
+            if found:
+                break
 
     for supply, target, code in (
         ("5V", "GND", "SWITCH_POWER_SHORT"),

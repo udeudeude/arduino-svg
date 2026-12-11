@@ -981,6 +981,14 @@ function bindControls() {
       markStatus('Unsafe example: Arduino Nano 3.3 V and 5 V power rails are directly connected.',true);
     }catch(error){markStatus(error.message,true);}
   };
+  $('#switch-led-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/switch-led-hazard.json');
+      if(!response.ok)throw Error('Switched-LED demonstration unavailable');
+      setDocument(await response.json());
+      markStatus('Unsafe when both switches close: the LED receives supply voltage with no current-limiting resistor.',true);
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#switch-short-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/switch-dependent-short.json');

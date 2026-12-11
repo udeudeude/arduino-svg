@@ -81,7 +81,7 @@ The web editor preserves legacy version-1 documents from the initial prototype.
 ## Electrical diagnostics
 
 The browser and Python harness run matching topology-only rules
-(`electrical.js` and `tools/electrical.py`), with 20 cross-language
+(`electrical.js` and `tools/electrical.py`), with 26 cross-language
 regression scenarios. Electrical nets join explicit wire endpoints and
 declared internal conductors, regardless of visual wire crossings.
 
@@ -99,10 +99,13 @@ are *not* assumed to represent a particular voltage.
 - `SWITCH_POWER_SHORT` (warning): closing normally-open momentary
   pushbuttons connects 5V or 3V3 directly to ground.
 - `SWITCH_RAIL_CONFLICT` (warning): closing buttons joins 5V and 3V3.
+- `SWITCH_LED_NO_LIMITING_RESISTOR` (warning): closing up to four switches can connect a bare LED across the supply rails without a current-limiting resistor.
+- `SWITCH_LED_REVERSED` (warning): switches can reverse-connect an LED across the supply rails.
 
 Switch diagnostics name a shortest set of up to four button presses.
 They search the existing net topology, including breadboard buses and
 cross-board connections, without enumerating every switch configuration.
+LED analysis traces the anode and cathode separately, never pretending that the diode itself conducts between nets. A resistor in either path prevents a false warning. The reported switch combination is a witnessed valid path, not necessarily the globally fewest buttons if different paths overlap. See `examples/switch-led-hazard.json`.
 Series resistors interrupt direct shorts; a known permanent rail short
 suppresses duplicate conditional warnings. Try
 `examples/switch-dependent-short.json`. This does not simulate switch

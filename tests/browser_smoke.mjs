@@ -30,7 +30,17 @@ try{
   await page.setViewport({width:1440,height:920});
   await page.goto(base,{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),10);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),16);
+  const previews=await page.evaluate(()=>[...document.querySelectorAll('.part-btn')].map(button=>{
+    const thumb=button.querySelector('.part-icon svg');
+    return {id:button.dataset.add,present:!!thumb,shapes:thumb?.children.length,
+      viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
+  }));
+  assert.equal(previews.length,16);
+  for(const preview of previews){
+    assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
+    assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');
+  }
   await page.click('#example');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),3);
@@ -74,6 +84,15 @@ try{
   assert(!svg.includes('<image'));
   assert(svg.includes('circuit-atlas-provenance'));
   await page.screenshot({path:join(output,'desktop.png'),fullPage:true});
+  await page.click('#footprint-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===9);
+  const footprintTypes=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.map(c=>c.type));
+  assert.deepEqual(footprintTypes,
+    ['dip8','dip14','dip16','soic8','soic14','soic16','to220','r0805','c0805']);
+  await page.screenshot({path:join(output,'footprint-library-expanded.png'),fullPage:true});
+  await page.click('#example');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3);
+
 
   await page.click('[data-add="potentiometer"]');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.length),4);

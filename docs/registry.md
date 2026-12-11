@@ -203,3 +203,15 @@ See [pinned source, licenses and reproducible conversion](../sources/fritzing/RE
 Run `node tools/import_fritzing.mjs --check` to compare the derived registry
 entry against the complete checked-in upstream source. This part is an
 illustration of a populated board and is not a fabrication-ready footprint.
+
+## Structured electrical diagnostic locations
+
+Every electrical fault reports `endpoints` as exact registry pin references,
+for example `[{"component":"controller","pin":"5V"},{"component":"controller","pin":"GND"}]`.
+For switch-dependent faults, `switches` lists the momentary switches whose
+closure creates the hazard. Browser and Python diagnostics agree exactly.
+
+In the editor, clicking a warning highlights its connector pads with red rings
+and outlines the required switches in amber. Clicking the warning again clears
+the selection. Those markers are editor-only and do not enter exported vector
+artwork; they also do not imply that the analyzer checks general circuit safety.

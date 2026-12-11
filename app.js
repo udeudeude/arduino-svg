@@ -11,7 +11,9 @@ let registry = null;
 let diagram = blank();
 let selected = null;
 let selectedNet = null;
+let selectedIssueKey = null;
 let firstPin = null;
+const issueKey=issue=>JSON.stringify([issue.code,issue.message]);
 let wireMode = false;
 let drag = null;
 let zoom = 1;
@@ -122,7 +124,8 @@ function diagnostics(routes=null) {
   const issues=validateDiagram(diagram).map(message=>({level:'error',code:'INVALID',message}));
   if(issues.length)return issues;
   issues.push(...CircuitElectrical.analyze(diagram,registry).map(d=>({
-    level:d.severity,code:d.code,message:d.message
+    level:d.severity,code:d.code,message:d.message,
+    ...(d.endpoints?{endpoints:d.endpoints}:{}),...(d.switches?{switches:d.switches}:{})
   })));
   (routes||diagram.connections.map((wire,index)=>
     CircuitRouting.route(wire,diagram.components,registry,index)))
@@ -182,6 +185,8 @@ function render() {
   partLayer.replaceChildren();wireLayer.replaceChildren();selectionLayer.replaceChildren();
   const routes=CircuitRouting.routeAll(diagram.connections,diagram.components,registry);
   const visuals=CircuitCrossings.decorate(routes);
+  const issues=diagnostics(routes);
+  if(selectedIssueKey&&!issues.some(issue=>issueKey(issue)===selectedIssueKey))selectedIssueKey=null;
   for(const [i,w] of diagram.connections.entries()) {
     const route=routes[i];
     if(!route.points.length)continue;
@@ -268,8 +273,24 @@ function render() {
     const p=xy(firstPin);
     if(p)node('circle',{cx:p.x,cy:p.y,r:13,stroke:'#e0a64e','stroke-width':3,fill:'none','pointer-events':'none','data-ui':'source'},selectionLayer);
   }
+  const focusedIssue=issues.find(issue=>issueKey(issue)===selectedIssueKey);
+  if(focusedIssue){
+    for(const end of focusedIssue.endpoints||[]){
+      const point=xy(end);
+      if(point)node('circle',{cx:point.x,cy:point.y,r:17,fill:'none',stroke:'#d7354e',
+        'stroke-width':4,'pointer-events':'none','data-ui':'diagnostic-pin'},selectionLayer);
+    }
+    for(const id of focusedIssue.switches||[]){
+      const part=diagram.components.find(c=>c.id===id);
+      if(!part)continue;
+      const size=CircuitRotation.size(part,definition(part));
+      node('rect',{x:part.x-8,y:part.y-8,width:size.w+16,height:size.h+16,rx:9,
+        fill:'none',stroke:'#cf8a27','stroke-width':3,'stroke-dasharray':'7 4',
+        'pointer-events':'none','data-ui':'diagnostic-switch'},selectionLayer);
+    }
+  }
   inspector(routes,visuals);
-  showDiagnostics(routes,visuals);
+  showDiagnostics(routes,visuals,issues);
   renderConnectivity(connectivity);
   $('#undo').disabled=!undoStack.length;
   $('#redo').disabled=!redoStack.length;
@@ -310,11 +331,23 @@ function renderConnectivity(connectivity) {
   }
   target.scrollTop=previousScroll;
 }
-function showDiagnostics(routes,visuals) {
+function showDiagnostics(routes,visuals,issues=diagnostics(routes)) {
   const area=$('#diagnostics');area.replaceChildren();
-  const issues=diagnostics(routes);
   if(issues.length)for(const issue of issues) {
-    const e=document.createElement('div');e.className=issue.level==='error'?'warning error':'warning';e.textContent=issue.message;area.append(e);
+    const canFocus=Array.isArray(issue.endpoints)&&issue.endpoints.length>0;
+    const e=document.createElement(canFocus?'button':'div');
+    e.className=issue.level==='error'?'warning error':'warning';e.textContent=issue.message;
+    if(canFocus){
+      e.type='button';e.classList.add('issue-jump');
+      e.title='Highlight the implicated pins and switches on the circuit';
+      e.setAttribute('aria-pressed',String(selectedIssueKey===issueKey(issue)));
+      e.onclick=()=>{
+        selectedIssueKey=selectedIssueKey===issueKey(issue)?null:issueKey(issue);
+        selectedNet=null;selected=null;render();
+        markStatus(selectedIssueKey?'Highlighted the implicated pins and switches.':'Diagnostic highlight cleared.');
+      };
+    }
+    area.append(e);
   } else {
     const e=document.createElement('div');e.className='okay';
     e.textContent='No modeled power-net conflicts or bare-LED rail errors found. This is not a full electrical safety analysis.';

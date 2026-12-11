@@ -134,5 +134,28 @@ class HarnessTests(unittest.TestCase):
         self.data["connections"][1]["to"]["pin"]="N10"
         self.assertEqual(atlas.analyze(self.data),[])
 
+    def test_bare_led_without_resistor_warning(self):
+        unsafe=json.loads((ROOT/"examples"/"unsafe-led.json").read_text())
+        self.assertEqual(atlas.validate(unsafe),[])
+        self.assertEqual([issue["code"] for issue in atlas.analyze(unsafe)],
+                         ["LED_NO_LIMITING_RESISTOR"])
+        # A component between LED and supply breaks the direct-net condition.
+        self.assertEqual(atlas.analyze(self.data),[])
+
+    def test_reversed_led_supply_warning(self):
+        unsafe=json.loads((ROOT/"examples"/"unsafe-led.json").read_text())
+        unsafe["connections"][0]["to"]["pin"]="K"
+        unsafe["connections"][1]["from"]["pin"]="A"
+        self.assertEqual(atlas.analyze(unsafe)[0]["code"],"LED_REVERSED")
+
+    def test_short_supersedes_bare_led_warning(self):
+        unsafe=json.loads((ROOT/"examples"/"unsafe-led.json").read_text())
+        unsafe["connections"].append(
+            {"from":{"component":"board","pin":"5V"},
+             "to":{"component":"board","pin":"GND"}})
+        self.assertEqual([issue["code"] for issue in atlas.analyze(unsafe)],
+                         ["POWER_SHORT"])
+
+
 if __name__=="__main__":
     unittest.main()

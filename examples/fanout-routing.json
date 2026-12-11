@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "source",
+      "type": "resistor",
+      "x": 80,
+      "y": 160,
+      "label": "Shared source pin"
+    },
+    {
+      "id": "upper",
+      "type": "resistor",
+      "x": 500,
+      "y": 160,
+      "label": "Branch A"
+    },
+    {
+      "id": "lower",
+      "type": "resistor",
+      "x": 500,
+      "y": 280,
+      "label": "Branch B"
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "component": "source",
+        "pin": "2"
+      },
+      "to": {
+        "component": "upper",
+        "pin": "1"
+      },
+      "color": "#357995"
+    },
+    {
+      "from": {
+        "component": "source",
+        "pin": "2"
+      },
+      "to": {
+        "component": "lower",
+        "pin": "1"
+      },
+      "color": "#c45138"
+    }
+  ]
+}

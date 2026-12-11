@@ -414,10 +414,49 @@ function pinClick(component,pin) {
   commit(()=>{diagram.connections.push(wire);selected={kind:'wire',index:diagram.connections.length-1};firstPin=null;});
   markStatus('Wire connected. Choose another pair of pins.');
 }
+// Touch gestures live on the SVG because touch-action:none is required for
+// precise component dragging. Without explicit panning, zoomed-in diagrams
+// were stranded off-screen on phones and tablets.
+const activeTouches=new Map();
+let canvasPan=null;
+let pinch=null;
+function zoomAt(value,clientX,clientY) {
+  const before=svg.getBoundingClientRect();
+  const fx=(clientX-before.left)/Math.max(1,before.width);
+  const fy=(clientY-before.top)/Math.max(1,before.height);
+  setZoom(value);
+  const after=svg.getBoundingClientRect();
+  const viewport=$('#viewport');
+  viewport.scrollLeft+=after.left+fx*after.width-clientX;
+  viewport.scrollTop+=after.top+fy*after.height-clientY;
+}
+function beginPinch(){
+  const points=[...activeTouches.values()].slice(0,2);
+  if(points.length<2)return;
+  const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+  pinch={distance:Math.max(1,distance),startZoom:zoom};
+  canvasPan=null;
+  stopDrag(); // preserve any completed first-finger movement before zooming
+}
 svg.addEventListener('pointerdown',event=>{
-  if(!registry||event.button!==0)return;
+  if(!registry)return;
+  const isTouch=event.pointerType==='touch';
+  if(isTouch) {
+    activeTouches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    svg.setPointerCapture(event.pointerId);
+    if(activeTouches.size>=2){beginPinch();event.preventDefault();return;}
+  }else if(event.button===1){
+    canvasPan={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
+    svg.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    return;
+  }
+  if(event.button!==0)return;
   const pin=event.target.closest('[data-pin]');
   const group=event.target.closest('[data-part-id]');
+  if(isTouch&&!group&&!event.target.closest('[data-wire-index]')){
+    canvasPan={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
+  }
   if(wireMode&&pin&&group) {
     pinClick(group.dataset.partId,pin.dataset.pin);
     return;
@@ -442,6 +481,24 @@ svg.addEventListener('pointerdown',event=>{
   render();
 });
 svg.addEventListener('pointermove',event=>{
+  if(event.pointerType==='touch'&&activeTouches.has(event.pointerId)){
+    activeTouches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(pinch&&activeTouches.size>=2){
+      const points=[...activeTouches.values()].slice(0,2);
+      const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+      zoomAt(pinch.startZoom*distance/pinch.distance,
+        (points[0].x+points[1].x)/2,(points[0].y+points[1].y)/2);
+      return;
+    }
+  }
+  if(canvasPan&&canvasPan.pointerId===event.pointerId){
+    const viewport=$('#viewport');
+    viewport.scrollLeft-=event.clientX-canvasPan.x;
+    viewport.scrollTop-=event.clientY-canvasPan.y;
+    canvasPan.x=event.clientX;
+    canvasPan.y=event.clientY;
+    return;
+  }
   if(!drag)return;
   const component=diagram.components.find(c=>c.id===drag.id);
   if(!component)return;
@@ -455,8 +512,22 @@ function stopDrag() {
   if(drag.before!==JSON.stringify(diagram)) {historyPush(drag.before);persist();}
   drag=null;render();
 }
-svg.addEventListener('pointerup',stopDrag);
-svg.addEventListener('pointercancel',stopDrag);
+function finishPointer(event) {
+  if(event.pointerType==='touch'&&activeTouches.has(event.pointerId)){
+    activeTouches.delete(event.pointerId);
+    if(pinch&&activeTouches.size<2){
+      pinch=null;
+      if(activeTouches.size===1){
+        const [pointerId,point]=activeTouches.entries().next().value;
+        canvasPan={pointerId,x:point.x,y:point.y};
+      }
+    }
+  }
+  if(canvasPan?.pointerId===event.pointerId)canvasPan=null;
+  if(!pinch)stopDrag();
+}
+svg.addEventListener('pointerup',finishPointer);
+svg.addEventListener('pointercancel',finishPointer);
 
 function removeSelection() {
   if(!selected)return;
@@ -616,8 +687,12 @@ function bindControls() {
     if(opened)$('#component-search').focus();
   };
   $('#component-search').oninput=renderLibrary;
-  $('#zoom-in').onclick=()=>setZoom(zoom*1.2);
-  $('#zoom-out').onclick=()=>setZoom(zoom/1.2);
+  const zoomCentered=value=>{
+    const bounds=$('#viewport').getBoundingClientRect();
+    zoomAt(value,bounds.left+bounds.width/2,bounds.top+bounds.height/2);
+  };
+  $('#zoom-in').onclick=()=>zoomCentered(zoom*1.2);
+  $('#zoom-out').onclick=()=>zoomCentered(zoom/1.2);
   $('#zoom-fit').onclick=fit;
   $('#wire').onclick=()=>setWireMode(!wireMode);
   $('#undo').onclick=undo;$('#redo').onclick=redo;

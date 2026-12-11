@@ -36,17 +36,17 @@ def _geometry(endpoint, by_id, registry):
     )
 
 
-def _rect(component, registry):
+def _rect(component, registry, clearance=CLEARANCE):
     size = registry[component["type"]]["size"]
-    return (component["x"] - CLEARANCE, component["y"] - CLEARANCE,
-            component["x"] + size["w"] + CLEARANCE,
-            component["y"] + size["h"] + CLEARANCE)
+    return (component["x"] - clearance, component["y"] - clearance,
+            component["x"] + size["w"] + clearance,
+            component["y"] + size["h"] + clearance)
 
 
-def _exit(geometry, others):
+def _exit(geometry, others, clearance):
     part, definition, p = geometry
     x, y = p
-    left, top, right, bottom = _rect(part, {part["type"]: definition})
+    left, top, right, bottom = _rect(part, {part["type"]: definition}, clearance)
     options = [
         (abs(x - (part["x"] + definition["size"]["w"])), (right, y)),
         (abs(x - part["x"]), (left, y)),
@@ -159,20 +159,21 @@ def _search(a, b, rects, xs, ys):
     return _compact(list(reversed(path)))
 
 
-def route_wire(wire, components, registry):
+def route_wire(wire, components, registry, lane=0):
     """Return {'points': [(x,y), ...], 'routed': bool}.
 
     routed=False means colliding/overlapping obstacles prevented an unblocked
     route. Return a visible dashed fallback rather than dropping the wire.
     """
+    clearance=CLEARANCE+8*max(0,min(6,int(lane)))
     by_id={c["id"]:c for c in components}
     f=_geometry(wire["from"],by_id,registry)
     t=_geometry(wire["to"],by_id,registry)
     start,end=f[2],t[2]
-    rects=[_rect(c,registry) for c in components]
-    start_obstacles=[_rect(c,registry) for c in components if c["id"]!=f[0]["id"]]
-    end_obstacles=[_rect(c,registry) for c in components if c["id"]!=t[0]["id"]]
-    a,b=_exit(f,start_obstacles),_exit(t,end_obstacles)
+    rects=[_rect(c,registry,clearance) for c in components]
+    start_obstacles=[_rect(c,registry,clearance) for c in components if c["id"]!=f[0]["id"]]
+    end_obstacles=[_rect(c,registry,clearance) for c in components if c["id"]!=t[0]["id"]]
+    a,b=_exit(f,start_obstacles,clearance),_exit(t,end_obstacles,clearance)
     stubs_clear=clear_segment(start,a,start_obstacles) and clear_segment(end,b,end_obstacles)
     xs=sorted(set([a[0],b[0]]+[r[0] for r in rects]+[r[2] for r in rects]))
     ys=sorted(set([a[1],b[1]]+[r[1] for r in rects]+[r[3] for r in rects]))

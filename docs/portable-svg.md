@@ -1,0 +1,44 @@
+# Portable Circuit Atlas SVG
+
+A Circuit Atlas export is a **self-contained editable vector drawing** and a **reopenable circuit document**. No external graphics, scripts, or network requests are needed to view it.
+
+## Round trip
+
+1. Construct a diagram in the editor.
+2. Select **Export SVG**. The file contains vector art, routed wires, artwork attribution, and the original circuit JSON.
+3. Open that SVG file with **Open** in Circuit Atlas. It reconstructs components and wires from embedded metadata rather than guessing electrical connectivity from crossing lines.
+4. The Python harness can exchange the same format:
+
+~~~sh
+python3 tools/circuit_atlas.py render examples/led-circuit.json -o /tmp/led.svg
+python3 tools/circuit_atlas.py extract /tmp/led.svg -o /tmp/led.json
+python3 tools/circuit_atlas.py validate /tmp/led.svg
+python3 tools/circuit_atlas.py netlist /tmp/led.svg
+python3 tools/circuit_atlas.py analyze /tmp/led.svg
+~~~
+
+All harness commands accepting a circuit document now accept either JSON or a Circuit Atlas SVG.
+
+## Metadata contract
+
+The SVG contains two separate metadata elements:
+
+- **circuit-atlas-provenance:** original source attribution and per-asset licensing, retained from earlier exports.
+- **circuit-atlas-document:** JSON with format = circuit-atlas/diagram+json, envelopeVersion = 1, registrySchemaVersion = 1, connectorGeometry, and diagram.
+
+The connectorGeometry mapping contains each used type's exact [pinId, x, y] triples. Both importers reject an SVG if the installed registry would place a connector differently. They also validate diagram structure. This prevents silently relocating wires after a registry update.
+
+The embedded document represents the **electrical circuit**. The SVG can also be edited in Inkscape, Illustrator or another vector tool, but **manual edits to vector paths do not change embedded connections**. Reopening the file in Circuit Atlas regenerates the artwork from embedded JSON and the locally installed registry. For cross-editor circuit modifications, extract the JSON, edit it, and rerender.
+
+Legacy vector-only SVG exports remain valid drawings, but cannot automatically recover circuit data. Use an earlier JSON backup for those.
+
+## Security and limitations
+
+- Imports parse XML only to find metadata; uploaded SVG elements are **never attached to the live browser document**. Circuit Atlas renders only the structurally validated circuit using its local registry.
+- Document type and entity declarations are refused. Input size is capped at 10 MB.
+- External image references, active scripts, arbitrary vector art and styles in uploaded SVGs are ignored.
+- The pin-geometry guard does not cryptographically verify all artwork or electrical roles. A future manifest can cover entire definitions.
+- No exported SVG can infer meaningful changes to electronic connections from external vector line edits. The embedded JSON is authoritative.
+- Circuit warnings remain conservative checks, not electrical safety certification.
+
+The browser-to-Python and Python-to-browser tests in tests/browser_smoke.mjs verify round trips across both implementations. Python tests additionally reject corrupt metadata, mismatched pin coordinates and non-Circuit-Atlas SVGs.

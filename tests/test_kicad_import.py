@@ -67,7 +67,12 @@ class FootprintImporterTests(unittest.TestCase):
                 if ident.startswith("soic"):
                     self.assertAlmostEqual(pin["2"]["y"]-pin["1"]["y"],1.27*14,places=2)
                     self.assertAlmostEqual(abs(pin["1"]["x"]-pin[str(count)]["x"]),4.95*14,places=2)
-                    self.assertEqual(sum(s["tag"]=="text" for s in definition["art"]),count)
+                    labels={a["text"]:a["attrs"] for a in definition["art"] if a["tag"]=="text"}
+                    self.assertEqual(len(labels),count)
+                    for number,position in pin.items():
+                        self.assertEqual(labels[number]["x"],position["x"],
+                            "Fine-pitch pin numbers must sit on their respective pad")
+                        self.assertEqual(labels[number]["text-anchor"],"middle")
                 else:
                     self.assertEqual(sum(s["tag"]=="text" for s in definition["art"]),0,
                                      "Tiny or single-row pads must not have obscuring labels")

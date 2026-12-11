@@ -1,7 +1,7 @@
 # Source art audit: initial findings
 
 Research notes to guide licensing decisions before importing artwork.
-The starter registry initially contained no third-party vector artwork; it now includes KiCad footprints and a Fritzing-derived Uno depiction. The latter's permissions are disputed, as explained below.
+The registry now includes KiCad footprints and manufacturer-derived Arduino populated-board art. The earlier Fritzing graphics were removed after discovery of conflicting cross-application permission statements.
 
 | Source | Relevant assets | License caveat |
 |---|---|---|
@@ -24,3 +24,7 @@ mapped pins is worse than a clearly simplified schematic.
 A strong alternative is the [KiCad official footprint library](https://www.kicad.org/libraries/license/), released as Creative Commons Attribution-ShareAlike 4.0. The published license permits using its data in generated circuit designs without imposing share-alike on those output designs. **Redistribution of converted footprint collections is different:** a redistributed derived registry component retains CC BY-SA 4.0, attribution, and source revision records. Footprints are physical connection geometry, not breadboard product illustrations. Keep those representations distinguished.
 
 Arduino publishes [official Uno Rev3 dimensions, schematics and CAD files](https://docs.arduino.cc/hardware/uno-rev3/) and a [CC BY-SA 4.0 pinout document](https://docs.arduino.cc/static/c57a658e0f7afad334f6f73e82dfd83d/A000066-full-pinout.pdf). These are valuable dimensional and pin-identity references; copying the artwork requires respecting its license and trademarks.
+
+## Rights-cleared replacement (11 December 2026)
+
+The populated Uno now uses Arduino's own [CC BY-SA 4.0 vector](https://github.com/arduino/docs-content/blob/dab66ecbd6ad52cd742da6c19c5b6330a7f2caae/content/hardware/uno/boards/uno-rev3/image.svg) at pinned revision `dab66ecbd6ad52cd742da6c19c5b6330a7f2caae`. The Fritzing artwork and part source are removed from the working repository; the prior commit history preserves their provenance for audit. All 32 main header centers were compared with independent KiCad geometry; 12 auxiliary locations are still provisional. See [Arduino source audit](../sources/arduino/README.md).

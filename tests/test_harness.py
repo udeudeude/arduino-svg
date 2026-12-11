@@ -29,11 +29,11 @@ class RegistryTests(unittest.TestCase):
                     self.assertLessEqual(pin["y"],d["size"]["h"])
     def test_source_traced_populated_board_geometry_and_export(self):
         board=atlas.PARTS["uno-r3-populated"]
-        self.assertEqual(board["artwork"]["license"],"CC-BY-SA-3.0")
-        self.assertEqual(board["artwork"]["reuseStatus"],"permission-unresolved")
+        self.assertEqual(board["artwork"]["license"],"CC-BY-SA-4.0")
+        self.assertNotIn("reuseStatus",board["artwork"])
         self.assertEqual(board["artwork"]["representation"],"populated-board-illustration")
         self.assertEqual(len(board["pins"]),44)
-        self.assertEqual(len(board["art"]),644)
+        self.assertEqual(len(board["art"]),202)
         self.assertEqual(len(board["nets"]),8)
         pins={p["id"]:p for p in board["pins"]}
         self.assertAlmostEqual(pins["connector1"]["x"]-pins["connector0"]["x"],35.56,places=2)
@@ -44,9 +44,9 @@ class RegistryTests(unittest.TestCase):
         self.assertTrue(all("transform" in shape["attrs"] for shape in board["art"]))
         diagram={"version":1,"components":[{"id":"board","type":"uno-r3-populated","x":20,"y":20}],"connections":[]}
         drawing=atlas.render(diagram)
-        self.assertIn("Fritzing Parts official community library",drawing)
-        self.assertIn("CC-BY-SA-3.0",drawing)
-        self.assertIn("permission-unresolved",drawing)
+        self.assertIn("Arduino official UNO R3 documentation vector",drawing)
+        self.assertIn("CC-BY-SA-4.0",drawing)
+        self.assertNotIn("permission-unresolved",drawing)
         self.assertNotIn("<image",drawing)
         self.assertEqual(atlas.extract_svg(drawing),diagram)
 

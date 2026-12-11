@@ -182,27 +182,11 @@ Two `Board footprints` entries, `uno-r3-connector` and `nano-connector`, are gen
 The generated `nets` arrays explicitly join duplicated connector signals on the *same board*, such as multiple ground pins, Nano reset pins, and Uno A4/SDA headers. The `powerPins` mapping gives the board's 5V and ground pad identifiers for conservative direct-short checks. Both attributes are declarative and shared by the browser and Python harness. Their source URL and revision travel in `artwork.pinoutSourceUrl` and `artwork.pinoutRevision` and are embedded in portable SVG provenance. **A mating footprint is not an assembled-board depiction**, and neither these signal names nor continuity checks certify any external wiring as safe.
 
 
-## Source-attributed populated Arduino Uno board
+## Official populated Arduino Uno board
 
-`uno-r3-populated` is a separate representation from the conceptual `uno`
-and the mechanical **mating footprint** `uno-r3-connector`.
+The `uno-r3-populated` representation now uses 202 editable paths and circles derived from [Arduino's official UNO R3 documentation vector](https://github.com/arduino/docs-content/blob/dab66ecbd6ad52cd742da6c19c5b6330a7f2caae/content/hardware/uno/boards/uno-rev3/image.svg), with its original CC BY-SA 4.0 license and attribution. The source is pinned and vendored for offline reimport. All 32 main shield-header positions are independently cross-checked against the KiCad board footprint (maximum difference 0.07 Atlas units); 12 auxiliary positions retain historical coordinates, pending independent confirmation. All 44 connector IDs and eight internal nets remain stable, preserving old diagrams. No Fritzing graphics remain in the application. Verify with `node tools/import_arduino.mjs --check` and see [provenance](../sources/arduino/README.md).
 
-The licensed source is the Fritzing Parts Arduino Uno R3 *breadboard view*.
-Its 644 paths, circles, rectangles, lines, polygons and text elements are
-preserved as independent editable SVG primitives. Flattening group transforms
-retains the visual detail. The original 7.2-unit Fritzing pin pitch is scaled
-to **35.56 Circuit Atlas units** (2.54 mm at 14 units/mm).
-
-The Fritzing part definition, not visual guessing, determines all **44 pin
-identifiers, exact centers and eight connected internal buses**. The editor's
-generic solid pin dots are disabled so they cannot conceal the actual artwork;
-pin hit targets and inspector selection still function. Power supply contacts
-participate in the same electrical diagnostics as other Arduino variants.
-
-See [pinned source, licenses and reproducible conversion](../sources/fritzing/README.md).
-Run `node tools/import_fritzing.mjs --check` to compare the derived registry
-entry against the complete checked-in upstream source. This part is an
-illustration of a populated board and is not a fabrication-ready footprint.
+This is manufacturer-derived board **artwork**, not a manufacturer-certified fabrication drawing. Rights to Arduino trademarks are not conveyed.
 
 ## Structured electrical diagnostic locations
 

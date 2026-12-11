@@ -513,6 +513,14 @@ function bindControls() {
       markStatus('Obstacle routing: drag the breadboard to watch the connection paths change.');
     }catch(error){markStatus(error.message,true);}
   };
+  $('#bridges-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/wire-bridges.json');
+      if(!response.ok)throw Error('Wire-bridge demonstration unavailable');
+      setDocument(await response.json());
+      markStatus('Blue and orange wires cross without connecting. The orange jumper arc marks insulation.');
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#footprint-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/kicad-footprints.json');
@@ -564,7 +572,11 @@ async function initialize() {
       validate:validateDiagram,
       diagnostics,
       exportSVG:exportedSvg,
-      routeWire:(w,index=0)=>CircuitRouting.route(w,diagram.components,registry,index)
+      routeWire:(w,index=0)=>CircuitRouting.route(w,diagram.components,registry,index),
+      inspectRoutes:()=>{
+        const routes=diagram.connections.map((w,i)=>CircuitRouting.route(w,diagram.components,registry,i));
+        return routes.map((r,i)=>({...r,...CircuitCrossings.decorate(routes)[i]}));
+      }
     };
   }catch(error) {
     const element=$('#app-error');element.textContent='Cannot load Circuit Atlas: '+error.message+'. Open through a web server, not file://.';

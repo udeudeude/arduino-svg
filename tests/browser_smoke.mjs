@@ -131,6 +131,8 @@ try{
 
   await page.setViewport({width:430,height:840});
   await page.reload({waitUntil:'networkidle0'});
+  const mobileInspectorHeight=await page.evaluate(()=>document.querySelector('.panel-right').getBoundingClientRect().height);
+  assert(mobileInspectorHeight>=250,'Mobile inspector should not be clipped to a narrow 145px strip');
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
   assert.equal(await page.evaluate(()=>document.querySelector('#library-panel').classList.contains('open')),false);
   await page.click('#toggle-library');
@@ -159,6 +161,7 @@ try{
     connections:[]
   }));
   await page.click('[data-part-id="board"] rect');
+  await page.screenshot({path:join(output,'mobile-inspector.png'),fullPage:true});
   await page.select('#inspect-pin','D13');
   await page.click('#connect-pin');
   await page.click('[data-part-id="lamp"] rect');

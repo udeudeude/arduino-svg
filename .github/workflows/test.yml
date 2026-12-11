@@ -42,6 +42,10 @@ jobs:
           python tools/circuit_atlas.py render examples/wire-bridges.json -o /tmp/wire-bridges.svg
           python tools/circuit_atlas.py render examples/led-circuit.json -o /tmp/led-circuit.svg
           python tools/circuit_atlas.py render examples/routing-obstacles.json -o /tmp/routed.svg
+          python tools/circuit_atlas.py extract /tmp/led-circuit.svg -o /tmp/recovered.json
+          python tools/circuit_atlas.py validate /tmp/led-circuit.svg
+          python tools/circuit_atlas.py netlist /tmp/led-circuit.svg > /tmp/svg-netlist.json
+          python tools/circuit_atlas.py analyze /tmp/led-circuit.svg
   browser:
     runs-on: ubuntu-latest
     steps:

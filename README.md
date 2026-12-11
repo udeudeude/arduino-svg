@@ -11,7 +11,7 @@
 - Mobile: open the **Parts** drawer to choose components, then dismiss it with **Escape** or by tapping outside. The editor supports **one-finger panning over empty canvas**, **two-finger pinch zoom**, and an adjustable horizontal divider between canvas and inspector. Drag the divider or focus it and press **Up/Down**; the chosen proportion is saved locally. **Inspector** and **Electrical checks** use separate full-width tabs rather than two cramped side-by-side phone columns. Commands remain in a horizontally scrollable toolbar.
 - Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
 - **Obstacle-aware Manhattan wiring, overlap-aware fan-outs, and insulated crossing bridges**: connectors escape part outlines, then wires choose short right-angle paths around spaced clearance boundaries. Later wires consider previous routes and prefer nearby alternative corridors instead of laying long segments on top of existing traces. The unavoidable short departure from a shared pin is not reported as a routing defect. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
-- Import/export circuit JSON and export **self-contained, vector-only SVG**.
+- Import/export circuit JSON and **reopenable, self-contained SVG** with full vector artwork, source licensing, and embedded semantic connectivity. See [portable SVG format](docs/portable-svg.md).
 - Automatically save the draft locally in the browser.
 - Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **mechanically scaled footprint gallery** from the left sidebar.
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses. Warn about a **bare LED wired directly across a board's 5V/GND rails without a series current-limiting resistor**, or connected backwards. See the **Diagnose an unsafe LED circuit** example; warnings also appear in the Python analyzer.
@@ -47,6 +47,8 @@ python3 tools/circuit_atlas.py analyze examples/unsafe-led.json  # deliberately 
 python3 tools/circuit_atlas.py routes examples/wire-bridges.json
 python3 tools/circuit_atlas.py routes examples/fanout-routing.json
 python3 tools/circuit_atlas.py render examples/led-circuit.json -o circuit.svg
+python3 tools/circuit_atlas.py extract circuit.svg -o recovered.json
+python3 tools/circuit_atlas.py netlist circuit.svg  # works directly on SVG
 python3 -m unittest discover -s tests -v
 ```
 
@@ -98,7 +100,7 @@ The [registry](registry/components.json) is the authority for component geometry
 
 - Application code: **MIT**, see [LICENSE](LICENSE).
 - Original artwork in the registry: **CC0-1.0**, see [ARTWORK-LICENSE.md](ARTWORK-LICENSE.md).
-- Eleven imported [KiCad footprints](sources/kicad/README.md): **CC BY-SA 4.0**, with explicit KiCad library exception, pinned revision and creator attribution. Their converted registry shapes retain their original license. SVG exports embed an asset-provenance record.
+- Eleven imported [KiCad footprints](sources/kicad/README.md): **CC BY-SA 4.0**, with explicit KiCad library exception, pinned revision and creator attribution. Their converted registry shapes retain their original license. SVG exports embed an asset-provenance record and a connector-geometry-checked circuit document for round-trip editing.
 - Imported artwork retains **its own per-asset license and provenance**. We do not relicense external art as CC0.
 - Sources under evaluation include [Adafruit](https://github.com/adafruit/Fritzing-Library), [SparkFun](https://github.com/sparkfun/Fritzing_Parts), and [µsini diagrams](https://github.com/usini/diagrams). **Do not import Fritzing's own graphics** without further permission: its [FAQ](https://fritzing.org/faq) expressly restricts use in other software despite the separate CC BY-SA statement. See [licensing audit](docs/source-audit.md).
 

@@ -69,6 +69,34 @@ try{
     ]
   }));
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.diagnostics()[0].level),'error');
+  // The browser must route wires around intervening components, and update
+  // them when the obstacle moves. Verify the exported SVG uses the same path.
+  await page.click('#routing-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.id==='protoboard'));
+  const routingBefore=await page.evaluate(()=>{
+    const wire=window.CircuitAtlas.getDocument().connections[0];
+    const route=window.CircuitAtlas.routeWire(wire);
+    return {route,path:document.querySelector('#wires [data-wire-index="0"] path').getAttribute('d'),
+      exported:window.CircuitAtlas.exportSVG()};
+  });
+  assert.equal(routingBefore.route.routed,true,'Obstacle-aware routing should find a clear route');
+  assert(routingBefore.route.points.length>=5,'Obstacle requires a multi-bend route');
+  assert(routingBefore.exported.includes(routingBefore.path),'Editable SVG must retain routed path');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#wires [data-route-status="blocked"]').length),0);
+  await page.screenshot({path:join(output,'routing.png'),fullPage:true});
+  await page.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument();
+    doc.components.find(c=>c.id==='protoboard').y=540;
+    window.CircuitAtlas.loadDocument(doc);
+  });
+  const routingAfter=await page.evaluate(()=>{
+    const wire=window.CircuitAtlas.getDocument().connections[0];
+    return {route:window.CircuitAtlas.routeWire(wire),
+      path:document.querySelector('#wires [data-wire-index="0"] path').getAttribute('d')};
+  });
+  assert.equal(routingAfter.route.routed,true);
+  assert.notEqual(routingAfter.path,routingBefore.path,'Wires should recompute when components move');
+
   // Real KiCad-derived footprints must retain their measured copper geometry.
   await page.click('#footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===3 &&
@@ -97,7 +125,7 @@ try{
   assert(!crop.includes('viewBox="0 0 1000 700"'),'SVG should trim unused canvas');
   await page.screenshot({path:join(output,'mobile.png'),fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, mobile drawer and content-fit rendering.');
+  console.log('Browser smoke test passed: registry, sample, SVG, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware wire rerouting, mobile drawer and content-fit rendering.');
 } finally {
   await browser.close();
   server.close();

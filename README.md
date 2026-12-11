@@ -10,7 +10,7 @@
 - Place, drag, label, and delete components; click their gold connector pads to draw wires.
 - Mobile: open the **Parts** drawer to choose a component; the circuit occupies the full workspace rather than a narrow column.
 - Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
-- **Obstacle-aware Manhattan wiring**: connectors escape part outlines, then wires choose short right-angle paths around a 16-unit clearance boundary. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
+- **Obstacle-aware Manhattan wiring**: connectors escape part outlines, then wires choose short right-angle paths around spaced clearance boundaries. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.
 - Automatically save the draft locally in the browser.
 - Load a sample circuit with **Example**, or open the new **real-scale DIP footprint gallery** from the left sidebar.

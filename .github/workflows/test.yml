@@ -26,7 +26,9 @@ jobs:
         run: |
           node --check routing.js
           node --check crossings.js
+          node --check networks.js
           node --check app.js
+          node tests/networks.mjs
           node tests/router.mjs
           node tests/crossings.mjs
       - name: Agent CLI smoke tests

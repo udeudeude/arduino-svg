@@ -68,11 +68,38 @@
     for(let i=1;i<points.length;i++)result+=Math.abs(points[i].x-points[i-1].x)+Math.abs(points[i].y-points[i-1].y);
     return result+BEND_COST*Math.max(0,points.length-2);
   }
+  // Collinear, overlapping traces are visually ambiguous even when different
+  // electrical nets do not touch. Prefer a nearby parallel channel instead.
+  // Orthogonal intersections are intentional and remain insulated jump arcs.
+  function overlapLength(points, priorRoutes=[]) {
+    let result=0;
+    const pairs=pts=>{
+      const entries=[];
+      for(let i=1;i<pts.length;i++){
+        const a=pts[i-1],b=pts[i];
+        if(Math.abs(a.y-b.y)<EPS && Math.abs(a.x-b.x)>EPS)
+          entries.push({axis:'h',fixed:a.y,lo:Math.min(a.x,b.x),hi:Math.max(a.x,b.x)});
+        else if(Math.abs(a.x-b.x)<EPS && Math.abs(a.y-b.y)>EPS)
+          entries.push({axis:'v',fixed:a.x,lo:Math.min(a.y,b.y),hi:Math.max(a.y,b.y)});
+      }
+      return entries;
+    };
+    const segments=pairs(points);
+    for(const previous of priorRoutes)for(const other of pairs(previous.points||[]))
+      for(const segment of segments)
+        if(segment.axis===other.axis && Math.abs(segment.fixed-other.fixed)<EPS)
+          result+=Math.max(0,Math.min(segment.hi,other.hi)-Math.max(segment.lo,other.lo));
+    return result;
+  }
+  const OVERLAP_COST=16;
+  function routeCost(points,priorRoutes=[]){
+    return quality(points)+OVERLAP_COST*overlapLength(points,priorRoutes);
+  }
   function isClear(points,rects) {
     for(let i=1;i<points.length;i++)if(!clearSegment(points[i-1],points[i],rects))return false;
     return true;
   }
-  function simple(a,b,rects,xs,ys) {
+  function simple(a,b,rects,xs,ys,priorRoutes=[]) {
     const options=[[a,b],[a,{x:b.x,y:a.y},b],[a,{x:a.x,y:b.y},b]];
     for(const x of xs)options.push([a,{x,y:a.y},{x,y:b.y},b]);
     for(const y of ys)options.push([a,{x:a.x,y},{x:b.x,y},b]);
@@ -80,14 +107,14 @@
     for(const option of options) {
       const points=compact(option);
       if(!isClear(points,rects))continue;
-      const cost=quality(points);
+      const cost=routeCost(points,priorRoutes);
       if(cost<score-EPS){best=points;score=cost;}
     }
     return best;
   }
   // Sparse coordinate grid with direction-aware Dijkstra minimizes unnecessary
   // bends. Used when no straight, L, or two-bend route clears all obstacles.
-  function search(a,b,rects,xs,ys) {
+  function search(a,b,rects,xs,ys,priorRoutes=[]) {
     const w=xs.length,h=ys.length,N=w*h,dist=new Float64Array(N*3);
     dist.fill(Infinity);
     const previous=new Int32Array(N*3);previous.fill(-1);
@@ -130,7 +157,8 @@
         const p={x:xs[x],y:ys[y]},q={x:xs[nx],y:ys[ny]};
         if(!clearSegment(p,q,rects))continue;
         const next=other*3+nd;
-        const alt=cost+Math.abs(p.x-q.x)+Math.abs(p.y-q.y)+(dir&&dir!==nd?BEND_COST:0);
+        const alt=cost+Math.abs(p.x-q.x)+Math.abs(p.y-q.y)+(dir&&dir!==nd?BEND_COST:0)+
+          OVERLAP_COST*overlapLength([p,q],priorRoutes);
         if(alt+EPS<dist[next]){dist[next]=alt;previous[next]=key;push(alt,next);}
       }
     }
@@ -142,7 +170,7 @@
     }
     return compact(path.reverse());
   }
-  function route(wire, components, registry, lane=0) {
+  function route(wire, components, registry, lane=0, previousRoutes=[]) {
     const clearance=CLEARANCE+8*Math.min(6,Math.max(0,Math.trunc(lane)));
     const from=geometry(wire.from,components,registry),
           to=geometry(wire.to,components,registry);
@@ -154,20 +182,43 @@
       clearSegment(to.point,b,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry,clearance)));
     const xs=[a.x,b.x],ys=[a.y,b.y];
     for(const r of rects){xs.push(r.left,r.right);ys.push(r.top,r.bottom);}
+    // Include modest offset channels beside existing traces. This gives
+    // ordinary fan-outs a clean escape even when there are no obstacles.
+    const prior=previousRoutes.slice(-24);
+    for(const previous of prior) {
+      const points=previous.points||[];
+      for(let i=1;i<points.length;i++) {
+        const p=points[i-1],q=points[i];
+        if(Math.abs(p.y-q.y)<EPS && Math.abs(p.x-q.x)>EPS)
+          ys.push(coord(p.y-14),coord(p.y+14));
+        else if(Math.abs(p.x-q.x)<EPS && Math.abs(p.y-q.y)>EPS)
+          xs.push(coord(p.x-14),coord(p.x+14));
+      }
+    }
     const xx=[...new Set(xs.map(coord))].sort((x,y)=>x-y),
           yy=[...new Set(ys.map(coord))].sort((x,y)=>x-y);
-    let middle=simple(a,b,rects,xx,yy);
-    if(!middle)middle=search(a,b,rects,xx,yy);
+    let middle=simple(a,b,rects,xx,yy,prior);
+    if(prior.length) {
+      const alternate=search(a,b,rects,xx,yy,prior);
+      if(alternate && (!middle || routeCost(alternate,prior)+EPS<routeCost(middle,prior)))
+        middle=alternate;
+    } else if(!middle)middle=search(a,b,rects,xx,yy);
     if(middle && stubsClear)return {points:compact([from.point,...middle,to.point]),routed:true};
     // Deliberately visible fallback for overlapping/unroutable component
     // arrangements. Never silently drop an electrical connection.
     return {points:compact([from.point,a,{x:(a.x+b.x)/2,y:a.y},
       {x:(a.x+b.x)/2,y:b.y},b,to.point]),routed:false};
   }
+  function routeAll(wireList,components,registry) {
+    const result=[];
+    for(const [index,wire] of wireList.entries())
+      result.push(route(wire,components,registry,index,result));
+    return result;
+  }
   function path(points){
     return points.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
   }
-  const api={route,path,clearSegment,compact};
+  const api={route,routeAll,path,clearSegment,compact,overlapLength};
   root.CircuitRouting=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

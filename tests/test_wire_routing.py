@@ -46,6 +46,18 @@ class RoutingTests(unittest.TestCase):
         top=b["y"]-CLEARANCE
         bottom=b["y"]+atlas.PARTS[b["type"]]["size"]["h"]+CLEARANCE
         self.assertTrue(any(y<=top or y>=bottom for _,y in route["points"][1:-1]))
+    def test_parallel_wires_get_separate_lanes(self):
+        data=load("routing-obstacles.json")
+        routes=[route_wire(w,data["components"],atlas.PARTS,i)
+                for i,w in enumerate(data["connections"])]
+        self.assertTrue(all(route["routed"] for route in routes))
+        # Both wires run around the lower edge of the breadboard;
+        # their clearance channels must not sit on top of one another.
+        first={y for _,y in routes[0]["points"]}
+        second={y for _,y in routes[1]["points"]}
+        self.assertIn(486,first)
+        self.assertIn(494,second)
+
     def test_overlapping_components_mark_fallback(self):
         data=load("routing-obstacles.json")
         data["components"][1]["x"]=260

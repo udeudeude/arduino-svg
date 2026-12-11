@@ -1,0 +1,67 @@
+"""Regression tests for obstacle avoidance and SVG wire parity."""
+import json
+import pathlib
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"tools"))
+import circuit_atlas as atlas
+from wire_routing import route_wire, clear_segment, CLEARANCE, svg_path
+
+def load(name):
+    return json.loads((ROOT/"examples"/name).read_text(encoding="utf-8"))
+
+class RoutingTests(unittest.TestCase):
+    def test_example_routes_without_crossing_components(self):
+        for name in ("led-circuit.json","routing-obstacles.json"):
+            with self.subTest(name=name):
+                data=load(name)
+                self.assertFalse(atlas.validate(data))
+                for wire in data["connections"]:
+                    route=route_wire(wire,data["components"],atlas.PARTS)
+                    self.assertTrue(route["routed"],wire)
+                    self.assertGreaterEqual(len(route["points"]),2)
+                    # First and last segments are endpoint component escape stubs.
+                    # Every middle segment avoids inflated component bounds.
+                    rectangles=[]
+                    for c in data["components"]:
+                        size=atlas.PARTS[c["type"]]["size"]
+                        rectangles.append((
+                            c["x"]-CLEARANCE,c["y"]-CLEARANCE,
+                            c["x"]+size["w"]+CLEARANCE,
+                            c["y"]+size["h"]+CLEARANCE))
+                    pts=route["points"]
+                    for i in range(2,len(pts)-1):
+                        self.assertTrue(clear_segment(pts[i-1],pts[i],rectangles),
+                                        (wire,i,pts))
+    def test_obstacle_really_requires_detour(self):
+        data=load("routing-obstacles.json")
+        route=route_wire(data["connections"][0],data["components"],atlas.PARTS)
+        self.assertTrue(route["routed"])
+        # Midpath is not the old three-leg wire crossing the breadboard.
+        self.assertGreaterEqual(len(route["points"]),5)
+        b=data["components"][1]
+        top=b["y"]-CLEARANCE
+        bottom=b["y"]+atlas.PARTS[b["type"]]["size"]["h"]+CLEARANCE
+        self.assertTrue(any(y<=top or y>=bottom for _,y in route["points"][1:-1]))
+    def test_overlapping_components_mark_fallback(self):
+        data=load("routing-obstacles.json")
+        data["components"][1]["x"]=260
+        data["components"][1]["y"]=80
+        # Right exit from Arduino is inside the breadboard's inflated box.
+        route=route_wire(data["connections"][0],data["components"],atlas.PARTS)
+        self.assertFalse(route["routed"])
+        self.assertIn("L",svg_path(route["points"]))
+    def test_export_uses_detour(self):
+        data=load("routing-obstacles.json")
+        svg=atlas.render(data)
+        root=ET.fromstring(svg)
+        paths=root.findall(".//{http://www.w3.org/2000/svg}path")
+        route=route_wire(data["connections"][0],data["components"],atlas.PARTS)
+        self.assertTrue(any(p.attrib.get("d")==svg_path(route["points"]) for p in paths))
+        self.assertIn('circuit-atlas-provenance',svg)
+
+if __name__=="__main__":
+    unittest.main()

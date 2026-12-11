@@ -7,6 +7,8 @@ import math
 import pathlib
 import sys
 
+from wire_routing import route_wire, svg_path
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTRY = json.loads((ROOT / "registry" / "components.json").read_text(encoding="utf-8"))
 PARTS = REGISTRY["components"]
@@ -192,16 +194,12 @@ def render(data):
     out.append('<metadata id="circuit-atlas-provenance">' +
                html.escape(json.dumps({"generator":"Circuit Atlas", "assets":credits},ensure_ascii=False)) +
                '</metadata>')
-    by_id = {part["id"]:part for part in data["components"]}
-    def xy(endpoint):
-        part = by_id[endpoint["component"]]
-        pin = next(p for p in PARTS[part["type"]]["pins"] if p["id"] == endpoint["pin"])
-        return (part["x"] + pin["x"], part["y"] + pin["y"])
     for wire in data["connections"]:
-        a, b = xy(wire["from"]), xy(wire["to"])
-        midpoint = (a[0] + b[0]) / 2
-        d = f"M{a[0]} {a[1]} L{midpoint} {a[1]} L{midpoint} {b[1]} L{b[0]} {b[1]}"
-        out.append(f'<path d="{d}" stroke="{wire.get("color","#c45138")}" stroke-width="3" stroke-linejoin="round" fill="none"/>')
+        route = route_wire(wire, data["components"], PARTS)
+        d = svg_path(route["points"])
+        color = wire.get("color","#c45138") if route["routed"] else "#dd5e47"
+        dash = ' stroke-dasharray="7 5"' if not route["routed"] else ""
+        out.append(f'<path d="{d}" stroke="{color}" stroke-width="3" stroke-linejoin="round" fill="none"{dash}/>')
     for part in data["components"]:
         definition = PARTS[part["type"]]
         out.append(f'<g data-part-id="{html.escape(part["id"],quote=True)}" transform="translate({part["x"]} {part["y"]})">')

@@ -10,10 +10,10 @@
 - Place, drag, label, and delete components; click their gold connector pads to draw wires. **Alternatively, select a component and use the Inspector pin chooser** to start a wire, then select the destination component and its pin. This is particularly useful on phones at reduced zoom.
 - Mobile: open the **Parts** drawer to choose a component; the circuit occupies the full workspace rather than a narrow column. Commands now live in a horizontally scrollable toolbar to avoid wasting vertical space.
 - Select and delete wires, undo and redo changes, zoom and **fit the canvas to the actual circuit** (not a mostly empty fixed sheet).
-- **Obstacle-aware Manhattan wiring**: connectors escape part outlines, then wires choose short right-angle paths around spaced clearance boundaries. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
+- **Obstacle-aware Manhattan wiring and insulated crossing bridges**: connectors escape part outlines, then wires choose short right-angle paths around spaced clearance boundaries. Paths automatically recompute when components move. Overlapping arrangements that cannot be routed clearly are drawn in dashed red and flagged. Try **Try obstacle-aware routing** in the example gallery.
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.
 - Automatically save the draft locally in the browser.
-- Load a sample circuit with **Example**, or open the new **real-scale DIP footprint gallery** from the left sidebar.
+- Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **real-scale DIP footprint gallery** from the left sidebar.
 - Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
@@ -41,11 +41,12 @@ python3 tools/circuit_atlas.py describe dip8
 python3 tools/circuit_atlas.py netlist examples/led-circuit.json
 python3 tools/circuit_atlas.py validate examples/led-circuit.json
 python3 tools/circuit_atlas.py analyze examples/led-circuit.json
+python3 tools/circuit_atlas.py routes examples/wire-bridges.json
 python3 tools/circuit_atlas.py render examples/led-circuit.json -o circuit.svg
 python3 -m unittest discover -s tests -v
 ```
 
-Both the browser and the Python agent renderer use matched obstacle-aware wiring logic (`routing.js` and `tools/wire_routing.py` respectively). Moving a component recomputes wire geometry without changing pin connections. Route failures are visible; no trace is silently omitted. The test fixture [`examples/routing-obstacles.json`](examples/routing-obstacles.json) deliberately puts a breadboard in the path of two wires.
+Both the browser and the Python agent renderer use matched obstacle-aware wiring logic (`routing.js` and `tools/wire_routing.py` respectively). Moving a component recomputes wire geometry without changing pin connections. Route failures are visible; no trace is silently omitted. The test fixture [`examples/routing-obstacles.json`](examples/routing-obstacles.json) deliberately puts a breadboard in the path of two wires. [`examples/wire-bridges.json`](examples/wire-bridges.json) demonstrates distinct nets crossing without a junction: an insulated arc on the later wire provides an explicit visual bridge. Collinear wire overlaps are flagged because they can be ambiguous.
 
 The `netlist` command lists connected electrical nets, expanding internal breadboard buses and keeping passive component terminals separate. The `describe` command retrieves a single part's geometry, pin semantics, and provenance without dumping the entire catalog. These are connectivity tools, **not** physical simulation.
 
@@ -58,6 +59,7 @@ window.CircuitAtlas.loadDocument({version:1, components:[], connections:[]});
 window.CircuitAtlas.validate(window.CircuitAtlas.getDocument());
 window.CircuitAtlas.diagnostics();
 window.CircuitAtlas.exportSVG();
+window.CircuitAtlas.inspectRoutes(); // pin paths, insulation bridges, and ambiguous overlaps
 ```
 
 The harness accepts the [LED example](examples/led-circuit.json) and the [scale-accurate footprint gallery](examples/kicad-footprints.json), also accessible from the web app's sidebar. Component `id` must be unique; `type` must match a registry key; connector names are case-sensitive.
@@ -98,8 +100,8 @@ The goal is a hybrid catalog: keep common parts bundled, lazily retrieve uncommo
 1. Import mechanically accurate board geometry from manufacturers' published CAD sources, and expand the footprint pipeline to newer KiCad formats; distinguish PCB footprints from board illustrations.
 2. Support versioned external asset manifests and hash-pinned, cacheable on-demand imports.
 3. Build deeper electrical-rule checks, board variant selection, layout controls, and circuit examples.
-4. Prevent parallel wires from visually overlapping, add user-adjustable waypoints and crossing bridges, and expand browser screenshot comparisons.
+4. Avoid collinear wire overlaps via routing penalties, add user-adjustable waypoints and expand browser screenshot comparisons.
 
 ## Tests and deployment
 
-[GitHub Actions](.github/workflows/test.yml) runs Python tests, JavaScript syntax checks, harness validation and sample SVG generation. The site deploys automatically through GitHub Pages after changes to `main`.
+[GitHub Actions](.github/workflows/test.yml) runs Python tests, JavaScript syntax checks, harness validation and sample SVG generation. The site deploys automatically through GitHub Pages after changes to `main`. Regression tests cover both Python and browser crossing notation, portable SVG bridge geometry, and inclusion of routed detours within export bounds.

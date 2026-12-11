@@ -15,6 +15,10 @@ jobs:
           node-version: '22'
       - name: Python regression tests
         run: python -m unittest discover -s tests -v
+      - name: Compile footprint importer and emit pinned vector entries
+        run: |
+          python -m py_compile tools/import_kicad.py tools/sync_kicad.py
+          python tools/sync_kicad.py --emit
       - name: Browser script syntax
         run: node --check app.js
       - name: Agent CLI smoke tests

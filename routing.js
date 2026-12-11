@@ -148,8 +148,8 @@
           to=geometry(wire.to,components,registry);
     if(!from||!to)return {points:[],routed:false};
     const rects=components.map(c=>bounds(c,registry,clearance));
-    const a=exitPoint(from,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry,clearance)));
-    const b=exitPoint(to,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry,clearance)));
+    const a=exitPoint(from,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry,clearance)),clearance);
+    const b=exitPoint(to,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry,clearance)),clearance);
     const stubsClear=clearSegment(from.point,a,components.filter(c=>c.id!==from.part.id).map(c=>bounds(c,registry,clearance))) &&
       clearSegment(to.point,b,components.filter(c=>c.id!==to.part.id).map(c=>bounds(c,registry,clearance)));
     const xs=[a.x,b.x],ys=[a.y,b.y];

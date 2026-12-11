@@ -89,6 +89,45 @@ def validate(data):
             errors.append(where + ".color must be a hex color")
     return errors
 
+def netlist(data):
+    """List deterministic connected nets, including implicit breadboard buses.
+
+    Components such as resistors and diodes keep their opposite terminals on
+    distinct nets; only explicit wires and declared conductive strips merge.
+    Single unconnected pins are counted but omitted from the verbose listing.
+    """
+    problems = validate(data)
+    if problems:
+        raise ValueError("\\n".join(problems))
+    parent = {}
+    def find(k):
+        parent.setdefault(k,k)
+        if parent[k] != k:
+            parent[k] = find(parent[k])
+        return parent[k]
+    def union(a,b):
+        parent[find(a)] = find(b)
+    for component in data["components"]:
+        for pin in PARTS[component["type"]]["pins"]:
+            find((component["id"],pin["id"]))
+        for bus in PARTS[component["type"]].get("nets",[]):
+            for pin in bus[1:]:
+                union((component["id"],bus[0]),(component["id"],pin))
+    for wire in data["connections"]:
+        a,b=wire["from"],wire["to"]
+        union((a["component"],a["pin"]),(b["component"],b["pin"]))
+    groups={}
+    for endpoint in sorted(parent):
+        groups.setdefault(find(endpoint),[]).append(endpoint)
+    connected=sorted((sorted(members) for members in groups.values() if len(members)>1),
+                     key=lambda m:m[0])
+    return {
+        "nets":[{"id":f"N{i+1}","members":[{"component":c,"pin":p} for c,p in members]}
+                for i,members in enumerate(connected)],
+        "isolatedPins":sum(len(g)==1 for g in groups.values())
+    }
+
+
 def analyze(data):
     """Conservative topology diagnostics: only unequivocal supply-to-ground shorts."""
     problems = validate(data)
@@ -189,7 +228,7 @@ def render(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("catalog","pins","validate","analyze","render"))
+    parser.add_argument("command", choices=("catalog","pins","describe","netlist","validate","analyze","render"))
     parser.add_argument("file", nargs="?", help="Diagram JSON path")
     parser.add_argument("-o", "--output", help="Write rendered SVG here")
     args = parser.parse_args()
@@ -199,6 +238,14 @@ def main():
         return 0
     if args.command == "pins":
         print(json.dumps({part_id: item["pins"] for part_id, item in PARTS.items()}, indent=2))
+        return 0
+    if args.command == "describe":
+        if args.file not in PARTS:parser.error("Provide a valid component ID (see catalog)")
+        item=PARTS[args.file]
+        print(json.dumps({"id":args.file,"name":item["name"],"category":item["category"],
+                          "subtitle":item.get("subtitle"),"size":item["size"],
+                          "pins":item["pins"],"nets":item.get("nets",[]),
+                          "artwork":item["artwork"]},indent=2))
         return 0
     if not args.file:
         parser.error("Diagram JSON path required")
@@ -211,6 +258,8 @@ def main():
             return 1
         if args.command == "validate":
             print(f"Valid diagram: {len(data['components'])} components, {len(data['connections'])} connections")
+        elif args.command == "netlist":
+            print(json.dumps(netlist(data), indent=2))
         elif args.command == "analyze":
             warnings = analyze(data)
             print(json.dumps(warnings, indent=2))

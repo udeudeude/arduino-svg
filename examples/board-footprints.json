@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "uno-outline",
+      "type": "uno-r3-connector",
+      "x": 55,
+      "y": 60,
+      "label": "Uno R3 · 32 numbered mating pads"
+    },
+    {
+      "id": "nano-outline",
+      "type": "nano-connector",
+      "x": 1190,
+      "y": 65,
+      "label": "Nano · 30 numbered mating pads"
+    }
+  ],
+  "connections": []
+}

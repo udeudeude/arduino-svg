@@ -14,7 +14,7 @@
 - Import/export circuit JSON and export **self-contained, vector-only SVG**.
 - Automatically save the draft locally in the browser.
 - Load a sample circuit with **Example**, explore **insulated wire bridges**, or open the **real-scale DIP footprint gallery** from the left sidebar.
-- Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses.
+- Detect direct Arduino Uno 5V-to-GND shorts, including paths through modeled breadboard buses. Warn about a **bare LED wired directly across a board's 5V/GND rails without a series current-limiting resistor**, or connected backwards. See the **Diagnose an unsafe LED circuit** example; warnings also appear in the Python analyzer.
 - **Explore electrical connectivity in the browser:** select a numbered net in the Inspector's Connectivity section to highlight every electrically connected connector and wire. The view expands breadboard internal buses without confusing crossing wires with junctions; click the selected net again to clear highlighting. Isolated pins are counted separately. Net highlights are editor-only and never contaminate exported SVGs.
 - Use the same registry definitions (geometry, pins and artwork) in the browser **and** Python agent harness.
 
@@ -42,12 +42,15 @@ python3 tools/circuit_atlas.py describe dip8
 python3 tools/circuit_atlas.py netlist examples/led-circuit.json
 python3 tools/circuit_atlas.py validate examples/led-circuit.json
 python3 tools/circuit_atlas.py analyze examples/led-circuit.json
+python3 tools/circuit_atlas.py analyze examples/unsafe-led.json  # deliberately unsafe; emits a warning
 python3 tools/circuit_atlas.py routes examples/wire-bridges.json
 python3 tools/circuit_atlas.py render examples/led-circuit.json -o circuit.svg
 python3 -m unittest discover -s tests -v
 ```
 
 Both the browser and the Python agent renderer use matched obstacle-aware wiring logic (`routing.js` and `tools/wire_routing.py` respectively). Moving a component recomputes wire geometry without changing pin connections. Route failures are visible; no trace is silently omitted. The test fixture [`examples/routing-obstacles.json`](examples/routing-obstacles.json) deliberately puts a breadboard in the path of two wires. [`examples/wire-bridges.json`](examples/wire-bridges.json) demonstrates distinct nets crossing without a junction: an insulated arc on the later wire provides an explicit visual bridge. Collinear wire overlaps are flagged because they can be ambiguous.
+
+Diagnostics are deliberately conservative. A series resistor interrupts the direct supply net, but this analyzer cannot estimate current, validate resistor values, analyze powered outputs, or certify a circuit safe. Warnings identify only specific, observable wiring mistakes. The `unsafe-led.json` gallery example intentionally represents a circuit that should not be physically assembled as drawn.
 
 The `netlist` command lists connected electrical nets, expanding internal breadboard buses and keeping passive component terminals separate. The `describe` command retrieves a single part's geometry, pin semantics, and provenance without dumping the entire catalog. These are connectivity tools, **not** physical simulation.
 

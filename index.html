@@ -86,10 +86,10 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5px}
 #app-error{display:none;background:#672e30;color:#fff;padding:10px 16px}
 #app-error.visible{display:block}
-#composer{background:#172c37;color:#e7f2f4;border:1px solid #54737f;
+#composer,#sketch-dialog{background:#172c37;color:#e7f2f4;border:1px solid #54737f;
   border-radius:14px;padding:22px;width:min(570px,calc(100vw - 26px));
   max-height:calc(100dvh - 26px);box-shadow:0 20px 70px #0009}
-#composer::backdrop{background:#07151acb}
+#composer::backdrop,#sketch-dialog::backdrop{background:#07151acb}
 .design-card{border:1px solid #4f7e7b;border-radius:9px;padding:12px 13px;margin-bottom:13px;background:#193a3e;color:#f1f6f3}
 .design-card strong{font-size:10px;letter-spacing:1px;color:#9dd4c9}
 .design-card p{font-size:12px;line-height:1.45;margin:7px 0 0}
@@ -100,7 +100,15 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #composer label{display:block;margin:16px 0 6px;font-weight:650}
 #compose-errors{color:#ffd0b9;min-height:20px;margin:9px 0;font-size:13px}
 .compose-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
-#composer .muted{font-size:12px}
+#composer .muted,#sketch-dialog .muted{font-size:12px}
+#sketch-dialog h2{font-size:17px;margin:0 0 7px}
+#sketch-code{display:block;width:100%;height:min(45dvh,330px);min-height:150px;resize:vertical;
+  padding:12px;background:#091c26;color:#e2f5f0;border:1px solid #668991;
+  border-radius:9px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
+  tab-size:2;white-space:pre;overflow:auto}
+#sketch-results{font-size:12px;line-height:1.55;color:#bad2d3;white-space:pre-wrap;margin:10px 0;max-height:100px;overflow:auto}
+#sketch-dialog .compose-actions{justify-content:flex-start}
+#sketch-dialog .compose-actions .btn:last-child{margin-left:auto}
 a{color:#8bcfca}
 .mobile-only{display:none}
 .mobile-resize,.library-scrim,.mobile-panel-tabs{display:none}
@@ -176,6 +184,7 @@ a{color:#8bcfca}
   <button class="btn mobile-only" id="toggle-library" aria-controls="library-panel" aria-expanded="false" title="Open component library">Parts</button>
   <button class="btn" id="new" title="Clear the current diagram">New</button>
   <button class="btn primary" id="compose" title="Create a circuit from a supported text description">Compose</button>
+   <button class="btn" id="sketch-open" title="Generate and check Arduino code against actual connected pins">Sketch</button>
   <button class="btn" id="auto-layout" title="Rearrange connected parts; preserve pin assignments and electrical calculations">Arrange</button>
   <button class="btn" id="example" title="Load a sample circuit">Example</button>
   <div class="separator"></div>
@@ -207,6 +216,20 @@ a{color:#8bcfca}
   <p class="muted">Buttons require INPUT_PULLUP in software. Confirm actual LED, resistor and power ratings before assembly.</p>
   <div id="compose-errors" role="alert" aria-live="assertive"></div>
   <div class="compose-actions"><button id="compose-cancel" class="btn" type="button">Cancel</button><button id="compose-submit" class="btn primary" type="button">Create editable diagram</button></div>
+</dialog>
+<dialog id="sketch-dialog" aria-labelledby="sketch-heading">
+  <h2 id="sketch-heading">Circuit ↔ Arduino sketch</h2>
+  <p class="muted" id="sketch-summary">Derive a demonstration sketch from the wires, not part labels. Unsupported wiring is rejected.</p>
+  <label for="sketch-code" class="muted">Editable Arduino source</label>
+  <textarea id="sketch-code" spellcheck="false" aria-label="Editable Arduino sketch"></textarea>
+  <div id="sketch-results" role="status" aria-live="polite"></div>
+  <div class="compose-actions">
+    <button type="button" class="btn" id="sketch-check">Check wiring ↔ code</button>
+    <button type="button" class="btn" id="sketch-copy">Copy code</button>
+    <button type="button" class="btn primary" id="sketch-download">Save checked .ino</button>
+    <button type="button" class="btn" id="sketch-close">Close</button>
+  </div>
+  <p class="muted">Only classic Uno/Nano LEDs with individual series resistors and ground-connected buttons are supported. Static checks recognize simple pin constants, pinMode, digitalRead and digitalWrite; they do not compile or simulate Arduino code.</p>
 </dialog>
 <main>
  <div class="library-scrim" id="library-scrim" aria-hidden="true"></div>
@@ -240,6 +263,7 @@ a{color:#8bcfca}
 <script src="./pin-search.js" defer></script>
 <script src="./design.js" defer></script>
 <script src="./compose.js" defer></script>
+<script src="./arduino-code.js" defer></script>
 <script src="./optional-kicad.js" defer></script>
 <script src="./plate.js" defer></script>
 <script src="./app.js" defer></script>

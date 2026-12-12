@@ -1032,6 +1032,21 @@ try{
   const fritzingDetail=await page.$eval('#details',el=>el.textContent);
   assert.match(fritzingDetail,/Fritzing R1 · module: ResistorModuleID/);
   await page.screenshot({path:join(output,'imported-fritzing-sketch.png'),fullPage:true});
+  // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
+  // DEFLATE and checksum validation, not only the Node command-line decoder.
+  const fzzPath=join(output,'fritzing-browser-test.fzz');
+  execFileSync('python3',['-c',
+    'import sys,zipfile; z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED); z.write(sys.argv[1],"sketch.fz"); z.close()',
+    fritzingPath,fzzPath]);
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({version:1,components:[],connections:[]}));
+  await (await page.$('#file')).uploadFile(fzzPath);
+  await page.waitForFunction(()=>
+    window.CircuitAtlas.getDocument().sourceImport?.filename==='fritzing-browser-test.fzz',
+    {timeout:15000});
+  const fromFzz=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.deepEqual(fromFzz.components,importedFritzing.components);
+  assert.deepEqual(fromFzz.connections,importedFritzing.connections);
+  assert(!/Import failed/.test(await page.$eval('#status',el=>el.textContent)));
   assert.deepEqual(errors,[]);
 
   console.log('Browser smoke test passed: registry, SVG and JSON bidirectional recovery, geometry tamper rejection, sample, undo/redo, wiring, short detection, KiCad and Fritzing importing, obstacle-aware routing, fan-outs, insulated bridges and mobile layouts.');

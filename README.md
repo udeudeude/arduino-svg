@@ -27,6 +27,39 @@ to omit LED resistors instead of fabricating a circuit. The composer now calcula
 Button inputs require `INPUT_PULLUP` in Arduino code. Loads are placed on the side of the board containing their selected pins, and ground connections share one explicit electrical return rather than overlapping several full-length ground wires. Generated diagrams require hardware
 and software validation before construction. The model intentionally ignores the board's own consumption and other loads; the pin recommendation of 20 mA comes from [Arduino Uno Rev3](https://store.arduino.cc/products/arduino-uno-rev3/) and [classic Nano](https://store.arduino.cc/products/arduino-nano) specifications. The 10 mA model ceiling is deliberately stricter than that recommendation. Board-wide electrical safety is not certified.
 
+## Generate Arduino code from actual circuit wiring
+
+Choose **Sketch** to generate an editable demonstration `.ino` file from the **current
+electrical connections**, then modify it and choose **Check wiring ↔ code** before
+saving. The tool does not trust visible labels, composer calculations, or visual
+coordinates to assign pins. On a Nano, for example, physical pad 6 is mapped
+to the actual **digital D3** signal, not Arduino digital pin 6.
+
+Supported topology is intentionally narrow: one classic Arduino Uno or Nano;
+red LEDs, each with a *separate series resistor* driven from D2–D13 and
+returning to ground; and momentary pushbuttons connected between individual
+digital inputs and ground, using `INPUT_PULLUP`. Passive breadboard nets are
+followed. Bare LEDs, ambiguous wiring, shared resistors, unused connected pins,
+and unsupported components are refused. Demo behavior pairs buttons with
+LEDs by digital pin order, blinks unpaired LEDs, and reports unpaired buttons
+to the serial monitor. **This is demonstration behavior, not functionality
+inferred from a natural-language request.**
+
+Both editor and command line share the same topology checker:
+
+```sh
+node tools/compose.mjs 'Arduino Nano with 2 LEDs on D3 and D5 and a button on D2' --output /tmp/circuit.json
+node tools/sketch.mjs /tmp/circuit.json --output /tmp/CircuitAtlasDemo.ino
+node tools/sketch.mjs /tmp/circuit.json --check /tmp/CircuitAtlasDemo.ino
+```
+
+The checker resolves literal pin numbers, simple constants, `pinMode`,
+`digitalRead`, and `digitalWrite`, comparing configured directions to wiring.
+Dynamic pin expressions are explicitly reported as unverified. This is **not**
+a C++ compiler, general source analyzer, board programmer, simulator, or
+electrical safety certification. Inspect the result and verify actual hardware
+and ratings before uploading. The editable circuit SVG remains the source
+of truth for connectivity.
 ## Arrange an existing circuit
 
 Click **Arrange** to reorganize the current circuit without disconnecting a

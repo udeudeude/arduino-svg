@@ -28,6 +28,24 @@ to omit LED resistors instead of fabricating a circuit. The default 330 Ω value
 Button inputs require `INPUT_PULLUP` in Arduino code. Loads are placed on the side of the board containing their selected pins, and ground connections share one explicit electrical return rather than overlapping several full-length ground wires. Generated diagrams require hardware
 and software validation before construction.
 
+## Publication-quality vector plate
+
+Use **Plate SVG** for a composed, source-attributed technical sheet: a restrained
+typographic title, accurate component and connection counts, registration rules,
+a visible author/license credit block, and an explicit assembly-safety reminder.
+Every component path, pin position, wire and annotation stays independently
+editable vector geometry. Full original source URLs, revisions and circuit
+semantics remain in the SVG metadata; **Open** in Circuit Atlas or the Python
+agent's `extract` command recovers precisely the same diagram as the compact
+**Export SVG** format. The publication layer does not purport to be a PCB
+manufacturing drawing. If a source does not declare its license, the plate
+prints **License not recorded**, never an invented permission grant.
+
+This is a visual layout improvement, not new manufacturer artwork. For accurate
+populated hardware appearance, use the licensed official Arduino Uno or Nano
+illustrations; KiCad land patterns remain explicitly footprints rather than
+photographic board representations.
+
 ## What works
 
 - Search a growing library of **twenty** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer), eleven pinned, scale-accurate **KiCad-derived connector and PCB footprints**, and two official Arduino documentation-derived populated-board illustrations (Uno R3 and Nano) under CC BY-SA 4.0 (DIP-8/14/16, SOIC-8/14/16, TO-220-3, and 0805 resistor and capacitor land patterns).

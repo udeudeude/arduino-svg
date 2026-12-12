@@ -1121,6 +1121,14 @@ try{
   });
   assert(halfArt.present&&halfArt.circles>=420,
     'Half board must contain 420 independently authored socket vectors.');
+  const halfPins=await page.evaluate(()=>{
+    const group=document.querySelector('#parts g[data-part-id="fz-20"]');
+    const hits=[...group.querySelectorAll('[data-ui="hit"]')];
+    return {hits:hits.length,radius:hits[0]?.getAttribute('r'),
+      ordinaryDots:group.querySelectorAll('circle[data-pin]:not([data-ui="hit"])').length};
+  });
+  assert.deepEqual(halfPins,{hits:420,radius:'6.6',ordinaryDots:0},
+    'Render source artwork without duplicated gold socket dots or overlapping hit regions.');
   await page.click('#parts g[data-part-id="fz-20"]');
   assert.match(await page.$eval('#details',el=>el.textContent),/420 historical/);
   const halfSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());

@@ -265,7 +265,10 @@ function render() {
       if(d.pinDisplay!=='none')node('circle',{cx:pin.x,cy:pin.y,r:hole?3.4:4,fill,stroke,'stroke-width':hole?1:1.3,'data-pin':pin.id},group);
       if(part.type==='uno')
         node('text',{x:pin.x>100?pin.x-37:pin.x+12,y:pin.y+4,'font-size':10,fill:'#fff','font-family':'system-ui,Arial,sans-serif'},group,pin.id);
-      const hit=node('circle',{cx:pin.x,cy:pin.y,r:10,fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
+      // Dense source-aligned boards must not use overlapping pin hit regions:
+      // such overlap can silently select the wrong physical contact.
+      const hit=node('circle',{cx:pin.x,cy:pin.y,r:part.type==='breadboard-half'?6.6:10,
+        fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
       node('title',{},hit,pin.id+' · '+(pin.signal||pin.role));
     }
   }

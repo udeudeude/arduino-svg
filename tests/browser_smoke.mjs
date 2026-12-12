@@ -641,7 +641,7 @@ try{
       artwork:registry.components[board.type].artwork,
       connectors:doc.connections.filter(c=>c.from.component==='board').map(c=>c.from.pin)};
   });
-  assert(!composedUno.open&&composedUno.type==='uno-r3-populated'&&composedUno.rotation===90,
+  assert(!composedUno.open&&composedUno.type==='uno-r3-populated'&&(composedUno.rotation??0)===0,
     'Creating on phone must load the real populated Uno illustration');
   assert(composedUno.vectorCount>50,'The Uno must render many vector shapes, not an empty placeholder');
   assert.equal(composedUno.artwork.license,'CC-BY-SA-4.0');

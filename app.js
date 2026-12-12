@@ -193,6 +193,9 @@ function renderLibrary() {
   list.replaceChildren();
   const categories=new Map();
   for(const [id,d] of Object.entries(registry.components)) {
+    // Preserve the old icon for historic projects/imports, but never offer the
+    // inaccurate rectangular Uno as a new hardware part.
+    if(id==='uno')continue;
     if(filter && !(d.name+' '+d.category+' '+id+' '+(d.subtitle||'')).toLocaleLowerCase().includes(filter))continue;
     if(!categories.has(d.category))categories.set(d.category,[]);
     categories.get(d.category).push({id,d});

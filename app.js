@@ -70,7 +70,12 @@ function commit(mutator,preserveGeneratedDesign=false) {
   mutator();
   // A changed circuit invalidates prior calculation assumptions; imported
   // documents are loaded without altering their embedded snapshot.
-  if(!preserveGeneratedDesign)delete diagram.generatedDesign;
+  if(!preserveGeneratedDesign){
+    delete diagram.generatedDesign;
+    // Original PCB pad placements and net names cease to be authoritative
+    // after any manual geometry or connection edit. Undo restores the snapshot.
+    delete diagram.sourceImport;
+  }
   render();
   persist();
 }
@@ -338,10 +343,24 @@ function renderConnectivity(connectivity) {
   const previousScroll=target.scrollTop;
   const filter=$('#net-search').value.trim().toLocaleLowerCase();
   const parts=new Map(diagram.components.map(part=>[part.id,part]));
+  // Map the original KiCad names using the actual endpoint membership, never
+  // by assuming that Atlas N1 is the source board's net number 1.
+  const importedNames=new Map();
+  const sourceNets=diagram.sourceImport?.nets;
+  if(Array.isArray(sourceNets)){
+    for(const original of sourceNets){
+      if(typeof original?.name!=='string'||!original.name||!Array.isArray(original.pins))continue;
+      const endpoint=original.pins.find(p=>p&&typeof p.component==='string'&&typeof p.pin==='string');
+      if(!endpoint)continue;
+      const id=connectivity.membership[CircuitNetworks.endpointKey(endpoint.component,endpoint.pin)];
+      if(id)importedNames.set(id,original.name);
+    }
+  }
   // Search the COMPLETE connectivity model, not just the first 30 results.
   // Human-readable signal names come from the same registry as the inspector.
   const matches=filter?connectivity.nets.filter(net=>
-    net.id.toLocaleLowerCase().includes(filter)||net.members.some(member=>{
+    (net.id.toLocaleLowerCase().includes(filter)||
+    String(importedNames.get(net.id)||'').toLocaleLowerCase().includes(filter))||net.members.some(member=>{
       const part=parts.get(member.component);
       const pin=registry.components[part.type].pins.find(p=>p.id===member.pin);
       return [member.component,member.component+'/'+member.pin,part.type,
@@ -370,7 +389,9 @@ function renderConnectivity(connectivity) {
     const button=document.createElement('button');
     button.type='button';button.className='net-row';
     button.setAttribute('aria-pressed',String(selectedNet===net.id));
-    const name=document.createElement('strong');name.textContent=net.id+' · '+net.members.length+' pins';
+    const name=document.createElement('strong');
+    const sourceName=importedNames.get(net.id);
+    name.textContent=net.id+(sourceName?' · '+sourceName:'')+' · '+net.members.length+' pins';
     const endpoints=net.members.map(p=>p.component+'/'+p.pin);
     const info=document.createElement('small');
     info.textContent=endpoints.slice(0,3).join(' · ')+(endpoints.length>3?' · +'+(endpoints.length-3)+' more':'');
@@ -551,6 +572,18 @@ function inspector(routes,visuals) {
   const d=definition(part);
   const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
   const meta=document.createElement('div');meta.className='info-meta';meta.textContent=(d.subtitle||'')+' · '+CircuitRotation.angle(part)+'°';target.append(meta);
+  // Board designs retain the actual KiCad reference/value without pretending
+  // that a physical land pattern identifies the underlying electronic device.
+  const importedPart=Array.isArray(diagram.sourceImport?.parts)
+    ?diagram.sourceImport.parts.find(item=>item?.id===part.id)
+    :null;
+  if(importedPart){
+    const detail=document.createElement('div');detail.className='info-meta';
+    detail.textContent='KiCad '+String(importedPart.reference)+
+      (importedPart.value?' · value: '+String(importedPart.value):'')+
+      ' · footprint: '+String(importedPart.sourceFootprint);
+    detail.style.overflowWrap='anywhere';target.append(detail);
+  }
   // Physical pads are illegible when an entire board is fitted to a phone.
   // This command inspects the *actual* part geometry at a useful scale and
   // centers it; it does not alter the diagram or its export.
@@ -1465,9 +1498,13 @@ function bindControls() {
       if(file) {
         if(file.size>10_000_000)throw Error('File exceeds 10 MB import limit.');
         const source=await file.text();
+        const fromBoard=/\.kicad_pcb$/i.test(file.name);
         const svgFile=/\.svg$/i.test(file.name)||/^\s*<\?xml\b/i.test(source)||/^\s*<svg\b/i.test(source);
         let candidate;
-        if(svgFile){
+        if(fromBoard){
+          await loadOptionalFootprints();
+          candidate=CircuitExternalImport.fromKiCadBoard(source,registry,{filename:file.name});
+        }else if(svgFile){
           try{candidate=recoverSvg(source);}
           catch(error){
             if(!/unknown type/i.test(error.message)||registry.components.sot23)throw error;
@@ -1480,7 +1517,8 @@ function bindControls() {
             await loadOptionalFootprints();
         }
         setDocument(candidate);
-        if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
+        if(fromBoard)markStatus('Imported '+candidate.components.length+' licensed footprint views and '+candidate.sourceImport.nets.length+' connected PCB nets. Original copper traces are NOT reproduced; inspect and arrange the editable diagram.');
+        else if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
       }
     }catch(error){markStatus('Import failed: '+error.message,true);}
     event.target.value='';
@@ -1534,6 +1572,7 @@ async function initialize() {
     markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
+      importKiCad:(source,filename)=>CircuitExternalImport.fromKiCadBoard(source,registry,{filename}),
       generateSketch:()=>CircuitSketch.generate(diagram,registry),
       checkSketch:source=>CircuitSketch.check(source,diagram,registry),
       autoArrange,

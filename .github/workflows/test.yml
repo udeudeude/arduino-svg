@@ -35,6 +35,8 @@ jobs:
           node --check networks.js
           node --check electrical.js
           node --check placement.js
+          node --check auto-layout.js
+          node tests/auto-layout.mjs
           node --check pin-search.js
           node --check design.js
           node tests/design.mjs

@@ -1024,6 +1024,9 @@ try{
   assert.deepEqual(importedFritzing.components.map(c=>c.type),['led','resistor','led']);
   assert.equal(importedFritzing.connections.length,3);
   assert.equal(importedFritzing.sourceImport.wireSegments,1);
+  assert.deepEqual(importedFritzing.sourceImport.sourceWires[0].ends.map(e=>e.linkedTo[0].instance),
+    ['fz-200','fz-300'],'Browser import must preserve original source wire endpoint references.');
+  assert.equal(importedFritzing.sourceImport.sourceWires[0].sourceGeometry.x2,180);
   const fritzingSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),fritzingSvg),
     importedFritzing,'Fritzing source netlist must survive browser SVG recovery.');
@@ -1033,6 +1036,9 @@ try{
   const fritzingDetail=await page.$eval('#details',el=>el.textContent);
   assert.match(fritzingDetail,/Fritzing R1 · module: ResistorModuleID/);
   assert.match(fritzingDetail,/resistance: 470Ω/);
+  assert.match(fritzingDetail,/Original Fritzing wire references: fz-400/,
+    'Inspector must explain the exact source wire without claiming physical jumper fidelity.');
+  assert.match(fritzingDetail,/displayed routes do not reproduce jumper bends or physical placement/);
   await page.screenshot({path:join(output,'imported-fritzing-sketch.png'),fullPage:true});
   // Import a real five-part Uno circuit from Fritzing connector identities.
   // Confirm the visibly selected original board is Atlas licensed artwork,

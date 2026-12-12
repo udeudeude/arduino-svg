@@ -634,6 +634,21 @@ function inspector(routes,visuals) {
         ' (source drawing coordinates, not measured millimetres).';
       target.append(sourcePosition);
     }
+    // Source wire instances are provenance, not physical jumper drawings.
+    // Count only direct original references to this part (either direction
+    // is normalized by the importer); the electrical net may contain more.
+    const originalWires=diagram.sourceImport?.sourceWires;
+    if(Array.isArray(originalWires)){
+      const attached=originalWires.filter(w=>Array.isArray(w?.ends)&&w.ends.some(end=>
+        Array.isArray(end.linkedTo)&&end.linkedTo.some(ref=>ref.instance===part.id)));
+      if(attached.length){
+        const trace=document.createElement('div');trace.className='info-meta';
+        trace.textContent='Original Fritzing wire references: '+
+          attached.map(w=>String(w.id)).join(', ')+
+          '. Original source endpoints and drawing coordinates are retained in the editable project; displayed routes do not reproduce jumper bends or physical placement.';
+        trace.style.overflowWrap='anywhere';target.append(trace);
+      }
+    }
   }
   // Physical pads are illegible when an entire board is fitted to a phone.
   // This command inspects the *actual* part geometry at a useful scale and

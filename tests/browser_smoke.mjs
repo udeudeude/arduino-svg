@@ -817,6 +817,13 @@ try{
   await page.select('#inspect-component','lamp');
   assert.equal(await page.$eval('#inspect-component',el=>el.value),'lamp');
   assert.equal(await page.$eval('#inspect-rotate',el=>el.textContent),'Rotate 90° ↻');
+  const tabRotate=await page.evaluate(()=>{
+    const button=document.querySelector('#mobile-rotate'),r=button.getBoundingClientRect();
+    const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+    return {hidden:button.hidden,right:r.right,bottom:r.bottom,reachable:hit===button};
+  });
+  assert(!tabRotate.hidden&&tabRotate.reachable&&tabRotate.right<=375&&tabRotate.bottom<=667,
+    'Selected Arduino and small parts need a visible Rotate button in the phone tab rail');
   const visiblePartTools=await page.evaluate(()=>{
     const button=document.querySelector('#inspect-rotate').getBoundingClientRect();
     const right=document.querySelector('[data-nudge="right"]').getBoundingClientRect();
@@ -832,7 +839,7 @@ try{
     visiblePartTools.rightEdge<visiblePartTools.windowWidth,
     'At 375 pixels, Rotate and Move must be actually tappable in the visible Inspector, not merely offscreen DOM elements');
   const ledBefore=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));
-  await page.click('#inspect-rotate');
+  await page.click('#mobile-rotate');
   const ledRotated=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));
   assert.equal(ledRotated.rotation,90,'Inspector Rotate must affect the selected LED, not the board');
   await page.click('[data-nudge="right"]');

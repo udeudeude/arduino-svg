@@ -46,6 +46,7 @@ jobs:
           node tests/plate.mjs
           node tests/optional_kicad.mjs
           node --check tools/compose.mjs
+          node --check tools/arrange.mjs
           node --check app.js
           node tests/compose.mjs
           node tests/rotation.mjs

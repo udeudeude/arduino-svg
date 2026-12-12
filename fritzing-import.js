@@ -86,7 +86,14 @@
   // semantics of any other module ID, including arbitrary custom part names.
   const MAPPINGS={
     '5mmColorLEDModuleID':{type:'led',pins:{connector0:'K',connector1:'A'}},
-    'ResistorModuleID':{type:'resistor',pins:{connector0:'1',connector1:'2'}}
+    'ResistorModuleID':{type:'resistor',pins:{connector0:'1',connector1:'2'}},
+    // Verified against fritzing-parts core/arduino_Uno_Rev3(fix).fzp at
+    // 27535f2fd02097be9bed229b75aa8e9be282a4a0. Analog, digital,
+    // regulated 5V and ground terminals ONLY; reset/VIN/3V3/ICSP/etc
+    // are intentionally unsupported until matching Atlas pins exist.
+    'arduino_Uno_Rev3(fix)':{type:'uno',pins:{
+      connector0:'A0',connector1:'A1',connector2:'A2',connector3:'A3',connector4:'A4',connector5:'A5',connector51:'D8',connector52:'D7',connector53:'D6',connector54:'D5',connector55:'D4',connector56:'D3',connector61:'D0',connector62:'D1',connector63:'D2',connector64:'D3',connector65:'D4',connector66:'D5',connector67:'D6',connector68:'D7',connector40:'5V',connector46:'5V',connector87:'5V',connector44:'GND',connector50:'GND',connector57:'GND',connector88:'GND',connector89:'GND',connector59:'A4',connector60:'A5'
+    }}
   };
   const round=n=>Math.round(n*1000)/1000;
   function fromFritzingSketch(source,registry,options={}){
@@ -162,6 +169,19 @@
         }
       }
     }
+    // The official Uno part defines several physical connectors for the
+    // SAME ground, 5V, A4 and A5 nets. Merge only connected aliases so the
+    // export never splits a rail or invents extra independent Atlas pins.
+    for(const [model,r] of records){
+      if(r.wire)continue;
+      const firstByPin=new Map();
+      for(const [connector,pin] of Object.entries(r.mapped.pins)){
+        const k=key(model,connector);
+        if(!parent.has(k))continue;
+        if(firstByPin.has(pin))union(firstByPin.get(pin),k);
+        else firstByPin.set(pin,k);
+      }
+    }
     const minX=Math.min(...parts.map(p=>p.x)),minY=Math.min(...parts.map(p=>p.y));
     const components=parts.map(p=>({
       id:'fz-'+p.model,type:p.type,x:round(90+(p.x-minX)*1.8),
@@ -173,7 +193,11 @@
       if(!parent.has(k))continue;
       const net=find(k);
       if(!grouped.has(net))grouped.set(net,[]);
-      grouped.get(net).push({component:'fz-'+p.model,pin:to});
+      // Distinct Uno header pads can be the same physical circuit net.
+      // Circuit Atlas exposes just one GND and one 5V endpoint, so dedupe.
+      const pins=grouped.get(net),endpoint={component:'fz-'+p.model,pin:to};
+      if(!pins.some(e=>e.component===endpoint.component&&e.pin===endpoint.pin))
+        pins.push(endpoint);
     }
     const nets=[...grouped.values()].map(pins=>
       pins.sort((a,b)=>a.component.localeCompare(b.component)||a.pin.localeCompare(b.pin)))

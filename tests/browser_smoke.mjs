@@ -1007,9 +1007,34 @@ try{
   await page.click('#undo');
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),imported,
     'Undo must restore original imported board metadata and all nets.');
+  // Imported Fritzing sketches deliberately use Atlas-owned artwork, but the
+  // native modelIndex connector graph must survive both import and SVG export.
+  const fritzingPath=join(root,'examples/fritzing-import-demo.fz');
+  const fritzingRaw=readFileSync(fritzingPath,'utf8');
+  const expectedFritzing=await page.evaluate(raw=>
+    window.CircuitAtlas.importFritzing(raw,'fritzing-import-demo.fz'),fritzingRaw);
+  await (await page.$('#file')).uploadFile(fritzingPath);
+  await page.waitForFunction(()=>
+    window.CircuitAtlas.getDocument().sourceImport?.format==='Fritzing .fz',
+    {timeout:15000});
+  const importedFritzing=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.deepEqual(importedFritzing,expectedFritzing,
+    'Browser Open and the Fritzing agent converter must agree exactly.');
+  assert.deepEqual(importedFritzing.components.map(c=>c.type),['led','resistor','led']);
+  assert.equal(importedFritzing.connections.length,3);
+  assert.equal(importedFritzing.sourceImport.wireSegments,1);
+  const fritzingSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),fritzingSvg),
+    importedFritzing,'Fritzing source netlist must survive browser SVG recovery.');
+  assert(!/<image\b|<foreignObject\b|<script\b/i.test(fritzingSvg),
+    'Do not embed any Fritzing art, external images, or executable foreign markup.');
+  await page.click('#parts g[data-part-id="fz-200"]');
+  const fritzingDetail=await page.$eval('#details',el=>el.textContent);
+  assert.match(fritzingDetail,/Fritzing R1 · module: ResistorModuleID/);
+  await page.screenshot({path:join(output,'imported-fritzing-sketch.png'),fullPage:true});
   assert.deepEqual(errors,[]);
 
-  console.log('Browser smoke test passed: registry, SVG and JSON bidirectional recovery, geometry tamper rejection, sample, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware routing, fan-outs, insulated bridges and mobile layouts.');
+  console.log('Browser smoke test passed: registry, SVG and JSON bidirectional recovery, geometry tamper rejection, sample, undo/redo, wiring, short detection, KiCad and Fritzing importing, obstacle-aware routing, fan-outs, insulated bridges and mobile layouts.');
 } finally {
   await browser.close();
   server.close();

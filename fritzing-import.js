@@ -6,6 +6,7 @@
 (function(root){
   const MAX_XML=2_000_000, MAX_PARTS=180;
   const Routing=typeof module!=='undefined'&&module.exports?require('./routing.js'):root.CircuitRouting;
+  const Crossings=typeof module!=='undefined'&&module.exports?require('./crossings.js'):root.CircuitCrossings;
   class FritzingImportError extends Error {
     constructor(message){super(message);this.name='FritzingImportError';}
   }
@@ -288,32 +289,59 @@
     }));
     const measure=parts=>{
       const routes=Routing.routeAll(connections,parts,registry);
-      return {blocked:routes.filter(r=>!r.routed).length,
-        wireLength:Math.round(routes.reduce((sum,r)=>sum+r.points.slice(1).reduce((s,p,i)=>
-          s+Math.abs(p.x-r.points[i].x)+Math.abs(p.y-r.points[i].y),0),0))};
+      const lengths=routes.map(r=>r.points.slice(1).reduce((sum,p,i)=>
+        sum+Math.abs(p.x-r.points[i].x)+Math.abs(p.y-r.points[i].y),0));
+      const visuals=Crossings.decorate(routes);
+      return {
+        blocked:routes.filter(r=>!r.routed).length,
+        wireLength:Math.round(lengths.reduce((sum,n)=>sum+n,0)),
+        longestWire:Math.round(Math.max(0,...lengths)),
+        bridges:visuals.reduce((sum,v)=>sum+v.bridges.length,0),
+        overlappingWireUnits:Math.round(visuals.reduce((sum,v)=>
+          sum+v.overlaps.reduce((n,o)=>n+o.length,0),0))
+      };
     };
+    // Score the actual SVG routes, including awkward crossings and long
+    // single returns. Large one-wire detours are particularly conspicuous
+    // in published diagrams; no electrical graph or source geometry changes.
+    const score=(metric,shift,gap,vertical)=>metric.blocked*10000000+
+      metric.wireLength+metric.longestWire*.5+
+      metric.bridges*120+metric.overlappingWireUnits*8+
+      2*shift+2*gap+1.5*Math.abs(vertical);
     const before=measure(original);
-    let best=original,bestMetric=before,bestScore=before.blocked*10000000+before.wireLength;
-    let tried=0,bestShift=0,bestGap=0;
+    let best=original,bestMetric=before,bestScore=score(before,0,0,0);
+    let tried=0,bestShift=0,bestGap=0,bestVertical=0;
+    // Move the board and its external-gutter symbols as one group. This
+    // preserves the source-contact-relative alignment while allowing its
+    // power/ground returns to face the controller instead of making a long
+    // turn around the entire illustration. The controller remains anchored.
     for(const shift of [0,60,120,180]){
       for(const extraGap of [0,36,72]){
-        if(shift===0&&extraGap===0)continue;
-        const trial=original.map(c=>{
-          if(c.id===sourceBoard.id)return {...c,x:round(c.x+shift)};
-          if(!move.has(c.id))return {...c};
-          const def=registry.components[c.type];
-          const left=c.x+def.size.w/2 < sourceBoard.x+boardSize.w/2;
-          return {...c,x:round(c.x+shift+(left?-extraGap:extraGap))};
-        });
-        if(collides(trial))continue;
-        tried++;
-        const metric=measure(trial);
-        // Prioritize clear routes, then shorter paths, while penalizing a
-        // larger canvas. No best-effort claim of physical jumper fidelity.
-        const score=metric.blocked*10000000+metric.wireLength+2*shift+2*extraGap;
-        if(score<bestScore){
-          best=trial;bestMetric=metric;bestScore=score;
-          bestShift=shift;bestGap=extraGap;
+        for(const vertical of [0,-90,90,180]){
+          if(shift===0&&extraGap===0&&vertical===0)continue;
+          const trial=original.map(c=>{
+            if(c.id===sourceBoard.id)
+              return {...c,x:round(c.x+shift),y:round(c.y+vertical)};
+            if(!move.has(c.id))return {...c};
+            const def=registry.components[c.type];
+            const left=c.x+def.size.w/2 < sourceBoard.x+boardSize.w/2;
+            return {...c,x:round(c.x+shift+(left?-extraGap:extraGap)),
+              y:round(c.y+vertical)};
+          });
+          if(trial.some(c=>c.x<0||c.y<50||c.x>20000||c.y>19000)||
+             collides(trial))continue;
+          tried++;
+          const metric=measure(trial);
+          // Never introduce extra unroutable traces. When blockage is equal,
+          // avoid trading a shorter longest wire for an enormous total path.
+          if(metric.blocked>before.blocked||
+            (metric.blocked===before.blocked&&
+             metric.wireLength>before.wireLength*1.1))continue;
+          const candidate=score(metric,shift,extraGap,vertical);
+          if(candidate<bestScore){
+            best=trial;bestMetric=metric;bestScore=candidate;
+            bestShift=shift;bestGap=extraGap;bestVertical=vertical;
+          }
         }
       }
     }
@@ -321,11 +349,15 @@
       components[i].x=best[i].x;components[i].y=best[i].y;
     }
     placement.routing={
-      method:'bounded gutter-spacing search using the editor orthogonal router',
+      method:'bounded two-axis board-and-gutter spacing search using the editor orthogonal router',
       candidatesChecked:tried+1,
       initialBlocked:before.blocked,finalBlocked:bestMetric.blocked,
       initialWireLength:before.wireLength,finalWireLength:bestMetric.wireLength,
-      boardShift:bestShift,extraGutter:bestGap,
+      initialLongestWire:before.longestWire,finalLongestWire:bestMetric.longestWire,
+      initialBridges:before.bridges,finalBridges:bestMetric.bridges,
+      initialOverlapUnits:before.overlappingWireUnits,
+      finalOverlapUnits:bestMetric.overlappingWireUnits,
+      boardShift:bestShift,extraGutter:bestGap,verticalShift:bestVertical,
       caveat:'Router clearance is diagrammatic. It does not validate jumper routing or physical assembly.'
     };
   }

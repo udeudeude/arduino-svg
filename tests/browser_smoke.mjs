@@ -1115,6 +1115,23 @@ try{
   assert.deepEqual(browserHalf.components.map(c=>c.type),
     ['uno','breadboard-half','resistor','led']);
   assert.equal(browserHalf.connections.length,5);
+  assert.equal(browserHalf.sourceImport.placement?.mode,'diagrammatic-external-gutters',
+    'The browser and command-line importer must agree on diagrammatic placement.');
+  const laidOut=await page.evaluate(()=>{
+    const routes=window.CircuitAtlas.inspectRoutes();
+    const doc=window.CircuitAtlas.getDocument(),board=doc.components.find(p=>p.id==='fz-20');
+    return {unroutable:routes.filter(r=>!r.routed).length,
+      rotations:doc.components.filter(p=>p.rotation).map(p=>[p.id,p.rotation]),
+      boardX:board.x};
+  });
+  assert.equal(laidOut.unroutable,0,'Placed diagram wires must route clear of component artwork.');
+  assert.equal(browserHalf.sourceImport.placement.routing.finalBlocked,0,
+    'Imported diagram must include measured router clearance evidence.');
+  assert(browserHalf.sourceImport.placement.routing.finalWireLength<3000,
+    'Browser result must avoid unnecessarily long perimeter wire detours.');
+  assert(laidOut.boardX>=480,'Board must reserve a dedicated gutter outside the Uno.');
+  assert.deepEqual(laidOut.rotations,[['fz-30',180]],
+    'The physical hole remains fixed while the logical resistor symbol faces it.');
   const halfArt=await page.evaluate(()=>{
     const board=document.querySelector('#parts g[data-part-id="fz-20"]');
     return {present:!!board,circles:board?.querySelectorAll('circle').length||0};
@@ -1131,6 +1148,10 @@ try{
     'Render source artwork without duplicated gold socket dots or overlapping hit regions.');
   await page.click('#parts g[data-part-id="fz-20"]');
   assert.match(await page.$eval('#details',el=>el.textContent),/420 historical/);
+  assert.match(await page.$eval('#details',el=>el.textContent),/Diagram layout only: parts are NOT inserted/);
+  await page.click('#parts g[data-part-id="fz-30"]');
+  assert.match(await page.$eval('#details',el=>el.textContent),/Original Fritzing view position: 480, 80/);
+  await page.click('#parts g[data-part-id="fz-20"]');
   const halfSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),halfSvg),browserHalf);
   assert(!/<image\\b|<foreignObject\\b|<script\\b/i.test(halfSvg));

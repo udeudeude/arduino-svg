@@ -620,6 +620,20 @@ function inspector(routes,visuals) {
       fidelity.textContent='Import fidelity: '+String(importedPart.representation);
       fidelity.style.overflowWrap='anywhere';target.append(fidelity);
     }
+    const arranged=diagram.sourceImport?.placement;
+    if(arranged?.mode==='diagrammatic-external-gutters'&&
+      (arranged.breadboard===part.id||arranged.repositioned?.some(item=>item.component===part.id))){
+      const note=document.createElement('div');note.className='info-meta';
+      note.textContent='Diagram layout only: parts are NOT inserted into breadboard sockets; original jumper bends and physical positions are not reproduced.';
+      note.style.overflowWrap='anywhere';target.append(note);
+    }
+    if(importedPart.sourceBreadboardPosition){
+      const sourcePosition=document.createElement('div');sourcePosition.className='info-meta';
+      const pos=importedPart.sourceBreadboardPosition;
+      sourcePosition.textContent='Original Fritzing view position: '+pos.x+', '+pos.y+
+        ' (source drawing coordinates, not measured millimetres).';
+      target.append(sourcePosition);
+    }
   }
   // Physical pads are illegible when an entire board is fitted to a phone.
   // This command inspects the *actual* part geometry at a useful scale and

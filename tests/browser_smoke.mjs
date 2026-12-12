@@ -1132,19 +1132,19 @@ try{
     window.CircuitAtlas.inspectBus('fz-20','W1').internalPins.length),25);
   await page.select('#inspect-pin','W1');
   await page.click('#inspect-bus');
-  assert.equal(await page.$eval('[data-ui="bus-internal"]',n=>n.length),25);
-  assert.equal(await page.$eval('[data-ui="bus-external"]',n=>n.length),2);
+  assert.equal(await page.$$eval('[data-ui="bus-internal"]',n=>n.length),25);
+  assert.equal(await page.$$eval('[data-ui="bus-external"]',n=>n.length),2);
   assert.match(await page.$eval('#bus-report',el=>el.textContent),
     /25 internally connected contacts.*Rails are not inherently powered/);
   const busBefore=await page.evaluate(()=>window.CircuitAtlas.getDocument());
   await page.select('#inspect-pin','A1');
   await page.click('#inspect-bus');
-  assert.equal(await page.$eval('[data-ui="bus-internal"]',n=>n.length),5);
-  assert.equal(await page.$eval('[data-ui="bus-external"]',n=>n.length),2);
+  assert.equal(await page.$$eval('[data-ui="bus-internal"]',n=>n.length),5);
+  assert.equal(await page.$$eval('[data-ui="bus-external"]',n=>n.length),2);
   await page.select('#inspect-pin','X1');
   await page.click('#inspect-bus');
-  assert.equal(await page.$eval('[data-ui="bus-internal"]',n=>n.length),25);
-  assert.equal(await page.$eval('[data-ui="bus-external"]',n=>n.length),0,
+  assert.equal(await page.$$eval('[data-ui="bus-internal"]',n=>n.length),25);
+  assert.equal(await page.$$eval('[data-ui="bus-external"]',n=>n.length),0,
     'A rail without a wire must not appear connected to ground or power.');
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),busBefore,
     'Contact probing must never change editable circuit data.');

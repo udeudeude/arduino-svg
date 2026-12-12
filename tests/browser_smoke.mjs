@@ -592,6 +592,32 @@ try{
   assert(narrow.buttonRight<=narrow.viewportWidth,'Details escape must remain visible on small phones');
   assert(narrow.visibleCanvas>480,'Short phones must retain a useful full-height drawing');
   await page.screenshot({path:join(output,'mobile-canvas-focus-small.png'),fullPage:true});
+  // Even on a narrow phone the sketch workspace must remain inside the
+  // viewport with accessible source and check/save controls.
+  await page.evaluate(()=>{
+    const {compose,loadDocument}=window.CircuitAtlas;
+    loadDocument(compose('Arduino Uno with an LED on D3 and a button on D2').diagram);
+  });
+  await page.click('#sketch-open');
+  const mobileSketch=await page.evaluate(()=>{
+    const dialog=document.querySelector('#sketch-dialog').getBoundingClientRect();
+    const editor=document.querySelector('#sketch-code').getBoundingClientRect();
+    return {
+      open:document.querySelector('#sketch-dialog').open,
+      left:dialog.left,right:dialog.right,top:dialog.top,bottom:dialog.bottom,
+      viewportWidth:innerWidth,viewportHeight:innerHeight,editorWidth:editor.width,
+      checkPresent:!!document.querySelector('#sketch-check'),
+      downloadPresent:!!document.querySelector('#sketch-download')
+    };
+  });
+  assert(mobileSketch.open&&mobileSketch.left>=-1&&mobileSketch.right<=mobileSketch.viewportWidth+1,
+    'The Arduino code dialog must not overflow a 375px phone');
+  assert(mobileSketch.top>=-1&&mobileSketch.bottom<=mobileSketch.viewportHeight+1,
+    'The Arduino code dialog must remain in the phone viewport');
+  assert(mobileSketch.editorWidth>270&&mobileSketch.checkPresent&&mobileSketch.downloadPresent,
+    'Arduino source and actions must remain usable on mobile');
+  await page.screenshot({path:join(output,'mobile-arduino-sketch.png'),fullPage:true});
+  await page.click('#sketch-close');
   await page.click('#zoom-focus');
   assert.equal(await page.$eval('#zoom-focus',el=>el.getAttribute('aria-pressed')),'false');
   // At 375 x 667 the minimum inspector height temporarily clamps the

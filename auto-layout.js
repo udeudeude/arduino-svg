@@ -206,6 +206,55 @@
         chosen=trial;chosenQuality=quality;chosenRoutes=routes;bestTotal=scored;
       }
     }
+    // Final review uses the ACTUAL routed wires, not the preliminary
+    // straight-line estimate. A small, bounded deterministic neighborhood
+    // search can repair a blocked connection caused by another placed part
+    // without altering electrical topology, board location, or artwork.
+    let refined=chosen||original,refinedQuality=chosenQuality||before;
+    let refinedRoutes=chosenRoutes||oldRoutes;
+    const routedCost=(quality,routes)=>quality.score+
+      routes.blocked*60000+routes.bridgeCount*700+
+      routes.overlappingWireUnits*18+routes.totalRouteLength*.2;
+    let refinedScore=routedCost(refinedQuality,refinedRoutes);
+    for(let pass=0;pass<2;pass++){
+      let changed=false;
+      for(const moving of refined){
+        if(moving.id===anchor.id)continue;
+        const others=refined.filter(p=>p.id!==moving.id);
+        const offsets=[[0,-160],[0,160],[-160,0],[160,0],
+          [-90,0],[90,0],[0,-90],[0,90],
+          [-90,-90],[90,-90],[-90,90],[90,90]];
+        const alternatives=[
+          ...candidates(moving,others,document.connections,registry).slice(0,24),
+          ...offsets.map(([dx,dy])=>({...moving,x:snap(moving.x+dx),y:snap(moving.y+dy)}))
+        ];
+        let local=null,localQuality=null,localRoutes=null,localScore=refinedScore;
+        for(const candidate of alternatives){
+          if(candidate.x<MIN||candidate.y<MIN||candidate.x>20000||candidate.y>20000)continue;
+          const trial=refined.map(p=>p.id===moving.id?candidate:p);
+          const quality=assess(trial,document.connections,registry);
+          if(quality.collisions||quality.score>refinedQuality.score+12000)continue;
+          const routes=routeMetrics(trial,document.connections,registry);
+          if(routes.blocked>oldRoutes.blocked)continue;
+          const score=routedCost(quality,routes);
+          if(score<localScore-EPS){
+            local=candidate;localQuality=quality;localRoutes=routes;localScore=score;
+          }
+        }
+        if(local){
+          refined=refined.map(p=>p.id===moving.id?local:p);
+          refinedQuality=localQuality;refinedRoutes=localRoutes;
+          refinedScore=localScore;changed=true;
+        }
+      }
+      if(!changed)break;
+    }
+    // Improvement is measured against the original as well as the tentative
+    // layout, so a route-improvement cannot mask a severe visual regression.
+    if(refinedScore<routedCost(before,oldRoutes)-EPS &&
+       refinedQuality.collisions===0&&refinedRoutes.blocked<=oldRoutes.blocked){
+      chosen=refined;chosenQuality=refinedQuality;chosenRoutes=refinedRoutes;
+    }
     return {
       components:chosen||original,
       changed:Boolean(chosen&&chosen.some((p,i)=>p.x!==original[i].x||p.y!==original[i].y)),

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Independently constructed source-ID fixture, not Fritzing artwork. -->
+<module fritzingVersion="0.9.10">
+ <instances>
+  <instance moduleIdRef="arduino_Uno_Rev3(fix)" modelIndex="10">
+    <title>Uno R3</title>
+    
+    <views><breadboardView layer="breadboard"><geometry x="10" y="20" z="1"/>
+      <connectors>
+        <connector connectorId="connector64"><connects><connect modelIndex="20" connectorId="connector0" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector66"><connects><connect modelIndex="30" connectorId="connector0" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector88"><connects><connect modelIndex="40" connectorId="connector0" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector89"><connects><connect modelIndex="50" connectorId="connector0" layer="breadboard"/></connects></connector>
+      </connectors>
+    </breadboardView></views>
+  </instance>
+  <instance moduleIdRef="ResistorModuleID" modelIndex="20">
+    <title>R1</title>
+    <property name="resistance" value="470 ohm"/>
+    <views><breadboardView layer="breadboard"><geometry x="250" y="70" z="1"/>
+      <connectors>
+        <connector connectorId="connector0"><connects><connect modelIndex="10" connectorId="connector64" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector1"><connects><connect modelIndex="40" connectorId="connector1" layer="breadboard"/></connects></connector>
+      </connectors>
+    </breadboardView></views>
+  </instance>
+  <instance moduleIdRef="ResistorModuleID" modelIndex="30">
+    <title>R2</title>
+    <property name="resistance" value="470 ohm"/>
+    <views><breadboardView layer="breadboard"><geometry x="250" y="180" z="1"/>
+      <connectors>
+        <connector connectorId="connector0"><connects><connect modelIndex="10" connectorId="connector66" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector1"><connects><connect modelIndex="50" connectorId="connector1" layer="breadboard"/></connects></connector>
+      </connectors>
+    </breadboardView></views>
+  </instance>
+  <instance moduleIdRef="5mmColorLEDModuleID" modelIndex="40">
+    <title>LED1</title>
+    <property name="color" value="Red (633nm)"/>
+    <views><breadboardView layer="breadboard"><geometry x="390" y="70" z="1"/>
+      <connectors>
+        <connector connectorId="connector0"><connects><connect modelIndex="10" connectorId="connector88" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector1"><connects><connect modelIndex="20" connectorId="connector1" layer="breadboard"/></connects></connector>
+      </connectors>
+    </breadboardView></views>
+  </instance>
+  <instance moduleIdRef="5mmColorLEDModuleID" modelIndex="50">
+    <title>LED2</title>
+    <property name="color" value="Red (633nm)"/>
+    <views><breadboardView layer="breadboard"><geometry x="390" y="180" z="1"/>
+      <connectors>
+        <connector connectorId="connector0"><connects><connect modelIndex="10" connectorId="connector89" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector1"><connects><connect modelIndex="30" connectorId="connector1" layer="breadboard"/></connects></connector>
+      </connectors>
+    </breadboardView></views>
+  </instance>
+ </instances>
+</module>

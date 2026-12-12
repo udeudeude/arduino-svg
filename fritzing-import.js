@@ -472,6 +472,7 @@
         ...(placement?{placement}:{}),
         parts:parts.map(p=>({id:'fz-'+p.model,reference:p.label,sourceModule:p.module,
           registryType:p.type,properties:p.properties,
+          sourceBreadboardPosition:{x:p.x,y:p.y},
           ...(p.type==='button'?{
             sourceConnectorToAtlasPin:{...MAPPINGS[p.module].pins},
             representation:p.module==='20A9BBEE34_ST'

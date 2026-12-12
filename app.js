@@ -1051,7 +1051,8 @@ function setDocument(data) {
   commit(()=>{diagram=structuredClone(data);selected=null;selectedNet=null;selectedBus=null;firstPin=null;},true);
   wireMode=false;$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
-  markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.');
+  markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.'+
+    (diagram.components.some(part=>part.type==='uno')?' This document retains the older illustrative Uno; use Compose or Example for the authentic Uno Rev3 drawing.':''));
 }
 // Save semantic connections inside the SVG as inert text. An SVG remains
 // independently editable in vector applications; its embedded diagram permits
@@ -1731,7 +1732,9 @@ async function initialize() {
     }catch{}
     fit();
     render();
-    markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
+    markStatus(diagram.components.some(part=>part.type==='uno')
+      ? 'This saved circuit still uses the old illustrative Uno. Choose Example or Compose to see the actual Uno Rev3 artwork; your saved wiring is unchanged.'
+      : (Object.keys(registry.components).length-1)+' new components available. Choose Parts, Example, or Compose.');
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
       importKiCad:(source,filename)=>CircuitExternalImport.fromKiCadBoard(source,registry,{filename}),

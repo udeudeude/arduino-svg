@@ -253,3 +253,49 @@ damaged.writeUInt32LE(0,archive.length-22-46-Buffer.byteLength('sketch.fz')+16);
 await assert.rejects(()=>readFzz(damaged,inflate),/checksum mismatch/);
 await assert.rejects(()=>readFzz(Buffer.from('not a ZIP'),inflate),/ZIP|archive/);
 console.log('Fritzing import: exact LED polarity, resistor terminal mapping, direct and wire-segmented graph, ZIP checksums, CLI/JSON/SVG parity, and rejection tests passed.');
+
+// Fritzing's historical half board has 420 source-defined sockets, NOT the
+// Atlas 10-column "breadboard" and not four interchangeable power rails.
+const halfInput=join(root,'examples/fritzing-half-breadboard.fz');
+const halfSource=readFileSync(halfInput,'utf8');
+const halfDef=registry.components['breadboard-half'];
+assert.equal(halfDef.pins.length,420);
+assert.equal(halfDef.nets.length,68);
+assert.equal(new Set(halfDef.nets.flat()).size,420);
+const halfBus=id=>halfDef.nets.find(n=>n.includes(id));
+assert.deepEqual(halfBus('A1'),['A1','B1','C1','D1','E1']);
+assert(!halfBus('A1').includes('F1'));
+assert(halfBus('W1').includes('W25'));
+for(const rail of ['X1','Y1','Z1'])assert(!halfBus('W1').includes(rail));
+for(const id of ['A98','J99','A1','E30','F1','J30','W1','W25','X1','Y29','Z29'])
+  assert(halfDef.pins.some(p=>p.id===id),'Missing historical source contact '+id);
+assert(!halfDef.pins.some(p=>p.id==='W6'),'Rail gap is not a pin.');
+const halfDoc=fromFritzingSketch(halfSource,registry,{filename:'fritzing-half-breadboard.fz'});
+assert.deepEqual(halfDoc.components.map(c=>c.type),['uno','breadboard-half','resistor','led']);
+assert.equal(halfDoc.connections.length,5);
+assert.equal(halfDoc.sourceImport.parts[1].sourceModule,'HalfBreadboardModuleID');
+assert.match(halfDoc.sourceImport.parts[1].representation,/420 historical/);
+const centralNet=halfDoc.sourceImport.nets.find(n=>n.pins.some(p=>p.pin==='A1'));
+assert.deepEqual(centralNet.pins.map(p=>p.component+'.'+p.pin).sort(),
+  ['fz-10.D3','fz-20.A1','fz-20.E1','fz-30.1']);
+const railNet=halfDoc.sourceImport.nets.find(n=>n.pins.some(p=>p.pin==='W1'));
+assert.deepEqual(railNet.pins.map(p=>p.component+'.'+p.pin).sort(),
+  ['fz-10.GND','fz-20.W1','fz-20.W25','fz-40.K']);
+assert(!halfDoc.connections.some(c=>c.from.component==='fz-20'&&c.to.component==='fz-20'),
+  'Internal copper must not become an external jumper.');
+assert.deepEqual(JSON.parse(execFileSync(process.execPath,
+  [join(root,'tools/import_fritzing.mjs'),halfInput],{encoding:'utf8'})),halfDoc);
+const halfJson=join(temp,'half.json'),halfSvg=join(temp,'half.svg');
+writeFileSync(halfJson,JSON.stringify(halfDoc));
+execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'validate',halfJson]);
+execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'render',halfJson,'-o',halfSvg]);
+assert.deepEqual(JSON.parse(execFileSync('python3',
+  [join(root,'tools/circuit_atlas.py'),'extract',halfSvg],{encoding:'utf8'})),halfDoc);
+assert.throws(()=>fromFritzingSketch(halfSource.replaceAll('connectorId="W25"',
+  'connectorId="W6"'),registry),/unknown Fritzing connector/i);
+assert.throws(()=>fromFritzingSketch(halfSource.replace(
+  '<property name="size" value="half"/>','<property name="size" value="full"/>'),registry),
+  /Unsupported Fritzing half breadboard size/);
+assert.throws(()=>fromFritzingSketch(halfSource.replace(
+  'moduleIdRef="HalfBreadboardModuleID"','moduleIdRef="UnknownBreadboardID"'),registry),
+  /Unsupported Fritzing module/);

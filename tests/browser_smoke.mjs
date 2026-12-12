@@ -39,13 +39,14 @@ try{
     }));
     throw Error('Editor initialization failed: '+JSON.stringify(diagnostic)+'; browser errors: '+errors.join('; '));
   });
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),20);
+  const visibleRegistryCount=await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount);
   const previews=await page.evaluate(()=>[...document.querySelectorAll('.part-btn')].map(button=>{
     const thumb=button.querySelector('.part-icon svg');
     return {id:button.dataset.add,present:!!thumb,shapes:thumb?.children.length,
       viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
   }));
-  assert.equal(previews.length,20);
+  assert.equal(previews.length,visibleRegistryCount);
   for(const preview of previews){
     assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
     assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');
@@ -914,10 +915,10 @@ try{
 
   // Exercise the opt-in licensed source library after the baseline checks.
   // This feature must not inflate the initial load or silently change saved diagrams.
-  assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),20);
+  assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),visibleRegistryCount);
   await page.click('#load-optional-footprints');
-  await page.waitForFunction(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length===40,{timeout:20000});
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),40);
+  await page.waitForFunction(count=>Object.keys(window.CircuitAtlas.getRegistry().components).length===count+20,{timeout:20000},visibleRegistryCount);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount+20);
   await page.click('[data-add="lqfp32"]');
   const optionalSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(optionalSvg.includes('KiCad official footprint library'));
@@ -1104,6 +1105,28 @@ try{
   assert(nanoVisual.visible&&nanoVisual.paths>20,
     'Imported Nano must use real editable populated-board vector paths.');
   // No screenshot generated: the assertion inspects live vector artwork.
+
+  // Import actual Fritzing half-board electrical buses through browser Open.
+  const halfPath=join(root,'examples/fritzing-half-breadboard.fz');
+  await (await page.$('#file')).uploadFile(halfPath);
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().sourceImport?.parts?.
+    some(p=>p.sourceModule==='HalfBreadboardModuleID'),{timeout:15000});
+  const browserHalf=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.deepEqual(browserHalf.components.map(c=>c.type),
+    ['uno','breadboard-half','resistor','led']);
+  assert.equal(browserHalf.connections.length,5);
+  const halfArt=await page.evaluate(()=>{
+    const board=document.querySelector('#parts g[data-part-id="fz-20"]');
+    return {present:!!board,circles:board?.querySelectorAll('circle').length||0};
+  });
+  assert(halfArt.present&&halfArt.circles>=420,
+    'Half board must contain 420 independently authored socket vectors.');
+  await page.click('#parts g[data-part-id="fz-20"]');
+  assert.match(await page.$eval('#details',el=>el.textContent),/420 historical/);
+  const halfSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),halfSvg),browserHalf);
+  assert(!/<image\\b|<foreignObject\\b|<script\\b/i.test(halfSvg));
+  await page.screenshot({path:join(output,'imported-fritzing-half-board.png'),fullPage:true});
 
   // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
   // DEFLATE and checksum validation, not only the Node command-line decoder.

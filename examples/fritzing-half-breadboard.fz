@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module fritzingVersion="0.9.10"><instances>
+  <instance moduleIdRef="arduino_Uno_Rev3(fix)" modelIndex="10"><title>Uno R3</title><views><breadboardView><geometry x="0" y="40" z="1"/><connectors>
+    <connector connectorId="connector64"><connects><connect modelIndex="20" connectorId="A1"/></connects></connector>
+    <connector connectorId="connector44"><connects><connect modelIndex="20" connectorId="W25"/></connects></connector>
+  </connectors></breadboardView></views></instance>
+  <instance moduleIdRef="HalfBreadboardModuleID" modelIndex="20"><title>Half breadboard</title><property name="size" value="half"/><views><breadboardView><geometry x="170" y="40" z="2"/><connectors>
+    <connector connectorId="A1"><connects><connect modelIndex="10" connectorId="connector64"/></connects></connector>
+    <connector connectorId="E1"><connects><connect modelIndex="30" connectorId="connector0"/></connects></connector>
+    <connector connectorId="W1"><connects><connect modelIndex="40" connectorId="connector0"/></connects></connector>
+    <connector connectorId="W25"><connects><connect modelIndex="10" connectorId="connector44"/></connects></connector>
+  </connectors></breadboardView></views></instance>
+  <instance moduleIdRef="ResistorModuleID" modelIndex="30"><title>R1</title><property name="resistance" value="470Ω"/><views><breadboardView><geometry x="480" y="80" z="3"/><connectors>
+    <connector connectorId="connector0"><connects><connect modelIndex="20" connectorId="E1"/></connects></connector>
+    <connector connectorId="connector1"><connects><connect modelIndex="40" connectorId="connector1"/></connects></connector>
+  </connectors></breadboardView></views></instance>
+  <instance moduleIdRef="5mmColorLEDModuleID" modelIndex="40"><title>LED1</title><property name="color" value="Red (633nm)"/><views><breadboardView><geometry x="600" y="120" z="4"/><connectors>
+    <connector connectorId="connector0"><connects><connect modelIndex="20" connectorId="W1"/></connects></connector>
+    <connector connectorId="connector1"><connects><connect modelIndex="30" connectorId="connector1"/></connects></connector>
+  </connectors></breadboardView></views></instance>
+</instances></module>

@@ -11,7 +11,7 @@ A [minimal sketch](../examples/fritzing-import-demo.fz) exercises LEDs, a resist
 
 ## Exact supported scope
 
-**Six specific historical Fritzing core module IDs have verified connector semantics:**
+**Seven specific historical Fritzing core module IDs have verified connector semantics:**
 
 | Fritzing module | Original connector identities | Circuit Atlas rendering |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ A [minimal sketch](../examples/fritzing-import-demo.fz) exercises LEDs, a resist
 | ResistorModuleID | connector0 to 1; connector1 to 2 | Atlas-authored resistor vector |
 | arduino_Uno_Rev3(fix) | 30 verified source connectors: D0–D13, A0–A5, 5V and GND, including duplicate header contacts | Licensed, populated Atlas Uno R3 vector (not Fritzing board artwork) |
 | Arduino Nano3(fix) | 30 external header identities: D0–D13, A0–A7, power, reference, reset and VIN; physical header contacts 4/29 share GND and 3/28 share RESET | Independently licensed Arduino populated Nano Rev3 vector, pads addressed by physical numbers 1–30 |
+| HalfBreadboardModuleID | 420 physical sockets: A–J rows at 98,99,1–30 and W/X/Y/Z rails at 1–29 excluding 6/12/18/24; 64 five-contact strips and four independent 25-contact rails | Independently authored, source-aligned Circuit Atlas vector; NOT the 10-column Atlas mini-breadboard |
 | 20A9BBEE34_ST | Four physical legs: connector0/1 internally common, connector2/3 internally common; normally-open momentary contact between the two buses | Atlas two-terminal logical pushbutton, **not** a four-leg physical illustration |
 | f75fce820d6290130b78084babcfe946 | Two independent terminals connector0 and connector1 | Atlas two-terminal logical pushbutton, **not** the source's mechanical illustration |
 
@@ -30,7 +31,7 @@ The Nano part has two physically different GND pads (4 and 29) and two RESET pad
 
 Fritzing WireModuleID segments are logically traversed to reconstruct connections between recognized component terminals, including chains and branches. Multi-terminal Fritzing nets are laid out as deterministic, short, source-pin-aware spanning trees instead of redundant wires all returning to the lowest-ID part. The original complete net memberships remain in sourceImport.nets. Diagram wiring remains a *topological representation*; source wire bends, original colors, exact breadboard placement, rotations, physical pins and electrical component properties are **not** guaranteed to be preserved. Titles and instance properties survive in sourceImport.parts; original model indices are reflected in stable component IDs. The result is an editable Atlas JSON or self-contained SVG with licensed Atlas-owned artwork.
 
-An unknown part, connector, target, transformation, malformed XML, unconnected floating wire or ambiguous ZIP bundle causes the **entire import to fail** with an error. This importer still rejects many ordinary Fritzing designs containing a different Arduino revision, an unsupported Nano variant, breadboard, other switch variants, custom part or unmodeled Uno connector. It does not represent general Fritzing compatibility. The next major improvement needs verified breadboard contact-net mapping, more Arduino variants and more reliable spatial layout.
+An unknown part, connector, target, transformation, malformed XML, unconnected floating wire or ambiguous ZIP bundle causes the **entire import to fail** with an error. This importer still rejects many ordinary Fritzing designs containing a different Arduino revision, an unsupported Nano variant, other breadboard sizes, other switch variants, custom part or unmodeled Uno connector. It does not represent general Fritzing compatibility. The next major improvement needs verified breadboard contact-net mapping, more Arduino variants and more reliable spatial layout.
 
 ## ZIP handling and safety
 
@@ -43,3 +44,7 @@ Fritzing's [sketch format documentation](https://github.com/fritzing/fritzing-ap
     node tests/fritzing_import.mjs
 
 Checks include Nano physical header numbering and its internal GND/RESET buses, Arduino-code pin parity, strict rejection of hidden ICSP connectors, Uno source pin numbering (all D0–D13), duplicated power/ground header electrical buses, four-leg pushbutton internal contact buses, two-leg switch mapping, generated Arduino INPUT_PULLUP code for imported switches, polarity mapping, resistor terminal identity, graph traversal across a wire instance, command-line parity, ZIP checksum validation, malformed-file rejection, Python SVG round-trip recovery, and browser Open/re-export behavior. Test fixtures are independently authored XML using the published core module IDs, not copied Fritzing artwork.
+
+## Verified historical half breadboard
+
+The [pinned Fritzing halfBreadboard.fzp](https://github.com/fritzing/fritzing-parts/blob/27535f2fd02097be9bed229b75aa8e9be282a4a0/core/halfBreadboard.fzp) declares exactly **420** physical socket identities partitioned into **68 disjoint internal buses**. Two source IDs, 98 and 99, precede columns 1–30 in each of the ten A–J rows; the rail labels W, X, Y and Z each contain 25 physical sockets. Each A–E row-strip is separate from its F–J counterpart across the insulating trench. The four long rails are mutually independent, and coloring does NOT imply any connection to power or ground. The importer retains source hole identities, joins internal metal without inventing exposed jumper wires, and refuses unverified size changes. [The reproducible half-board sketch](../examples/fritzing-half-breadboard.fz) connects an Uno D3 output through an internal five-socket bus to a resistor and LED and returns via one long rail to ground. The 420 native socket marks are editable SVG vectors authored by Circuit Atlas under CC0; no Fritzing drawing is copied. Exact source component insertion and jumper geometry are NOT imported; additional breadboard variants are still refused.

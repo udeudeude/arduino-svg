@@ -55,47 +55,51 @@ globalThis.CircuitPlate = (() => {
         bounds.w < 240 || bounds.h < 150 ||
         !Array.isArray(diagram?.components) || !Array.isArray(diagram?.connections))
       throw Error('Invalid drawing bounds or diagram for publication plate');
-    const left = bounds.x + 18, right = bounds.x + bounds.w - 18;
-    const top = bounds.y - 116;
-    const after = bounds.y + bounds.h;
-    const contentWidth = bounds.w - 36;
-    const lines = (credits(diagram, registry).length
-      ? credits(diagram, registry) : ['No components in this document'])
-      .flatMap(s => wrap(s, Math.max(24, Math.floor(contentWidth / 6.4))));
-    const caution = wrap('Illustrative vector diagram. Verify electrical ratings and physical pinouts.',
-      Math.max(24, Math.floor(contentWidth / 6.4)));
-    const footerHeight = 112 + lines.length * 16 + caution.length * 14;
-    const page = { x: bounds.x - 20, y: top, w: bounds.w + 40,
-      h: 116 + bounds.h + footerHeight };
-    const art = [];
+    // Scale typography to physical diagram size: a wide Uno plate should
+    // not print a barely legible 10-unit author credit beside a 1000-unit board.
+    const scale=Math.min(2,Math.max(1,bounds.w/650));
+    const u=value=>n(value*scale);
+    const left=bounds.x+u(18), right=bounds.x+bounds.w-u(18);
+    const top=bounds.y-u(116);
+    const after=bounds.y+bounds.h;
+    const contentWidth=bounds.w-u(36);
+    const sourceCredits=credits(diagram,registry);
+    const lines=(sourceCredits.length?sourceCredits:['No components in this document'])
+      .flatMap(s=>wrap(s,Math.max(24,Math.floor(contentWidth/u(6.4)))));
+    const caution=wrap('Illustrative vector diagram. Verify electrical ratings and physical pinouts.',
+      Math.max(24,Math.floor(contentWidth/u(6.4))));
+    const footerHeight=u(112+lines.length*16+caution.length*14);
+    const page={x:bounds.x-u(20),y:top,w:bounds.w+u(40),
+      h:u(116)+bounds.h+footerHeight};
+    const art=[];
     // A continuous matte unifies the title, illustration and credit block.
-    art.push(rect(page.x, page.y, page.w, page.h, '#f5f4ef'));
-    art.push(rect(page.x, page.y, 5, page.h, '#1a625e'));
-    art.push(text(left, top + 25, 'CIRCUIT ATLAS   /   VECTOR PLATE', 10, '#1a625e', 750,
-      {'letter-spacing': 1.25}));
-    art.push(text(left, top + 70, 'CIRCUIT STUDY', 27, '#172f39', 760,
-      {'letter-spacing': -0.45}));
-    const count = diagram.components.length + ' components  /  ' +
-      diagram.connections.length + ' connections';
-    art.push(text(left, top + 93, count, 11, '#5c7177', 500));
-    art.push(line(left, bounds.y - 13, right, bounds.y - 13, '#84a7a0', 1.4));
+    art.push(rect(page.x,page.y,page.w,page.h,'#f5f4ef'));
+    art.push(rect(page.x,page.y,u(5),page.h,'#1a625e'));
+    art.push(text(left,top+u(25),'CIRCUIT ATLAS   /   VECTOR PLATE',u(10),'#1a625e',750,
+      {'letter-spacing':u(1.25)}));
+    art.push(text(left,top+u(70),'CIRCUIT STUDY',u(27),'#172f39',760,
+      {'letter-spacing':u(-0.45)}));
+    const count=diagram.components.length+' components  /  '+
+      diagram.connections.length+' connections';
+    art.push(text(left,top+u(93),count,u(11),'#5c7177',500));
+    art.push(line(left,bounds.y-u(13),right,bounds.y-u(13),'#84a7a0',u(1.4)));
     // Subtle registration ticks demarcate the actual diagram, not invented geometry.
-    for (const x of [left, right]) {
-      art.push(line(x, bounds.y - 20, x, bounds.y - 8, '#84a7a0'));
-      art.push(line(x, after + 8, x, after + 20, '#84a7a0'));
+    for(const x of [left,right]){
+      art.push(line(x,bounds.y-u(20),x,bounds.y-u(8),'#84a7a0',u(1)));
+      art.push(line(x,after+u(8),x,after+u(20),'#84a7a0',u(1)));
     }
-    art.push(line(left, after + 15, right, after + 15, '#84a7a0', 1.4));
-    art.push(text(left, after + 39, 'ARTWORK & RIGHTS', 10, '#1a625e', 750,
-      {'letter-spacing': 1.25}));
-    lines.forEach((caption, index) =>
-      art.push(text(left, after + 60 + index * 16, caption, 10.5, '#344f57')));
-    const noteTop = after + 68 + lines.length * 16;
-    art.push(line(left, noteTop, right, noteTop, '#c0cec9', 0.9));
-    caution.forEach((caption, index) =>
-      art.push(text(left, noteTop + 18 + index * 14, caption, 9.5, '#62757a')));
-    art.push(text(left, page.y + page.h - 12, 'SELF-CONTAINED  /  REOPENABLE  /  EDITABLE SVG',
-      9, '#5f7779', 650, {'letter-spacing': 0.5}));
-    return { page, art, diagramBounds: { ...bounds }, creditLines: lines };
+    art.push(line(left,after+u(15),right,after+u(15),'#84a7a0',u(1.4)));
+    art.push(text(left,after+u(39),'ARTWORK & RIGHTS',u(10),'#1a625e',750,
+      {'letter-spacing':u(1.25)}));
+    lines.forEach((caption,index)=>
+      art.push(text(left,after+u(60+index*16),caption,u(10.5),'#344f57')));
+    const noteTop=after+u(68+lines.length*16);
+    art.push(line(left,noteTop,right,noteTop,'#c0cec9',u(0.9)));
+    caution.forEach((caption,index)=>
+      art.push(text(left,noteTop+u(18+index*14),caption,u(9.5),'#62757a')));
+    art.push(text(left,page.y+page.h-u(12),'SELF-CONTAINED  /  REOPENABLE  /  EDITABLE SVG',
+      u(9),'#5f7779',650,{'letter-spacing':u(0.5)}));
+    return { page, art, scale, diagramBounds: { ...bounds }, creditLines: lines };
   }
   return { layout, credits, wrap };
 })();

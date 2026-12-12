@@ -963,6 +963,29 @@ try{
   assert.deepEqual(JSON.parse(execFileSync('python3',
     [join(root,'tools/circuit_atlas.py'),'extract',plateFile],{encoding:'utf8'})),existing,
     'Python must recover plate diagrams and unchanged physical pin identities');
+  // Import a real KiCad board text file through the same Open control used by
+  // the phone editor. Exercise the file picker, source provenance and SVG export.
+  const boardPath=join(root,'examples/kicad-pcb-import-demo.kicad_pcb');
+  const boardRaw=readFileSync(boardPath,'utf8');
+  const expectedImport=await page.evaluate(raw=>
+    window.CircuitAtlas.importKiCad(raw,'kicad-pcb-import-demo.kicad_pcb'),boardRaw);
+  await (await page.$('#file')).uploadFile(boardPath);
+  await page.waitForFunction(()=>
+    window.CircuitAtlas.getDocument().sourceImport?.format==='KiCad .kicad_pcb',
+    {timeout:15000});
+  const imported=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.deepEqual(imported,expectedImport,'File Open must use exactly the public converter');
+  assert.deepEqual(imported.components.map(c=>c.type),['dip8','r0805','c0805']);
+  assert.equal(imported.components[1].rotation,270);
+  assert.equal(imported.connections.length,3);
+  const status=await page.$eval('#status',el=>el.textContent);
+  assert.match(status,/copper traces are NOT reproduced/);
+  const importedSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),importedSvg),
+    imported,'Browser SVG export must preserve the complete source netlist.');
+  assert(!/<image\b|<foreignObject\b|<script\b/i.test(importedSvg),
+    'Foreign KiCad board art must not be embedded as unsafe or raster content.');
+  await page.screenshot({path:join(output,'imported-kicad-board.png'),fullPage:true});
   assert.deepEqual(errors,[]);
 
   console.log('Browser smoke test passed: registry, SVG and JSON bidirectional recovery, geometry tamper rejection, sample, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware routing, fan-outs, insulated bridges and mobile layouts.');

@@ -55,7 +55,7 @@
     const board=boardName||'uno-r3-populated';
     const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
-    if(!leds.count&&!buttons.count)throw new ComposeError('Supported requests must mention LEDs, pushbuttons, or both. Other hardware is not inferred.');
+    if(!leds.count&&!buttons.count&&!boardName)throw new ComposeError('Name an Arduino Uno or Nano board, or describe LEDs and buttons to add. Other hardware is not inferred.');
     const parts=registry.components;
     for(const type of [board,...(leds.count?['led','resistor']:[]),...(buttons.count?['button']:[])])
       if(!parts[type])throw new ComposeError('Registry is missing required part: '+type);
@@ -160,8 +160,10 @@
     if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
     assumptions.push('Board power, other loads, resistor tolerances, firmware and physical assembly require independent validation. Generated design data is an advisory snapshot, invalidated by subsequent editing.');
     return {format:'circuit-atlas/composition-result',version:1,
-      prompt:input,summary:(nano?'Arduino Nano':'Arduino Uno Rev3')+' with '+ledPins.length+' LED'+(ledPins.length===1?'':'s')+
-      ' and '+buttonPins.length+' button'+(buttonPins.length===1?'':'s'),
+      prompt:input,summary:(!ledPins.length&&!buttonPins.length)
+        ? (nano?'Arduino Nano':'Arduino Uno Rev3')+' — unwired board'
+        : (nano?'Arduino Nano':'Arduino Uno Rev3')+' with '+ledPins.length+' LED'+(ledPins.length===1?'':'s')+
+          ' and '+buttonPins.length+' button'+(buttonPins.length===1?'':'s'),
       assignments:{leds:ledPins,buttons:buttonPins},assumptions,design,
       diagram:{version:1,components,connections,generatedDesign:design}};
   }

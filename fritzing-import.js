@@ -211,9 +211,20 @@
       const anchors=links.get(c.id).map(({mine,hole})=>({
         mine,hole,boardPin:pinOf(board,hole),localPin:pinOf(c,mine)
       }));
-      const y=anchors.reduce((s,a)=>s+a.boardPin.y-a.localPin.y,0)/anchors.length+b.y;
       const x=anchors.reduce((s,a)=>s+a.boardPin.x,0)/anchors.length;
-      return {c,anchors,y,side:x<=bd.size.w/2?'left':'right'};
+      const side=x<=bd.size.w/2?'left':'right';
+      // Rotate a two-terminal *diagram symbol*, never the source geometry,
+      // when its one breadboard-connected terminal otherwise faces AWAY from
+      // the socket. This preserves terminal IDs and electrical polarity.
+      const unique=[...new Set(anchors.map(a=>a.mine))];
+      const def=registry.components[c.type];
+      const lone=unique.length===1?anchors[0].localPin:null;
+      const flip=Boolean(lone&&(
+        side==='left'&&lone.x<def.size.w/2||
+        side==='right'&&lone.x>def.size.w/2));
+      const y=anchors.reduce((sum,a)=>sum+a.boardPin.y-
+        (flip?def.size.h-a.localPin.y:a.localPin.y),0)/anchors.length+b.y;
+      return {c,anchors,y,side,rotation:flip?180:0};
     }).sort((a,d)=>a.y-d.y||a.c.id.localeCompare(d.c.id));
     for(const item of items){
       const c=byCandidate.get(item.c.id),size=registry.components[c.type].size;
@@ -231,20 +242,23 @@
       }
       if(!best)return null;
       c.x=best.x;c.y=best.y;
+      if(item.rotation)c.rotation=item.rotation;
       reserved.push(c);
     }
     if(components.some((c,i)=>c.x!==candidate[i].x||c.y!==candidate[i].y)){
       for(let i=0;i<components.length;i++){
         components[i].x=candidate[i].x;components[i].y=candidate[i].y;
+        if(candidate[i].rotation!==undefined)components[i].rotation=candidate[i].rotation;
       }
       return {
         mode:'diagrammatic-external-gutters',
         breadboard:board.id,
         repositioned:items.map(item=>({
           component:item.c.id,sourceContactHints:item.anchors.map(a=>a.hole),
+          diagramRotation:item.rotation,
           basis:direct.has(item.c.id)?'explicit source connector':'electrical net proximity'
         })),
-        caveat:'Parts are drawn OUTSIDE the breadboard, not inserted in sockets. Original jumper paths and physical source coordinates are not reproduced.'
+        caveat:'Parts are drawn OUTSIDE the breadboard, not inserted in sockets. Diagram rotations may differ from source orientation; original jumper paths and physical source coordinates are not reproduced.'
       };
     }
     return null;

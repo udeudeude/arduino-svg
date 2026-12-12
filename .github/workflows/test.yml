@@ -38,6 +38,8 @@ jobs:
           node --check pin-search.js
           node --check compose.js
           node --check optional-kicad.js
+          node --check plate.js
+          node tests/plate.mjs
           node tests/optional_kicad.mjs
           node --check tools/compose.mjs
           node --check app.js

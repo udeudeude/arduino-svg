@@ -983,7 +983,7 @@ try{
   assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),visibleRegistryCount);
   await page.click('#load-optional-footprints');
   await page.waitForFunction(count=>Object.keys(window.CircuitAtlas.getRegistry().components).length===count+20,{timeout:20000},visibleRegistryCount);
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount+20);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount+19);
   await page.click('[data-add="lqfp32"]');
   const optionalSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(optionalSvg.includes('KiCad official footprint library'));

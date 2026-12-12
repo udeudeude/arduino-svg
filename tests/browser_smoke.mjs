@@ -30,7 +30,15 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await page.setViewport({width:1440,height:920});
   await page.goto(base,{waitUntil:'networkidle0'});
-  await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  await page.waitForFunction(()=>Boolean(window.CircuitAtlas),{timeout:8000}).catch(async()=>{
+    const diagnostic=await page.evaluate(()=>({
+      appError:document.querySelector('#app-error')?.textContent,
+      status:document.querySelector('#status')?.textContent,
+      scripts:[...document.scripts].map(s=>({src:s.src,loaded:s.readyState})),
+      autoLayout:typeof window.CircuitAutoLayout
+    }));
+    throw Error('Editor initialization failed: '+JSON.stringify(diagnostic)+'; browser errors: '+errors.join('; '));
+  });
   assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),20);
   const previews=await page.evaluate(()=>[...document.querySelectorAll('.part-btn')].map(button=>{
     const thumb=button.querySelector('.part-icon svg');

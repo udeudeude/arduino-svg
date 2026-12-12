@@ -806,6 +806,71 @@ try{
     components:[{id:'board',type:'uno',x:85,y:90},{id:'lamp',type:'led',x:490,y:175}],
     connections:[]
   }));
+  await page.setViewport({width:375,height:667});
+  await page.click('#zoom-fit');
+  // A full Uno at Fit makes LEDs and resistors much too small to tap.
+  // Select from the Inspector instead, rotate without scrolling the toolbar,
+  // and move the small part by touch-sized directional buttons.
+  const pickerLabels=await page.$$eval('#inspect-component option',opts=>opts.map(o=>o.textContent));
+  assert(pickerLabels.some(label=>label.includes('Arduino Uno')) && pickerLabels.some(label=>label.includes('LED')),
+    'Inspector must list every component, even when unselected at miniature zoom');
+  await page.select('#inspect-component','lamp');
+  assert.equal(await page.$eval('#inspect-component',el=>el.value),'lamp');
+  assert.equal(await page.$eval('#inspect-rotate',el=>el.textContent),'Rotate 90° ↻');
+  const tabRotate=await page.evaluate(()=>{
+    const button=document.querySelector('#mobile-rotate'),r=button.getBoundingClientRect();
+    const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+    return {hidden:button.hidden,right:r.right,bottom:r.bottom,reachable:hit===button};
+  });
+  assert(!tabRotate.hidden&&tabRotate.reachable&&tabRotate.right<=375&&tabRotate.bottom<=667,
+    'Selected Arduino and small parts need a visible Rotate button in the phone tab rail');
+  const visiblePartTools=await page.evaluate(()=>{
+    const button=document.querySelector('#inspect-rotate').getBoundingClientRect();
+    const right=document.querySelector('[data-nudge="right"]').getBoundingClientRect();
+    const panel=document.querySelector('.panel-right').getBoundingClientRect();
+    const hit=rect=>{const target=document.elementFromPoint((rect.left+rect.right)/2,(rect.top+rect.bottom)/2);return target?.closest('#inspect-rotate,[data-nudge]');};
+    return {buttonBottom:button.bottom,rightEdge:right.right,windowWidth:innerWidth,windowHeight:innerHeight,
+      panelTop:panel.top,panelBottom:panel.bottom,rotateHit:hit(button)?.id==='inspect-rotate',rightHit:hit(right)?.dataset.nudge==='right'};
+  });
+  console.log('375px part controls:',JSON.stringify(visiblePartTools));
+  await page.screenshot({path:join(output,'mobile-375-part-controls-before-scroll.png'),fullPage:true});
+  assert(visiblePartTools.rotateHit&&visiblePartTools.rightHit&&
+    visiblePartTools.rightEdge<visiblePartTools.windowWidth,
+    'At 375 pixels, Rotate and Move must be actually tappable in the visible Inspector, not merely offscreen DOM elements');
+  const ledBefore=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));
+  await page.click('#mobile-rotate');
+  const ledRotated=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));
+  assert.equal(ledRotated.rotation,90,'Inspector Rotate must affect the selected LED, not the board');
+  await page.click('[data-nudge="right"]');
+  const ledNudged=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));
+  assert.equal(ledNudged.x,ledRotated.x+10,'Inspector movement must work without precision dragging');
+  assert.equal(ledNudged.y,ledRotated.y);
+  await page.screenshot({path:join(output,'mobile-rotate-nudge-inspector.png'),fullPage:true});
+  // Tapping near, rather than directly on, miniature vector strokes must
+  // select and drag a compact component. Exercise compositor touch events.
+  const lampTouch=await page.evaluate(()=>{
+    const part=window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp');
+    const g=document.querySelector('[data-part-id="lamp"]');
+    const rect=g.getBoundingClientRect();
+    const svg=document.querySelector('#drawing').getBoundingClientRect();
+    const x=rect.right+7,y=(rect.top+rect.bottom)/2;
+    return {x,y,inside:x>svg.left&&x<svg.right&&y>svg.top&&y<svg.bottom,
+      size:Math.max(rect.width,rect.height)};
+  });
+  assert(lampTouch.inside&&lampTouch.size<160,'Test LED must be tiny and touchable near its outline');
+  const ledXBeforeTouch=ledNudged.x;
+  const ledTouchSession=await page.createCDPSession();
+  await ledTouchSession.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  await ledTouchSession.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{x:lampTouch.x,y:lampTouch.y,radiusX:2,radiusY:2}]});
+  await ledTouchSession.send('Input.dispatchTouchEvent',{type:'touchMove',
+    touchPoints:[{x:lampTouch.x+28,y:lampTouch.y,radiusX:2,radiusY:2}]});
+  await ledTouchSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await ledTouchSession.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  const ledXAfterTouch=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x);
+  assert(ledXAfterTouch>ledXBeforeTouch+8,
+    'Touch near miniature part should drag it without hitting its tiny original strokes');
+  await page.select('#inspect-component','board');
   await page.click('[data-part-id="board"] rect');
   const inspectorArtwork=await page.evaluate(()=>{
     const box=document.querySelector('.inspector-preview')?.getBoundingClientRect();

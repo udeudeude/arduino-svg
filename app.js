@@ -369,6 +369,7 @@ function render() {
   $('#redo').disabled=!redoStack.length;
   $('#delete').disabled=!selected;
   $('#rotate').disabled=selected?.kind!=='component';
+  $('#mobile-rotate').hidden=selected?.kind!=='component';
 }
 function renderConnectivity(connectivity) {
   const target=$('#net-list');
@@ -525,6 +526,28 @@ function showDiagnostics(routes,visuals,issues=diagnostics(routes)) {
 }
 function inspector(routes,visuals) {
   const target=$('#details');target.replaceChildren();
+  // A phone fitted to a full-size Uno can make discrete parts only a few pixels
+  // wide. Selection must not depend on hitting miniature SVG paths.
+  if(diagram.components.length){
+    const label=document.createElement('label');label.className='field-label';
+    label.htmlFor='inspect-component';label.textContent='Choose a component';
+    const choose=document.createElement('select');choose.className='field';choose.id='inspect-component';
+    const placeholder=document.createElement('option');placeholder.value='';
+    placeholder.textContent='Select a part…';choose.append(placeholder);
+    for(const [index,part] of diagram.components.entries()){
+      const option=document.createElement('option');option.value=part.id;
+      option.textContent=(index+1)+'. '+(part.label||definition(part).name);
+      choose.append(option);
+    }
+    if(selected?.kind==='component')choose.value=selected.id;
+    choose.onchange=()=>{
+      selectedBus=null;
+      selected=choose.value?{kind:'component',id:choose.value}:null;
+      render();
+      if(selected)markStatus('Selected '+definition(diagram.components.find(p=>p.id===selected.id)).name+'. Use Rotate, Move or Zoom to this part.');
+    };
+    target.append(label,choose);
+  }
   if(!selected) {const p=document.createElement('p');p.textContent='Select a component or wire to inspect it.';target.append(p);return;}
   if(selected.kind==='wire'){
     const w=diagram.connections[selected.index];if(!w)return;
@@ -604,6 +627,31 @@ function inspector(routes,visuals) {
   const d=definition(part);
   const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
   const meta=document.createElement('div');meta.className='info-meta';meta.textContent=(d.subtitle||'')+' · '+CircuitRotation.angle(part)+'°';target.append(meta);
+  // Always put manipulation next to the selected part, never in an offscreen
+  // horizontal toolbar. Touch buttons also allow precise movement at Fit zoom.
+  const actions=document.createElement('div');actions.className='part-actions';
+  const rotateButton=document.createElement('button');rotateButton.type='button';
+  rotateButton.className='btn primary';rotateButton.id='inspect-rotate';
+  rotateButton.textContent='Rotate 90° ↻';rotateButton.onclick=rotateSelection;
+  actions.append(rotateButton);
+  const nudgeLabel=document.createElement('span');nudgeLabel.className='mini';
+  nudgeLabel.textContent='Move 10 units';actions.append(nudgeLabel);
+  const nudges=document.createElement('div');nudges.className='part-nudges';
+  for(const [direction,dx,dy,symbol] of [['up',0,-10,'↑'],['left',-10,0,'←'],['down',0,10,'↓'],['right',10,0,'→']]){
+    const button=document.createElement('button');button.type='button';button.className='btn';
+    button.dataset.nudge=direction;button.textContent=symbol;
+    button.setAttribute('aria-label','Move '+d.name+' '+direction+' 10 units');
+    button.onclick=()=>{
+      commit(()=>{const current=diagram.components.find(c=>c.id===part.id);if(current){current.x+=dx;current.y+=dy;}});
+      markStatus('Moved '+d.name+' '+direction+' 10 units. Undo restores the position.');
+    };
+    nudges.append(button);
+  }
+  actions.append(nudges);
+  // On short phones put actions immediately after the component selector.
+  // Otherwise the title, import metadata and preview push Rotate offscreen.
+  if(window.matchMedia('(max-width:650px)').matches)target.insertBefore(actions,title);
+  else target.append(actions);
   // Board designs retain the actual KiCad reference/value without pretending
   // that a physical land pattern identifies the underlying electronic device.
   const importedPart=Array.isArray(diagram.sourceImport?.parts)
@@ -892,6 +940,28 @@ function beginPinch(){
   canvasPan=null;
   stopDrag(); // preserve any completed first-finger movement before zooming
 }
+// If the source vector has narrow strokes or a component is only 8 px wide
+// at Fit zoom, a touch can land on the background or a wire. Choose the
+// closest compact part within a 22 CSS-pixel radius without enlarging pins,
+// changing circuit geometry, or masking the board's actual connector pads.
+function compactPartNearTouch(event){
+  if(event.pointerType!=='touch'||wireMode)return null;
+  const bounds=svg.getBoundingClientRect();
+  let result=null,score=Infinity;
+  for(const part of diagram.components){
+    const size=CircuitRotation.size(part,definition(part));
+    if(Math.max(size.w,size.h)*zoom>160)continue;
+    const left=bounds.left+(part.x-camera.x)*zoom;
+    const top=bounds.top+(part.y-camera.y)*zoom;
+    const right=left+size.w*zoom,bottom=top+size.h*zoom;
+    const gapX=Math.max(left-event.clientX,0,event.clientX-right);
+    const gapY=Math.max(top-event.clientY,0,event.clientY-bottom);
+    if(Math.hypot(gapX,gapY)>22)continue;
+    const centerDistance=Math.hypot(event.clientX-(left+right)/2,event.clientY-(top+bottom)/2);
+    if(centerDistance<score){result=part;score=centerDistance;}
+  }
+  return result;
+}
 svg.addEventListener('pointerdown',event=>{
   if(!registry)return;
   const isTouch=event.pointerType==='touch';
@@ -914,7 +984,11 @@ svg.addEventListener('pointerdown',event=>{
     event.preventDefault();return;
   }
   const pin=event.target.closest('[data-pin]');
-  const group=event.target.closest('[data-part-id]');
+  let group=event.target.closest('[data-part-id]');
+  if(!group&&isTouch&&!wireMode){
+    const nearby=compactPartNearTouch(event);
+    if(nearby)group=[...partLayer.children].find(item=>item.dataset.partId===nearby.id)||null;
+  }
   if(isTouch&&!group&&!event.target.closest('[data-wire-index]')){
     canvasPan={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
   }
@@ -1497,6 +1571,7 @@ function bindControls() {
   $('#undo').onclick=undo;$('#redo').onclick=redo;
   $('#delete').onclick=removeSelection;
   $('#rotate').onclick=rotateSelection;
+  $('#mobile-rotate').onclick=rotateSelection;
   $('#new').onclick=()=>{
     if(diagram.components.length&&!confirm('Clear the entire diagram?'))return;
     $('#net-search').value='';

@@ -87,6 +87,18 @@
   const MAPPINGS={
     '5mmColorLEDModuleID':{type:'led',pins:{connector0:'K',connector1:'A'}},
     'ResistorModuleID':{type:'resistor',pins:{connector0:'1',connector1:'2'}},
+    // Source-verified at fritzing-parts commit 27535f2fd02097be9bed229b75aa8e9be282a4a0.
+    // pushbutton_4_horizontal.fzp explicitly declares internal buses 0/1 and
+    // 2/3. Circuit Atlas shows an electrical TWO-terminal normally-open switch,
+    // not a faithful four-leg mechanical footprint.
+    '20A9BBEE34_ST':{type:'button',pins:{
+      connector0:'1',connector1:'1',connector2:'2',connector3:'2'
+    }},
+    // Round Pushbutton.fzp (historically titled "Square Pushbutton") has
+    // exactly two separate terminals, and no internal contact bus.
+    'f75fce820d6290130b78084babcfe946':{type:'button',pins:{
+      connector0:'1',connector1:'2'
+    }},
     // Verified against fritzing-parts core/arduino_Uno_Rev3(fix).fzp at
     // 27535f2fd02097be9bed229b75aa8e9be282a4a0. Analog, digital,
     // regulated 5V and ground terminals ONLY; reset/VIN/3V3/ICSP/etc
@@ -128,6 +140,20 @@
           const color=children(inst,'property').find(p=>p.attrs.name?.toLowerCase()==='color')?.attrs.value;
           if(color&&!/^red(?:\b|\s*\()/i.test(color))
             fail('Fritzing LED color '+String(color).slice(0,60)+' requires matching licensed artwork.');
+        }
+        if(mapped.type==='button'){
+          // A normally-closed or latching variant must not be rendered as the
+          // normally-open momentary switch represented by Atlas artwork.
+          for(const prop of children(inst,'property')){
+            const name=String(prop.attrs.name||'').trim().toLowerCase();
+            const value=String(prop.attrs.value||'').trim();
+            if(name==='default state'&&!/^normally open$/i.test(value))
+              fail('Unsupported Fritzing switch default state '+value.slice(0,80)+'.');
+            if(name==='switching circuit'&&!/^spst$/i.test(value))
+              fail('Unsupported Fritzing switch circuit '+value.slice(0,80)+'.');
+            if(name==='switch status'&&!/^released$/i.test(value))
+              fail('Fritzing switch is not released: '+value.slice(0,80)+'.');
+          }
         }
         parts.push({model,module,type:mapped.type,x:rawX,y:rawY,
           label:child(inst,'title')?.text?.trim().slice(0,90)||mapped.type,
@@ -249,7 +275,13 @@
         wiring:'Breadboard connector graph including all wire segments; source wire bends are not preserved',
         scale:'Fritzing breadboard sketch positions adapted to Atlas canvas; not physical coordinates',
         parts:parts.map(p=>({id:'fz-'+p.model,reference:p.label,sourceModule:p.module,
-          registryType:p.type,properties:p.properties})),
+          registryType:p.type,properties:p.properties,
+          ...(p.type==='button'?{
+            sourceConnectorToAtlasPin:{...MAPPINGS[p.module].pins},
+            representation:p.module==='20A9BBEE34_ST'
+              ?'Logical normally-open two-terminal switch; original four physical legs and artwork are not reproduced'
+              :'Logical normally-open two-terminal switch; original mechanical artwork is not reproduced'
+          }:{})})),
         nets:sourceNets,
         wireSegments:wireCount.value
       }

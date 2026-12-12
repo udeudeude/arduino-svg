@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Independently authored topology fixture; no Fritzing graphics are copied.
+     4-leg switch uses internal contact buses connector0/1 and connector2/3.
+     Firmware sees two momentary switches tied to ground on D2 and D4. -->
+<module fritzingVersion="0.9.10">
+ <instances>
+  <instance moduleIdRef="arduino_Uno_Rev3(fix)" modelIndex="10">
+    <title>Uno R3</title>
+    <views><breadboardView layer="breadboard"><geometry x="10" y="20" z="1"/>
+      <connectors>
+        <connector connectorId="connector63"><connects><connect modelIndex="20" connectorId="connector1" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector65"><connects><connect modelIndex="30" connectorId="connector0" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector88"><connects><connect modelIndex="20" connectorId="connector3" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector89"><connects><connect modelIndex="30" connectorId="connector1" layer="breadboard"/></connects></connector>
+      </connectors>
+    </breadboardView></views>
+  </instance>
+  <instance moduleIdRef="20A9BBEE34_ST" modelIndex="20">
+    <title>SW1 four-leg</title>
+    <views><breadboardView layer="breadboard"><geometry x="290" y="75" z="1"/>
+      <connectors>
+        <connector connectorId="connector1"><connects><connect modelIndex="10" connectorId="connector63" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector3"><connects><connect modelIndex="10" connectorId="connector88" layer="breadboard"/></connects></connector>
+      </connectors>
+    </breadboardView></views>
+  </instance>
+  <instance moduleIdRef="f75fce820d6290130b78084babcfe946" modelIndex="30">
+    <title>SW2 two-leg</title>
+    <views><breadboardView layer="breadboard"><geometry x="290" y="220" z="1"/>
+      <connectors>
+        <connector connectorId="connector0"><connects><connect modelIndex="10" connectorId="connector65" layer="breadboard"/></connects></connector>
+        <connector connectorId="connector1"><connects><connect modelIndex="10" connectorId="connector89" layer="breadboard"/></connects></connector>
+      </connectors>
+    </breadboardView></views>
+  </instance>
+ </instances>
+</module>

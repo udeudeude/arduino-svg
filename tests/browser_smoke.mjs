@@ -1057,6 +1057,26 @@ try{
   assert.match(await page.$eval('#details',el=>el.textContent),
     /Fritzing Uno R3 · module: arduino_Uno_Rev3/);
   await page.screenshot({path:join(output,'imported-fritzing-uno.png'),fullPage:true});
+  // Browser Open must preserve the source-proven four-leg switch contact
+  // buses while representing both source switches as two-terminal Atlas parts.
+  const buttonPath=join(root,'examples/fritzing-buttons.fz');
+  await (await page.$('#file')).uploadFile(buttonPath);
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().sourceImport?.parts?.
+    some(p=>p.sourceModule==='20A9BBEE34_ST'),{timeout:15000});
+  const browserButtons=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.deepEqual(browserButtons.components.map(c=>c.type),['uno','button','button']);
+  assert.equal(browserButtons.connections.length,4);
+  assert.deepEqual(browserButtons.sourceImport.parts[1].sourceConnectorToAtlasPin,
+    {connector0:'1',connector1:'1',connector2:'2',connector3:'2'});
+  await page.click('#parts g[data-part-id="fz-20"]');
+  assert.match(await page.$eval('#details',el=>el.textContent),
+    /four physical legs and artwork are not reproduced/,
+    'Physical-versus-logical switch fidelity warning must be visible to the user.');
+  const svgButtons=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),svgButtons),
+    browserButtons,'Button connector buses must survive portable editable SVG export.');
+  assert(!/<image\b|<foreignObject\b|<script\b/i.test(svgButtons),
+    'Imported button art must be native licensed vectors, not Fritzing graphics.');
   // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
   // DEFLATE and checksum validation, not only the Node command-line decoder.
   const fzzPath=join(output,'fritzing-browser-test.fzz');

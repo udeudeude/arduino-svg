@@ -1,0 +1,115 @@
+'use strict';
+/* Deterministic prompt-to-diagram compiler. No network, model, or invented parts.
+ * The limited grammar is intentional: ambiguous hardware requests must fail
+ * rather than silently creating a plausible-looking unsafe circuit.
+ */
+(function(root) {
+  const COUNT_WORDS={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8};
+  const PIN_ORDER=['D3','D5','D6','D9','D10','D11','D12','D13','D4','D7','D8','D2'];
+  const colors={output:'#d97732',return:'#394c59',input:'#247b9b'};
+  class ComposeError extends Error {
+    constructor(message){super(message);this.name='ComposeError';}
+  }
+  function group(prompt,pattern,name) {
+    const match=pattern.exec(prompt);
+    if(!match)return {count:0,pins:[]};
+    const raw=(match[1]||'').toLowerCase();
+    const count=COUNT_WORDS[raw]||Number(raw)||null;
+    const plural=/s\b/i.test(match[2]);
+    const suffix=prompt.slice(match.index+match[0].length);
+    // A pin list can be separated by commas, spaces, &, or 'and'. Stop
+    // as soon as the next phrase cannot possibly be part of a pin number.
+    const detail=/^\s*(?:on|at|using|connected\s+to)\s+(?:digital\s+)?(?:pins?\s+)?((?:D?\d{1,2}\s*(?:(?:,|&|\band\b)\s*)?)+)/i.exec(suffix);
+    const pins=detail ? [...detail[1].matchAll(/D?(\d{1,2})\b/gi)].map(m=>'D'+Number(m[1])) : [];
+    const n=count===null?(pins.length||(!plural?1:null)):count;
+    if(n===null)throw new ComposeError('Specify how many '+name+' you want, or list their digital pins.');
+    if(n<1||n>8)throw new ComposeError('This composer supports 1 to 8 '+name+' per diagram.');
+    if(pins.length&&pins.length!==n)
+      throw new ComposeError('You requested '+n+' '+name+' but supplied '+pins.length+' pins.');
+    if(new Set(pins).size!==pins.length)throw new ComposeError('Do not repeat digital pin assignments.');
+    return {count:n,pins};
+  }
+  function locatePin(def,signal) {
+    const token=signal.toUpperCase();
+    const candidates=def.pins.filter(pin=>pin.id.toUpperCase()===token||
+      String(pin.signal||'').toUpperCase().split(/[^A-Z0-9]+/).includes(token));
+    if(!candidates.length)throw new ComposeError('The registered board has no verified connector for '+signal+'.');
+    return candidates[0].id;
+  }
+  function compose(input,registry) {
+    if(typeof input!=='string'||!input.trim())throw new ComposeError('Describe a circuit first.');
+    if(input.length>1500)throw new ComposeError('Keep the circuit description under 1500 characters.');
+    if(!registry||!registry.components)throw new ComposeError('Component registry is unavailable.');
+    const forbidden=/\b(esp32|esp8266|raspberry\s*pi|pico|teensy|arduino\s+mega|arduino\s+r4|servos?|stepper|motors?|relays?|transistors?|mosfets?|sensors?|displays?|screens?|neopixels?|speakers?|microphones?|batter(?:y|ies)|mains|solenoids?|strips?|wifi|bluetooth|capacitors?|potentiometers?|buzzers?)\b/i.exec(input);
+    if(forbidden)throw new ComposeError('Unsupported request: '+forbidden[0]+'. No circuit was created. Use the editor or a verified component specification.');
+    if(/\b(?:without|no|remove|skip)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input))
+      throw new ComposeError('Refusing to wire LEDs without current-limiting resistors.');
+    const resistorValue=/\b(\d+(?:\.\d+)?)\s*(k)?\s*(?:ohms?|Ω)\b/i.exec(input);
+    if(resistorValue)throw new ComposeError('Explicit resistor values are not yet electrically validated. Omit the value and check the 330 Ω nominal resistor selection manually.');
+    const boardName=/\bnano\b/i.test(input)?'nano-populated':/\buno\b/i.test(input)?'uno':null;
+    if(/\bnano\b/i.test(input)&&/\buno\b/i.test(input))
+      throw new ComposeError('Choose exactly one board: Arduino Uno or Nano.');
+    const board=boardName||'uno';
+    const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(LEDs?)\b/i,'LEDs');
+    const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
+    if(!leds.count&&!buttons.count)throw new ComposeError('Supported requests must mention LEDs, pushbuttons, or both. Other hardware is not inferred.');
+    const parts=registry.components;
+    for(const type of [board,...(leds.count?['led','resistor']:[]),...(buttons.count?['button']:[])])
+      if(!parts[type])throw new ComposeError('Registry is missing required part: '+type);
+    const used=new Set();
+    function allocate(groupInfo,name,preferred) {
+      const pins=groupInfo.pins.slice();
+      for(const signal of pins){
+        const n=Number(signal.slice(1));
+        if(n<2||n>13)throw new ComposeError('Pin '+signal+' is unsupported for this digital-input/output template (use D2 through D13).');
+        if(used.has(signal))throw new ComposeError('Digital pin '+signal+' is assigned to more than one device.');
+        locatePin(parts[board],signal);
+        used.add(signal);
+      }
+      while(pins.length<groupInfo.count){
+        const free=preferred.find(p=>!used.has(p));
+        if(!free)throw new ComposeError('Not enough supported digital pins for '+name+'.');
+        locatePin(parts[board],free);
+        pins.push(free);used.add(free);
+      }
+      return pins;
+    }
+    const ledPins=allocate(leds,'LEDs',PIN_ORDER);
+    const buttonPins=allocate(buttons,'buttons',['D2','D4','D7','D8',...PIN_ORDER]);
+    const ground=parts[board].pins.find(pin=>pin.role==='ground'||pin.signal==='GND'||pin.id==='GND');
+    if(!ground)throw new ComposeError('The selected board has no documented ground connector.');
+    const boardSize=parts[board].size;
+    const components=[{id:'board',type:board,x:70,y:110,label:board==='uno'?'Arduino Uno':'Arduino Nano'}];
+    const connections=[];
+    const ep=(id,pin)=>({component:id,pin});
+    const connect=(a,ap,b,bp,color)=>connections.push({from:ep(a,ap),to:ep(b,bp),color});
+    const baseX=70+boardSize.w+110;
+    function slot(i){return {x:baseX+Math.floor(i/5)*440,y:130+(i%5)*144};}
+    ledPins.forEach((signal,i)=>{
+      const p=slot(i),rid='r'+(i+1),lid='led'+(i+1);
+      components.push({id:rid,type:'resistor',x:p.x,y:p.y+12,label:'R'+(i+1)+' · 330 Ω (nominal)'});
+      components.push({id:lid,type:'led',x:p.x+230,y:p.y,label:'LED '+(i+1)+' · '+signal});
+      connect('board',locatePin(parts[board],signal),rid,'1',colors.output);
+      connect(rid,'2',lid,'A',colors.output);
+      connect(lid,'K','board',ground.id,colors.return);
+    });
+    buttonPins.forEach((signal,i)=>{
+      const p=slot(i+ledPins.length),id='button'+(i+1);
+      components.push({id,type:'button',x:p.x+80,y:p.y,label:'Button '+(i+1)+' · '+signal});
+      connect('board',locatePin(parts[board],signal),id,'1',colors.input);
+      connect(id,'2','board',ground.id,colors.return);
+    });
+    const assumptions=[];
+    if(!boardName)assumptions.push('Assumed Arduino Uno because no board was named.');
+    if(ledPins.length)assumptions.push('Each LED uses a labeled nominal 330 Ω series resistor; the resistor value is not electrical metadata. Verify LED forward voltage, current and board output limits.');
+    if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
+    assumptions.push('Board power source, load calculations, program behavior and physical assembly require independent validation.');
+    return {format:'circuit-atlas/composition-result',version:1,
+      prompt:input,summary:(board==='uno'?'Arduino Uno':'Arduino Nano')+' with '+ledPins.length+' LED(s) and '+buttonPins.length+' button(s)',
+      assignments:{leds:ledPins,buttons:buttonPins},assumptions,
+      diagram:{version:1,components,connections}};
+  }
+  const api={compose,ComposeError};
+  root.CircuitCompose=api;
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

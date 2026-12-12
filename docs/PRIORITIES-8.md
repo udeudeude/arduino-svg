@@ -1,0 +1,16 @@
+# Eight priority runs
+
+This ledger measures actual changes, not feature completeness. Each scheduled execution advances the numbered primary focus once; unfinished work remains in the open backlog. The runs began after the pin-search commit `9abbfb4`.
+
+| Run | Focus | Evidence and status |
+| --- | --- | --- |
+| 1 | Conversational creation | Implemented a strict browser and command-line LED/pushbutton composer with shared registry pin resolution, assumptions, rejection of unsupported hardware, and automated coverage. **Partial**: not open-ended language understanding or automated electronics design. |
+| 2 | Licensed registry expansion | Queued |
+| 3 | Publication-quality SVG appearance | Queued |
+| 4 | Intelligent electrical design | Queued |
+| 5 | Automatic layout | Queued |
+| 6 | iPhone interaction | Queued |
+| 7 | Arduino code integration | Queued |
+| 8 | Existing-design import | Queued |
+
+After run 8, return to highest-value independent user-visible improvements. Never equate a green test run with verified physical safety or aesthetic excellence.

@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFileSync, mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const require=createRequire(import.meta.url);
+const {compose,ComposeError}=require('../compose.js');
+const registry=JSON.parse(readFileSync(new URL('../registry/components.json',import.meta.url),'utf8'));
+function assertDiagram(result,ledCount,buttonCount) {
+  const d=result.diagram, byID=new Map(d.components.map(c=>[c.id,c]));
+  assert.equal(d.version,1);
+  assert.equal(d.components.length,1+2*ledCount+buttonCount);
+  assert.equal(d.connections.length,3*ledCount+2*buttonCount);
+  assert.equal(new Set(d.components.map(c=>c.id)).size,d.components.length);
+  for(const c of d.components){assert(registry.components[c.type]);assert(Number.isFinite(c.x)&&Number.isFinite(c.y));}
+  for(const wire of d.connections){for(const end of [wire.from,wire.to]){
+    const def=registry.components[byID.get(end.component)?.type];
+    assert(def,'every wire points to an existing component');
+    assert(def.pins.some(p=>p.id===end.pin),'pin must exist on registered component');
+  }}
+  for(let i=1;i<=ledCount;i++){
+    const resistor=d.connections.filter(w=>w.from.component==='r'+i||w.to.component==='r'+i);
+    assert.equal(resistor.length,2,'LED requires a series resistor');
+    assert(d.connections.some(w=>w.from.component==='led'+i&&w.from.pin==='K'&&w.to.component==='board'));
+  }
+}
+const uno=compose('Make an Arduino Uno with two LEDs on D3 and D5 and a button on D2',registry);
+assert.deepEqual(uno.assignments,{leds:['D3','D5'],buttons:['D2']});
+assertDiagram(uno,2,1);
+const nano=compose('Arduino Nano with three LEDs on pins D3, D5 and D6',registry);
+assert.equal(nano.diagram.components[0].type,'nano-populated');
+assert.deepEqual(nano.assignments.leds,['D3','D5','D6']);
+assertDiagram(nano,3,0);
+assert.equal(nano.diagram.connections[0].from.pin,'6','Nano D3 must resolve to physical pad 6');
+const buttons=compose('An Arduino Uno with 2 pushbuttons on D2 and D4',registry);
+assert.deepEqual(buttons.assignments.buttons,['D2','D4']);
+assertDiagram(buttons,0,2);
+assert(buttons.assumptions.join(' ').includes('INPUT_PULLUP'));
+const auto=compose('One LED and a button',registry);
+assert.deepEqual(auto.assignments.leds,['D3']);
+assert.deepEqual(auto.assignments.buttons,['D2']);
+assert(auto.assumptions.some(x=>x.includes('Assumed Arduino Uno')));
+for(const prompt of [
+  'six servos driven by Arduino Nano',
+  'An Arduino Uno with an LED without a resistor',
+  'Arduino Uno with two LEDs on D3 and D3',
+  'Arduino Uno with three LEDs on D3, D5',
+  'Arduino Uno with an LED on D0',
+  'Arduino Uno with 2 LEDs on D3 and D5, and a button on D3',
+  'Arduino Uno and Nano with an LED',
+  'Arduino Uno controlling 10 LEDs',
+  'Arduino with a buzzer',
+  ''
+])assert.throws(()=>compose(prompt,registry),ComposeError,prompt);
+const path=join(mkdtempSync(join(tmpdir(),'circuit-compose-')),'diagram.json');
+execFileSync(process.execPath,[resolve('tools/compose.mjs'),'Nano with two LEDs on D5 and D6','--output',path]);
+const plain=JSON.parse(readFileSync(path,'utf8'));
+assert.equal(plain.components[0].type,'nano-populated');
+assertDiagram({diagram:plain},2,0);
+console.log('Prompt composer passed: pin resolution, registry contract, safe resistor topology, pull-up semantics, CLI, and unsupported-request rejection.');

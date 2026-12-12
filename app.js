@@ -1038,6 +1038,20 @@ function updateToolbarNav() {
 }
 function bindControls() {
   setupMobileSplit();
+  $('#compose').onclick=()=>{
+    $('#compose-errors').textContent='';
+    $('#composer').showModal();
+    $('#compose-prompt').focus();
+  };
+  $('#compose-cancel').onclick=()=>$('#composer').close();
+  $('#compose-submit').onclick=()=>{
+    try{
+      const result=CircuitCompose.compose($('#compose-prompt').value,registry);
+      setDocument(result.diagram);
+      $('#composer').close();
+      markStatus(result.summary+' · '+result.assumptions.join(' '));
+    }catch(error){$('#compose-errors').textContent=error.message;}
+  };
   $('#toolbar-more').onclick=()=>{
     const bar=$('.toolbar');
     const maximum=Math.max(0,bar.scrollWidth-bar.clientWidth);
@@ -1259,6 +1273,7 @@ async function initialize() {
     render();
     markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
     window.CircuitAtlas={
+      compose:prompt=>CircuitCompose.compose(prompt,registry),
       getDocument:()=>structuredClone(diagram),
       recoverSVG:recoverSvg,
       loadDocument:setDocument,

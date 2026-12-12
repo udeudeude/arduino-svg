@@ -4,6 +4,30 @@
 
 **Web app:** https://udeudeude.github.io/arduino-svg/
 
+## Compose a circuit from a description
+
+Choose **Compose** in the browser and enter a supported description, for example
+`Arduino Nano with three LEDs on D3, D5 and D6, and a button on D2`.
+The same deterministic, offline compiler is available to agents:
+
+```sh
+node tools/compose.mjs 'Arduino Uno with two LEDs on D3 and D5 and a button on D2'
+node tools/compose.mjs 'Arduino Nano with three LEDs on D3, D5 and D6' --output /tmp/composed.json
+python3 tools/circuit_atlas.py validate /tmp/composed.json
+python3 tools/circuit_atlas.py render /tmp/composed.json -o /tmp/composed.svg
+```
+
+The default command prints a machine-readable result with explicit pin assignments, assumptions
+and a versioned editable diagram. `--output` writes plain diagram JSON for the editor's
+**Open** command or for rendering into self-contained SVG. Unlike a general-purpose language
+model, this is a **deliberately restricted** compiler: Arduino Uno and Nano, 1–8 LEDs,
+1–8 buttons, optional D2–D13 pin choices, series-resistor topologies and pull-up button
+wiring. It rejects servos, sensors, motors, conflicting pins, unsupported boards and requests
+to omit LED resistors instead of fabricating a circuit. The default 330 Ω value is
+**only a diagram label**; no resistor parameters or current calculations exist in the registry.
+Button inputs require `INPUT_PULLUP` in Arduino code. Generated diagrams require hardware
+and software validation before construction.
+
 ## What works
 
 - Search a growing library of **twenty** components: seven original illustrations (Arduino Uno, conceptual breadboard, LED, resistor, pushbutton, potentiometer, buzzer), eleven pinned, scale-accurate **KiCad-derived connector and PCB footprints**, and two official Arduino documentation-derived populated-board illustrations (Uno R3 and Nano) under CC BY-SA 4.0 (DIP-8/14/16, SOIC-8/14/16, TO-220-3, and 0805 resistor and capacitor land patterns).

@@ -35,7 +35,10 @@ jobs:
           node --check electrical.js
           node --check placement.js
           node --check pin-search.js
+          node --check compose.js
+          node --check tools/compose.mjs
           node --check app.js
+          node tests/compose.mjs
           node tests/rotation.mjs
           node tests/placement.mjs
           node tests/pin-search.mjs

@@ -83,6 +83,17 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5px}
 #app-error{display:none;background:#672e30;color:#fff;padding:10px 16px}
 #app-error.visible{display:block}
+#composer{background:#172c37;color:#e7f2f4;border:1px solid #54737f;
+  border-radius:14px;padding:22px;width:min(570px,calc(100vw - 26px));
+  max-height:calc(100dvh - 26px);box-shadow:0 20px 70px #0009}
+#composer::backdrop{background:#07151acb}
+#composer h2{font-size:16px;letter-spacing:0;text-transform:none;color:#eaf5f6;margin-bottom:8px}
+#composer textarea{width:100%;min-height:105px;resize:vertical;background:#0e222d;
+  color:#f0f9f9;border:1px solid #63818b;border-radius:8px;padding:11px;font:inherit}
+#composer label{display:block;margin:16px 0 6px;font-weight:650}
+#compose-errors{color:#ffd0b9;min-height:20px;margin:9px 0;font-size:13px}
+.compose-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+#composer .muted{font-size:12px}
 a{color:#8bcfca}
 .mobile-only{display:none}
 .mobile-resize,.library-scrim,.mobile-panel-tabs{display:none}
@@ -149,6 +160,7 @@ a{color:#8bcfca}
  <div class="toolbar" aria-label="Editor commands">
   <button class="btn mobile-only" id="toggle-library" aria-controls="library-panel" aria-expanded="false" title="Open component library">Parts</button>
   <button class="btn" id="new" title="Clear the current diagram">New</button>
+  <button class="btn primary" id="compose" title="Create a circuit from a supported text description">Compose</button>
   <button class="btn" id="example" title="Load a sample circuit">Example</button>
   <div class="separator"></div>
   <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
@@ -166,6 +178,15 @@ a{color:#8bcfca}
    title="Show more editor commands, including Export SVG" aria-label="Show more editor commands, including Export SVG">›</button>
 </header>
 <div id="app-error" role="alert"></div>
+<dialog id="composer" aria-labelledby="compose-heading">
+  <h2 id="compose-heading">Describe a circuit</h2>
+  <p class="muted">Generate an editable diagram from a supported description. Currently supports Arduino Uno or Nano with LEDs and pushbuttons. Unsupported hardware is rejected, not guessed.</p>
+  <label for="compose-prompt">Circuit description</label>
+  <textarea id="compose-prompt" maxlength="1500" spellcheck="false" placeholder="Arduino Nano with 2 LEDs on D3 and D5 and a button on D2"></textarea>
+  <p class="muted">Every LED gets a labeled nominal 330 Ω series resistor. Buttons use ground-connected inputs that require INPUT_PULLUP in software. Verify component values and board ratings before assembly.</p>
+  <div id="compose-errors" role="alert" aria-live="assertive"></div>
+  <div class="compose-actions"><button id="compose-cancel" class="btn" type="button">Cancel</button><button id="compose-submit" class="btn primary" type="button">Create editable diagram</button></div>
+</dialog>
 <main>
  <div class="library-scrim" id="library-scrim" aria-hidden="true"></div>
  <aside class="panel panel-left" id="library-panel" aria-label="Component library">
@@ -195,6 +216,7 @@ a{color:#8bcfca}
 <script src="./electrical.js" defer></script>
 <script src="./placement.js" defer></script>
 <script src="./pin-search.js" defer></script>
+<script src="./compose.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>

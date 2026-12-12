@@ -704,6 +704,23 @@ try{
   await page.keyboard.press('r');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(c=>c.id==='resistor1').rotation),270,'R rotates the selected component');
   await page.screenshot({path:join(output,'rotated-component.png'),fullPage:true});
+  // Real-browser natural-language composition is a user-facing workflow,
+  // not merely a callable helper. Verify the modal, loaded document and SVG.
+  await page.click('#compose');
+  await page.type('#compose-prompt','Arduino Nano with 2 LEDs on D3 and D5 and a button on D2');
+  await page.click('#compose-submit');
+  const created=await page.evaluate(()=>({
+    diagram:window.CircuitAtlas.getDocument(),
+    open:document.querySelector('#composer').open,
+    svg:window.CircuitAtlas.exportSVG(),
+    diagnostics:window.CircuitAtlas.diagnostics()
+  }));
+  assert.equal(created.open,false,'Composer closes on successful creation');
+  assert.equal(created.diagram.components.length,6,'Composer creates board, LEDs, resistors and button');
+  assert.equal(created.diagram.connections.length,8,'Composer wires each LED through a resistor and the button to ground');
+  assert(created.svg.includes('circuit-atlas-document'),'Composed result remains portable, editable SVG');
+  assert.equal(created.diagnostics.filter(item=>item.level==='error').length,0,'Composed circuit has no detected electrical errors');
+  await page.screenshot({path:join(output,'composed-nano-led-buttons.png'),fullPage:true});
   assert.deepEqual(errors,[]);
   console.log('Browser smoke test passed: registry, SVG and JSON bidirectional recovery, geometry tamper rejection, sample, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware routing, fan-outs, insulated bridges and mobile layouts.');
 } finally {

@@ -40,19 +40,20 @@ try{
     throw Error('Editor initialization failed: '+JSON.stringify(diagnostic)+'; browser errors: '+errors.join('; '));
   });
   const visibleRegistryCount=await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length);
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount-1,
+    'Only the source-verified populated Uno must be offered for new projects');
   const previews=await page.evaluate(()=>[...document.querySelectorAll('.part-btn')].map(button=>{
     const thumb=button.querySelector('.part-icon svg');
     return {id:button.dataset.add,present:!!thumb,shapes:thumb?.children.length,
       viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
   }));
-  assert.equal(previews.length,visibleRegistryCount);
+  assert.equal(previews.length,visibleRegistryCount-1);\n  assert(!previews.some(preview=>preview.id==='uno'),'Never offer the misleading legacy Uno icon');\n  assert(previews.some(preview=>preview.id==='uno-r3-populated'),'Source-verified Uno remains available');
   for(const preview of previews){
     assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
     assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');
   }
   // Real-browser regression: new parts must respect their registered sizes.
-  for(const type of ['uno','led','resistor'])
+  for(const type of ['uno-r3-populated','led','resistor'])
     await page.click('[data-add="'+type+'"]');
   const placed=await page.evaluate(()=>{
     const parts=window.CircuitAtlas.getDocument().components;

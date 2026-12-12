@@ -1428,6 +1428,7 @@ async function initialize() {
     markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
+      autoArrange,
       getDocument:()=>structuredClone(diagram),
       recoverSVG:recoverSvg,
       loadDocument:setDocument,

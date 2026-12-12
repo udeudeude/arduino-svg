@@ -579,9 +579,11 @@ function inspector(routes,visuals) {
     :null;
   if(importedPart){
     const detail=document.createElement('div');detail.className='info-meta';
-    detail.textContent='KiCad '+String(importedPart.reference)+
-      (importedPart.value?' · value: '+String(importedPart.value):'')+
-      ' · footprint: '+String(importedPart.sourceFootprint);
+    detail.textContent=diagram.sourceImport?.format?.startsWith('Fritzing')
+      ? 'Fritzing '+String(importedPart.reference)+' · module: '+String(importedPart.sourceModule)
+      : 'KiCad '+String(importedPart.reference)+
+        (importedPart.value?' · value: '+String(importedPart.value):'')+
+        ' · footprint: '+String(importedPart.sourceFootprint);
     detail.style.overflowWrap='anywhere';target.append(detail);
   }
   // Physical pads are illegible when an entire board is fitted to a phone.
@@ -1497,13 +1499,30 @@ function bindControls() {
       const file=event.target.files[0];
       if(file) {
         if(file.size>10_000_000)throw Error('File exceeds 10 MB import limit.');
-        const source=await file.text();
         const fromBoard=/\.kicad_pcb$/i.test(file.name);
-        const svgFile=/\.svg$/i.test(file.name)||/^\s*<\?xml\b/i.test(source)||/^\s*<svg\b/i.test(source);
+        const fromFritzing=/\.fzz?$/i.test(file.name);
+        const zippedFritzing=/\.fzz$/i.test(file.name);
+        const source=zippedFritzing?'':await file.text();
+        const svgFile=/\.svg$/i.test(file.name)||(/^\s*<\?xml\b/i.test(source)&&!fromFritzing)||/^\s*<svg\b/i.test(source);
         let candidate;
         if(fromBoard){
           await loadOptionalFootprints();
           candidate=CircuitExternalImport.fromKiCadBoard(source,registry,{filename:file.name});
+        }else if(fromFritzing){
+          let sketch=source;
+          if(zippedFritzing){
+            const unpacked=await CircuitFritzingZip.readFzz(
+              new Uint8Array(await file.arrayBuffer()),async packed=>{
+                if(typeof DecompressionStream==='undefined')
+                  throw Error('This browser cannot unpack .fzz archives. Extract the .fz sketch and open that instead.');
+                let stream;
+                try{stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));}
+                catch{throw Error('Raw DEFLATE is unavailable. Extract the .fz sketch and open that instead.');}
+                return new Uint8Array(await new Response(stream).arrayBuffer());
+              });
+            sketch=unpacked.source;
+          }
+          candidate=CircuitFritzingImport.fromFritzingSketch(sketch,registry,{filename:file.name});
         }else if(svgFile){
           try{candidate=recoverSvg(source);}
           catch(error){
@@ -1518,6 +1537,7 @@ function bindControls() {
         }
         setDocument(candidate);
         if(fromBoard)markStatus('Imported '+candidate.components.length+' licensed footprint views and '+candidate.sourceImport.nets.length+' connected PCB nets. Original copper traces are NOT reproduced; inspect and arrange the editable diagram.');
+        else if(fromFritzing)markStatus('Imported '+candidate.components.length+' verified Fritzing part mappings and '+candidate.connections.length+' connections. Original wire bends, unknown parts, and Fritzing artwork are NOT reproduced.');
         else if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
       }
     }catch(error){markStatus('Import failed: '+error.message,true);}
@@ -1573,6 +1593,7 @@ async function initialize() {
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
       importKiCad:(source,filename)=>CircuitExternalImport.fromKiCadBoard(source,registry,{filename}),
+      importFritzing:(source,filename)=>CircuitFritzingImport.fromFritzingSketch(source,registry,{filename}),
       generateSketch:()=>CircuitSketch.generate(diagram,registry),
       checkSketch:source=>CircuitSketch.check(source,diagram,registry),
       autoArrange,

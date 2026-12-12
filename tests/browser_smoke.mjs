@@ -47,7 +47,9 @@ try{
     return {id:button.dataset.add,present:!!thumb,shapes:thumb?.children.length,
       viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
   }));
-  assert.equal(previews.length,visibleRegistryCount-1);\n  assert(!previews.some(preview=>preview.id==='uno'),'Never offer the misleading legacy Uno icon');\n  assert(previews.some(preview=>preview.id==='uno-r3-populated'),'Source-verified Uno remains available');
+  assert.equal(previews.length,visibleRegistryCount-1);
+  assert(!previews.some(preview=>preview.id==='uno'),'Never offer the misleading legacy Uno icon');
+  assert(previews.some(preview=>preview.id==='uno-r3-populated'),'Source-verified Uno remains available');
   assert.equal(await page.$eval('#library .category',el=>el.textContent),'Boards',
     'Official boards must appear before the component catalog');
   assert.equal(await page.$eval('#library .part-btn',el=>el.dataset.add),'uno-r3-populated',

@@ -79,6 +79,51 @@ try{
   const afterNudge=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.at(-1).x);
   assert.equal(afterNudge,beforeNudge.x+10,'Shift+Arrow must move the selected part ten units');
   await page.screenshot({path:join(output,'spaced-components.png'),fullPage:true});
+  // Old saved projects must not remain stuck with a falsely shaped Uno.
+  // Check the upgrade control and its hit target on an actual narrow browser.
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({
+    version:1,
+    components:[{id:'board',type:'uno',x:80,y:100,label:'Arduino Uno'},
+      {id:'lamp',type:'led',x:490,y:170}],
+    connections:[{from:{component:'board',pin:'D13'},
+      to:{component:'lamp',pin:'A'},color:'#c45138'}]
+  }));
+  await page.setViewport({width:375,height:667,isMobile:true,hasTouch:true});
+  const visibleUpgrade=await page.evaluate(()=>{
+    const note=document.querySelector('#legacy-notice');
+    const button=document.querySelector('#legacy-upgrade'),r=button.getBoundingClientRect();
+    return {visible:!note.hidden,disabled:button.disabled,
+      width:r.width,left:r.left,right:r.right,
+      hit:document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)?.closest('#legacy-upgrade')===button};
+  });
+  assert(visibleUpgrade.visible&&!visibleUpgrade.disabled&&visibleUpgrade.hit,
+    'Saved old Uno must expose a tappable migration action at 375px');
+  assert(visibleUpgrade.right<=375&&visibleUpgrade.left>=0,'Upgrade control must fit screen');
+  await page.screenshot({path:join(output,'mobile-legacy-board-before.png'),fullPage:true});
+  await page.click('#legacy-upgrade');
+  const upgraded=await page.evaluate(()=>({
+    document:window.CircuitAtlas.getDocument(),
+    warningHidden:document.querySelector('#legacy-notice').hidden,
+    vectorShapes:document.querySelectorAll('[data-part-id="board"] path').length,
+    portable:window.CircuitAtlas.exportSVG()
+  }));
+  assert.equal(upgraded.document.components[0].type,'uno-r3-populated');
+  assert.equal(upgraded.document.connections[0].from.pin,'connector56');
+  assert.equal(upgraded.document.connections[0].to.pin,'A');
+  assert(upgraded.document.components[1].x>490,'Move the neighboring part out of the large board geometry');
+  assert(upgraded.warningHidden,'Old-board warning should disappear once converted');
+  assert(upgraded.vectorShapes>100,'Use actual populated official vector artwork, not a new rectangle');
+  assert(upgraded.portable.includes('uno-r3-populated')&&upgraded.portable.includes('connector56'),
+    'Export must retain the official art and machine-readable remapped pins');
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.validate(window.CircuitAtlas.getDocument())),[]);
+  await page.screenshot({path:join(output,'mobile-legacy-board-upgraded.png'),fullPage:true});
+  await page.click('#undo');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components[0].type),'uno',
+    'Undo must restore the exact old board and its contact identities');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections[0].from.pin),'D13');
+  await page.click('#redo');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components[0].type),'uno-r3-populated');
+  await page.setViewport({width:1440,height:920,isMobile:false,hasTouch:false});
   await page.click('#example');
   // A three-component draft already exists. Wait for the example wires.
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().connections.length===3);

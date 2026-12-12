@@ -62,7 +62,9 @@ globalThis.CircuitPlate = (() => {
     const lines = (credits(diagram, registry).length
       ? credits(diagram, registry) : ['No components in this document'])
       .flatMap(s => wrap(s, Math.max(24, Math.floor(contentWidth / 6.4))));
-    const footerHeight = 111 + lines.length * 16;
+    const caution = wrap('Illustrative vector diagram. Verify electrical ratings and physical pinouts.',
+      Math.max(24, Math.floor(contentWidth / 6.4)));
+    const footerHeight = 112 + lines.length * 16 + caution.length * 14;
     const page = { x: bounds.x - 20, y: top, w: bounds.w + 40,
       h: 116 + bounds.h + footerHeight };
     const art = [];
@@ -89,8 +91,6 @@ globalThis.CircuitPlate = (() => {
       art.push(text(left, after + 60 + index * 16, caption, 10.5, '#344f57')));
     const noteTop = after + 68 + lines.length * 16;
     art.push(line(left, noteTop, right, noteTop, '#c0cec9', 0.9));
-    const caution = wrap('Illustrative vector diagram. Verify electrical ratings and physical pinouts.', 
-      Math.max(24, Math.floor(contentWidth / 6.4)));
     caution.forEach((caption, index) =>
       art.push(text(left, noteTop + 18 + index * 14, caption, 9.5, '#62757a')));
     art.push(text(left, page.y + page.h - 12, 'SELF-CONTAINED  /  REOPENABLE  /  EDITABLE SVG',

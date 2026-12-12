@@ -1033,6 +1033,30 @@ try{
   assert.match(fritzingDetail,/Fritzing R1 · module: ResistorModuleID/);
   assert.match(fritzingDetail,/resistance: 470Ω/);
   await page.screenshot({path:join(output,'imported-fritzing-sketch.png'),fullPage:true});
+  // Import a real five-part Uno circuit from Fritzing connector identities.
+  // Confirm the visibly selected original board is Atlas licensed artwork,
+  // and the two source GND header holes become one electrical fanout.
+  const fritzingUnoPath=join(root,'examples/fritzing-uno-leds.fz');
+  const fritzingUnoRaw=readFileSync(fritzingUnoPath,'utf8');
+  const expectedUno=await page.evaluate(raw=>
+    window.CircuitAtlas.importFritzing(raw,'fritzing-uno-leds.fz'),fritzingUnoRaw);
+  await (await page.$('#file')).uploadFile(fritzingUnoPath);
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().sourceImport?.parts?.[0]?.
+    sourceModule==='arduino_Uno_Rev3(fix)',{timeout:15000});
+  const openedUno=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.deepEqual(openedUno,expectedUno,'Uno source mapping must agree in browser.');
+  assert.equal(openedUno.connections.length,6);
+  const ground=openedUno.sourceImport.nets.find(n=>n.pins.some(p=>
+    p.component==='fz-10'&&p.pin==='GND'));
+  assert.equal(ground.pins.length,3,'Two LEDs share one original Uno ground.');
+  const svgUno=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),svgUno),openedUno);
+  assert(!/<image\\b|<foreignObject\\b|<script\\b/i.test(svgUno),
+    'Source Uno drawings must never be embedded or fetched.');
+  await page.click('#parts g[data-part-id="fz-10"]');
+  assert.match(await page.$eval('#details',el=>el.textContent),
+    /Fritzing Uno R3 · module: arduino_Uno_Rev3/);
+  await page.screenshot({path:join(output,'imported-fritzing-uno.png'),fullPage:true});
   // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
   // DEFLATE and checksum validation, not only the Node command-line decoder.
   const fzzPath=join(output,'fritzing-browser-test.fzz');

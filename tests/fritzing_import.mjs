@@ -23,6 +23,28 @@ assert.deepEqual(doc.sourceImport.parts.map(p=>p.sourceModule),
   ['5mmColorLEDModuleID','ResistorModuleID','5mmColorLEDModuleID']);
 assert.equal(doc.sourceImport.parts[1].properties[0].value,'470Ω');
 assert.equal(doc.sourceImport.wireSegments,1);
+assert.deepEqual(doc.sourceImport.sourceWires,[{
+  id:'fz-400',
+  sourceGeometry:{x:100,y:110,x1:0,y1:0,x2:180,y2:-50,wireFlags:'4'},
+  ends:[
+    {connector:'connector0',linkedTo:[{instance:'fz-200',connector:'connector0'}]},
+    {connector:'connector1',linkedTo:[{instance:'fz-300',connector:'connector1'}]}
+  ],
+  properties:[]
+}],'Preserve exact source wire references and view geometry separately from Atlas routing.');
+assert.match(doc.sourceImport.sourceWireFidelity,/No original jumper path/);
+// Fritzing edges can be recorded only on the component side. Preserving
+// provenance must not depend on symmetric duplicated XML references.
+const reverseOnly=source.replace(
+  '<connect modelIndex="200" connectorId="connector0" layer="breadboard"/>','');
+assert.notEqual(reverseOnly,source);
+const reversed=fromFritzingSketch(reverseOnly,registry);
+assert.deepEqual(reversed.sourceImport.sourceWires,doc.sourceImport.sourceWires,
+  'A reverse-only source link must still appear under the correct wire endpoint.');
+assert.deepEqual(reversed.sourceImport.nets,doc.sourceImport.nets,
+  'Source wire provenance must not change the electrical topology.');
+assert.throws(()=>fromFritzingSketch(source.replace('x2="180"','x2="NaN"'),registry),
+  /Invalid source wire geometry/, 'Do not preserve non-finite source coordinates as facts.');
 assert.equal(doc.connections.length,3);
 assert.equal(doc.sourceImport.nets.filter(n=>n.pins.length>1).length,3);
 const pairs=doc.connections.map(c=>[c.from,c.to].map(e=>e.component+'.'+e.pin).sort().join(' <-> '));

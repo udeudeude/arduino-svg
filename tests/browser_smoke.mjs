@@ -1077,6 +1077,34 @@ try{
     browserButtons,'Button connector buses must survive portable editable SVG export.');
   assert(!/<image\b|<foreignObject\b|<script\b/i.test(svgButtons),
     'Imported button art must be native licensed vectors, not Fritzing graphics.');
+  // Nano imports must use original populated vector pads, with both physical
+  // ground header positions electrically common but no fictional jumper.
+  const nanoFritzingPath=join(root,'examples/fritzing-nano-leds.fz');
+  await (await page.$('#file')).uploadFile(nanoFritzingPath);
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().sourceImport?.parts?.
+    some(p=>p.sourceModule==='Arduino Nano3(fix)'),{timeout:15000});
+  const browserNano=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.equal(browserNano.components[0].type,'nano-populated');
+  assert.equal(browserNano.connections.length,6);
+  const nanoGroundNet=browserNano.sourceImport.nets.find(n=>n.pins.some(p=>
+    p.component==='fz-10'&&p.pin==='4'));
+  assert.equal(nanoGroundNet.pins.length,4);
+  const nanoVector=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),nanoVector),browserNano);
+  assert(!/<image\\b|<foreignObject\\b|<script\\b/i.test(nanoVector));
+  await page.click('#parts g[data-part-id="fz-10"]');
+  assert.match(await page.$eval('#details',el=>el.textContent),
+    /Source-verified 30-pin Nano Rev3/);
+  const nanoVisual=await page.evaluate(()=>{
+    const drawing=document.querySelector('#drawing');
+    const nano=drawing.querySelector('g[data-part-id="fz-10"]');
+    return {visible:!!nano,paths:nano?.querySelectorAll('path,line,rect,circle,polygon').length||0,
+      labels:nano?.querySelectorAll('text').length||0};
+  });
+  assert(nanoVisual.visible&&nanoVisual.paths>20,
+    'Imported Nano must use real editable populated-board vector paths.');
+  // No screenshot generated: the assertion inspects live vector artwork.
+
   // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
   // DEFLATE and checksum validation, not only the Node command-line decoder.
   const fzzPath=join(output,'fritzing-browser-test.fzz');

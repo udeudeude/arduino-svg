@@ -105,6 +105,17 @@
     // are intentionally unsupported until matching Atlas pins exist.
     'arduino_Uno_Rev3(fix)':{type:'uno',pins:{
       connector0:'A0',connector1:'A1',connector2:'A2',connector3:'A3',connector4:'A4',connector5:'A5',connector51:'D8',connector52:'D9',connector53:'D10',connector54:'D11',connector55:'D12',connector56:'D13',connector61:'D0',connector62:'D1',connector63:'D2',connector64:'D3',connector65:'D4',connector66:'D5',connector67:'D6',connector68:'D7',connector40:'5V',connector46:'5V',connector87:'5V',connector44:'GND',connector50:'GND',connector57:'GND',connector88:'GND',connector89:'GND',connector59:'A4',connector60:'A5'
+    }},
+    // Source: fritzing/fritzing-parts core/Arduino Nano3(fix).fzp at
+    // 27535f2fd02097be9bed229b75aa8e9be282a4a0 (2013 Nano Rev3).
+    // Map 30 external physical header connectors to the independently
+    // licensed Arduino Nano artwork pad numbers. Fritzing's connector55-60
+    // are hidden ICSP contacts, not external header holes: reject them.
+    'Arduino Nano3(fix)':{type:'nano-populated',pins:{
+      connector16:'1',connector17:'2',connector18:'3',connector19:'4',connector20:'5',connector21:'6',connector22:'7',connector23:'8',
+      connector24:'9',connector25:'10',connector26:'11',connector27:'12',connector28:'13',connector29:'14',connector30:'15',connector31:'30',
+      connector32:'29',connector33:'28',connector34:'27',connector35:'26',connector36:'25',connector37:'24',connector38:'23',connector39:'22',
+      connector40:'21',connector41:'20',connector42:'19',connector43:'18',connector44:'17',connector45:'16'
     }}
   };
   const round=n=>Math.round(n*1000)/1000;
@@ -195,9 +206,9 @@
         }
       }
     }
-    // The official Uno part defines several physical connectors for the
-    // SAME ground, 5V, A4 and A5 nets. Merge only connected aliases so the
-    // export never splits a rail or invents extra independent Atlas pins.
+    // Source pads with one Atlas identity (Uno header aliases), and
+    // independently modeled internal board conductors (Nano GND/RESET),
+    // must remain one electrical net without inventing a jumper wire.
     for(const [model,r] of records){
       if(r.wire)continue;
       const firstByPin=new Map();
@@ -206,6 +217,16 @@
         if(!parent.has(k))continue;
         if(firstByPin.has(pin))union(firstByPin.get(pin),k);
         else firstByPin.set(pin,k);
+      }
+      // Nano Rev3 has two separate physical GND holes (4 and 29), as
+      // well as two RESET holes (3 and 28). The Atlas registry and the
+      // original Fritzing part both model these as internal copper buses.
+      // Join only source connectors actually used by the sketch.
+      for(const net of registry.components[r.mapped.type].nets||[]){
+        const present=Object.entries(r.mapped.pins)
+          .filter(([connector,pin])=>net.includes(pin)&&parent.has(key(model,connector)))
+          .map(([connector])=>key(model,connector));
+        for(const k of present.slice(1))union(present[0],k);
       }
     }
     const minX=Math.min(...parts.map(p=>p.x)),minY=Math.min(...parts.map(p=>p.y));
@@ -243,18 +264,35 @@
         const pin=def.pins.find(x=>x.id===p.pin);
         return {x:part.x+pin.x,y:part.y+pin.y};
       };
-      const positions=pins.map(point),linked=new Set([0]);
-      while(linked.size<pins.length){
+      const positions=pins.map(point),group=pins.map((_p,j)=>j);
+      const representative=j=>{while(group[j]!==j)j=group[j];return j;};
+      const join=(a,b)=>{
+        const x=representative(a),y=representative(b);
+        if(x===y)return false;
+        group[y]=x;return true;
+      };
+      let clusters=pins.length;
+      // Internal metal joins contacts without an external wire. Include
+      // these zero-cost links in the spanning forest, but never DRAW them:
+      // drawing a jumper across the Nano's own GND header holes would lie.
+      for(let a=0;a<pins.length;a++)for(let b=0;b<a;b++){
+        if(pins[a].component!==pins[b].component)continue;
+        const part=components.find(c=>c.id===pins[a].component);
+        const netGroups=registry.components[part.type].nets||[];
+        if(netGroups.some(g=>g.includes(pins[a].pin)&&g.includes(pins[b].pin))&&join(a,b))
+          clusters--;
+      }
+      while(clusters>1){
         let best=null;
-        for(let a=0;a<pins.length;a++)if(linked.has(a))
-          for(let b=0;b<pins.length;b++)if(!linked.has(b)){
-            const dx=positions[a].x-positions[b].x,dy=positions[a].y-positions[b].y;
-            const score=dx*dx+dy*dy;
-            if(best===null||score<best.score)best={a,b,score};
-          }
+        for(let a=0;a<pins.length;a++)for(let b=a+1;b<pins.length;b++){
+          if(representative(a)===representative(b))continue;
+          const dx=positions[a].x-positions[b].x,dy=positions[a].y-positions[b].y;
+          const score=dx*dx+dy*dy;
+          if(best===null||score<best.score)best={a,b,score};
+        }
         if(best===null)fail('Fritzing net cannot be connected.');
         connections.push({from:{...pins[best.a]},to:{...pins[best.b]},color:'#63899a'});
-        linked.add(best.b);
+        join(best.a,best.b);clusters--;
       }
     }
     // Do not claim a faithful wiring import if some wire segments were not
@@ -281,6 +319,10 @@
             representation:p.module==='20A9BBEE34_ST'
               ?'Logical normally-open two-terminal switch; original four physical legs and artwork are not reproduced'
               :'Logical normally-open two-terminal switch; original mechanical artwork is not reproduced'
+          }:{}),
+          ...(p.type==='nano-populated'?{
+            sourceConnectorToAtlasPin:{...MAPPINGS[p.module].pins},
+            representation:'Source-verified 30-pin Nano Rev3 logical and physical header identity in independently licensed Arduino artwork; Fritzing artwork, ICSP pads and original wire bends are not reproduced'
           }:{})})),
         nets:sourceNets,
         wireSegments:wireCount.value

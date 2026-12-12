@@ -181,6 +181,55 @@ assert.throws(()=>fromFritzingSketch(buttonsSource.replace(
   '<title>SW1 four-leg</title>',
   '<title>SW1 four-leg</title><property name="switch status" value="Pressed"/>'),registry),
   /Fritzing switch is not released/);
+// Nano Rev3 has 30 distinct external header contacts. Historical Fritzing
+// connector numbers 16-45 are NOT Arduino digital pin numbers or Atlas pads.
+const nanoInput=join(root,'examples/fritzing-nano-leds.fz');
+const nanoSource=readFileSync(nanoInput,'utf8');
+const nanoDoc=fromFritzingSketch(nanoSource,registry,{filename:'fritzing-nano-leds.fz'});
+assert.deepEqual(nanoDoc.components.map(c=>c.type),
+  ['nano-populated','resistor','resistor','led','led']);
+assert.equal(nanoDoc.connections.length,6);
+const nanoPairs=nanoDoc.connections.map(c=>[c.from,c.to]
+  .map(e=>e.component+'.'+e.pin).sort().join(' <-> '));
+for(const pair of [['fz-10.6','fz-20.1'],['fz-10.8','fz-30.1'],
+  ['fz-20.2','fz-40.A'],['fz-30.2','fz-50.A']])
+  assert(nanoPairs.includes(pair.sort().join(' <-> ')),'Nano source pin miswired: '+pair);
+const nanoGround=nanoDoc.sourceImport.nets.find(n=>n.pins.some(p=>
+  p.component==='fz-10'&&p.pin==='4'));
+assert.deepEqual(nanoGround.pins.map(p=>p.component+'.'+p.pin).sort(),
+  ['fz-10.29','fz-10.4','fz-40.K','fz-50.K'],
+  'Both ground header contacts must be on the SAME source electric net.');
+assert(!nanoDoc.connections.some(c=>c.from.component==='fz-10'&&c.to.component==='fz-10'),
+  'A board-internal ground copper bus must never become a fake external jumper.');
+assert.deepEqual(nanoDoc.sourceImport.parts[0].sourceConnectorToAtlasPin.connector45,'16');
+assert.match(nanoDoc.sourceImport.parts[0].representation,/independently licensed Arduino artwork/);
+const nanoSketch=Sketch.generate(nanoDoc,registry);
+assert.deepEqual(nanoSketch.errors,[],nanoSketch.errors.join('; '));
+assert.deepEqual(nanoSketch.outputs.map(o=>o.pin),[3,5],
+  'Source connector21/23 must generate Arduino digital 3/5, not pad 6/8 or source 21/23.');
+assert.equal(Sketch.check(nanoSketch.code,nanoDoc,registry).ok,true);
+const nanoFromCli=JSON.parse(execFileSync(process.execPath,
+  [join(root,'tools/import_fritzing.mjs'),nanoInput],{encoding:'utf8'}));
+assert.deepEqual(nanoFromCli,nanoDoc);
+const nanoJson=join(temp,'nano.json'),nanoSvg=join(temp,'nano.svg');
+writeFileSync(nanoJson,JSON.stringify(nanoDoc));
+execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'validate',nanoJson]);
+execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'render',nanoJson,'-o',nanoSvg]);
+assert.deepEqual(JSON.parse(execFileSync('python3',
+  [join(root,'tools/circuit_atlas.py'),'extract',nanoSvg],{encoding:'utf8'})),nanoDoc);
+// Verify both Nano header columns, including analog, reset and supply pads.
+// Connected hidden ICSP contacts 55-60 must fail instead of masquerading as headers.
+for(const [sourcePin,atlasPin] of [[16,'1'],[17,'2'],[18,'3'],[20,'5'],
+  [25,'10'],[30,'15'],[31,'30'],[33,'28'],[34,'27'],[35,'26'],
+  [37,'24'],[40,'21'],[42,'19'],[44,'17'],[45,'16']]){
+  const mapped=fromFritzingSketch(nanoSource.replaceAll('connector21','connector'+sourcePin),registry);
+  assert(mapped.sourceImport.nets.some(n=>n.pins.some(p=>
+    p.component==='fz-10'&&p.pin===atlasPin)),
+    'Incorrect Nano connector'+sourcePin+' -> physical pad '+atlasPin);
+}
+assert.throws(()=>fromFritzingSketch(nanoSource.replaceAll('connector21','connector55'),registry),
+  /Unknown Fritzing connector/,'ICSP connector is not an external header.');
+
 const faults=[
   [source.replace('ResistorModuleID','UnverifiedCustomPart'),/Unsupported Fritzing module/],
   [source.replace('connectorId="connector1" layer="breadboardWire"','connectorId="connector9" layer="breadboardWire"'),/unknown Fritzing connector/i],

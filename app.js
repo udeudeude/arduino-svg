@@ -782,7 +782,11 @@ svg.addEventListener('pointermove',event=>{
 });
 function stopDrag() {
   if(!drag)return;
-  if(drag.before!==JSON.stringify(diagram)) {historyPush(drag.before);persist();}
+  if(drag.before!==JSON.stringify(diagram)) {
+    historyPush(drag.before);
+    delete diagram.generatedDesign; // dragging a part or wire invalidates estimates
+    persist();
+  }
   drag=null;render();
 }
 function finishPointer(event) {

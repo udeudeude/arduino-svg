@@ -734,6 +734,13 @@ try{
   assert(created.svg.includes('circuit-atlas-document'),'Composed result remains portable, editable SVG');
   assert.equal(created.diagnostics.filter(item=>item.level==='error').length,0,'Composed circuit has no detected electrical errors');
   await page.screenshot({path:join(output,'composed-nano-led-buttons.png'),fullPage:true});
+  // A pin-geometry edit must invalidate the old calculation, rather than
+  // leaving reassuring milliamps on an electrically changed document.
+  await page.click('#parts [data-part-id="led1"]');
+  await page.keyboard.press('ArrowRight');
+  const edited=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert(!('generatedDesign' in edited),'User edits invalidate generated electrical assumptions');
+
   // Exercise the opt-in licensed source library after the baseline checks.
   // This feature must not inflate the initial load or silently change saved diagrams.
   assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),20);

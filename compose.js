@@ -49,10 +49,10 @@
       throw new ComposeError('Refusing to wire LEDs without current-limiting resistors.');
     const resistorValue=/\b\d+(?:\.\d+)?\s*(?:k\s*)?(?:ohms?\b|Ω)/i.exec(input);
     if(resistorValue)throw new ComposeError('Explicit resistor values are not yet electrically validated. Omit the value and check the 330 Ω nominal resistor selection manually.');
-    const boardName=/\bnano\b/i.test(input)?'nano-populated':/\buno\b/i.test(input)?'uno':null;
+    const boardName=/\bnano\b/i.test(input)?'nano-populated':/\buno\b/i.test(input)?'uno-r3-populated':null;
     if(/\bnano\b/i.test(input)&&/\buno\b/i.test(input))
       throw new ComposeError('Choose exactly one board: Arduino Uno or Nano.');
-    const board=boardName||'uno';
+    const board=boardName||'uno-r3-populated';
     const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
     if(!leds.count&&!buttons.count)throw new ComposeError('Supported requests must mention LEDs, pushbuttons, or both. Other hardware is not inferred.');
@@ -80,30 +80,51 @@
     const ledPins=allocate(leds,'LEDs',PIN_ORDER);
     const buttonPins=allocate(buttons,'buttons',['D2','D4','D7','D8',...PIN_ORDER]);
     const design=Design.plan(board,ledPins.length,options.maxLedMilliAmps===undefined?5:options.maxLedMilliAmps);
-    const ground=parts[board].pins.find(pin=>pin.role==='ground'||pin.signal==='GND'||pin.id==='GND');
+    // Prefer the physical GND contact adjacent to the Uno digital header, rather than the
+    // ICSP ground near the middle of the PCB. Every chosen contact is a verified pad.
+    const ground=(board==='uno-r3-populated'&&parts[board].pins.find(pin=>pin.id==='connector57')) ||
+      parts[board].pins.find(pin=>pin.role==='ground'||pin.signal==='GND'||pin.id==='GND');
     if(!ground)throw new ComposeError('The selected board has no documented ground connector.');
-    // Physical contacts determine composition: Nano digital outputs are on
-    // the LEFT edge, while conceptual Uno outputs are on the RIGHT. Arrange
-    // loads on the facing side, not blindly to the right of every board.
-    // Ordering devices by source pad height avoids gratuitous wire crossings.
+    // Never use the deprecated schematic-shaped 'uno' icon in newly composed
+    // circuits. The official board is landscape artwork, rotated 90 degrees
+    // solely to put its real digital header on the right of a vertical circuit.
+    // Pin coordinates and all drawing paths use the same right-angle transform.
     const nano=board==='nano-populated';
+    const realUno=board==='uno-r3-populated';
+    const boardRotation=realUno?90:0;
     const items=[
       ...ledPins.map((signal,index)=>({kind:'led',index,signal})),
       ...buttonPins.map((signal,index)=>({kind:'button',index,signal}))
     ].sort((a,b)=>{
       const pa=parts[board].pins.find(p=>p.id===locatePin(parts[board],a.signal));
       const pb=parts[board].pins.find(p=>p.id===locatePin(parts[board],b.signal));
-      return pa.y-pb.y||a.signal.localeCompare(b.signal);
+      return (realUno?pa.x:pa.y)-(realUno?pb.x:pb.y)||a.signal.localeCompare(b.signal);
     });
     const columns=Math.ceil(items.length/4);
-    const boardX=nano?650+450*(columns-1):70;
-    const components=[{id:'board',type:board,x:boardX,y:100,label:nano?'Arduino Nano':'Arduino Uno'}];
+    const boardX=realUno?80:nano?650+450*(columns-1):70;
+    const boardY=realUno?70:100;
+    const orientedWidth=realUno?parts[board].size.h:parts[board].size.w;
+    const components=[{id:'board',type:board,x:boardX,y:boardY,
+      ...(realUno?{rotation:boardRotation}:{}),label:nano?'Arduino Nano':'Arduino Uno Rev3'}];
+    const rowY=[];
+    if(realUno){
+      // Real Uno header contacts follow X along the original manufacturer's
+      // landscape artwork; after rotation those coordinates become vertical Y.
+      // Space distinct loads so their labels and symbols do not overlap.
+      let previous=-Infinity;
+      for(const item of items){
+        const pad=parts[board].pins.find(p=>p.id===locatePin(parts[board],item.signal));
+        previous=Math.max(boardY+pad.x-22,previous+152);
+        rowY.push(previous);
+      }
+    }
     const connections=[];
     const grounds=[];
     const ep=(id,pin)=>({component:id,pin});
     const connect=(a,ap,b,bp,color)=>connections.push({from:ep(a,ap),to:ep(b,bp),color});
-    const slot=index=>({x:(nano?100:405)+450*Math.floor(index/4),
-      y:135+155*(index%4)});
+    const slot=index=>realUno
+      ? {x:boardX+orientedWidth+95+450*Math.floor(index/4),y:rowY[index]}
+      : {x:(nano?100:405)+450*Math.floor(index/4),y:135+155*(index%4)};
     items.forEach((item,index)=>{
       const {kind,signal}=item,p=slot(index);
       if(kind==='led'){
@@ -139,7 +160,7 @@
     if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
     assumptions.push('Board power, other loads, resistor tolerances, firmware and physical assembly require independent validation. Generated design data is an advisory snapshot, invalidated by subsequent editing.');
     return {format:'circuit-atlas/composition-result',version:1,
-      prompt:input,summary:(board==='uno'?'Arduino Uno':'Arduino Nano')+' with '+ledPins.length+' LED'+(ledPins.length===1?'':'s')+
+      prompt:input,summary:(nano?'Arduino Nano':'Arduino Uno Rev3')+' with '+ledPins.length+' LED'+(ledPins.length===1?'':'s')+
       ' and '+buttonPins.length+' button'+(buttonPins.length===1?'':'s'),
       assignments:{leds:ledPins,buttons:buttonPins},assumptions,design,
       diagram:{version:1,components,connections,generatedDesign:design}};

@@ -200,7 +200,7 @@ try{
   await page.screenshot({path:join(output,'svg-reopened.png'),fullPage:true});
   await page.screenshot({path:join(output,'desktop.png'),fullPage:true});
   await page.click('#populated-board-demo');
-  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0]?.type==='uno-r3-populated');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0]?.id==='uno-populated');
    assert.match(await page.$eval('#status',el=>el.textContent),/official Arduino vector art, with 32 KiCad-verified shield pads/);
   const populated=await page.evaluate(()=>{
     const board=window.CircuitAtlas.getRegistry().components['uno-r3-populated'];

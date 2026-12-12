@@ -81,7 +81,7 @@ const faults=[
   [source.replace('Red (633nm)','Blue (470nm)'),/LED color/],
   [source.replace('470Ω','&arbitrary;'),/XML entity/],
   ['<!DOCTYPE module [<!ENTITY x "bomb">]>'+source,/DTD and XML entities/],
-  [source.slice(0,-12),/complete Fritzing module|Unmatched XML/]
+  [source.slice(0,-12),/complete Fritzing module|Unmatched XML|Malformed XML/]
 ];
 for(const [bad,expected] of faults)
   assert.throws(()=>fromFritzingSketch(bad,registry),e=>

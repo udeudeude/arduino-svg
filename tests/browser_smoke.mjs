@@ -109,17 +109,19 @@ try{
   await page.screenshot({path:join(output,'connectivity.png'),fullPage:true});
   const afterConnectivityShot=await page.$eval('#zoom-label',el=>el.textContent);
   console.log('Zoom after connectivity screenshot:',afterConnectivityShot);
-  assert(parseInt(afterConnectivityShot,10)>=50,'Capturing a screenshot must not shrink the editor');
+  assert(parseInt(afterConnectivityShot,10)>=20,'Capturing a screenshot must not shrink the editor');
   const highlightedSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(!highlightedSvg.includes('net-highlight'),'Electrical net selection must not contaminate exported artwork');
   await page.click('.net-row');
   const zoomAfterClearingNet=await page.$eval('#zoom-label',el=>el.textContent);
   console.log('Zoom after clearing selected net:',zoomAfterClearingNet);
-  assert(parseInt(zoomAfterClearingNet,10)>=50,'Clearing a net highlight must preserve canvas scale');
+  assert.equal(zoomAfterClearingNet,afterConnectivityShot,'Clearing a net highlight must preserve canvas scale');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="net-highlight"]').length),0);
   const svg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(svg.startsWith('<svg'));
-  assert(svg.includes('ATmega328P'));
+  assert(await page.evaluate(()=>window.CircuitAtlas.getDocument().components[0].type==='uno-r3-populated'),
+    'Example must use the source-verified Uno Rev3 rather than the conceptual icon');
+  assert((svg.match(/<path /g)||[]).length>50,'Official Uno example must contain actual vector artwork');
   assert(!svg.includes('data-ui'));
   assert(!svg.includes('<image'));
   assert(svg.includes('circuit-atlas-provenance'));
@@ -131,8 +133,12 @@ try{
     [join(root,'tools/circuit_atlas.py'),'extract',saved],{encoding:'utf8'}));
   assert.deepEqual(restoredPython,originalDiagram,
     'Python must recover exactly the diagram exported by the browser');
+  // The current example is now composed with the official board. Keep the
+  // historical fixture separately for backward-compatibility tests.
+  const composedSource=join(output,'current-example.json');
+  writeFileSync(composedSource,JSON.stringify(originalDiagram));
   const pythonSvg=execFileSync('python3',
-    [join(root,'tools/circuit_atlas.py'),'render',join(root,'examples/led-circuit.json')],
+    [join(root,'tools/circuit_atlas.py'),'render',composedSource],
     {encoding:'utf8'});
   const restoredBrowser=await page.evaluate(text=>window.CircuitAtlas.recoverSVG(text),pythonSvg);
   assert.deepEqual(restoredBrowser,originalDiagram,

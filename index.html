@@ -12,12 +12,13 @@ body{margin:0;min-height:100dvh;height:100dvh;display:flex;flex-direction:column
 button,input,select{font:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #71c5c1;outline-offset:2px}
-header{flex:none;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 18px;background:#142630;border-bottom:1px solid #2a4552;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:11px}
+header{flex:none;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 18px;background:#142630;border-bottom:1px solid #2a4552;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:11px;flex:none}
 .mark{width:35px;height:35px;border:2px solid #6fc5bb;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:21px;color:#82d9ce}
 .brand-name{font-weight:780;font-size:19px;letter-spacing:-.04em}
 .brand small{display:block;font-size:11px;color:#8baab5;letter-spacing:.06em;text-transform:uppercase}
-.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.toolbar{display:flex;gap:6px;align-items:center;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.toolbar .btn{flex:none;white-space:nowrap}
 .btn{background:#29404c;color:#e8f4f6;border:1px solid #405a66;border-radius:7px;padding:8px 11px;min-height:35px;transition:background .15s}
 .btn:hover{background:#395667}
 .btn.primary{background:#357d77;border-color:#54a99f}
@@ -70,7 +71,8 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 #diagnostics .issue-jump:hover,#diagnostics .issue-jump[aria-pressed="true"]{border-color:#ffe7b8;box-shadow:inset 3px 0 #f4c37b}
 #diagnostics .issue-locate{display:block;margin-top:6px;font-size:11px;font-weight:750;color:#ffe0a9;letter-spacing:.02em}
 #diagnostics .okay{color:#9dc5b5}
-#toolbar-more{flex:none}
+#toolbar-more{display:inline-block;flex:none;min-width:32px;min-height:32px;font-size:20px;padding:3px 7px;line-height:1}
+#toolbar-more[hidden]{display:none}
 #pin-search{margin-top:5px}
 .pin-search-count{margin:4px 0 0;font-size:11px;color:#b6ccd0}
 #net-search{margin-top:8px}

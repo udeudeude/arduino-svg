@@ -615,6 +615,13 @@ try{
   await page.screenshot({path:join(output,'mobile-compose-open-actions.png'),fullPage:true});
   await page.click('#compose-submit');
   assert.match(await page.$eval('#compose-errors',e=>e.textContent),/Describe a circuit first/);
+  await page.$eval('#compose-prompt',el=>{el.value='Arquino uno r3';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.click('#compose-submit');
+  const bareUno=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.equal(bareUno.components.length,1,'User bare-board prompt should create one physical Uno');
+  assert.equal(bareUno.components[0].type,'uno-r3-populated');
+  await page.screenshot({path:join(output,'mobile-composed-bare-official-uno.png'),fullPage:true});
+  await page.click('#compose');
   await page.click('#compose-example');
   assert.match(await page.$eval('#compose-prompt',e=>e.value),/Arduino Uno Rev3/);
   await page.click('#compose-submit');

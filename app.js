@@ -1413,19 +1413,33 @@ function bindControls() {
       const result=CircuitCompose.compose($('#compose-prompt').value,registry,composeOptions());
       $('#compose-preview').textContent=result.design.led
         ? result.design.led.seriesResistorOhms+' Ω E12 resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
-        : 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.';
+        : (result.assignments.buttons.length
+          ? 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.'
+          : 'Unwired board only. Connect parts using the editor.');
     } catch {
       $('#compose-preview').textContent='Enter a supported description to see calculated resistor and current estimates.';
     }
   };
-  $('#compose-prompt').addEventListener('input',previewDesign);
+  $('#compose-example').onclick=()=>{
+    $('#compose-prompt').value='Arduino Uno Rev3 with one red LED on D3 and a button on D2';
+    $('#compose-errors').textContent='';
+    previewDesign();
+  };
+  $('#compose-prompt').addEventListener('input',()=>{
+    $('#compose-errors').textContent='';
+    previewDesign();
+  });
   $('#compose-current').addEventListener('input',previewDesign);
   $('#auto-layout').onclick=autoArrange;
   $('#compose').onclick=()=>{
     $('#compose-errors').textContent='';
     previewDesign();
     $('#composer').showModal();
-    $('#compose-prompt').focus();
+    // On iPhone, opening the keyboard immediately can hide the drawing and
+    // the dialog controls. Keep the action visible until typing is requested.
+    if(window.matchMedia('(max-width:650px)').matches)
+      $('#compose-submit').focus({preventScroll:true});
+    else $('#compose-prompt').focus();
   };
   $('#compose-cancel').onclick=()=>$('#composer').close();
   $('#compose-submit').onclick=()=>{
@@ -1435,7 +1449,10 @@ function bindControls() {
       $('#composer').close();
       const load=result.design.led?result.design.led.seriesResistorOhms+' Ω / ≤'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per LED; ':'';
       markStatus(result.summary+' · '+load+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify physical component specifications.');
-    }catch(error){$('#compose-errors').textContent=error.message;}
+    }catch(error){
+      $('#compose-errors').textContent=error.message;
+      $('#composer').scrollTop=0;
+    }
   };
   $('#toolbar-more').onclick=()=>{
     const bar=$('.toolbar');
@@ -1482,11 +1499,13 @@ function bindControls() {
     closeLibrary();fit();
     markStatus('New diagram created.');
   };
-  $('#example').onclick=async()=>{
+  $('#example').onclick=()=>{
     try {
-      const response=await fetch('./examples/led-circuit.json');
-      if(!response.ok)throw Error('Example unavailable');
-      setDocument(await response.json());
+      // A fresh example must demonstrate the actual documented Uno board,
+      // not the older schematic-shaped icon retained for backwards compatibility.
+      const sample=CircuitCompose.compose('Arduino Uno Rev3 with one red LED on D3',registry);
+      setDocument(sample.diagram);
+      markStatus('Example: licensed Arduino Uno Rev3 artwork and verified D3/GND contacts. Not an assembly photograph.');
     }catch(error){markStatus(error.message,true);}
   };
   $('#routing-demo').onclick=async()=>{

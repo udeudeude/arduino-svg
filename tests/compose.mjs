@@ -35,6 +35,10 @@ function assertDiagram(result,ledCount,buttonCount) {
     assert.equal(connected[endpointKey('button'+i,'2')],groundNet,
       'each INPUT_PULLUP button must connect to ground');
   const routes=Routing.routeAll(d.connections,d.components,registry);
+  if(routes.some(route=>!route.routed))console.error('BLOCKED COMPOSITION',JSON.stringify({
+    components:d.components.map(x=>({id:x.id,type:x.type,x:x.x,y:x.y,rotation:x.rotation??0})),
+    routes:routes.map((route,i)=>({i,routed:route.routed,from:d.connections[i].from,to:d.connections[i].to,points:route.points}))
+  }));
   assert(routes.every(route=>route.routed),'composition must avoid obstructed routes');
   const overlaps=Crossings.decorate(routes).reduce((n,v)=>n+v.overlaps.length,0);
   assert(overlaps<=4,'avoid excessive long overlapping wire runs in composed circuits: '+overlaps);
@@ -42,10 +46,31 @@ function assertDiagram(result,ledCount,buttonCount) {
 }
 const uno=compose('Make an Arduino Uno with two LEDs on D3 and D5 and a button on D2',registry);
 assert.deepEqual(uno.assignments,{leds:['D3','D5'],buttons:['D2']});
+assert.equal(uno.diagram.components[0].type,'uno-r3-populated',
+  'Compose must render the licensed populated Uno Rev3, not the deprecated rectangular mockup');
+assert.equal(uno.diagram.components[0].rotation??0,0,
+  'Preserve the official landscape artwork and readable physical silkscreen');
+assert.equal(uno.diagram.components.find(c=>c.id==='r1').rotation,90,
+  'Orient the resistor between the physical D header and LED');
+assert.equal(uno.diagram.components.find(c=>c.id==='led1').rotation,270);
+assert(uno.diagram.connections.some(w=>w.from.component==='board'&&w.from.pin==='connector64'),
+  'Uno digital D3 must resolve to its source-verified physical shield connector');
+assert(uno.diagram.connections.some(w=>w.to.component==='board'&&w.to.pin==='connector57'),
+  'Use a documented Uno ground connector adjacent to the digital header');
+assert(!uno.diagram.components.some(c=>c.type==='uno'),'Do not generate legacy artwork');
+
 assert.equal(uno.design.led.seriesResistorOhms,820);
 assert.equal(uno.diagram.generatedDesign.led.seriesResistorOhms,820);
 assert(uno.design.led.estimatedPerPinMilliAmps.maximum<=5);
 assertDiagram(uno,2,1);
+const bare=compose('Arquino uno r3',registry);
+assert.equal(bare.diagram.components.length,1,'Bare board description should create a standalone board');
+assert.equal(bare.diagram.components[0].type,'uno-r3-populated');
+assert.equal(bare.diagram.connections.length,0);
+assert.match(bare.summary,/unwired board/);
+const bareNano=compose('Arduino Nano',registry);
+assert.equal(bareNano.diagram.components[0].type,'nano-populated');
+assert.equal(bareNano.diagram.connections.length,0);
 const nano=compose('Arduino Nano with three LEDs on pins D3, D5 and D6',registry);
 assert.equal(nano.diagram.components[0].type,'nano-populated');
 assert.deepEqual(nano.assignments.leds,['D3','D5','D6']);

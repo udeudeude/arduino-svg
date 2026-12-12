@@ -6,8 +6,14 @@
 
 ## Compose a circuit from a description
 
-Choose **Compose** in the browser and enter a supported description, for example
-`Arduino Nano with three LEDs on D3, D5 and D6, and a button on D2`.
+Choose **Compose** in the browser, where Create and Cancel stay at the top of the
+scrollable dialog on narrow phones. Enter, for example, `Arduino Nano with three
+LEDs on D3, D5 and D6, and a button on D2`. A named board alone, such as
+`Arduino Uno Rev3` or even the user's `Arquino uno r3`, creates an **unwired,
+editable official-board diagram**, rather than silently adding components.
+The **Example** button also generates a sourced, populated Uno Rev3 diagram.
+Older documents using the deprecated conceptual `uno` icon remain readable
+without silently rewriting their electrical contacts.
 The same deterministic, offline compiler is available to agents:
 
 ```sh
@@ -20,8 +26,9 @@ python3 tools/circuit_atlas.py render /tmp/composed.json -o /tmp/composed.svg
 The default command prints a machine-readable result with explicit pin assignments, assumptions
 and a versioned editable diagram. `--output` writes plain diagram JSON for the editor's
 **Open** command or for rendering into self-contained SVG. Unlike a general-purpose language
-model, this is a **deliberately restricted** compiler: Arduino Uno and Nano, 1–8 LEDs,
-1–8 buttons, optional D2–D13 pin choices, series-resistor topologies and pull-up button
+model, this is a **deliberately restricted** compiler: source-verified Arduino Uno
+Rev3 and classic Nano boards, zero or 1–8 LEDs, zero or 1–8 buttons, optional
+D2–D13 pin choices, series-resistor topologies and pull-up button
 wiring. It rejects servos, sensors, motors, conflicting pins, unsupported boards and requests
 to omit LED resistors instead of fabricating a circuit. The composer now calculates an E12 series resistor from a **user-settable 1–10 mA current ceiling** and explicit engineering assumptions: a 4.75–5.25 V planning supply and 1.8–2.2 V generic red LED forward-voltage interval. For the default 5 mA ceiling it selects **820 Ω**, predicting an ideal-source upper bound of 4.43 mA per LED and a per-resistor peak of 15.28 mW (including ±5% resistor tolerance). These are not measured parts or validated supply specifications. The full structured assumptions, upper-bound per-pin current, total all-on current, and resistor power estimate are retained in the generated diagram and reusable SVG; subsequent graphical edits discard the stale calculation snapshot.
 Button inputs require `INPUT_PULLUP` in Arduino code. Loads are placed on the side of the board containing their selected pins, and ground connections share one explicit electrical return rather than overlapping several full-length ground wires. Generated diagrams require hardware

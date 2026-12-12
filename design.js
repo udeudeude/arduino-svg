@@ -3,6 +3,7 @@
  * measured supply voltage or unknown LED manufacturer specifications. */
 (function(root) {
   const profiles={
+    'uno-r3-populated':{name:'Arduino Uno Rev3',source:'https://store.arduino.cc/products/arduino-uno-rev3/'},
     uno:{name:'Arduino Uno Rev3',source:'https://store.arduino.cc/products/arduino-uno-rev3/'},
     'nano-populated':{name:'Arduino Nano (classic)',source:'https://store.arduino.cc/products/arduino-nano'}
   };

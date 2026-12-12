@@ -94,7 +94,15 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 .design-card strong{font-size:10px;letter-spacing:1px;color:#9dd4c9}
 .design-card p{font-size:12px;line-height:1.45;margin:7px 0 0}
 .design-card .design-main{font-size:15px;font-weight:650;color:#fff}
-#composer .compose-actions{position:sticky;top:-22px;z-index:2;background:#172c37;padding:12px 0;margin:0 0 12px;border-bottom:1px solid #54737f;justify-content:space-between}\n#composer h2{font-size:16px;letter-spacing:0;text-transform:none;color:#eaf5f6;margin-bottom:8px}
+#composer .compose-actions{position:sticky;top:0;z-index:2;background:#172c37;padding:11px 0;margin:0 0 10px;border-bottom:1px solid #54737f;justify-content:space-between}
+#composer h2{font-size:17px;letter-spacing:0;text-transform:none;color:#eaf5f6;margin:0 0 4px}
+#composer .compose-actions .btn{min-height:42px;flex:1}
+#compose-errors:not(:empty){border:1px solid #a45c55;border-radius:8px;background:#512a2d;padding:10px;margin:8px 0;line-height:1.5}
+#compose-example{min-height:38px;margin:8px 0}
+#composer details{margin:10px 0;color:#bed2d6;font-size:12px;line-height:1.5}
+#composer details summary{cursor:pointer;touch-action:manipulation;padding:8px 0;color:#d8e5e7}
+@media(max-width:650px){#composer{padding:16px;width:calc(100vw - 20px);max-height:calc(100dvh - 18px)}#composer textarea{min-height:90px}#composer .compose-actions{top:0}}
+
 #composer textarea{width:100%;min-height:105px;resize:vertical;background:#0e222d;
   color:#f0f9f9;border:1px solid #63818b;border-radius:8px;padding:11px;font:inherit}
 #composer label{display:block;margin:16px 0 6px;font-weight:650}
@@ -206,17 +214,24 @@ a{color:#8bcfca}
 </header>
 <div id="app-error" role="alert"></div>
 <dialog id="composer" aria-labelledby="compose-heading">
-  <h2 id="compose-heading">Describe a circuit</h2>\n  <div class="compose-actions"><button id="compose-cancel" class="btn" type="button">Cancel</button><button id="compose-submit" class="btn primary" type="button">Create diagram</button></div>
-  <p class="muted">Generate an editable diagram from a supported description. Currently supports Arduino Uno or Nano with LEDs and pushbuttons. Unsupported hardware is rejected, not guessed.</p>
+  <h2 id="compose-heading">Describe a circuit</h2>
+  <div class="compose-actions">
+    <button id="compose-cancel" class="btn" type="button">Cancel</button>
+    <button id="compose-submit" class="btn primary" type="button">Create diagram</button>
+  </div>
+  <div id="compose-errors" role="alert" aria-live="assertive"></div>
   <label for="compose-prompt">Circuit description</label>
-  <textarea id="compose-prompt" maxlength="1500" spellcheck="false" placeholder="Arduino Nano with 2 LEDs on D3 and D5 and a button on D2"></textarea>
+  <textarea id="compose-prompt" maxlength="1500" spellcheck="false" placeholder="Arduino Uno with 2 LEDs on D3 and D5 and a button on D2"></textarea>
+  <button id="compose-example" type="button" class="btn">Fill example: Uno, LED and button</button>
   <label for="compose-current">Red LED maximum design current (mA)</label>
   <input id="compose-current" class="field" type="number" min="1" max="10" step="0.5" value="5">
-  <p class="muted">Assumes 4.75–5.25 V supply and red LEDs with 1.8–2.2 V forward voltage. Resistor values are calculated from these assumptions, not measured component specifications.</p>
-  <p id="compose-preview" class="muted" role="status" aria-live="polite">Enter a supported description to see the resistor and estimated load.</p>
-  <p class="muted">Buttons require INPUT_PULLUP in software. Confirm actual LED, resistor and power ratings before assembly.</p>
-  <div id="compose-errors" role="alert" aria-live="assertive"></div>
-  <div class="compose-actions"><button id="compose-cancel" class="btn" type="button">Cancel</button><button id="compose-submit" class="btn primary" type="button">Create editable diagram</button></div>
+  <p id="compose-preview" class="muted" role="status" aria-live="polite">Enter a supported description to see calculated resistor and current estimates.</p>
+  <details>
+    <summary>Supported circuits and electrical assumptions</summary>
+    <p>Creates an editable diagram for Arduino Uno Rev3 or classic Nano with red LEDs and pushbuttons. Other components are rejected rather than guessed.</p>
+    <p>Assumes 4.75–5.25 V source and red LED forward voltage 1.8–2.2 V. Resistors are calculated from these assumptions, not measured specifications. Buttons require INPUT_PULLUP firmware.</p>
+    <p>Verify the physical LED, resistor, board and supply ratings before assembly.</p>
+  </details>
 </dialog>
 <dialog id="sketch-dialog" aria-labelledby="sketch-heading">
   <h2 id="sketch-heading">Circuit ↔ Arduino sketch</h2>

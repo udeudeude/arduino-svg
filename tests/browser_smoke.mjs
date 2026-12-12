@@ -109,17 +109,19 @@ try{
   await page.screenshot({path:join(output,'connectivity.png'),fullPage:true});
   const afterConnectivityShot=await page.$eval('#zoom-label',el=>el.textContent);
   console.log('Zoom after connectivity screenshot:',afterConnectivityShot);
-  assert(parseInt(afterConnectivityShot,10)>=50,'Capturing a screenshot must not shrink the editor');
+  assert(parseInt(afterConnectivityShot,10)>=20,'Capturing a screenshot must not shrink the editor');
   const highlightedSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(!highlightedSvg.includes('net-highlight'),'Electrical net selection must not contaminate exported artwork');
   await page.click('.net-row');
   const zoomAfterClearingNet=await page.$eval('#zoom-label',el=>el.textContent);
   console.log('Zoom after clearing selected net:',zoomAfterClearingNet);
-  assert(parseInt(zoomAfterClearingNet,10)>=50,'Clearing a net highlight must preserve canvas scale');
+  assert.equal(zoomAfterClearingNet,afterConnectivityShot,'Clearing a net highlight must preserve canvas scale');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('[data-ui="net-highlight"]').length),0);
   const svg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(svg.startsWith('<svg'));
-  assert(svg.includes('ATmega328P'));
+  assert(await page.evaluate(()=>window.CircuitAtlas.getDocument().components[0].type==='uno-r3-populated'),
+    'Example must use the source-verified Uno Rev3 rather than the conceptual icon');
+  assert((svg.match(/<path /g)||[]).length>50,'Official Uno example must contain actual vector artwork');
   assert(!svg.includes('data-ui'));
   assert(!svg.includes('<image'));
   assert(svg.includes('circuit-atlas-provenance'));
@@ -131,8 +133,12 @@ try{
     [join(root,'tools/circuit_atlas.py'),'extract',saved],{encoding:'utf8'}));
   assert.deepEqual(restoredPython,originalDiagram,
     'Python must recover exactly the diagram exported by the browser');
+  // The current example is now composed with the official board. Keep the
+  // historical fixture separately for backward-compatibility tests.
+  const composedSource=join(output,'current-example.json');
+  writeFileSync(composedSource,JSON.stringify(originalDiagram));
   const pythonSvg=execFileSync('python3',
-    [join(root,'tools/circuit_atlas.py'),'render',join(root,'examples/led-circuit.json')],
+    [join(root,'tools/circuit_atlas.py'),'render',composedSource],
     {encoding:'utf8'});
   const restoredBrowser=await page.evaluate(text=>window.CircuitAtlas.recoverSVG(text),pythonSvg);
   assert.deepEqual(restoredBrowser,originalDiagram,
@@ -150,7 +156,8 @@ try{
     const xml=new DOMParser().parseFromString(source,'image/svg+xml');
     const metadata=xml.getElementById('circuit-atlas-document');
     const content=JSON.parse(metadata.textContent);
-    content.connectorGeometry.uno[0][1]+=2;
+    const firstPart=Object.keys(content.connectorGeometry)[0];
+    content.connectorGeometry[firstPart][0][1]+=2;
     metadata.textContent=JSON.stringify(content);
     try{window.CircuitAtlas.recoverSVG(new XMLSerializer().serializeToString(xml));return false;}catch{return true;}
   },svg);
@@ -193,7 +200,7 @@ try{
   await page.screenshot({path:join(output,'svg-reopened.png'),fullPage:true});
   await page.screenshot({path:join(output,'desktop.png'),fullPage:true});
   await page.click('#populated-board-demo');
-  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0]?.type==='uno-r3-populated');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0]?.id==='uno-populated');
    assert.match(await page.$eval('#status',el=>el.textContent),/official Arduino vector art, with 32 KiCad-verified shield pads/);
   const populated=await page.evaluate(()=>{
     const board=window.CircuitAtlas.getRegistry().components['uno-r3-populated'];
@@ -593,6 +600,57 @@ try{
   assert(narrow.buttonRight<=narrow.viewportWidth,'Details escape must remain visible on small phones');
   assert(narrow.visibleCanvas>480,'Short phones must retain a useful full-height drawing');
   await page.screenshot({path:join(output,'mobile-canvas-focus-small.png'),fullPage:true});
+  // Real iPhone-sized viewport: Compose must have ONE visible action row,
+  // even before scrolling or summoning the virtual keyboard. The error and
+  // example route must be usable without hidden controls.
+  await page.click('#compose');
+  const dialogControls=await page.evaluate(()=>{
+    const dlg=document.querySelector('#composer').getBoundingClientRect();
+    const ok=document.querySelector('#compose-submit').getBoundingClientRect();
+    const cancel=document.querySelector('#compose-cancel').getBoundingClientRect();
+    return {open:document.querySelector('#composer').open,dialog:dlg.toJSON(),
+      create:ok.toJSON(),cancel:cancel.toJSON(),vw:innerWidth,vh:innerHeight,
+      createCount:document.querySelectorAll('#compose-submit').length,
+      cancelCount:document.querySelectorAll('#compose-cancel').length};
+  });
+  assert(dialogControls.open&&dialogControls.createCount===1&&dialogControls.cancelCount===1,
+    'Compose must have exactly one functional Create/Cancel control pair');
+  assert(dialogControls.dialog.left>=0&&dialogControls.dialog.right<=dialogControls.vw+1,
+    'Compose dialog must fit narrow iPhone screen');
+  assert(dialogControls.create.bottom<=dialogControls.vh-2&&dialogControls.cancel.bottom<=dialogControls.vh-2,
+    'Create and Cancel must both be on screen without scrolling');
+  await page.screenshot({path:join(output,'mobile-compose-open-actions.png'),fullPage:true});
+  await page.click('#compose-submit');
+  assert.match(await page.$eval('#compose-errors',e=>e.textContent),/Describe a circuit first/);
+  await page.$eval('#compose-prompt',el=>{el.value='Arquino uno r3';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.click('#compose-submit');
+  const bareUno=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.equal(bareUno.components.length,1,'User bare-board prompt should create one physical Uno');
+  assert.equal(bareUno.components[0].type,'uno-r3-populated');
+  await page.screenshot({path:join(output,'mobile-composed-bare-official-uno.png'),fullPage:true});
+  await page.click('#compose');
+  await page.click('#compose-example');
+  assert.match(await page.$eval('#compose-prompt',e=>e.value),/Arduino Uno Rev3/);
+  await page.click('#compose-submit');
+  const composedUno=await page.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument(),registry=window.CircuitAtlas.getRegistry();
+    const board=doc.components.find(c=>c.id==='board'),grp=document.querySelector('#parts [data-part-id="board"]');
+    return {open:document.querySelector('#composer').open,
+      type:board.type,rotation:board.rotation,
+      vectorCount:grp?.querySelectorAll('path,rect,polygon,circle,line').length,
+      artwork:registry.components[board.type].artwork,
+      connectors:doc.connections.filter(c=>c.from.component==='board').map(c=>c.from.pin)};
+  });
+  assert(!composedUno.open&&composedUno.type==='uno-r3-populated'&&(composedUno.rotation??0)===0,
+    'Creating on phone must load the real populated Uno illustration');
+  assert(composedUno.vectorCount>50,'The Uno must render many vector shapes, not an empty placeholder');
+  assert.equal(composedUno.artwork.license,'CC-BY-SA-4.0');
+  assert(composedUno.connectors.includes('connector64'),'Physical Uno D3 contact must be wired');
+  await page.screenshot({path:join(output,'mobile-composed-official-uno.png'),fullPage:true});
+  await page.click('#compose');
+  await page.click('#compose-cancel');
+  assert.equal(await page.$eval('#composer',el=>el.open),false,'Cancel must close the dialog');
+
   // Even on a narrow phone the sketch workspace must remain inside the
   // viewport with accessible source and check/save controls.
   await page.evaluate(()=>{

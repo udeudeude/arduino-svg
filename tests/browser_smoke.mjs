@@ -996,6 +996,10 @@ try{
     imported,'Browser SVG export must preserve the complete source netlist.');
   assert(!/<image\b|<foreignObject\b|<script\b/i.test(importedSvg),
     'Foreign KiCad board art must not be embedded as unsafe or raster content.');
+  await page.click('#parts g[data-part-id="pcb-R1"]');
+  const sourceDetail=await page.$eval('#details',el=>el.textContent);
+  assert.match(sourceDetail,/KiCad R1 · value: 10k/);
+  assert.match(sourceDetail,/Resistor_SMD:R_0805_2012Metric/);
   await page.screenshot({path:join(output,'imported-kicad-board.png'),fullPage:true});
   await page.click('[data-add="led"]');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().sourceImport),undefined,

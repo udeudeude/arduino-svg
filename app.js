@@ -1465,9 +1465,13 @@ function bindControls() {
       if(file) {
         if(file.size>10_000_000)throw Error('File exceeds 10 MB import limit.');
         const source=await file.text();
+        const fromBoard=/\.kicad_pcb$/i.test(file.name);
         const svgFile=/\.svg$/i.test(file.name)||/^\s*<\?xml\b/i.test(source)||/^\s*<svg\b/i.test(source);
         let candidate;
-        if(svgFile){
+        if(fromBoard){
+          await loadOptionalFootprints();
+          candidate=CircuitExternalImport.fromKiCadBoard(source,registry,{filename:file.name});
+        }else if(svgFile){
           try{candidate=recoverSvg(source);}
           catch(error){
             if(!/unknown type/i.test(error.message)||registry.components.sot23)throw error;
@@ -1480,7 +1484,8 @@ function bindControls() {
             await loadOptionalFootprints();
         }
         setDocument(candidate);
-        if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
+        if(fromBoard)markStatus('Imported '+candidate.components.length+' licensed footprint views and '+candidate.sourceImport.nets.length+' connected PCB nets. Original copper traces are NOT reproduced; inspect and arrange the editable diagram.');
+        else if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
       }
     }catch(error){markStatus('Import failed: '+error.message,true);}
     event.target.value='';
@@ -1534,6 +1539,7 @@ async function initialize() {
     markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
+      importKiCad:(source,filename)=>CircuitExternalImport.fromKiCadBoard(source,registry,{filename}),
       generateSketch:()=>CircuitSketch.generate(diagram,registry),
       checkSketch:source=>CircuitSketch.check(source,diagram,registry),
       autoArrange,

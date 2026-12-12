@@ -40,19 +40,26 @@ try{
     throw Error('Editor initialization failed: '+JSON.stringify(diagnostic)+'; browser errors: '+errors.join('; '));
   });
   const visibleRegistryCount=await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length);
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount-1,
+    'Only the source-verified populated Uno must be offered for new projects');
   const previews=await page.evaluate(()=>[...document.querySelectorAll('.part-btn')].map(button=>{
     const thumb=button.querySelector('.part-icon svg');
     return {id:button.dataset.add,present:!!thumb,shapes:thumb?.children.length,
       viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
   }));
-  assert.equal(previews.length,visibleRegistryCount);
+  assert.equal(previews.length,visibleRegistryCount-1);
+  assert(!previews.some(preview=>preview.id==='uno'),'Never offer the misleading legacy Uno icon');
+  assert(previews.some(preview=>preview.id==='uno-r3-populated'),'Source-verified Uno remains available');
+  assert.equal(await page.$eval('#library .category',el=>el.textContent),'Boards',
+    'Official boards must appear before the component catalog');
+  assert.equal(await page.$eval('#library .part-btn',el=>el.dataset.add),'uno-r3-populated',
+    'The first new board should be the documented Uno Rev3, not a simulated icon');
   for(const preview of previews){
     assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
     assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');
   }
   // Real-browser regression: new parts must respect their registered sizes.
-  for(const type of ['uno','led','resistor'])
+  for(const type of ['uno-r3-populated','led','resistor'])
     await page.click('[data-add="'+type+'"]');
   const placed=await page.evaluate(()=>{
     const parts=window.CircuitAtlas.getDocument().components;
@@ -976,7 +983,7 @@ try{
   assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),visibleRegistryCount);
   await page.click('#load-optional-footprints');
   await page.waitForFunction(count=>Object.keys(window.CircuitAtlas.getRegistry().components).length===count+20,{timeout:20000},visibleRegistryCount);
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount+20);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount+19);
   await page.click('[data-add="lqfp32"]');
   const optionalSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(optionalSvg.includes('KiCad official footprint library'));

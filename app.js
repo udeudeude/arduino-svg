@@ -1136,6 +1136,25 @@ function updateToolbarNav() {
   button.setAttribute('aria-label',label);
   button.disabled=maximum<2;
 }
+function autoArrange() {
+  try {
+    const plan=CircuitAutoLayout.arrange(diagram,registry);
+    if(!plan.changed) {
+      markStatus('Auto-arrange: '+plan.reason);
+      return plan;
+    }
+    commit(()=>{diagram.components=plan.components;},true); // Geometry-only: electrical estimates remain valid.
+    fit();
+    markStatus('Arranged '+diagram.components.length+' components. Insulated wire crossings '+
+      plan.before.bridgeCount+' → '+plan.after.bridgeCount+
+      '; routed wire length '+plan.before.totalRouteLength+' → '+plan.after.totalRouteLength+
+      ' units. Undo restores the original positions.');
+    return plan;
+  } catch(error) {
+    markStatus('Auto-arrange: '+error.message,true);
+    return null;
+  }
+}
 function bindControls() {
   setupMobileSplit();
   $('#load-optional-footprints').onclick=()=>loadOptionalFootprints().catch(()=>{});
@@ -1153,6 +1172,7 @@ function bindControls() {
   };
   $('#compose-prompt').addEventListener('input',previewDesign);
   $('#compose-current').addEventListener('input',previewDesign);
+  $('#auto-layout').onclick=autoArrange;
   $('#compose').onclick=()=>{
     $('#compose-errors').textContent='';
     previewDesign();

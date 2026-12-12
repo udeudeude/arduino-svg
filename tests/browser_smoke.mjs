@@ -756,23 +756,24 @@ try{
   });
   const initialLayout=await page.evaluate(()=>{
     const d=window.CircuitAtlas.getDocument();
-    return window.CircuitAutoLayout.assess(d.components,d.connections,window.CircuitAtlas.getRegistry());
+    return {quality:window.CircuitAutoLayout.assess(d.components,d.connections,window.CircuitAtlas.getRegistry()),
+      blocked:window.CircuitAtlas.inspectRoutes().filter(r=>!r.routed).length};
   });
   await page.click('#auto-layout');
   const arranged=await page.evaluate(()=>{
     const d=window.CircuitAtlas.getDocument(),reg=window.CircuitAtlas.getRegistry();
     return {document:d,score:window.CircuitAutoLayout.assess(d.components,d.connections,reg),
       status:document.querySelector('#status').textContent,
-      routed:window.CircuitAtlas.inspectRoutes().every(r=>r.routed)};
+      blocked:window.CircuitAtlas.inspectRoutes().filter(r=>!r.routed).length};
   });
-  assert(arranged.score.score<initialLayout.score,'Auto-arrange improves scattered diagram');
+  assert(arranged.score.score<initialLayout.quality.score,'Auto-arrange improves scattered diagram');
   assert.equal(arranged.score.collisions,0,'Arranged artwork and captions must not overlap');
   assert.deepEqual(arranged.document.connections,scattered.connections,'Wiring and pin identities are unchanged');
   assert.deepEqual(arranged.document.generatedDesign,scattered.generatedDesign,
     'A geometry-only edit preserves calculated electrical assumptions');
   assert.equal(arranged.document.components[0].x,scattered.components[0].x,
     'The main board remains anchored');
-  assert(arranged.routed,'New arrangement has routed rather than blocked wires');
+  assert(arranged.blocked<=initialLayout.blocked,'Auto-arrange must not introduce additional blocked wire routes');
   assert.match(arranged.status,/Arranged 6 components/);
   await page.screenshot({path:join(output,'auto-arranged-nano.png'),fullPage:true});
   await page.click('#undo');

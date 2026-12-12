@@ -78,6 +78,7 @@ const faults=[
   [source.replace('<geometry x="120" y="40" z="2.5"/>',
     '<geometry x="120" y="40" z="2.5"><transform m11="0" m22="0"/></geometry>'),/Transformed Fritzing parts/],
   [source.replace('fritzingVersion="0.9.10"',''),/version is missing/],
+  [source.replace('Red (633nm)','Blue (470nm)'),/LED color/],
   [source.replace('470Ω','&arbitrary;'),/XML entity/],
   ['<!DOCTYPE module [<!ENTITY x "bomb">]>'+source,/DTD and XML entities/],
   [source.slice(0,-12),/complete Fritzing module|Unmatched XML/]

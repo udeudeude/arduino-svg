@@ -80,26 +80,56 @@
     const buttonPins=allocate(buttons,'buttons',['D2','D4','D7','D8',...PIN_ORDER]);
     const ground=parts[board].pins.find(pin=>pin.role==='ground'||pin.signal==='GND'||pin.id==='GND');
     if(!ground)throw new ComposeError('The selected board has no documented ground connector.');
-    const boardSize=parts[board].size;
-    const components=[{id:'board',type:board,x:70,y:110,label:board==='uno'?'Arduino Uno':'Arduino Nano'}];
+    // Physical contacts determine composition: Nano digital outputs are on
+    // the LEFT edge, while conceptual Uno outputs are on the RIGHT. Arrange
+    // loads on the facing side, not blindly to the right of every board.
+    // Ordering devices by source pad height avoids gratuitous wire crossings.
+    const nano=board==='nano-populated';
+    const items=[
+      ...ledPins.map((signal,index)=>({kind:'led',index,signal})),
+      ...buttonPins.map((signal,index)=>({kind:'button',index,signal}))
+    ].sort((a,b)=>{
+      const pa=parts[board].pins.find(p=>p.id===locatePin(parts[board],a.signal));
+      const pb=parts[board].pins.find(p=>p.id===locatePin(parts[board],b.signal));
+      return pa.y-pb.y||a.signal.localeCompare(b.signal);
+    });
+    const columns=Math.ceil(items.length/4);
+    const boardX=nano?650+450*(columns-1):70;
+    const components=[{id:'board',type:board,x:boardX,y:100,label:nano?'Arduino Nano':'Arduino Uno'}];
     const connections=[];
+    const grounds=[];
     const ep=(id,pin)=>({component:id,pin});
     const connect=(a,ap,b,bp,color)=>connections.push({from:ep(a,ap),to:ep(b,bp),color});
-    const baseX=70+boardSize.w+110;
-    function slot(i){return {x:baseX+Math.floor(i/5)*440,y:130+(i%5)*144};}
-    ledPins.forEach((signal,i)=>{
-      const p=slot(i),rid='r'+(i+1),lid='led'+(i+1);
-      components.push({id:rid,type:'resistor',x:p.x,y:p.y+12,label:'R'+(i+1)+' · 330 Ω (nominal)'});
-      components.push({id:lid,type:'led',x:p.x+230,y:p.y,label:'LED '+(i+1)+' · '+signal});
-      connect('board',locatePin(parts[board],signal),rid,'1',colors.output);
-      connect(rid,'2',lid,'A',colors.output);
-      connect(lid,'K','board',ground.id,colors.return);
+    const slot=index=>({x:(nano?100:405)+450*Math.floor(index/4),
+      y:135+155*(index%4)});
+    items.forEach((item,index)=>{
+      const {kind,signal}=item,p=slot(index);
+      if(kind==='led'){
+        const rid='r'+(item.index+1),lid='led'+(item.index+1);
+        const rx=nano?p.x+220:p.x;
+        const lx=nano?p.x:p.x+220;
+        components.push({id:rid,type:'resistor',x:rx,y:p.y+12,
+          label:'R'+(item.index+1)+' · 330 Ω (nominal)'});
+        components.push({id:lid,type:'led',x:lx,y:p.y,
+          ...(nano?{rotation:180}:{}),label:'LED '+(item.index+1)+' · '+signal});
+        // Nano faces left: flip the LED so its anode faces the resistor.
+        connect('board',locatePin(parts[board],signal),rid,nano?'2':'1',colors.output);
+        connect(rid,nano?'1':'2',lid,'A',colors.output);
+        grounds.push(ep(lid,'K'));
+      } else {
+        const id='button'+(item.index+1),bx=nano?p.x:p.x+220;
+        components.push({id,type:'button',x:bx,y:p.y,
+          ...(nano?{rotation:180}:{}),label:'Button '+(item.index+1)+' · '+signal});
+        connect('board',locatePin(parts[board],signal),id,'1',colors.input);
+        grounds.push(ep(id,'2'));
+      }
     });
-    buttonPins.forEach((signal,i)=>{
-      const p=slot(i+ledPins.length),id='button'+(i+1);
-      components.push({id,type:'button',x:p.x+80,y:p.y,label:'Button '+(i+1)+' · '+signal});
-      connect('board',locatePin(parts[board],signal),id,'1',colors.input);
-      connect(id,'2','board',ground.id,colors.return);
+    // One explicit common ground instead of N superimposed long return lines.
+    // The shared ground is electrical topology, not an inferred SVG junction.
+    grounds.forEach((endpoint,index)=>{
+      const destination=index?grounds[index-1]:ep('board',ground.id);
+      connect(endpoint.component,endpoint.pin,
+        destination.component,destination.pin,colors.return);
     });
     const assumptions=[];
     if(!boardName)assumptions.push('Assumed Arduino Uno because no board was named.');
@@ -107,7 +137,8 @@
     if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
     assumptions.push('Board power source, load calculations, program behavior and physical assembly require independent validation.');
     return {format:'circuit-atlas/composition-result',version:1,
-      prompt:input,summary:(board==='uno'?'Arduino Uno':'Arduino Nano')+' with '+ledPins.length+' LED(s) and '+buttonPins.length+' button(s)',
+      prompt:input,summary:(board==='uno'?'Arduino Uno':'Arduino Nano')+' with '+ledPins.length+' LED'+(ledPins.length===1?'':'s')+
+      ' and '+buttonPins.length+' button'+(buttonPins.length===1?'':'s'),
       assignments:{leds:ledPins,buttons:buttonPins},assumptions,
       diagram:{version:1,components,connections}};
   }

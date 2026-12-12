@@ -25,7 +25,7 @@ model, this is a **deliberately restricted** compiler: Arduino Uno and Nano, 1â€
 wiring. It rejects servos, sensors, motors, conflicting pins, unsupported boards and requests
 to omit LED resistors instead of fabricating a circuit. The default 330 Î© value is
 **only a diagram label**; no resistor parameters or current calculations exist in the registry.
-Button inputs require `INPUT_PULLUP` in Arduino code. Generated diagrams require hardware
+Button inputs require `INPUT_PULLUP` in Arduino code. Loads are placed on the side of the board containing their selected pins, and ground connections share one explicit electrical return rather than overlapping several full-length ground wires. Generated diagrams require hardware
 and software validation before construction.
 
 ## What works

@@ -4,7 +4,7 @@ This ledger measures actual changes, not feature completeness. Each scheduled ex
 
 | Run | Focus | Evidence and status |
 | --- | --- | --- |
-| 1 | Conversational creation | Implemented a strict browser and command-line LED/pushbutton composer with shared registry pin resolution, assumptions, rejection of unsupported hardware, and automated coverage. **Partial**: not open-ended language understanding or automated electronics design. |
+| 1 | Conversational creation | Implemented a strict browser and command-line LED/pushbutton composer with shared registry pin resolution, assumptions, rejection of unsupported hardware, source-pad-aware component placement and consolidated ground-net wiring, and automated coverage. **Partial**: not open-ended language understanding or automated electronics design. |
 | 2 | Licensed registry expansion | Queued |
 | 3 | Publication-quality SVG appearance | Queued |
 | 4 | Intelligent electrical design | Queued |

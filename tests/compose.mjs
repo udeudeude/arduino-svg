@@ -6,6 +6,9 @@ import {join,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 const require=createRequire(import.meta.url);
 const {compose,ComposeError}=require('../compose.js');
+const {build,endpointKey}=require('../networks.js');
+const Routing=require('../routing.js');
+const Crossings=require('../crossings.js');
 const registry=JSON.parse(readFileSync(new URL('../registry/components.json',import.meta.url),'utf8'));
 function assertDiagram(result,ledCount,buttonCount) {
   const d=result.diagram, byID=new Map(d.components.map(c=>[c.id,c]));
@@ -19,11 +22,23 @@ function assertDiagram(result,ledCount,buttonCount) {
     assert(def,'every wire points to an existing component');
     assert(def.pins.some(p=>p.id===end.pin),'pin must exist on registered component');
   }}
+  const connected=build(d,registry).membership;
+  const ground=registry.components[d.components[0].type].pins.find(p=>p.role==='ground'||p.signal==='GND'||p.id==='GND');
+  const groundNet=connected[endpointKey('board',ground.id)];
+  assert(groundNet,'board ground must have a wired connection');
   for(let i=1;i<=ledCount;i++){
     const resistor=d.connections.filter(w=>w.from.component==='r'+i||w.to.component==='r'+i);
     assert.equal(resistor.length,2,'LED requires a series resistor');
-    assert(d.connections.some(w=>w.from.component==='led'+i&&w.from.pin==='K'&&w.to.component==='board'));
+    assert.equal(connected[endpointKey('led'+i,'K')],groundNet,'each LED cathode must share board ground');
   }
+  for(let i=1;i<=buttonCount;i++)
+    assert.equal(connected[endpointKey('button'+i,'2')],groundNet,
+      'each INPUT_PULLUP button must connect to ground');
+  const routes=Routing.routeAll(d.connections,d.components,registry);
+  assert(routes.every(route=>route.routed),'composition must avoid obstructed routes');
+  const overlaps=Crossings.decorate(routes).reduce((n,v)=>n+v.overlaps.length,0);
+  assert(overlaps<=4,'avoid excessive long overlapping wire runs in composed circuits: '+overlaps);
+
 }
 const uno=compose('Make an Arduino Uno with two LEDs on D3 and D5 and a button on D2',registry);
 assert.deepEqual(uno.assignments,{leds:['D3','D5'],buttons:['D2']});

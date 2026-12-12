@@ -14,7 +14,7 @@ editable official-board diagram**, rather than silently adding components.
 The **Example** button also generates a sourced, populated Uno Rev3 diagram.
 Older documents using the deprecated conceptual `uno` icon remain readable
 without silently rewriting their electrical contacts. If you open one, a prominent
-**Use authentic Uno Rev3 artwork** command appears above the canvas, including
+**Use official Uno** command appears above the canvas, including
 on an iPhone. This explicit, Undo-able operation replaces the incorrect board
 silhouette/USB position with the existing licensed Arduino vector, maps **all
 22** legacy pin identifiers to verified official Rev3 connectors, and moves

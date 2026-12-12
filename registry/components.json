@@ -13536,6 +13536,7 @@
         "h": 310
       },
       "render": "original-vector",
+      "pinDisplay": "none",
       "artwork": {
         "source": "Circuit Atlas original vector; connector and bus data audited against Fritzing core/halfBreadboard.fzp commit 27535f2fd02097be9bed229b75aa8e9be282a4a0",
         "license": "CC0-1.0",

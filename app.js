@@ -11,6 +11,7 @@ let registry = null;
 let diagram = blank();
 let selected = null;
 let selectedNet = null;
+let selectedBus = null;
 let netListLimit = 30;
 let selectedIssueKey = null;
 let firstPin = null;
@@ -264,7 +265,10 @@ function render() {
       if(d.pinDisplay!=='none')node('circle',{cx:pin.x,cy:pin.y,r:hole?3.4:4,fill,stroke,'stroke-width':hole?1:1.3,'data-pin':pin.id},group);
       if(part.type==='uno')
         node('text',{x:pin.x>100?pin.x-37:pin.x+12,y:pin.y+4,'font-size':10,fill:'#fff','font-family':'system-ui,Arial,sans-serif'},group,pin.id);
-      const hit=node('circle',{cx:pin.x,cy:pin.y,r:10,fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
+      // Dense source-aligned boards must not use overlapping pin hit regions:
+      // such overlap can silently select the wrong physical contact.
+      const hit=node('circle',{cx:pin.x,cy:pin.y,r:part.type==='breadboard-half'?6.6:10,
+        fill:'transparent',stroke:'none','data-pin':pin.id,'data-ui':'hit'},group);
       node('title',{},hit,pin.id+' · '+(pin.signal||pin.role));
     }
   }
@@ -305,10 +309,32 @@ function render() {
       'pointer-events':'none','data-ui':'alignment-guide'
     },selectionLayer);
   }
-  if(selectedNet)for(const member of connectivity.nets.find(n=>n.id===selectedNet)?.members||[]) {
+  if(selectedNet&&!selectedBus)for(const member of connectivity.nets.find(n=>n.id===selectedNet)?.members||[]) {
     const point=xy(member);
     if(point)node('circle',{cx:point.x,cy:point.y,r:13,fill:'none',stroke:'#008e91',
       'stroke-width':3,'pointer-events':'none','data-ui':'net-highlight'},selectionLayer);
+  }
+  // In-editor probe rings distinguish a board's internal metal contacts
+  // (teal) from other components reached through explicit jumper wires
+  // (amber). These overlays are editor-only, never exported artwork.
+  if(selectedBus) {
+    try {
+      const bus=CircuitBusInspector.inspect(diagram,registry,selectedBus.component,selectedBus.pin);
+      for(const pin of bus.internalPins) {
+        const p=xy({component:bus.component,pin});
+        if(p)node('circle',{cx:p.x,cy:p.y,r:6.1,fill:'none',stroke:'#088e91',
+          'stroke-width':1.8,'pointer-events':'none','data-ui':'bus-internal'},selectionLayer);
+      }
+      const contact=xy({component:bus.component,pin:bus.pin});
+      if(contact)node('circle',{cx:contact.x,cy:contact.y,r:10,fill:'none',
+        stroke:'#e8a13d','stroke-width':2.3,'pointer-events':'none',
+        'data-ui':'bus-selected'},selectionLayer);
+      for(const end of bus.externalPins) {
+        const p=xy(end);
+        if(p)node('circle',{cx:p.x,cy:p.y,r:13,fill:'none',stroke:'#e99b36',
+          'stroke-width':3,'pointer-events':'none','data-ui':'bus-external'},selectionLayer);
+      }
+    }catch{selectedBus=null;}
   }
   if(firstPin) {
     const p=xy(firstPin);
@@ -399,7 +425,7 @@ function renderConnectivity(connectivity) {
     button.append(name,info);
     button.onclick=()=>{
       selectedNet=selectedNet===net.id?null:net.id;
-      selected=null;render();
+      selectedBus=null;selected=null;render();
       markStatus(selectedNet?'Highlighting net '+selectedNet+'. Click it again to clear.':'Net highlight cleared.');
     };
     target.append(button);
@@ -661,6 +687,8 @@ function inspector(routes,visuals) {
     return matches.length;
   };
   fillPins('');
+  if(selectedBus?.component===part.id && d.pins.some(pin=>pin.id===selectedBus.pin))
+    picker.value=selectedBus.pin;
   // Keep tiny connector pads discoverable: preview the precise pad on the
   // canvas as the user explores the inspector's signal-labeled pin chooser.
   picker.onchange=()=>{
@@ -695,7 +723,24 @@ function inspector(routes,visuals) {
     else previewCaption.textContent='No matching pin · '+d.artwork.license;
   };
   // Keep the actionable pin selector above the artwork on small screens.
-  target.append(picker,pickerButton,previewFrame);
+  target.append(picker,pickerButton);
+  if(d.nets?.length) {
+    const probe=document.createElement('button');
+    probe.className='btn';probe.id='inspect-bus';probe.style.marginTop='7px';
+    probe.textContent='Show internally connected contacts';
+    probe.onclick=()=>probeBus(part.id,picker.value);
+    target.append(probe);
+    if(selectedBus?.component===part.id) {
+      const summary=CircuitBusInspector.inspect(diagram,registry,part.id,selectedBus.pin);
+      const info=document.createElement('p');info.id='bus-report';info.className='mini';
+      info.setAttribute('role','status');
+      info.textContent=summary.internalPins.length+' internally connected contacts: '+
+        summary.internalPins.join(', ')+'. '+summary.externalPins.length+
+        ' externally connected component pins. Rails are not inherently powered.';
+      target.append(info);
+    }
+  }
+  target.append(previewFrame);
   const label=document.createElement('label');label.className='field-label';label.textContent='Custom label';label.htmlFor='inspect-label';target.append(label);
   const input=document.createElement('input');input.id='inspect-label';input.className='field';input.value=part.label||'';input.placeholder='Optional';
   input.onchange=()=>commit(()=>part.label=input.value.slice(0,120));
@@ -733,9 +778,21 @@ function position(event) {
 }
 function setWireMode(on) {
   wireMode=on;firstPin=null;
+  if(on)selectedBus=null;
   $('#wire').setAttribute('aria-pressed',String(on));
   markStatus(on?'Wire mode: select a gold connection pad.':'Select and drag components to move them.');
   render();
+}
+function probeBus(component,pin) {
+  const result=CircuitBusInspector.inspect(diagram,registry,component,pin);
+  const same=selectedBus?.component===component&&selectedBus?.pin===pin;
+  selectedBus=same?null:{component,pin};
+  selectedNet=same?null:result.netId;
+  selected={kind:'component',id:component};
+  render();
+  markStatus(same?'Contact inspection cleared.':
+    pin+': '+result.internalPins.length+' internally linked contacts, '+
+    result.externalPins.length+' externally connected pins. No voltage assumed.');
 }
 function pinClick(component,pin) {
   if(!firstPin) {
@@ -836,6 +893,17 @@ svg.addEventListener('pointerdown',event=>{
     render();return;
   }
   if(wireMode) {firstPin=null;render();return;}
+  // Tapping an exact socket in normal mode inspects its physical strip;
+  // tapping the board body continues to select/move the whole component.
+  if(pin&&group) {
+    const part=diagram.components.find(c=>c.id===group.dataset.partId);
+    if(part&&registry.components[part.type]?.nets?.length) {
+      probeBus(part.id,pin.dataset.pin);
+      event.preventDefault();
+      return;
+    }
+  }
+  selectedBus=null;
   if(group) {
     const component=diagram.components.find(c=>c.id===group.dataset.partId);
     if(!component)return;
@@ -933,6 +1001,7 @@ function rotateSelection(){
 }
 function removeSelection() {
   if(!selected)return;
+  selectedBus=null;
   commit(()=>{
     if(selected.kind==='wire')diagram.connections.splice(selected.index,1);
     else {
@@ -947,7 +1016,7 @@ function setDocument(data) {
   if(errors.length)throw Error(errors.slice(0,4).join('; '));
   $('#net-search').value='';
   netListLimit=30;
-  commit(()=>{diagram=structuredClone(data);selected=null;selectedNet=null;firstPin=null;},true);
+  commit(()=>{diagram=structuredClone(data);selected=null;selectedNet=null;selectedBus=null;firstPin=null;},true);
   wireMode=false;$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.');
@@ -1619,6 +1688,7 @@ async function initialize() {
       generateSketch:()=>CircuitSketch.generate(diagram,registry),
       checkSketch:source=>CircuitSketch.check(source,diagram,registry),
       autoArrange,
+      inspectBus:(component,pin)=>CircuitBusInspector.inspect(diagram,registry,component,pin),
       getDocument:()=>structuredClone(diagram),
       recoverSVG:recoverSvg,
       loadDocument:setDocument,

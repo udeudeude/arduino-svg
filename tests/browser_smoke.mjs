@@ -1121,12 +1121,43 @@ try{
   });
   assert(halfArt.present&&halfArt.circles>=420,
     'Half board must contain 420 independently authored socket vectors.');
+  const halfPins=await page.evaluate(()=>{
+    const group=document.querySelector('#parts g[data-part-id="fz-20"]');
+    const hits=[...group.querySelectorAll('[data-ui="hit"]')];
+    return {hits:hits.length,radius:hits[0]?.getAttribute('r'),
+      ordinaryDots:group.querySelectorAll('circle[data-pin]:not([data-ui="hit"])').length};
+  });
+  assert.deepEqual(halfPins,{hits:420,radius:'6.6',ordinaryDots:0},
+    'Render source artwork without duplicated gold socket dots or overlapping hit regions.');
   await page.click('#parts g[data-part-id="fz-20"]');
   assert.match(await page.$eval('#details',el=>el.textContent),/420 historical/);
   const halfSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),halfSvg),browserHalf);
   assert(!/<image\\b|<foreignObject\\b|<script\\b/i.test(halfSvg));
-  await page.screenshot({path:join(output,'imported-fritzing-half-board.png'),fullPage:true});
+  // Examine actual source pin identities, not color or approximate proximity.
+  // The editor renders contact highlights as transient native SVG only.
+  assert.equal(await page.evaluate(()=>
+    window.CircuitAtlas.inspectBus('fz-20','W1').internalPins.length),25);
+  await page.select('#inspect-pin','W1');
+  await page.click('#inspect-bus');
+  assert.equal(await page.$$eval('[data-ui="bus-internal"]',n=>n.length),25);
+  assert.equal(await page.$$eval('[data-ui="bus-external"]',n=>n.length),2);
+  assert.match(await page.$eval('#bus-report',el=>el.textContent),
+    /25 internally connected contacts.*Rails are not inherently powered/);
+  const busBefore=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  await page.select('#inspect-pin','A1');
+  await page.click('#inspect-bus');
+  assert.equal(await page.$$eval('[data-ui="bus-internal"]',n=>n.length),5);
+  assert.equal(await page.$$eval('[data-ui="bus-external"]',n=>n.length),2);
+  await page.select('#inspect-pin','X1');
+  await page.click('#inspect-bus');
+  assert.equal(await page.$$eval('[data-ui="bus-internal"]',n=>n.length),25);
+  assert.equal(await page.$$eval('[data-ui="bus-external"]',n=>n.length),0,
+    'A rail without a wire must not appear connected to ground or power.');
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),busBefore,
+    'Contact probing must never change editable circuit data.');
+  // No generated raster artifact is needed to check the vector overlays.
+
 
   // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
   // DEFLATE and checksum validation, not only the Node command-line decoder.

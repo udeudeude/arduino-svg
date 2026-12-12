@@ -69,6 +69,57 @@ execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'render',output,'-o'
 const recovered=JSON.parse(execFileSync('python3',
   [join(root,'tools/circuit_atlas.py'),'extract',svg],{encoding:'utf8'}));
 assert.deepEqual(recovered,doc,'SVG must preserve source part mappings and all connections.');
+// Uno Rev3 is a real multi-pin import, not a guessed two-terminal symbol.
+// The 2013 source part has duplicate header connectors for the same GND/5V
+// rails, which must collapse to one Atlas endpoint without losing fanout.
+const unoInput=join(root,'examples/fritzing-uno-leds.fz');
+const unoSource=readFileSync(unoInput,'utf8');
+const unoDoc=fromFritzingSketch(unoSource,registry,{filename:'fritzing-uno-leds.fz'});
+assert.deepEqual(unoDoc.components.map(c=>c.type),
+  ['uno','resistor','resistor','led','led']);
+assert.equal(unoDoc.connections.length,6);
+assert.deepEqual(unoDoc.sourceImport.parts[0].sourceModule,'arduino_Uno_Rev3(fix)');
+const unoPairs=unoDoc.connections.map(c=>[c.from,c.to].map(e=>e.component+'.'+e.pin).sort().join(' <-> '));
+for(const [a,b] of [['fz-10.D3','fz-20.1'],['fz-10.D5','fz-30.1'],
+  ['fz-20.2','fz-40.A'],['fz-30.2','fz-50.A']])
+  assert(unoPairs.includes([a,b].sort().join(' <-> ')),'Source ID miswired: '+a+' and '+b);
+const gnd=unoDoc.sourceImport.nets.find(n=>
+  n.pins.some(p=>p.component==='fz-10'&&p.pin==='GND'));
+assert.deepEqual(gnd.pins.map(p=>p.component+'.'+p.pin).sort(),
+  ['fz-10.GND','fz-40.K','fz-50.K']);
+assert.equal(gnd.pins.filter(p=>p.component==='fz-10').length,1,
+  'Multiple source board GND holes represent one exported Atlas GND pin.');
+const powered=unoSource.replaceAll('connector64','connector40')
+  .replaceAll('connector66','connector87');
+const vccDoc=fromFritzingSketch(powered,registry);
+const vcc=vccDoc.sourceImport.nets.find(n=>
+  n.pins.some(p=>p.component==='fz-10'&&p.pin==='5V'));
+assert.deepEqual(vcc.pins.map(p=>p.component+'.'+p.pin).sort(),
+  ['fz-10.5V','fz-20.1','fz-30.1']);
+assert.equal(vccDoc.connections.length,6);
+const unoFromCli=JSON.parse(execFileSync(process.execPath,
+  [join(root,'tools/import_fritzing.mjs'),unoInput],{encoding:'utf8'}));
+assert.deepEqual(unoFromCli,unoDoc);
+const unoJson=join(temp,'uno.json'),unoSvg=join(temp,'uno.svg');
+writeFileSync(unoJson,JSON.stringify(unoDoc));
+execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'validate',unoJson]);
+execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'render',unoJson,'-o',unoSvg]);
+assert.deepEqual(JSON.parse(execFileSync('python3',
+  [join(root,'tools/circuit_atlas.py'),'extract',unoSvg],{encoding:'utf8'})),unoDoc);
+assert.throws(()=>fromFritzingSketch(unoSource.replace(
+  'connectorId="connector64"','connectorId="connector90"'),registry),
+  /Unknown Fritzing connector/,'VIN has no matching Atlas connector.');
+// The source defines D13 as connector56. Regression-test the part table,
+// particularly the visually adjacent but differently numbered D8-D13 header.
+for(const [sourceId,digital] of [[51,8],[52,9],[53,10],[54,11],[55,12],[56,13],
+  [61,0],[62,1],[63,2],[64,3],[65,4],[66,5],[67,6],[68,7]]){
+  const input=unoSource.replaceAll('connector64','connector'+sourceId)
+    .replaceAll('connector66','connector64');
+  const checked=fromFritzingSketch(input,registry);
+  assert(checked.connections.some(c=>[c.from,c.to].some(e=>
+    e.component==='fz-10'&&e.pin==='D'+digital)),
+    'Incorrect Uno connector'+sourceId+' mapping to D'+digital);
+}
 const faults=[
   [source.replace('ResistorModuleID','UnverifiedCustomPart'),/Unsupported Fritzing module/],
   [source.replace('connectorId="connector1" layer="breadboardWire"','connectorId="connector9" layer="breadboardWire"'),/unknown Fritzing connector/i],

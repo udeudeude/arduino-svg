@@ -1418,14 +1418,26 @@ function bindControls() {
       $('#compose-preview').textContent='Enter a supported description to see calculated resistor and current estimates.';
     }
   };
-  $('#compose-prompt').addEventListener('input',previewDesign);
+  $('#compose-example').onclick=()=>{
+    $('#compose-prompt').value='Arduino Uno Rev3 with one red LED on D3 and a button on D2';
+    $('#compose-errors').textContent='';
+    previewDesign();
+  };
+  $('#compose-prompt').addEventListener('input',()=>{
+    $('#compose-errors').textContent='';
+    previewDesign();
+  });
   $('#compose-current').addEventListener('input',previewDesign);
   $('#auto-layout').onclick=autoArrange;
   $('#compose').onclick=()=>{
     $('#compose-errors').textContent='';
     previewDesign();
     $('#composer').showModal();
-    $('#compose-prompt').focus();
+    // On iPhone, opening the keyboard immediately can hide the drawing and
+    // the dialog controls. Keep the action visible until typing is requested.
+    if(window.matchMedia('(max-width:650px)').matches)
+      $('#compose-submit').focus({preventScroll:true});
+    else $('#compose-prompt').focus();
   };
   $('#compose-cancel').onclick=()=>$('#composer').close();
   $('#compose-submit').onclick=()=>{
@@ -1435,7 +1447,10 @@ function bindControls() {
       $('#composer').close();
       const load=result.design.led?result.design.led.seriesResistorOhms+' Ω / ≤'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per LED; ':'';
       markStatus(result.summary+' · '+load+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify physical component specifications.');
-    }catch(error){$('#compose-errors').textContent=error.message;}
+    }catch(error){
+      $('#compose-errors').textContent=error.message;
+      $('#composer').scrollTop=0;
+    }
   };
   $('#toolbar-more').onclick=()=>{
     const bar=$('.toolbar');

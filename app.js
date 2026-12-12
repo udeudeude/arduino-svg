@@ -1129,6 +1129,7 @@ function setMobileTab(tab) {
 function updateToolbarNav() {
   const bar=$('.toolbar'),button=$('#toolbar-more');
   const maximum=Math.max(0,bar.scrollWidth-bar.clientWidth);
+  button.hidden=maximum<2;
   const atEnd=bar.scrollLeft>=maximum-2;
   button.textContent=atEnd?'‹':'›';
   const label=atEnd?'Return to first editor commands':'Show more editor commands, including Export SVG';

@@ -1522,7 +1522,20 @@ function bindControls() {
                 let stream;
                 try{stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));}
                 catch{throw Error('Raw DEFLATE is unavailable. Extract the .fz sketch and open that instead.');}
-                return new Uint8Array(await new Response(stream).arrayBuffer());
+                const reader=stream.getReader(),chunks=[];let count=0;
+                while(true){
+                  const result=await reader.read();
+                  if(result.done)break;
+                  count+=result.value.byteLength;
+                  if(count>2_000_000){
+                    await reader.cancel();
+                    throw Error('Uncompressed Fritzing sketch exceeds 2 MB safety limit.');
+                  }
+                  chunks.push(result.value);
+                }
+                const out=new Uint8Array(count);let offset=0;
+                for(const chunk of chunks){out.set(chunk,offset);offset+=chunk.length;}
+                return out;
               });
             sketch=unpacked.source;
           }

@@ -271,6 +271,27 @@ for(const id of ['A98','J99','A1','E30','F1','J30','W1','W25','X1','Y29','Z29'])
   assert(halfDef.pins.some(p=>p.id===id),'Missing historical source contact '+id);
 assert(!halfDef.pins.some(p=>p.id==='W6'),'Rail gap is not a pin.');
 const halfDoc=fromFritzingSketch(halfSource,registry,{filename:'fritzing-half-breadboard.fz'});
+const {inspect:inspectBus}=require('../bus-inspector.js');
+const terminalStrip=inspectBus(halfDoc,registry,'fz-20','A1');
+assert.deepEqual(terminalStrip.internalPins,['A1','B1','C1','D1','E1']);
+assert.equal(terminalStrip.externalPins.length,2);
+assert.deepEqual(terminalStrip.externalPins.map(p=>p.component+'.'+p.pin).sort(),
+  ['fz-10.D3','fz-30.1']);
+assert(!terminalStrip.internalPins.includes('F1'),'Center trench is not conducting.');
+assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','F1').internalPins,
+  ['F1','G1','H1','I1','J1']);
+const poweredRail=inspectBus(halfDoc,registry,'fz-20','W1');
+assert.equal(poweredRail.internalPins.length,25);
+assert(poweredRail.internalPins.includes('W25'));
+assert.deepEqual(poweredRail.externalPins.map(p=>p.component+'.'+p.pin).sort(),
+  ['fz-10.GND','fz-40.K']);
+assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','X1').externalPins,[],
+  'An unconnected colored rail must not be assumed powered.');
+assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','W25').internalPins,
+  poweredRail.internalPins);
+assert.throws(()=>inspectBus(halfDoc,registry,'fz-20','W6'),/Unknown connector/);
+assert.throws(()=>inspectBus(halfDoc,registry,'fz-99','W1'),/Unknown component/);
+
 assert.deepEqual(halfDoc.components.map(c=>c.type),['uno','breadboard-half','resistor','led']);
 assert.equal(halfDoc.connections.length,5);
 assert.equal(halfDoc.sourceImport.parts[1].sourceModule,'HalfBreadboardModuleID');
@@ -287,6 +308,10 @@ assert.deepEqual(JSON.parse(execFileSync(process.execPath,
   [join(root,'tools/import_fritzing.mjs'),halfInput],{encoding:'utf8'})),halfDoc);
 const halfJson=join(temp,'half.json'),halfSvg=join(temp,'half.svg');
 writeFileSync(halfJson,JSON.stringify(halfDoc));
+assert.deepEqual(JSON.parse(execFileSync(process.execPath,
+  [join(root,'tools/inspect_bus.mjs'),halfJson,'fz-20','W1'],{encoding:'utf8'})),
+  poweredRail,'Agent CLI must report the same net as the interactive inspector.');
+
 execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'validate',halfJson]);
 execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'render',halfJson,'-o',halfSvg]);
 assert.deepEqual(JSON.parse(execFileSync('python3',

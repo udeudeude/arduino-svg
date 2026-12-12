@@ -589,6 +589,11 @@ function inspector(routes,visuals) {
         (importedPart.value?' · value: '+String(importedPart.value):'')+
         ' · footprint: '+String(importedPart.sourceFootprint);
     detail.style.overflowWrap='anywhere';target.append(detail);
+    if(importedPart.representation){
+      const fidelity=document.createElement('div');fidelity.className='info-meta';
+      fidelity.textContent='Import fidelity: '+String(importedPart.representation);
+      fidelity.style.overflowWrap='anywhere';target.append(fidelity);
+    }
   }
   // Physical pads are illegible when an entire board is fitted to a phone.
   // This command inspects the *actual* part geometry at a useful scale and

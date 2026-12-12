@@ -177,6 +177,10 @@ assert.throws(()=>fromFritzingSketch(buttonsSource.replace(
   '<title>SW1 four-leg</title>',
   '<title>SW1 four-leg</title><property name="default state" value="Normally Closed"/>'),registry),
   /Unsupported Fritzing switch default state/);
+assert.throws(()=>fromFritzingSketch(buttonsSource.replace(
+  '<title>SW1 four-leg</title>',
+  '<title>SW1 four-leg</title><property name="switch status" value="Pressed"/>'),registry),
+  /Fritzing switch is not released/);
 const faults=[
   [source.replace('ResistorModuleID','UnverifiedCustomPart'),/Unsupported Fritzing module/],
   [source.replace('connectorId="connector1" layer="breadboardWire"','connectorId="connector9" layer="breadboardWire"'),/unknown Fritzing connector/i],

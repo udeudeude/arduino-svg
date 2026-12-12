@@ -151,6 +151,8 @@
               fail('Unsupported Fritzing switch default state '+value.slice(0,80)+'.');
             if(name==='switching circuit'&&!/^spst$/i.test(value))
               fail('Unsupported Fritzing switch circuit '+value.slice(0,80)+'.');
+            if(name==='switch status'&&!/^released$/i.test(value))
+              fail('Fritzing switch is not released: '+value.slice(0,80)+'.');
           }
         }
         parts.push({model,module,type:mapped.type,x:rawX,y:rawY,

@@ -31,6 +31,20 @@
         Math.abs(actual.size.w-1048.8817)>0.001||
         Math.abs(actual.size.h-746.76)>0.001)
       throw new LegacyUpgradeError('The pinned, licensed and source-aligned Uno Rev3 artwork is unavailable.');
+    // Independent PCB mating-pad reference anchors (Atlas vector units).
+    // A changed artwork or transformed contact frame must not silently
+    // preserve plausible-looking wires at physically incorrect locations.
+    const anchors={
+      connector56:[494.1457,35.56], // D13
+      connector64:[871.0817,35.56], // D3
+      connector87:[622.1617,711.2],// Power header 5V
+      connector88:[657.7217,711.2] // Power header ground
+    };
+    for(const [id,[x,y]] of Object.entries(anchors)){
+      const pad=actual.pins.find(p=>p.id===id);
+      if(!pad||Math.abs(pad.x-x)>0.001||Math.abs(pad.y-y)>0.001)
+        throw new LegacyUpgradeError('Source pad geometry changed at '+id+'.');
+    }
     if(legacy.pins.length!==Object.keys(PIN_MAP).length)
       throw new LegacyUpgradeError('Legacy pin registry has changed; conversion has been disabled.');
     for(const pin of legacy.pins){

@@ -1031,6 +1031,7 @@ try{
   await page.click('#parts g[data-part-id="fz-200"]');
   const fritzingDetail=await page.$eval('#details',el=>el.textContent);
   assert.match(fritzingDetail,/Fritzing R1 · module: ResistorModuleID/);
+  assert.match(fritzingDetail,/resistance: 470Ω/);
   await page.screenshot({path:join(output,'imported-fritzing-sketch.png'),fullPage:true});
   // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
   // DEFLATE and checksum validation, not only the Node command-line decoder.

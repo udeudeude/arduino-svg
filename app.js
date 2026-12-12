@@ -923,6 +923,34 @@ function exportedSvg() {
   copy.setAttribute('height',String(bounds.h));
   return new XMLSerializer().serializeToString(copy);
 }
+// An editorial wrapper, not a replacement for the working diagram.
+function exportedPlateSvg() {
+  const parsed=new DOMParser().parseFromString(exportedSvg(),'image/svg+xml');
+  if(parsed.getElementsByTagName('parsererror').length)throw Error('Invalid source SVG');
+  const root=parsed.documentElement;
+  const plate=CircuitPlate.layout(documentBounds(),diagram,registry);
+  const group=parsed.createElementNS(NS,'g');
+  group.setAttribute('id','circuit-atlas-plate');
+  for(const shape of plate.art) {
+    const element=parsed.createElementNS(NS,shape.tag);
+    for(const [key,value] of Object.entries(shape.attrs))
+      element.setAttribute(key,String(value));
+    if(shape.tag==='text')element.textContent=shape.text;
+    group.appendChild(element);
+  }
+  // Existing diagram background covers the plate matte only inside its bounds;
+  // original pins, circuits, attribution metadata and electrical model survive.
+  const drawingBackground=[...root.children].find(element=>
+    element.localName==='rect'&&element.getAttribute('fill')==='#f7f8fa');
+  root.insertBefore(group,drawingBackground||root.firstChild);
+  const box=plate.page;
+  root.setAttribute('viewBox',[box.x,box.y,box.w,box.h].join(' '));
+  root.setAttribute('width',String(box.w));
+  root.setAttribute('height',String(box.h));
+  const title=root.querySelector('title');
+  if(title)title.textContent='Circuit Atlas · editable publication plate';
+  return new XMLSerializer().serializeToString(root);
+}
 function download(filename,content,type) {
   const url=URL.createObjectURL(new Blob([content],{type}));
   const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
@@ -1231,6 +1259,7 @@ function bindControls() {
       markStatus('Viewing scale-accurate KiCad-derived PCB footprints. Gold pads are editable connection targets.');
     }catch(error){markStatus(error.message,true);}
   };
+  $('#plate-export').onclick=()=>download('circuit-atlas-plate.svg',exportedPlateSvg(),'image/svg+xml');
   $('#save').onclick=()=>download('circuit-atlas.svg',exportedSvg(),'image/svg+xml');
   $('#json').onclick=()=>download('circuit-atlas.json',JSON.stringify(diagram,null,2)+'\n','application/json');
   $('#netlist-export').onclick=()=>{
@@ -1322,6 +1351,7 @@ async function initialize() {
       diagnostics,
       netlist:()=>{const {nets,isolatedPins}=CircuitNetworks.build(diagram,registry);return {nets,isolatedPins};},
       exportSVG:exportedSvg,
+      exportPlateSVG:exportedPlateSvg,
       routeWire:(w,index=0)=>CircuitRouting.route(w,diagram.components,registry,index),
       inspectRoutes:()=>{
         const routes=CircuitRouting.routeAll(diagram.connections,diagram.components,registry);

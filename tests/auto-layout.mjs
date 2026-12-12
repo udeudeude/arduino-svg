@@ -20,6 +20,7 @@ for(const board of ['Uno','Nano']) {
   });
   const prior=layout.assess(diagram.components,diagram.connections,registry);
   const result=layout.arrange(diagram,registry);
+  console.log(board+' layout diagnostics:',JSON.stringify({reason:result.reason,before:result.before,after:result.after,changed:result.changed}));
   assert(result.changed,board+' scattered layout should improve');
   assert(result.after.score<prior.score,board+' compactness or wire clarity improved');
   assert.equal(result.after.collisions,0,'No overlapping component or label bounds');

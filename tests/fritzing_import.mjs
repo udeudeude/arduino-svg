@@ -295,6 +295,9 @@ assert.throws(()=>inspectBus(halfDoc,registry,'fz-99','W1'),/Unknown component/)
 assert.deepEqual(halfDoc.components.map(c=>c.type),['uno','breadboard-half','resistor','led']);
 assert.equal(halfDoc.connections.length,5);
 assert.equal(halfDoc.sourceImport.parts[1].sourceModule,'HalfBreadboardModuleID');
+assert.deepEqual(halfDoc.sourceImport.parts[1].sourceBreadboardPosition,{x:170,y:40},
+  'Unscaled source coordinates must remain recoverable after diagram recomposition.');
+assert.deepEqual(halfDoc.sourceImport.parts[2].sourceBreadboardPosition,{x:480,y:80});
 assert.match(halfDoc.sourceImport.parts[1].representation,/420 historical/);
 const centralNet=halfDoc.sourceImport.nets.find(n=>n.pins.some(p=>p.pin==='A1'));
 assert.deepEqual(centralNet.pins.map(p=>p.component+'.'+p.pin).sort(),

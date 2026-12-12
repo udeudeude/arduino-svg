@@ -13,6 +13,8 @@
   function group(prompt,pattern,name) {
     const match=pattern.exec(prompt);
     if(!match)return {count:0,pins:[]};
+    if([...prompt.matchAll(new RegExp(pattern.source,'gi'))].length>1)
+      throw new ComposeError('Describe '+name+' in one group, not several separate clauses, to avoid dropping requested devices.');
     const raw=(match[1]||'').toLowerCase();
     const count=COUNT_WORDS[raw]||Number(raw)||null;
     const plural=/s\b/i.test(match[2]);
@@ -44,7 +46,7 @@
     if(forbidden)throw new ComposeError('Unsupported request: '+forbidden[0]+'. No circuit was created. Use the editor or a verified component specification.');
     if(/\b(?:without|no|remove|skip)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input))
       throw new ComposeError('Refusing to wire LEDs without current-limiting resistors.');
-    const resistorValue=/\b(\d+(?:\.\d+)?)\s*(k)?\s*(?:ohms?|Ω)\b/i.exec(input);
+    const resistorValue=/\b\d+(?:\.\d+)?\s*(?:k\s*)?(?:ohms?\b|Ω)/i.exec(input);
     if(resistorValue)throw new ComposeError('Explicit resistor values are not yet electrically validated. Omit the value and check the 330 Ω nominal resistor selection manually.');
     const boardName=/\bnano\b/i.test(input)?'nano-populated':/\buno\b/i.test(input)?'uno':null;
     if(/\bnano\b/i.test(input)&&/\buno\b/i.test(input))

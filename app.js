@@ -1049,7 +1049,7 @@ function bindControls() {
       const result=CircuitCompose.compose($('#compose-prompt').value,registry);
       setDocument(result.diagram);
       $('#composer').close();
-      markStatus(result.summary+' · '+result.assumptions.join(' '));
+      markStatus(result.summary+' · 330 Ω nominal for LEDs; '+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify hardware.');
     }catch(error){$('#compose-errors').textContent=error.message;}
   };
   $('#toolbar-more').onclick=()=>{

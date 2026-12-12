@@ -42,5 +42,10 @@ const tall=CircuitPlate.layout({x:0,y:0,w:280,h:300},
 assert(tall.page.h>300,'Extra credits reserve vertical room');
 assert.deepEqual(CircuitPlate.wrap('one two three four five',9),
   ['one two','three','four five']);
+const wide=CircuitPlate.layout({x:0,y:0,w:1300,h:750},diagram,registry);
+assert(wide.scale>1.5,'Wide boards need scaled, readable print typography');
+const wideTitle=wide.art.find(a=>a.tag==='text'&&a.text==='CIRCUIT STUDY');
+assert(wideTitle.attrs['font-size']>40,'Large boards need a legible print heading');
+assert(wide.art.find(a=>a.tag==='text'&&a.text==='ARTWORK & RIGHTS').attrs.y>750);
 assert.throws(()=>CircuitPlate.layout({x:0,y:0,w:0,h:300},diagram,registry));
 console.log('Publication plate: editorial geometry, safe vectors, deduplicated source credits and boundary checks passed.');

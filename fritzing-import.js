@@ -114,6 +114,14 @@
       if(wire)wireCount.value++;
       else {
         if(!registry.components[mapped.type])fail('Missing licensed registry artwork: '+mapped.type+'.');
+        // This registry illustration is explicitly RED. Fritzing stores color
+        // as a per-instance property, so reject blue/green values rather than
+        // misrepresenting a differently specified LED.
+        if(mapped.type==='led'){
+          const color=children(inst,'property').find(p=>p.attrs.name?.toLowerCase()==='color')?.attrs.value;
+          if(color&&!/^red(?:\b|\s*\()/i.test(color))
+            fail('Fritzing LED color '+String(color).slice(0,60)+' requires matching licensed artwork.');
+        }
         parts.push({model,module,type:mapped.type,x:rawX,y:rawY,
           label:child(inst,'title')?.text?.trim().slice(0,90)||mapped.type,
           properties:children(inst,'property').map(p=>({

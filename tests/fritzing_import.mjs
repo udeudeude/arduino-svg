@@ -9,6 +9,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {fromFritzingSketch,FritzingImportError}=require('../fritzing-import.js');
 const {readFzz,crc32}=require('../fritzing-zip.js');
+const Sketch=require('../arduino-code.js');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const input=join(root,'examples/fritzing-import-demo.fz');
 const source=readFileSync(input,'utf8');
@@ -124,6 +125,58 @@ for(const [sourceId,digital] of [[51,8],[52,9],[53,10],[54,11],[55,12],[56,13],
     e.component==='fz-10'&&e.pin==='D'+digital)),
     'Incorrect Uno connector'+sourceId+' mapping to D'+digital);
 }
+// Two source-verified buttons, one with a *four physical leg* internal bus.
+// A two-terminal Atlas switch is an honest logical substitute, not a claim to
+// reproduce Fritzing's switch body/physical placement.
+const buttonsInput=join(root,'examples/fritzing-buttons.fz');
+const buttonsSource=readFileSync(buttonsInput,'utf8');
+const buttonsDoc=fromFritzingSketch(buttonsSource,registry,{filename:'fritzing-buttons.fz'});
+assert.deepEqual(buttonsDoc.components.map(c=>c.type),['uno','button','button']);
+assert.equal(buttonsDoc.connections.length,4);
+assert.deepEqual(buttonsDoc.sourceImport.parts[1].sourceConnectorToAtlasPin,
+  {connector0:'1',connector1:'1',connector2:'2',connector3:'2'});
+assert.deepEqual(buttonsDoc.sourceImport.parts[2].sourceConnectorToAtlasPin,
+  {connector0:'1',connector1:'2'});
+assert.match(buttonsDoc.sourceImport.parts[1].representation,/four physical legs/);
+const buttonNets=buttonsDoc.sourceImport.nets.filter(n=>n.pins.length>1)
+  .map(n=>n.pins.map(p=>p.component+'.'+p.pin).sort().join(' '));
+for(const expected of ['fz-10.D2 fz-20.1','fz-10.D4 fz-30.1',
+  'fz-10.GND fz-20.2 fz-30.2'])
+  assert(buttonNets.includes(expected),'Misinterpreted switch internal contact buses: '+expected);
+const firmware=Sketch.generate(buttonsDoc,registry);
+assert.deepEqual(firmware.errors,[],firmware.errors.join('; '));
+assert.deepEqual(firmware.inputs.map(x=>x.pin),[2,4]);
+assert(firmware.code.includes('INPUT_PULLUP'));
+assert.equal(Sketch.check(firmware.code,buttonsDoc,registry).ok,true);
+const alternateLegs=buttonsSource.replaceAll('modelIndex="20" connectorId="connector1"',
+  'modelIndex="20" connectorId="connector0"')
+  .replaceAll('modelIndex="20" connectorId="connector3"',
+    'modelIndex="20" connectorId="connector2"')
+  .replace('connectorId="connector1"><connects><connect modelIndex="10" connectorId="connector63"',
+    'connectorId="connector0"><connects><connect modelIndex="10" connectorId="connector63"')
+  .replace('connectorId="connector3"><connects><connect modelIndex="10" connectorId="connector88"',
+    'connectorId="connector2"><connects><connect modelIndex="10" connectorId="connector88"');
+const alternate=fromFritzingSketch(alternateLegs,registry);
+assert.deepEqual(alternate.connections,buttonsDoc.connections,
+  'Either leg in an internally common switch bus must yield the same logical circuit.');
+assert.deepEqual(JSON.parse(execFileSync(process.execPath,
+  [join(root,'tools/import_fritzing.mjs'),buttonsInput],{encoding:'utf8'})),buttonsDoc);
+const buttonFile=join(temp,'buttons.json'),buttonSvg=join(temp,'buttons.svg');
+writeFileSync(buttonFile,JSON.stringify(buttonsDoc));
+execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'validate',buttonFile]);
+execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'render',buttonFile,'-o',buttonSvg]);
+assert.deepEqual(JSON.parse(execFileSync('python3',
+  [join(root,'tools/circuit_atlas.py'),'extract',buttonSvg],{encoding:'utf8'})),buttonsDoc);
+assert.throws(()=>fromFritzingSketch(buttonsSource.replace(
+  'modelIndex="20" connectorId="connector1"',
+  'modelIndex="20" connectorId="connector4"'),registry),/unknown Fritzing connector/i);
+assert.throws(()=>fromFritzingSketch(buttonsSource.replace(
+  'moduleIdRef="20A9BBEE34_ST"','moduleIdRef="UnverifiedSwitchVariant"'),registry),
+  /Unsupported Fritzing module/);
+assert.throws(()=>fromFritzingSketch(buttonsSource.replace(
+  '<title>SW1 four-leg</title>',
+  '<title>SW1 four-leg</title><property name="default state" value="Normally Closed"/>'),registry),
+  /Unsupported Fritzing switch default state/);
 const faults=[
   [source.replace('ResistorModuleID','UnverifiedCustomPart'),/Unsupported Fritzing module/],
   [source.replace('connectorId="connector1" layer="breadboardWire"','connectorId="connector9" layer="breadboardWire"'),/unknown Fritzing connector/i],

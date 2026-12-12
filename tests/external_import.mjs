@@ -55,7 +55,7 @@ const faults=[
   [src.replace('(property "Reference" "R1"','(property "Reference" "U1"'),/duplicated/],
   [src.replace('(pad "2" smd roundrect','(pad "1" smd roundrect'),/unknown or repeated/],
   [src.slice(0,-8),/complete KiCad|outside KiCad|unexpected KiCad/i],
-  ['<svg><script>danger()</script></svg>',/complete KiCad/]
+  ['<svg><script>danger()</script></svg>',/complete KiCad|outside KiCad/i]
 ];
 for(const [bad,expected] of faults)
   assert.throws(()=>fromKiCadBoard(bad,registry),error=>

@@ -87,6 +87,11 @@ const gnd=unoDoc.sourceImport.nets.find(n=>
   n.pins.some(p=>p.component==='fz-10'&&p.pin==='GND'));
 assert.deepEqual(gnd.pins.map(p=>p.component+'.'+p.pin).sort(),
   ['fz-10.GND','fz-40.K','fz-50.K']);
+const groundEdges=unoDoc.connections.filter(c=>[c.from,c.to].some(e=>
+  e.component==='fz-10'&&e.pin==='GND'||e.pin==='K'));
+assert(groundEdges.some(c=>[c.from,c.to].map(e=>e.component+'.'+e.pin)
+  .sort().join(' <-> ')==='fz-40.K <-> fz-50.K'),
+  'Shared ground should reach neighboring LEDs locally, not return twice across the board.');
 assert.equal(gnd.pins.filter(p=>p.component==='fz-10').length,1,
   'Multiple source board GND holes represent one exported Atlas GND pin.');
 const powered=unoSource.replaceAll('connector64','connector40')

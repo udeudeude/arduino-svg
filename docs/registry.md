@@ -43,6 +43,7 @@ No scripts, external images or HTML are permitted in the artwork format.
 - `role`: helpful electrical/visual semantics, but not yet comprehensive
   voltage, polarity, or pin capability rules.
 - `art`: original, editable geometry embedded in standalone SVG output.
+- The Inspector **Find a pin** filter searches ID, signal aliases, and role for parts with 12 or more pins. The matching agent command is `python3 tools/circuit_atlas.py lookup D13 --part nano-populated`, or `lookup GND` for all parts. D1 never matches D10. Filtering does not alter nets or connector identifiers.
 - `artwork`: provenance and accuracy declaration for every entry.
 - `nets` (optional): groups of pins joined *internally* by an ideal conductor.
   They can model the copper strips inside a breadboard. Do not put resistor,

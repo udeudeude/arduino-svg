@@ -56,10 +56,15 @@ const art=paths.map(p=>({tag:'path',attrs:{d:p[2],fill:p[1],transform}}));
 for(const [i,pin] of pins.entries()){
   const left=i<15;
   const label=(pin.signal||pin.id).replace(/^~/,'').replace(/^\+/,'').split('/')[0];
-  art.push({tag:'text',attrs:{x:left?58:226,y:pin.y+4,
+  // Edge lettering leaves the central manufacturer artwork unobstructed;
+  // outlined glyphs remain readable over the original changing PCB fills.
+  const x=left?54:230;
+  assert(left?x-pin.x>16:pin.x-x>16,'Label intersects header pad');
+  art.push({tag:'text',attrs:{x,y:pin.y+4,
     'text-anchor':left?'start':'end',
-    'font-family':'system-ui,Arial,sans-serif','font-size':'11',
-    'font-weight':'700',fill:'#eaf5f2'},text:label});
+    'font-family':'system-ui,Arial,sans-serif','font-size':'10.5',
+    'font-weight':'700',fill:'#eaf5f2',stroke:'#16414a',
+    'stroke-width':'2','stroke-linejoin':'round','paint-order':'stroke'},text:label});
 }
 if(process.argv.includes('--check')){
   assert(board,'Run the importer without --check to add Nano');

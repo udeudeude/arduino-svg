@@ -503,16 +503,40 @@ function inspector(routes,visuals) {
   previewCaption.className='inspector-preview-caption';
   previewCaption.textContent='Original vector artwork · '+d.artwork.license;
   previewFrame.append(previewCaption);
-  // Select pins in the inspector rather than tapping tiny pads on a phone.
+  // On dense boards, find the exact physical pad by number, signal alias
+  // or role, without changing the registry or the document's pin identities.
   const pinLabel=document.createElement('label');pinLabel.className='field-label';
   pinLabel.textContent=firstPin?'Connect to pin':'Start connection from pin';
   pinLabel.htmlFor='inspect-pin';target.append(pinLabel);
   const picker=document.createElement('select');picker.className='field';picker.id='inspect-pin';
-  for(const pin of d.pins){
-    const option=document.createElement('option');option.value=pin.id;
-    option.textContent=pin.id+' · '+(pin.signal||pin.role);
-    picker.append(option);
+  const pinSearch=d.pins.length>=12?document.createElement('input'):null;
+  const pinCount=pinSearch?document.createElement('p'):null;
+  if(pinSearch){
+    const label=document.createElement('label');label.className='field-label';
+    label.textContent='Find a pin';label.htmlFor='pin-search';
+    pinSearch.id='pin-search';pinSearch.type='search';pinSearch.className='field';
+    pinSearch.placeholder='Pad number, D13, GND, RESET…';
+    pinSearch.setAttribute('aria-controls','inspect-pin');pinSearch.autocomplete='off';
+    pinCount.id='pin-search-count';pinCount.className='pin-search-count';
+    pinCount.setAttribute('role','status');pinCount.setAttribute('aria-live','polite');
+    target.append(label,pinSearch,pinCount);
   }
+  const fillPins=query=>{
+    const previous=picker.value,matches=CircuitPinSearch.filter(d.pins,query);
+    picker.replaceChildren();
+    for(const pin of matches){
+      const option=document.createElement('option');option.value=pin.id;
+      option.textContent=pin.id+' · '+(pin.signal||pin.role);
+      picker.append(option);
+    }
+    if(matches.some(pin=>pin.id===previous))picker.value=previous;
+    picker.disabled=!matches.length;
+    if(pinCount)pinCount.textContent=matches.length
+      ?matches.length+' of '+d.pins.length+' pins'
+      :'No matching pins. Clear the search to see all '+d.pins.length+'.';
+    return matches.length;
+  };
+  fillPins('');
   // Keep tiny connector pads discoverable: preview the precise pad on the
   // canvas as the user explores the inspector's signal-labeled pin chooser.
   picker.onchange=()=>{
@@ -535,6 +559,16 @@ function inspector(routes,visuals) {
     const id=picker.value;
     if(!wireMode)setWireMode(true);
     pinClick(part.id,id);
+  };
+  // Keep the preview and canvas locator synchronized with the filtered choice.
+  // Empty results must never permit a connection to a stale, invisible pad.
+  if(pinSearch)pinSearch.oninput=()=>{
+    const count=fillPins(pinSearch.value);
+    pickerButton.disabled=!count;
+    selectionLayer.querySelectorAll('[data-ui="pin-preview"]').forEach(n=>n.remove());
+    previewHighlight.style.display=count?'':'none';
+    if(count)picker.onchange();
+    else previewCaption.textContent='No matching pin · '+d.artwork.license;
   };
   // Keep the actionable pin selector above the artwork on small screens.
   target.append(picker,pickerButton,previewFrame);

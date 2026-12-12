@@ -247,6 +247,19 @@ try{
   await page.click('#board-footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0].id==='uno-outline');
   await page.click('#parts [data-part-id="nano-outline"] rect');
+  assert(await page.$('#pin-search'),'Dense boards should offer pin search');
+  await page.type('#pin-search','A4');
+  let found=await page.$eval('#inspect-pin option',options=>options.map(o=>o.value));
+  assert.deepEqual(found,['23'],'Signal aliases should find the correct physical Nano pad');
+  await page.select('#inspect-pin','23');
+  await page.$eval('#pin-search',el=>{el.value='D1';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  found=await page.$eval('#inspect-pin option',options=>options.map(o=>o.value));
+  assert.deepEqual(found,['1'],'D1 must not select D10 or D11');
+  await page.$eval('#pin-search',el=>{el.value='nonsense';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert(await page.$eval('#connect-pin',el=>el.disabled),'No-match must disable wire creation');
+  await page.$eval('#pin-search',el=>{el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal(await page.$eval('#inspect-pin',el=>el.options.length),30);
+  assert.equal(await page.$eval('#connect-pin',el=>el.disabled),false);
   await page.select('#inspect-pin','27');
   const preview=await page.evaluate(()=>({
     selected:document.querySelector('#inspect-pin')?.selectedOptions[0]?.textContent,

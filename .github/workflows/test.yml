@@ -34,9 +34,11 @@ jobs:
           node --check networks.js
           node --check electrical.js
           node --check placement.js
+          node --check pin-search.js
           node --check app.js
           node tests/rotation.mjs
           node tests/placement.mjs
+          node tests/pin-search.mjs
           node tests/networks.mjs
           node tests/electrical.mjs
           node tests/router.mjs
@@ -45,6 +47,7 @@ jobs:
         run: |
           python tools/circuit_atlas.py catalog > /tmp/catalog.json
           python tools/circuit_atlas.py describe dip8 > /tmp/dip8.json
+          python tools/circuit_atlas.py lookup D13 --part nano-populated > /tmp/nano-d13.json
           python tools/circuit_atlas.py netlist examples/led-circuit.json > /tmp/netlist.json
           python tools/circuit_atlas.py validate examples/led-circuit.json
           python tools/circuit_atlas.py analyze examples/led-circuit.json

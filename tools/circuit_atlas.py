@@ -317,11 +317,30 @@ def render(data):
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
+def pin_search_words(value):
+    """Uppercase alphanumeric pin aliases."""
+    return re.findall(r"[A-Z0-9]+", str(value or "").upper())
+
+
+def search_pins(pins, query):
+    """Find pad numbers, signal aliases and roles without conflating D1/D10."""
+    terms = pin_search_words(query)
+    def matches(pin):
+        names = (pin_search_words(pin["id"]) +
+                 pin_search_words(pin.get("signal")) +
+                 pin_search_words(pin.get("role")))
+        return all(any(name.startswith(term) and
+                       (len(name) == len(term) or not name[len(term)].isdigit())
+                       for name in names) for term in terms)
+    return [pin for pin in pins if matches(pin)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("catalog","pins","describe","netlist","validate","analyze","routes","render","extract"))
-    parser.add_argument("file", nargs="?", help="Diagram JSON or Circuit Atlas SVG path")
+    parser.add_argument("command", choices=("catalog","pins","lookup","describe","netlist","validate","analyze","routes","render","extract"))
+    parser.add_argument("file", nargs="?", help="Diagram file, component ID, or lookup query")
     parser.add_argument("-o", "--output", help="Write rendered SVG here")
+    parser.add_argument("--part", help="Limit pin lookup to one component ID")
     args = parser.parse_args()
     if args.command == "catalog":
         print(json.dumps({part_id: {"name": item["name"], "category": item["category"], "pins": len(item["pins"])}
@@ -329,6 +348,16 @@ def main():
         return 0
     if args.command == "pins":
         print(json.dumps({part_id: item["pins"] for part_id, item in PARTS.items()}, indent=2))
+        return 0
+    if args.command == "lookup":
+        if args.file is None:parser.error("Provide a pin name, number or signal to find")
+        if args.part is not None and args.part not in PARTS:
+            parser.error("--part must be a registry component ID (see catalog)")
+        found = [{"component":kind,"name":item["name"],"pin":pin}
+                 for kind,item in PARTS.items()
+                 if args.part is None or args.part == kind
+                 for pin in search_pins(item["pins"],args.file)]
+        print(json.dumps({"query":args.file,"matches":found},indent=2))
         return 0
     if args.command == "describe":
         if args.file not in PARTS:parser.error("Provide a valid component ID (see catalog)")

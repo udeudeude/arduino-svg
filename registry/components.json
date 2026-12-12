@@ -13019,390 +13019,510 @@
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 75.16,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D1"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 110.72,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D0"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 146.28,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "RESET"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 181.84,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "GND"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 217.4,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D2"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 252.96,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D3"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 288.52,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D4"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 324.08,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D5"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 359.64,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D6"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 395.2,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D7"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 430.76,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D8"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 466.32,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D9"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 501.88,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D10"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 537.44,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D11"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 58,
+            "x": 54,
             "y": 573,
             "text-anchor": "start",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D12"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 573,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "D13"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 537.44,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "3V3"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 501.88,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "AREF"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 466.32,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "A0"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 430.76,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "A1"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 395.2,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "A2"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 359.64,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "A3"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 324.08,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "A4"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 288.52,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "A5"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 252.96,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "A6"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 217.4,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "A7"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 181.84,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "5V"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 146.28,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "RESET"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 110.72,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "GND"
         },
         {
           "tag": "text",
           "attrs": {
-            "x": 226,
+            "x": 230,
             "y": 75.16,
             "text-anchor": "end",
             "font-family": "system-ui,Arial,sans-serif",
-            "font-size": "11",
+            "font-size": "10.5",
             "font-weight": "700",
-            "fill": "#eaf5f2"
+            "fill": "#eaf5f2",
+            "stroke": "#16414a",
+            "stroke-width": "2",
+            "stroke-linejoin": "round",
+            "paint-order": "stroke"
           },
           "text": "VIN"
         }

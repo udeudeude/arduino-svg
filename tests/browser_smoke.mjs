@@ -48,6 +48,10 @@ try{
       viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
   }));
   assert.equal(previews.length,visibleRegistryCount-1);\n  assert(!previews.some(preview=>preview.id==='uno'),'Never offer the misleading legacy Uno icon');\n  assert(previews.some(preview=>preview.id==='uno-r3-populated'),'Source-verified Uno remains available');
+  assert.equal(await page.$eval('#library .category',el=>el.textContent),'Boards',
+    'Official boards must appear before the component catalog');
+  assert.equal(await page.$eval('#library .part-btn',el=>el.dataset.add),'uno-r3-populated',
+    'The first new board should be the documented Uno Rev3, not a simulated icon');
   for(const preview of previews){
     assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
     assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');

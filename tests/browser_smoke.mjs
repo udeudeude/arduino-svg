@@ -88,7 +88,7 @@ try{
     connections:[{from:{component:'board',pin:'D13'},
       to:{component:'lamp',pin:'A'},color:'#c45138'}]
   }));
-  await page.setViewport({width:375,height:667,isMobile:true,hasTouch:true});
+  await page.setViewport({width:375,height:667});
   const visibleUpgrade=await page.evaluate(()=>{
     const note=document.querySelector('#legacy-notice');
     const button=document.querySelector('#legacy-upgrade'),r=button.getBoundingClientRect();
@@ -123,7 +123,7 @@ try{
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections[0].from.pin),'D13');
   await page.click('#redo');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components[0].type),'uno-r3-populated');
-  await page.setViewport({width:1440,height:920,isMobile:false,hasTouch:false});
+  await page.setViewport({width:1440,height:920});
   await page.click('#example');
   // A three-component draft already exists. Wait for the example wires.
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().connections.length===3);

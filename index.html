@@ -88,13 +88,13 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #app-error.visible{display:block}
 #composer,#sketch-dialog{background:#172c37;color:#e7f2f4;border:1px solid #54737f;
   border-radius:14px;padding:22px;width:min(570px,calc(100vw - 26px));
-  max-height:calc(100dvh - 26px);box-shadow:0 20px 70px #0009}
+  max-height:calc(100dvh - 26px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 20px 70px #0009}
 #composer::backdrop,#sketch-dialog::backdrop{background:#07151acb}
 .design-card{border:1px solid #4f7e7b;border-radius:9px;padding:12px 13px;margin-bottom:13px;background:#193a3e;color:#f1f6f3}
 .design-card strong{font-size:10px;letter-spacing:1px;color:#9dd4c9}
 .design-card p{font-size:12px;line-height:1.45;margin:7px 0 0}
 .design-card .design-main{font-size:15px;font-weight:650;color:#fff}
-#composer h2{font-size:16px;letter-spacing:0;text-transform:none;color:#eaf5f6;margin-bottom:8px}
+#composer .compose-actions{position:sticky;top:-22px;z-index:2;background:#172c37;padding:12px 0;margin:0 0 12px;border-bottom:1px solid #54737f;justify-content:space-between}\n#composer h2{font-size:16px;letter-spacing:0;text-transform:none;color:#eaf5f6;margin-bottom:8px}
 #composer textarea{width:100%;min-height:105px;resize:vertical;background:#0e222d;
   color:#f0f9f9;border:1px solid #63818b;border-radius:8px;padding:11px;font:inherit}
 #composer label{display:block;margin:16px 0 6px;font-weight:650}
@@ -206,7 +206,7 @@ a{color:#8bcfca}
 </header>
 <div id="app-error" role="alert"></div>
 <dialog id="composer" aria-labelledby="compose-heading">
-  <h2 id="compose-heading">Describe a circuit</h2>
+  <h2 id="compose-heading">Describe a circuit</h2>\n  <div class="compose-actions"><button id="compose-cancel" class="btn" type="button">Cancel</button><button id="compose-submit" class="btn primary" type="button">Create diagram</button></div>
   <p class="muted">Generate an editable diagram from a supported description. Currently supports Arduino Uno or Nano with LEDs and pushbuttons. Unsupported hardware is rejected, not guessed.</p>
   <label for="compose-prompt">Circuit description</label>
   <textarea id="compose-prompt" maxlength="1500" spellcheck="false" placeholder="Arduino Nano with 2 LEDs on D3 and D5 and a button on D2"></textarea>

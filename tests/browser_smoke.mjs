@@ -915,10 +915,10 @@ try{
 
   // Exercise the opt-in licensed source library after the baseline checks.
   // This feature must not inflate the initial load or silently change saved diagrams.
-  assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),20);
+  assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),visibleRegistryCount);
   await page.click('#load-optional-footprints');
-  await page.waitForFunction(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length===40,{timeout:20000});
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),40);
+  await page.waitForFunction(count=>Object.keys(window.CircuitAtlas.getRegistry().components).length===count+20,{timeout:20000},visibleRegistryCount);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount+20);
   await page.click('[data-add="lqfp32"]');
   const optionalSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert(optionalSvg.includes('KiCad official footprint library'));

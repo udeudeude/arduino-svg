@@ -575,7 +575,7 @@ function inspector(routes,visuals) {
   // Board designs retain the actual KiCad reference/value without pretending
   // that a physical land pattern identifies the underlying electronic device.
   const importedPart=Array.isArray(diagram.sourceImport?.parts)
-    ?diagram.sourceImport.parts.find(item=>item?.reference===part.id.slice(4)&&part.id.startsWith('pcb-'))
+    ?diagram.sourceImport.parts.find(item=>item?.id===part.id)
     :null;
   if(importedPart){
     const detail=document.createElement('div');detail.className='info-meta';

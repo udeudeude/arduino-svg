@@ -593,6 +593,50 @@ try{
   assert(narrow.buttonRight<=narrow.viewportWidth,'Details escape must remain visible on small phones');
   assert(narrow.visibleCanvas>480,'Short phones must retain a useful full-height drawing');
   await page.screenshot({path:join(output,'mobile-canvas-focus-small.png'),fullPage:true});
+  // Real iPhone-sized viewport: Compose must have ONE visible action row,
+  // even before scrolling or summoning the virtual keyboard. The error and
+  // example route must be usable without hidden controls.
+  await page.click('#compose');
+  const dialogControls=await page.evaluate(()=>{
+    const dlg=document.querySelector('#composer').getBoundingClientRect();
+    const ok=document.querySelector('#compose-submit').getBoundingClientRect();
+    const cancel=document.querySelector('#compose-cancel').getBoundingClientRect();
+    return {open:document.querySelector('#composer').open,dialog:dlg.toJSON(),
+      create:ok.toJSON(),cancel:cancel.toJSON(),vw:innerWidth,vh:innerHeight,
+      createCount:document.querySelectorAll('#compose-submit').length,
+      cancelCount:document.querySelectorAll('#compose-cancel').length};
+  });
+  assert(dialogControls.open&&dialogControls.createCount===1&&dialogControls.cancelCount===1,
+    'Compose must have exactly one functional Create/Cancel control pair');
+  assert(dialogControls.dialog.left>=0&&dialogControls.dialog.right<=dialogControls.vw+1,
+    'Compose dialog must fit narrow iPhone screen');
+  assert(dialogControls.create.bottom<=dialogControls.vh-2&&dialogControls.cancel.bottom<=dialogControls.vh-2,
+    'Create and Cancel must both be on screen without scrolling');
+  await page.screenshot({path:join(output,'mobile-compose-open-actions.png'),fullPage:true});
+  await page.click('#compose-submit');
+  assert.match(await page.$eval('#compose-errors',e=>e.textContent),/Describe a circuit first/);
+  await page.click('#compose-example');
+  assert.match(await page.$eval('#compose-prompt',e=>e.value),/Arduino Uno Rev3/);
+  await page.click('#compose-submit');
+  const composedUno=await page.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument(),registry=window.CircuitAtlas.getRegistry();
+    const board=doc.components.find(c=>c.id==='board'),grp=document.querySelector('#parts [data-part-id="board"]');
+    return {open:document.querySelector('#composer').open,
+      type:board.type,rotation:board.rotation,
+      vectorCount:grp?.querySelectorAll('path,rect,polygon,circle,line').length,
+      artwork:registry.components[board.type].artwork,
+      connectors:doc.connections.filter(c=>c.from.component==='board').map(c=>c.from.pin)};
+  });
+  assert(!composedUno.open&&composedUno.type==='uno-r3-populated'&&composedUno.rotation===90,
+    'Creating on phone must load the real populated Uno illustration');
+  assert(composedUno.vectorCount>50,'The Uno must render many vector shapes, not an empty placeholder');
+  assert.equal(composedUno.artwork.license,'CC-BY-SA-4.0');
+  assert(composedUno.connectors.includes('connector64'),'Physical Uno D3 contact must be wired');
+  await page.screenshot({path:join(output,'mobile-composed-official-uno.png'),fullPage:true});
+  await page.click('#compose');
+  await page.click('#compose-cancel');
+  assert.equal(await page.$eval('#composer',el=>el.open),false,'Cancel must close the dialog');
+
   // Even on a narrow phone the sketch workspace must remain inside the
   // viewport with accessible source and check/save controls.
   await page.evaluate(()=>{

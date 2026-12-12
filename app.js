@@ -1413,7 +1413,9 @@ function bindControls() {
       const result=CircuitCompose.compose($('#compose-prompt').value,registry,composeOptions());
       $('#compose-preview').textContent=result.design.led
         ? result.design.led.seriesResistorOhms+' Ω E12 resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
-        : 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.';
+        : (result.assignments.buttons.length
+          ? 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.'
+          : 'Unwired board only. Connect parts using the editor.');
     } catch {
       $('#compose-preview').textContent='Enter a supported description to see calculated resistor and current estimates.';
     }

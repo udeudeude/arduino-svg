@@ -369,6 +369,7 @@ function render() {
   $('#redo').disabled=!redoStack.length;
   $('#delete').disabled=!selected;
   $('#rotate').disabled=selected?.kind!=='component';
+  $('#mobile-rotate').hidden=selected?.kind!=='component';
 }
 function renderConnectivity(connectivity) {
   const target=$('#net-list');
@@ -1570,6 +1571,7 @@ function bindControls() {
   $('#undo').onclick=undo;$('#redo').onclick=redo;
   $('#delete').onclick=removeSelection;
   $('#rotate').onclick=rotateSelection;
+  $('#mobile-rotate').onclick=rotateSelection;
   $('#new').onclick=()=>{
     if(diagram.components.length&&!confirm('Clear the entire diagram?'))return;
     $('#net-search').value='';

@@ -1,10 +1,13 @@
 'use strict';
-const assert=require('node:assert/strict');
-const path=require('node:path');
-const {execFileSync}=require('node:child_process');
-const fs=require('node:fs');
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
 const {filter}=require('../pin-search.js');
-const root=path.resolve(__dirname,'..');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const registry=JSON.parse(fs.readFileSync(path.join(root,'registry/components.json'),'utf8')).components;
 const queries=['D13','D1','D10','A4','GND','5V','+5V','~RESET','AREF','SCK','VIN','not-real',''];
 for(const [kind,part] of Object.entries(registry)){

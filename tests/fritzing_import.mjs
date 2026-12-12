@@ -113,8 +113,7 @@ assert.throws(()=>fromFritzingSketch(unoSource.replace(
 // particularly the visually adjacent but differently numbered D8-D13 header.
 for(const [sourceId,digital] of [[51,8],[52,9],[53,10],[54,11],[55,12],[56,13],
   [61,0],[62,1],[63,2],[64,3],[65,4],[66,5],[67,6],[68,7]]){
-  const input=unoSource.replaceAll('connector64','connector'+sourceId)
-    .replaceAll('connector66','connector64');
+  const input=unoSource.replaceAll('connector64','connector'+sourceId);
   const checked=fromFritzingSketch(input,registry);
   assert(checked.connections.some(c=>[c.from,c.to].some(e=>
     e.component==='fz-10'&&e.pin==='D'+digital)),

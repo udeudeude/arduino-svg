@@ -594,9 +594,12 @@ try{
   await page.screenshot({path:join(output,'mobile-canvas-focus-small.png'),fullPage:true});
   await page.click('#zoom-focus');
   assert.equal(await page.$eval('#zoom-focus',el=>el.getAttribute('aria-pressed')),'false');
-  assert.equal(Number(await page.$eval('#mobile-resize',el=>el.getAttribute('aria-valuenow'))),startingSplit,
-    'Returning from focus mode should preserve the chosen inspector split');
+  // At 375 x 667 the minimum inspector height temporarily clamps the
+  // effective split. Returning to the original phone size must restore the
+  // preferred (not the short-screen clamped) ratio.
   await page.setViewport({width:430,height:840});
+  assert.equal(Number(await page.$eval('#mobile-resize',el=>el.getAttribute('aria-valuenow'))),startingSplit,
+    'Restoring phone size should recover the previous inspector split');
   const mobileInspectorHeight=await page.evaluate(()=>document.querySelector('.panel-right').getBoundingClientRect().height);
   assert(mobileInspectorHeight>=250,'Mobile inspector should not be clipped to a narrow 145px strip');
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));

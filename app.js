@@ -1087,6 +1087,7 @@ function closeLibrary(restoreFocus=false){
 // On narrow screens, the user controls how much space belongs to the canvas.
 // A real grid row separator avoids drawing over the inspector's pin picker.
 let mobileCanvasShare=58;
+let preferredMobileCanvasShare=58;
 let mobileCanvasFocus=false;
 // Focus is deliberately transient: returning to Details restores the exact
 // inspector split, while a newly opened session starts with both workspaces.
@@ -1118,15 +1119,18 @@ function setMobileSplit(share,save=false) {
   divider.setAttribute('aria-valuemax',String(maximum));
   divider.setAttribute('aria-valuenow',String(mobileCanvasShare));
   divider.setAttribute('aria-valuetext','Canvas '+mobileCanvasShare+' percent; inspector '+(100-mobileCanvasShare)+' percent');
-  if(save)try{localStorage.setItem('circuit-atlas-mobile-canvas-share',String(mobileCanvasShare));}catch{}
+  if(save){
+    preferredMobileCanvasShare=mobileCanvasShare;
+    try{localStorage.setItem('circuit-atlas-mobile-canvas-share',String(preferredMobileCanvasShare));}catch{}
+  }
 }
 function setupMobileSplit(){
   const handle=$('#mobile-resize');
   try {
     const stored=Number(localStorage.getItem('circuit-atlas-mobile-canvas-share'));
-    if(Number.isFinite(stored)&&stored>0)mobileCanvasShare=stored;
+    if(Number.isFinite(stored)&&stored>0)preferredMobileCanvasShare=stored;
   }catch{}
-  setMobileSplit(mobileCanvasShare);
+  setMobileSplit(preferredMobileCanvasShare);
   let resizing=false;
   handle.addEventListener('pointerdown',event=>{
     if(event.button!==0)return;
@@ -1160,7 +1164,7 @@ function setupMobileSplit(){
   });
   window.addEventListener('resize',()=>{
     if(window.matchMedia('(max-width:650px)').matches)
-      setMobileSplit(mobileCanvasShare);
+      setMobileSplit(preferredMobileCanvasShare);
     else if(mobileCanvasFocus)setMobileCanvasFocus(false);
     // Deliberately preserve the user's zoom on viewport resizes. Full-page
     // screenshots and transient browser resize measurements can otherwise

@@ -1217,6 +1217,54 @@ function bindControls() {
   setupMobileSplit();
   $('#load-optional-footprints').onclick=()=>loadOptionalFootprints().catch(()=>{});
 
+  // Sketches are derived from the current electrical graph. Edits must be
+  // rechecked before the exported code can be called pin-consistent.
+  let lastCheckedSketch=null;
+  $('#sketch-open').onclick=()=>{
+    const result=CircuitSketch.generate(diagram,registry);
+    $('#sketch-code').value=result.code||'';
+    $('#sketch-summary').textContent=result.errors.length
+      ?'This circuit cannot yet produce defensible Arduino code. Resolve the topology errors below.'
+      :result.behavior+' Pin assignments are derived from actual wire connectivity.';
+    $('#sketch-results').textContent=result.errors.length?result.errors.join('\n')
+      :'Recognized '+result.outputs.length+' LED output(s) and '+result.inputs.length+' pull-up button input(s). Review the demo behavior before uploading.';
+    lastCheckedSketch=result.code;
+    $('#sketch-download').disabled=!result.code;
+    $('#sketch-copy').disabled=!result.code;
+    $('#sketch-dialog').showModal();
+  };
+  $('#sketch-close').onclick=()=>$('#sketch-dialog').close();
+  $('#sketch-code').addEventListener('input',()=>{
+    lastCheckedSketch=null;
+    $('#sketch-download').disabled=true;
+    $('#sketch-results').textContent='Source changed. Check wiring ↔ code before saving.';
+  });
+  $('#sketch-check').onclick=()=>{
+    const source=$('#sketch-code').value;
+    const result=CircuitSketch.check(source,diagram,registry);
+    const messages=[...result.errors.map(e=>'Error: '+e),...result.warnings.map(w=>'Review: '+w)];
+    $('#sketch-results').textContent=messages.length?messages.join('\n')
+      :'No mismatches found in '+result.checkedPinModes+' statically resolved pinMode calls. This is not a compiler or electrical safety certification.';
+    lastCheckedSketch=result.ok?source:null;
+    $('#sketch-download').disabled=!result.ok;
+  };
+  $('#sketch-copy').onclick=async()=>{
+    const source=$('#sketch-code').value;
+    if(!source)return;
+    try {
+      await navigator.clipboard.writeText(source);
+      $('#sketch-results').textContent='Source copied. Validate it for your actual board before uploading.';
+    }catch{
+      $('#sketch-code').focus();
+      $('#sketch-code').select();
+      $('#sketch-results').textContent='Clipboard unavailable. Source selected; use your device Copy command.';
+    }
+  };
+  $('#sketch-download').onclick=()=>{
+    const source=$('#sketch-code').value;
+    if(lastCheckedSketch!==source){$('#sketch-download').disabled=true;return;}
+    download('CircuitAtlasDemo.ino',source,'text/plain');
+  };
   const composeOptions=()=>({maxLedMilliAmps:Number($('#compose-current').value)});
   const previewDesign=()=>{
     try {
@@ -1486,6 +1534,8 @@ async function initialize() {
     markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
+      generateSketch:()=>CircuitSketch.generate(diagram,registry),
+      checkSketch:source=>CircuitSketch.check(source,diagram,registry),
       autoArrange,
       getDocument:()=>structuredClone(diagram),
       recoverSVG:recoverSvg,

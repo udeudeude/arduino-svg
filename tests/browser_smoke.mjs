@@ -156,7 +156,8 @@ try{
     const xml=new DOMParser().parseFromString(source,'image/svg+xml');
     const metadata=xml.getElementById('circuit-atlas-document');
     const content=JSON.parse(metadata.textContent);
-    content.connectorGeometry.uno[0][1]+=2;
+    const firstPart=Object.keys(content.connectorGeometry)[0];
+    content.connectorGeometry[firstPart][0][1]+=2;
     metadata.textContent=JSON.stringify(content);
     try{window.CircuitAtlas.recoverSVG(new XMLSerializer().serializeToString(xml));return false;}catch{return true;}
   },svg);

@@ -715,6 +715,15 @@ try{
     svg:window.CircuitAtlas.exportSVG(),
     diagnostics:window.CircuitAtlas.diagnostics()
   }));
+  const uprightLabels=await page.evaluate(()=>{
+    const types=Object.fromEntries(window.CircuitAtlas.getDocument().components.map(p=>[p.id,p.type]));
+    return [...document.querySelectorAll('#parts g[data-part-id]')]
+      .filter(group=>types[group.dataset.partId]==='led')
+      .map(group=>[...group.querySelectorAll('text')].map(t=>t.getAttribute('transform')));
+  });
+  assert.equal(uprightLabels.length,2,'Composition should create two LED symbols');
+  assert(uprightLabels.every(labels=>labels.length>=2&&labels.every(t=>t?.startsWith('rotate(-180 '))),
+    'Anode and cathode lettering must remain upright on reversed LEDs');
   assert.equal(created.open,false,'Composer closes on successful creation');
   assert.equal(created.diagram.components.length,6,'Composer creates board, LEDs, resistors and button');
   assert.equal(created.diagram.connections.length,8,'Composer wires each LED through a resistor and the button to ground');

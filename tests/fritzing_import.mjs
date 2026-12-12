@@ -292,7 +292,7 @@ execFileSync('python3',[join(root,'tools/circuit_atlas.py'),'render',halfJson,'-
 assert.deepEqual(JSON.parse(execFileSync('python3',
   [join(root,'tools/circuit_atlas.py'),'extract',halfSvg],{encoding:'utf8'})),halfDoc);
 assert.throws(()=>fromFritzingSketch(halfSource.replaceAll('connectorId="W25"',
-  'connectorId="W6"'),registry),/Unknown Fritzing connector/);
+  'connectorId="W6"'),registry),/unknown Fritzing connector/i);
 assert.throws(()=>fromFritzingSketch(halfSource.replace(
   '<property name="size" value="half"/>','<property name="size" value="full"/>'),registry),
   /Unsupported Fritzing half breadboard size/);

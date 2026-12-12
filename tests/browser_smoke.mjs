@@ -708,6 +708,8 @@ try{
   // not merely a callable helper. Verify the modal, loaded document and SVG.
   await page.click('#compose');
   await page.type('#compose-prompt','Arduino Nano with 2 LEDs on D3 and D5 and a button on D2');
+  await page.$eval('#compose-current',el=>{el.value='4';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.match(await page.$eval('#compose-preview',el=>el.textContent),/Ω E12 resistor per LED/);
   await page.click('#compose-submit');
   const created=await page.evaluate(()=>({
     diagram:window.CircuitAtlas.getDocument(),
@@ -726,6 +728,8 @@ try{
     'Anode and cathode lettering must remain upright on reversed LEDs');
   assert.equal(created.open,false,'Composer closes on successful creation');
   assert.equal(created.diagram.components.length,6,'Composer creates board, LEDs, resistors and button');
+  assert.equal(created.diagram.generatedDesign.led.seriesResistorOhms,1000);
+  assert(created.diagram.generatedDesign.led.estimatedPerPinMilliAmps.maximum<=4);
   assert.equal(created.diagram.connections.length,8,'Composer wires each LED through a resistor and the button to ground');
   assert(created.svg.includes('circuit-atlas-document'),'Composed result remains portable, editable SVG');
   assert.equal(created.diagnostics.filter(item=>item.level==='error').length,0,'Composed circuit has no detected electrical errors');

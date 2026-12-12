@@ -184,7 +184,11 @@ a{color:#8bcfca}
   <p class="muted">Generate an editable diagram from a supported description. Currently supports Arduino Uno or Nano with LEDs and pushbuttons. Unsupported hardware is rejected, not guessed.</p>
   <label for="compose-prompt">Circuit description</label>
   <textarea id="compose-prompt" maxlength="1500" spellcheck="false" placeholder="Arduino Nano with 2 LEDs on D3 and D5 and a button on D2"></textarea>
-  <p class="muted">Every LED gets a labeled nominal 330 Ω series resistor. Buttons use ground-connected inputs that require INPUT_PULLUP in software. Verify component values and board ratings before assembly.</p>
+  <label for="compose-current">Red LED maximum design current (mA)</label>
+  <input id="compose-current" class="field" type="number" min="1" max="10" step="0.5" value="5">
+  <p class="muted">Assumes 4.75–5.25 V supply and red LEDs with 1.8–2.2 V forward voltage. Resistor values are calculated from these assumptions, not measured component specifications.</p>
+  <p id="compose-preview" class="muted" role="status" aria-live="polite">Enter a supported description to see the resistor and estimated load.</p>
+  <p class="muted">Buttons require INPUT_PULLUP in software. Confirm actual LED, resistor and power ratings before assembly.</p>
   <div id="compose-errors" role="alert" aria-live="assertive"></div>
   <div class="compose-actions"><button id="compose-cancel" class="btn" type="button">Cancel</button><button id="compose-submit" class="btn primary" type="button">Create editable diagram</button></div>
 </dialog>
@@ -217,6 +221,7 @@ a{color:#8bcfca}
 <script src="./electrical.js" defer></script>
 <script src="./placement.js" defer></script>
 <script src="./pin-search.js" defer></script>
+<script src="./design.js" defer></script>
 <script src="./compose.js" defer></script>
 <script src="./optional-kicad.js" defer></script>
 <script src="./plate.js" defer></script>

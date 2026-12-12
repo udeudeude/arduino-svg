@@ -41,14 +41,14 @@ globalThis.CircuitPlate = (() => {
       const by = asset.author || asset.source || 'Source not recorded';
       const license = asset.license || 'License not recorded';
       const key = by + '\u0000' + license;
-      if (!names.has(key)) names.set(key, { by, license, types: new Set() });
-      names.get(key).types.add(part.type);
+      if (!names.has(key)) names.set(key, { by, license, count: 0 });
+      names.get(key).count += 1;
     }
     return [...names.values()].sort((a, b) => {
       const external = a => a.license === 'CC0-1.0' ? 1 : 0;
       return external(a) - external(b) || a.by.localeCompare(b.by);
     }).map(asset => asset.by + ' / ' + asset.license +
-      ' / ' + asset.types.size + (asset.types.size === 1 ? ' component' : ' components'));
+      ' / ' + asset.count + (asset.count === 1 ? ' component' : ' components'));
   }
   function layout(bounds, diagram, registry) {
     if (!bounds || !['x', 'y', 'w', 'h'].every(key => Number.isFinite(bounds[key])) ||

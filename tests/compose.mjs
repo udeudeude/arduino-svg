@@ -42,6 +42,9 @@ function assertDiagram(result,ledCount,buttonCount) {
 }
 const uno=compose('Make an Arduino Uno with two LEDs on D3 and D5 and a button on D2',registry);
 assert.deepEqual(uno.assignments,{leds:['D3','D5'],buttons:['D2']});
+assert.equal(uno.design.led.seriesResistorOhms,820);
+assert.equal(uno.diagram.generatedDesign.led.seriesResistorOhms,820);
+assert(uno.design.led.estimatedPerPinMilliAmps.maximum<=5);
 assertDiagram(uno,2,1);
 const nano=compose('Arduino Nano with three LEDs on pins D3, D5 and D6',registry);
 assert.equal(nano.diagram.components[0].type,'nano-populated');
@@ -52,6 +55,11 @@ const buttons=compose('An Arduino Uno with 2 pushbuttons on D2 and D4',registry)
 assert.deepEqual(buttons.assignments.buttons,['D2','D4']);
 assertDiagram(buttons,0,2);
 assert(buttons.assumptions.join(' ').includes('INPUT_PULLUP'));
+assert.equal(buttons.design.led,null);
+const economical=compose('Uno with 2 LEDs on D3 and D5',registry,{maxLedMilliAmps:2});
+assert.equal(economical.design.led.seriesResistorOhms,1800);
+assert(economical.diagram.components.some(c=>c.label?.includes('1800 Ω')));
+assert.throws(()=>compose('Uno with LED',registry,{maxLedMilliAmps:50}),RangeError);
 const auto=compose('One LED and a button',registry);
 assert.deepEqual(auto.assignments.leds,['D3']);
 assert.deepEqual(auto.assignments.buttons,['D2']);

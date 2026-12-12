@@ -36,6 +36,8 @@ jobs:
           node --check electrical.js
           node --check placement.js
           node --check pin-search.js
+          node --check design.js
+          node tests/design.mjs
           node --check compose.js
           node --check optional-kicad.js
           node --check plate.js

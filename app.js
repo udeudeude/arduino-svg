@@ -65,9 +65,12 @@ function historyPush(snapshot=JSON.stringify(diagram)) {
 function persist() {
   try {localStorage.setItem('circuit-atlas',JSON.stringify(diagram));}catch{}
 }
-function commit(mutator) {
+function commit(mutator,preserveGeneratedDesign=false) {
   historyPush();
   mutator();
+  // A changed circuit invalidates prior calculation assumptions; imported
+  // documents are loaded without altering their embedded snapshot.
+  if(!preserveGeneratedDesign)delete diagram.generatedDesign;
   render();
   persist();
 }
@@ -829,7 +832,7 @@ function setDocument(data) {
   if(errors.length)throw Error(errors.slice(0,4).join('; '));
   $('#net-search').value='';
   netListLimit=30;
-  commit(()=>{diagram=structuredClone(data);selected=null;selectedNet=null;firstPin=null;});
+  commit(()=>{diagram=structuredClone(data);selected=null;selectedNet=null;firstPin=null;},true);
   wireMode=false;$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.');
@@ -1100,18 +1103,33 @@ function bindControls() {
   setupMobileSplit();
   $('#load-optional-footprints').onclick=()=>loadOptionalFootprints().catch(()=>{});
 
+  const composeOptions=()=>({maxLedMilliAmps:Number($('#compose-current').value)});
+  const previewDesign=()=>{
+    try {
+      const result=CircuitCompose.compose($('#compose-prompt').value,registry,composeOptions());
+      $('#compose-preview').textContent=result.design.led
+        ? result.design.led.seriesResistorOhms+' Ω E12 resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
+        : 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.';
+    } catch {
+      $('#compose-preview').textContent='Enter a supported description to see calculated resistor and current estimates.';
+    }
+  };
+  $('#compose-prompt').addEventListener('input',previewDesign);
+  $('#compose-current').addEventListener('input',previewDesign);
   $('#compose').onclick=()=>{
     $('#compose-errors').textContent='';
+    previewDesign();
     $('#composer').showModal();
     $('#compose-prompt').focus();
   };
   $('#compose-cancel').onclick=()=>$('#composer').close();
   $('#compose-submit').onclick=()=>{
     try{
-      const result=CircuitCompose.compose($('#compose-prompt').value,registry);
+      const result=CircuitCompose.compose($('#compose-prompt').value,registry,composeOptions());
       setDocument(result.diagram);
       $('#composer').close();
-      markStatus(result.summary+' · 330 Ω nominal for LEDs; '+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify hardware.');
+      const load=result.design.led?result.design.led.seriesResistorOhms+' Ω / ≤'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per LED; ':'';
+      markStatus(result.summary+' · '+load+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify physical component specifications.');
     }catch(error){$('#compose-errors').textContent=error.message;}
   };
   $('#toolbar-more').onclick=()=>{
@@ -1351,7 +1369,7 @@ async function initialize() {
     render();
     markStatus(Object.keys(registry.components).length+' components available. Choose a part or load the Example.');
     window.CircuitAtlas={
-      compose:prompt=>CircuitCompose.compose(prompt,registry),
+      compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
       getDocument:()=>structuredClone(diagram),
       recoverSVG:recoverSvg,
       loadDocument:setDocument,

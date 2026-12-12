@@ -12,7 +12,7 @@ The same deterministic, offline compiler is available to agents:
 
 ```sh
 node tools/compose.mjs 'Arduino Uno with two LEDs on D3 and D5 and a button on D2'
-node tools/compose.mjs 'Arduino Nano with three LEDs on D3, D5 and D6' --output /tmp/composed.json
+node tools/compose.mjs 'Arduino Nano with three LEDs on D3, D5 and D6' --led-current-ma 4 --output /tmp/composed.json
 python3 tools/circuit_atlas.py validate /tmp/composed.json
 python3 tools/circuit_atlas.py render /tmp/composed.json -o /tmp/composed.svg
 ```
@@ -23,10 +23,9 @@ and a versioned editable diagram. `--output` writes plain diagram JSON for the e
 model, this is a **deliberately restricted** compiler: Arduino Uno and Nano, 1–8 LEDs,
 1–8 buttons, optional D2–D13 pin choices, series-resistor topologies and pull-up button
 wiring. It rejects servos, sensors, motors, conflicting pins, unsupported boards and requests
-to omit LED resistors instead of fabricating a circuit. The default 330 Ω value is
-**only a diagram label**; no resistor parameters or current calculations exist in the registry.
+to omit LED resistors instead of fabricating a circuit. The composer now calculates an E12 series resistor from a **user-settable 1–10 mA current ceiling** and explicit engineering assumptions: a 4.75–5.25 V planning supply and 1.8–2.2 V generic red LED forward-voltage interval. For the default 5 mA ceiling it selects **820 Ω**, predicting an ideal-source upper bound of 4.21 mA per LED and a per-resistor peak of 14.52 mW. These are not measured parts or validated supply specifications. The full structured assumptions, upper-bound per-pin current, total all-on current, and resistor power estimate are retained in the generated diagram and reusable SVG; subsequent graphical edits discard the stale calculation snapshot.
 Button inputs require `INPUT_PULLUP` in Arduino code. Loads are placed on the side of the board containing their selected pins, and ground connections share one explicit electrical return rather than overlapping several full-length ground wires. Generated diagrams require hardware
-and software validation before construction.
+and software validation before construction. The model intentionally ignores the board's own consumption and other loads; the pin recommendation of 20 mA comes from [Arduino Uno Rev3](https://store.arduino.cc/products/arduino-uno-rev3/) and [classic Nano](https://store.arduino.cc/products/arduino-nano) specifications. The 10 mA model ceiling is deliberately stricter than that recommendation. Board-wide electrical safety is not certified.
 
 ## Publication-quality vector plate
 

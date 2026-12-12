@@ -7,6 +7,7 @@
   const COUNT_WORDS={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8};
   const PIN_ORDER=['D3','D5','D6','D9','D10','D11','D12','D13','D4','D7','D8','D2'];
   const colors={output:'#d97732',return:'#394c59',input:'#247b9b'};
+  const Design=(typeof module!=='undefined'&&module.exports)?require('./design.js'):root.CircuitDesign;
   class ComposeError extends Error {
     constructor(message){super(message);this.name='ComposeError';}
   }
@@ -38,7 +39,7 @@
     if(!candidates.length)throw new ComposeError('The registered board has no verified connector for '+signal+'.');
     return candidates[0].id;
   }
-  function compose(input,registry) {
+  function compose(input,registry,options={}) {
     if(typeof input!=='string'||!input.trim())throw new ComposeError('Describe a circuit first.');
     if(input.length>1500)throw new ComposeError('Keep the circuit description under 1500 characters.');
     if(!registry||!registry.components)throw new ComposeError('Component registry is unavailable.');
@@ -78,6 +79,7 @@
     }
     const ledPins=allocate(leds,'LEDs',PIN_ORDER);
     const buttonPins=allocate(buttons,'buttons',['D2','D4','D7','D8',...PIN_ORDER]);
+    const design=Design.plan(board,ledPins.length,options.maxLedMilliAmps===undefined?5:options.maxLedMilliAmps);
     const ground=parts[board].pins.find(pin=>pin.role==='ground'||pin.signal==='GND'||pin.id==='GND');
     if(!ground)throw new ComposeError('The selected board has no documented ground connector.');
     // Physical contacts determine composition: Nano digital outputs are on
@@ -109,7 +111,7 @@
         const rx=nano?p.x+220:p.x;
         const lx=nano?p.x:p.x+220;
         components.push({id:rid,type:'resistor',x:rx,y:p.y+12,
-          label:'R'+(item.index+1)+' · 330 Ω (nominal)'});
+          label:'R'+(item.index+1)+' · '+design.led.seriesResistorOhms+' Ω'});
         components.push({id:lid,type:'led',x:lx,y:p.y,
           ...(nano?{rotation:180}:{}),label:'LED '+(item.index+1)+' · '+signal});
         // Nano faces left: flip the LED so its anode faces the resistor.
@@ -133,14 +135,14 @@
     });
     const assumptions=[];
     if(!boardName)assumptions.push('Assumed Arduino Uno because no board was named.');
-    if(ledPins.length)assumptions.push('Each LED uses a labeled nominal 330 Ω series resistor; the resistor value is not electrical metadata. Verify LED forward voltage, current and board output limits.');
+    if(ledPins.length)assumptions.push('Assumed red LED forward voltage 1.8–2.2 V and modeled supply 4.75–5.25 V. Selected '+design.led.seriesResistorOhms+' Ω E12 resistors to keep modeled worst-case current at or below '+design.led.targetCeilingMilliAmps+' mA per LED (upper estimate '+design.led.estimatedPerPinMilliAmps.maximum+' mA). These estimates depend on assumptions, not specific LED measurements.');
     if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
-    assumptions.push('Board power source, load calculations, program behavior and physical assembly require independent validation.');
+    assumptions.push('Board power, other loads, resistor tolerances, firmware and physical assembly require independent validation. Generated design data is an advisory snapshot, invalidated by subsequent editing.');
     return {format:'circuit-atlas/composition-result',version:1,
       prompt:input,summary:(board==='uno'?'Arduino Uno':'Arduino Nano')+' with '+ledPins.length+' LED'+(ledPins.length===1?'':'s')+
       ' and '+buttonPins.length+' button'+(buttonPins.length===1?'':'s'),
-      assignments:{leds:ledPins,buttons:buttonPins},assumptions,
-      diagram:{version:1,components,connections}};
+      assignments:{leds:ledPins,buttons:buttonPins},assumptions,design,
+      diagram:{version:1,components,connections,generatedDesign:design}};
   }
   const api={compose,ComposeError};
   root.CircuitCompose=api;

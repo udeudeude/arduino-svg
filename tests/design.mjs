@@ -13,13 +13,14 @@ assert.equal(selectE12(345),390);
 assert.throws(()=>selectE12(0),RangeError);
 const base=plan('uno',2);
 assert.equal(base.led.seriesResistorOhms,820);
-assert.equal(base.led.estimatedPerPinMilliAmps.maximum,4.21);
-assert.equal(base.led.maximumAllOnMilliAmps,8.42);
-assert.equal(base.led.peakResistorMilliwatts,14.52);
+assert.equal(base.led.estimatedPerPinMilliAmps.maximum,4.43);
+assert.equal(base.led.resistorTolerancePercent,5);
+assert.equal(base.led.maximumAllOnMilliAmps,8.86);
+assert.equal(base.led.peakResistorMilliwatts,15.28);
 assert.equal(base.recommendedBoardPinLimitMilliAmps,20);
 assert.deepEqual(plan('nano-populated',0).led,null);
 assert.equal(plan('uno',8,10).led.seriesResistorOhms,390);
-assert.equal(plan('uno',8,10).led.maximumAllOnMilliAmps,70.8);
+assert.equal(plan('uno',8,10).led.maximumAllOnMilliAmps,74.48);
 for(const value of [0,-1,11,Infinity,NaN,'5'])
   assert.throws(()=>plan('uno',1,value),RangeError);
 for(const value of [-1,9,1.2,Infinity])
@@ -27,8 +28,8 @@ for(const value of [-1,9,1.2,Infinity])
 assert.throws(()=>plan('esp32',1),RangeError);
 const out=execFileSync(process.execPath,['tools/compose.mjs','Uno with 2 LEDs on D3 and D5','--led-current-ma','2'],{encoding:'utf8'});
 const result=JSON.parse(out);
-assert.equal(result.design.led.seriesResistorOhms,1800);
-assert.equal(result.diagram.generatedDesign.led.seriesResistorOhms,1800);
+assert.equal(result.design.led.seriesResistorOhms,2200);
+assert.equal(result.diagram.generatedDesign.led.seriesResistorOhms,2200);
 const path=join(mkdtempSync(join(tmpdir(),'design-')),'circuit.json');
 execFileSync(process.execPath,['tools/compose.mjs','Nano with one LED','--led-current-ma','4','--output',path]);
 const output=JSON.parse(readFileSync(path,'utf8'));

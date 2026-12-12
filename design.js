@@ -36,20 +36,24 @@
         'Supply span 4.75–5.25 V is a planning assumption, not a guaranteed supply specification.',
         'Red LED forward-voltage span 1.8–2.2 V is assumed, not measured or sourced from the chosen LED.',
         'Ideal voltage-source model gives an upper bound for sourcing current, not a guaranteed brightness or output voltage.',
-        'Actual resistor tolerance, LED rating, total port current, power-source capacity, wiring, firmware and assembly remain unverified.'
+        'A ±5% resistor tolerance is included in calculated bounds; actual resistor rating, LED rating, total port current, power-source capacity, wiring, firmware and assembly remain unverified.'
       ]};
     if(!ledCount)return {...base,led:null,buttonInputs:'INPUT_PULLUP with switch to GND'};
-    const requiredOhms=(rail.maximumVolts-forward.minimumVolts)/(maxLedMilliAmps/1000);
+    // A commonplace ±5% resistor must still respect the requested modeled
+    // ceiling at its LOW tolerance endpoint, not only at nominal resistance.
+    const tolerance=0.05;
+    const requiredOhms=(rail.maximumVolts-forward.minimumVolts)/((maxLedMilliAmps/1000)*(1-tolerance));
     const resistorOhms=selectE12(requiredOhms);
-    const maxPerPinMilliAmps=round(1000*(rail.maximumVolts-forward.minimumVolts)/resistorOhms);
+    const maxPerPinMilliAmps=round(1000*(rail.maximumVolts-forward.minimumVolts)/(resistorOhms*(1-tolerance)));
     const nominalPerPinMilliAmps=round(1000*(rail.nominalVolts-forward.nominalVolts)/resistorOhms);
-    const minPerPinMilliAmps=round(Math.max(0,1000*(rail.minimumVolts-forward.maximumVolts)/resistorOhms));
-    const resistorPeakMilliwatts=round(1000*(rail.maximumVolts-forward.minimumVolts)**2/resistorOhms);
+    const minPerPinMilliAmps=round(Math.max(0,1000*(rail.minimumVolts-forward.maximumVolts)/(resistorOhms*(1+tolerance))));
+    const resistorPeakMilliwatts=round(1000*(rail.maximumVolts-forward.minimumVolts)**2/(resistorOhms*(1-tolerance)));
     if(maxPerPinMilliAmps>20||maxPerPinMilliAmps*ledCount>100)
       throw RangeError('Calculated current exceeds conservative digital-output planning limits.');
     return {...base,buttonInputs:'INPUT_PULLUP with switch to GND',
       led:{count:ledCount,forwardVoltageVolts:forward,targetCeilingMilliAmps:maxLedMilliAmps,
         minRequiredOhms:round(requiredOhms),seriesResistorOhms:resistorOhms,
+        resistorTolerancePercent:5,
         selectedSeries:'E12',minimumResistorRatedWatts:0.125,
         estimatedPerPinMilliAmps:{minimum:minPerPinMilliAmps,
           nominal:nominalPerPinMilliAmps,maximum:maxPerPinMilliAmps},

@@ -978,13 +978,13 @@ try{
   assert.deepEqual(imported.components.map(c=>c.type),['dip8','r0805','c0805']);
   assert.equal(imported.components[1].rotation,270);
   assert.equal(imported.connections.length,3);
-  const displayNets=await page.$eval('.net-row strong',els=>els.map(el=>el.textContent));
+  const displayNets=await page.evaluate(()=>[...document.querySelectorAll('.net-row strong')].map(el=>el.textContent));
   for(const netName of ['SIGNAL','LOAD','RETURN'])
     assert(displayNets.some(s=>s.includes(netName)),'Original KiCad net must be visible: '+netName);
   await page.$eval('#net-search',el=>{
     el.value='SIGNAL';el.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  assert.equal(await page.$eval('.net-row',els=>els.length),1,
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.net-row').length),1,
     'Connectivity search should find imported native net names');
   await page.$eval('#net-search',el=>{
     el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));

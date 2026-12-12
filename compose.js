@@ -85,13 +85,11 @@
     const ground=(board==='uno-r3-populated'&&parts[board].pins.find(pin=>pin.id==='connector57')) ||
       parts[board].pins.find(pin=>pin.role==='ground'||pin.signal==='GND'||pin.id==='GND');
     if(!ground)throw new ComposeError('The selected board has no documented ground connector.');
-    // Never use the deprecated schematic-shaped 'uno' icon in newly composed
-    // circuits. The official board is landscape artwork, rotated 90 degrees
-    // solely to put its real digital header on the right of a vertical circuit.
-    // Pin coordinates and all drawing paths use the same right-angle transform.
+    // The official Uno illustration must remain in its manufacturer's
+    // upright landscape orientation. Place circuits ABOVE the real digital
+    // header, not alongside an enormous sideways board with sideways text.
     const nano=board==='nano-populated';
     const realUno=board==='uno-r3-populated';
-    const boardRotation=realUno?90:0;
     const items=[
       ...ledPins.map((signal,index)=>({kind:'led',index,signal})),
       ...buttonPins.map((signal,index)=>({kind:'button',index,signal}))
@@ -102,47 +100,53 @@
     });
     const columns=Math.ceil(items.length/4);
     const boardX=realUno?80:nano?650+450*(columns-1):70;
-    const boardY=realUno?70:100;
-    const orientedWidth=realUno?parts[board].size.h:parts[board].size.w;
+    const boardY=realUno?330:100;
     const components=[{id:'board',type:board,x:boardX,y:boardY,
-      ...(realUno?{rotation:boardRotation}:{}),label:nano?'Arduino Nano':'Arduino Uno Rev3'}];
-    const rowY=[];
-    if(realUno){
-      // Real Uno header contacts follow X along the original manufacturer's
-      // landscape artwork; after rotation those coordinates become vertical Y.
-      // Space distinct loads so their labels and symbols do not overlap.
-      let previous=-Infinity;
-      for(const item of items){
-        const pad=parts[board].pins.find(p=>p.id===locatePin(parts[board],item.signal));
-        previous=Math.max(boardY+pad.x-22,previous+152);
-        rowY.push(previous);
-      }
+      label:nano?'Arduino Nano':'Arduino Uno Rev3'}];
+    // Fan the real top-header contacts into a horizontal column of circuits.
+    // Preserve order by their physical X coordinate, and give every
+    // label and upright device enough space on the printable SVG.
+    let topCenters=[];
+    if(realUno&&items.length){
+      const pinXs=items.map(item=>boardX+parts[board].pins.find(
+        p=>p.id===locatePin(parts[board],item.signal)).x);
+      const gap=items.length>6?126:150;
+      const span=(items.length-1)*gap;
+      const center=pinXs.reduce((a,b)=>a+b,0)/pinXs.length;
+      const minimum=boardX+75;
+      const maximum=boardX+parts[board].size.w-75-span;
+      const start=Math.max(minimum,Math.min(center-span/2,Math.max(minimum,maximum)));
+      topCenters=items.map((_,i)=>start+i*gap);
     }
     const connections=[];
     const grounds=[];
     const ep=(id,pin)=>({component:id,pin});
     const connect=(a,ap,b,bp,color)=>connections.push({from:ep(a,ap),to:ep(b,bp),color});
     const slot=index=>realUno
-      ? {x:boardX+orientedWidth+95+450*Math.floor(index/4),y:rowY[index]}
+      ? {x:topCenters[index],y:190}
       : {x:(nano?100:405)+450*Math.floor(index/4),y:135+155*(index%4)};
     items.forEach((item,index)=>{
       const {kind,signal}=item,p=slot(index);
       if(kind==='led'){
         const rid='r'+(item.index+1),lid='led'+(item.index+1);
-        const rx=nano?p.x+220:p.x;
-        const lx=nano?p.x:p.x+220;
-        components.push({id:rid,type:'resistor',x:rx,y:p.y+12,
+        const rx=realUno?p.x-28:nano?p.x+220:p.x;
+        const lx=realUno?p.x-40:nano?p.x:p.x+220;
+        components.push({id:rid,type:'resistor',x:rx,y:realUno?190:p.y+12,
+          ...(realUno?{rotation:90}:{}),
           label:'R'+(item.index+1)+' · '+design.led.seriesResistorOhms+' Ω'});
-        components.push({id:lid,type:'led',x:lx,y:p.y,
-          ...(nano?{rotation:180}:{}),label:'LED '+(item.index+1)+' · '+signal});
-        // Nano faces left: flip the LED so its anode faces the resistor.
-        connect('board',locatePin(parts[board],signal),rid,nano?'2':'1',colors.output);
-        connect(rid,nano?'1':'2',lid,'A',colors.output);
+        components.push({id:lid,type:'led',x:lx,y:realUno?65:p.y,
+          ...(realUno?{rotation:270}:nano?{rotation:180}:{}),
+          label:'LED '+(item.index+1)+' · '+signal});
+        // On the real Uno, current goes upward from its top D header to the
+        // bottom of the upright resistor and then to the LED anode.
+        connect('board',locatePin(parts[board],signal),rid,realUno||nano?'2':'1',colors.output);
+        connect(rid,realUno||nano?'1':'2',lid,'A',colors.output);
         grounds.push(ep(lid,'K'));
       } else {
-        const id='button'+(item.index+1),bx=nano?p.x:p.x+220;
-        components.push({id,type:'button',x:bx,y:p.y,
-          ...(nano?{rotation:180}:{}),label:'Button '+(item.index+1)+' · '+signal});
+        const id='button'+(item.index+1),bx=realUno?p.x-40:nano?p.x:p.x+220;
+        components.push({id,type:'button',x:bx,y:realUno?190:p.y,
+          ...(realUno?{rotation:270}:nano?{rotation:180}:{}),
+          label:'Button '+(item.index+1)+' · '+signal});
         connect('board',locatePin(parts[board],signal),id,'1',colors.input);
         grounds.push(ep(id,'2'));
       }

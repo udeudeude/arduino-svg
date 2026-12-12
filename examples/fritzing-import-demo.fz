@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Reproducible minimal sketch using published Fritzing core module IDs. -->
+<module fritzingVersion="0.9.10">
+  <instances>
+    <instance moduleIdRef="5mmColorLEDModuleID" modelIndex="100">
+      <title>LED1</title>
+      <property name="color" value="Red (633nm)"/>
+      <views><breadboardView layer="breadboard">
+        <geometry x="120" y="40" z="2.5"/>
+        <connectors>
+          <connector connectorId="connector0"><connects>
+            <connect modelIndex="300" connectorId="connector0" layer="breadboard"/>
+          </connects></connector>
+          <connector connectorId="connector1"><connects>
+            <connect modelIndex="200" connectorId="connector1" layer="breadboard"/>
+          </connects></connector>
+        </connectors>
+      </breadboardView></views>
+    </instance>
+    <instance moduleIdRef="ResistorModuleID" modelIndex="200">
+      <title>R1</title>
+      <property name="resistance" value="470Ω"/>
+      <views><breadboardView layer="breadboard">
+        <geometry x="40" y="100" z="2.6"/>
+        <connectors>
+          <connector connectorId="connector0"><connects>
+            <connect modelIndex="400" connectorId="connector0" layer="breadboardWire"/>
+          </connects></connector>
+          <connector connectorId="connector1"><connects>
+            <connect modelIndex="100" connectorId="connector1" layer="breadboard"/>
+          </connects></connector>
+        </connectors>
+      </breadboardView></views>
+    </instance>
+    <instance moduleIdRef="5mmColorLEDModuleID" modelIndex="300">
+      <title>LED2</title>
+      <views><breadboardView layer="breadboard">
+        <geometry x="290" y="60" z="2.5"/>
+        <connectors>
+          <connector connectorId="connector0"><connects>
+            <connect modelIndex="100" connectorId="connector0" layer="breadboard"/>
+          </connects></connector>
+          <connector connectorId="connector1"><connects>
+            <connect modelIndex="400" connectorId="connector1" layer="breadboardWire"/>
+          </connects></connector>
+        </connectors>
+      </breadboardView></views>
+    </instance>
+    <instance moduleIdRef="WireModuleID" modelIndex="400">
+      <title>Wire1</title>
+      <views><breadboardView layer="breadboardWire">
+        <geometry x="100" y="110" x1="0" y1="0" x2="180" y2="-50" wireFlags="4"/>
+        <connectors>
+          <connector connectorId="connector0"><connects>
+            <connect modelIndex="200" connectorId="connector0" layer="breadboard"/>
+          </connects></connector>
+          <connector connectorId="connector1"><connects>
+            <connect modelIndex="300" connectorId="connector1" layer="breadboard"/>
+          </connects></connector>
+        </connectors>
+      </breadboardView></views>
+    </instance>
+  </instances>
+</module>

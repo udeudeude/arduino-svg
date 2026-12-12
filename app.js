@@ -394,6 +394,39 @@ function renderConnectivity(connectivity) {
 }
 function showDiagnostics(routes,visuals,issues=diagnostics(routes)) {
   const area=$('#diagnostics');area.replaceChildren();
+  const plan=diagram.generatedDesign;
+  if(plan&&plan.model==='circuit-atlas/red-led-budget-v1') {
+    const card=document.createElement('section');
+    card.className='design-card';
+    const heading=document.createElement('strong');
+    heading.textContent='DESIGN ESTIMATE · ASSUMPTIONS';
+    card.append(heading);
+    const main=document.createElement('p');
+    main.className='design-main';
+    if(plan.led) {
+      const d=plan.led;
+      main.textContent=d.seriesResistorOhms+' Ω E12 · '+d.count+' red LED'+(d.count===1?'':'s');
+      const loads=document.createElement('p');
+      loads.textContent=d.estimatedPerPinMilliAmps.minimum+'–'+d.estimatedPerPinMilliAmps.maximum+
+        ' mA modeled per output · ≤'+d.maximumAllOnMilliAmps+' mA all on';
+      card.append(main,loads);
+      const note=document.createElement('p');
+      note.className='mini';
+      note.textContent='Assumed '+plan.modelSupplyVolts.minimumVolts+'–'+plan.modelSupplyVolts.maximumVolts+
+        ' V supply, '+d.forwardVoltageVolts.minimumVolts+'–'+d.forwardVoltageVolts.maximumVolts+
+        ' V red LED drop and ±'+d.resistorTolerancePercent+'% resistor tolerance. Use ≥'+
+        d.minimumResistorRatedWatts+' W rated resistors.';
+      card.append(note);
+    } else {
+      main.textContent='Buttons: INPUT_PULLUP, switch to ground';
+      card.append(main);
+    }
+    const warning=document.createElement('p');
+    warning.className='mini';
+    warning.textContent='Advisory calculation only. Actual components and supply are not verified. Editing the circuit removes this estimate.';
+    card.append(warning);
+    area.append(card);
+  }
   if(issues.length)for(const issue of issues) {
     const canFocus=Array.isArray(issue.endpoints)&&issue.endpoints.length>0;
     const e=document.createElement(canFocus?'button':'div');

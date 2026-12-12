@@ -729,6 +729,9 @@ try{
   assert.equal(created.open,false,'Composer closes on successful creation');
   assert.equal(created.diagram.components.length,6,'Composer creates board, LEDs, resistors and button');
   assert.equal(created.diagram.generatedDesign.led.seriesResistorOhms,1000);
+  const visibleBudget=await page.$eval('.design-card',el=>el.textContent);
+  assert.match(visibleBudget,/1000 Ω E12/,'Electrical inspector must display designed resistor');
+  assert.match(visibleBudget,/±5% resistor tolerance/,'Electrical inspector must disclose uncertainty');
   assert(created.diagram.generatedDesign.led.estimatedPerPinMilliAmps.maximum<=4);
   assert.equal(created.diagram.connections.length,8,'Composer wires each LED through a resistor and the button to ground');
   assert(created.svg.includes('circuit-atlas-document'),'Composed result remains portable, editable SVG');
@@ -740,6 +743,8 @@ try{
   await page.keyboard.press('ArrowRight');
   const edited=await page.evaluate(()=>window.CircuitAtlas.getDocument());
   assert(!('generatedDesign' in edited),'User edits invalidate generated electrical assumptions');
+  assert.equal(await page.$$('.design-card').then(items=>items.length),0,
+    'Electrical estimates must disappear after a diagram edit');
 
   // Exercise the opt-in licensed source library after the baseline checks.
   // This feature must not inflate the initial load or silently change saved diagrams.

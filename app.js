@@ -1135,6 +1135,14 @@ function bindControls() {
       markStatus('Populated Uno: official Arduino vector art, with 32 KiCad-verified shield pads and 44 preserved connectors. Select a pin in the Inspector.');
     }catch(error){markStatus(error.message,true);}
   };
+  $('#populated-nano-demo').onclick=async()=>{
+    try {
+      const response=await fetch('./examples/populated-nano.json');
+      if(!response.ok)throw Error('Populated Nano example unavailable');
+      setDocument(await response.json());
+      markStatus('Populated Nano: official Arduino vector with 30 KiCad-aligned pads. Select a pin to inspect its signal.');
+    }catch(error){markStatus(error.message,true);}
+  };
   $('#board-footprint-demo').onclick=async()=>{
     try {
       const response=await fetch('./examples/board-footprints.json');

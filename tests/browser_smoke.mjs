@@ -31,13 +31,13 @@ try{
   await page.setViewport({width:1440,height:920});
   await page.goto(base,{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),19);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),20);
   const previews=await page.evaluate(()=>[...document.querySelectorAll('.part-btn')].map(button=>{
     const thumb=button.querySelector('.part-icon svg');
     return {id:button.dataset.add,present:!!thumb,shapes:thumb?.children.length,
       viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
   }));
-  assert.equal(previews.length,19);
+  assert.equal(previews.length,20);
   for(const preview of previews){
     assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
     assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');
@@ -198,6 +198,22 @@ try{
   assert(populated.rendered>=234 && populated.attribution && populated.portable,
     'Populated-board gallery must render all editable, attributed vector geometry offline');
   await page.screenshot({path:join(output,'populated-uno-r3.png'),fullPage:true});
+  await page.click('#populated-nano-demo');
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0]?.type==='nano-populated');
+  const nanoPopulated=await page.evaluate(()=>{
+    const component=window.CircuitAtlas.getRegistry().components['nano-populated'];
+    const out=window.CircuitAtlas.exportSVG();
+    return {pins:component.pins.length,shapes:component.art.length,
+      painted:document.querySelectorAll('#parts [data-part-id="nano-populated"] path, #parts [data-part-id="nano-populated"] text').length,
+      license:out.includes('Arduino official Nano documentation vector') && out.includes('CC-BY-SA-4.0'),
+      portable:!/<image|<foreignObject|xlink:href/i.test(out),
+      version:JSON.parse(new DOMParser().parseFromString(out,'image/svg+xml')
+        .getElementById('circuit-atlas-document').textContent).envelopeVersion};
+  });
+  assert.deepEqual([nanoPopulated.pins,nanoPopulated.shapes],[30,125]);
+  assert(nanoPopulated.painted>=125 && nanoPopulated.license && nanoPopulated.portable && nanoPopulated.version===2,
+    'Nano gallery must use original editable official vectors with license attribution');
+  await page.screenshot({path:join(output,'populated-nano.png'),fullPage:true});
   await page.click('#board-footprint-demo');
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===2 &&
     window.CircuitAtlas.getDocument().components[0].type==='uno-r3-connector');

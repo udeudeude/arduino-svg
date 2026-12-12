@@ -199,3 +199,7 @@ In the editor, clicking a warning highlights its connector pads with red rings
 and outlines the required switches in amber. Clicking the warning again clears
 the selection. Those markers are editor-only and do not enter exported vector
 artwork; they also do not imply that the analyzer checks general circuit safety.
+
+## Official populated Arduino Nano board
+
+The `nano-populated` component contains **95** individually editable paths from [Arduino's official Nano documentation vector](https://github.com/arduino/docs-content/blob/dab66ecbd6ad52cd742da6c19c5b6330a7f2caae/content/hardware/nano/boards/nano/image.svg), under CC BY-SA 4.0, and **30** independently authored CC0 functional pin labels. A deterministic importer registers the original horizontal image to the vertical Nano mating footprint from the pinned KiCad library; **all 30 connector centers agree within 0.05 vector units**. The original artwork and source revision are vendored. The underlying KiCad-derived signal identifiers, conductive nets and power contacts are reused without change. This is a populated-board SVG, but not a manufacturer-certified fabrication drawing. Verify using `node tools/import_nano.mjs --check`.

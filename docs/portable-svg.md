@@ -74,3 +74,7 @@ illustration, not a fabrication-ready mechanical drawing.
 The previous Fritzing-derived art was removed because its permission for
 reuse in other applications was disputed. Historical project revisions
 preserve those source records, but new exports use Arduino's official art.
+
+### Official Arduino Nano SVG
+
+The `nano-populated` component carries 95 native paths from Arduino's CC BY-SA 4.0 Nano documentation asset and 30 separately CC0-licensed signal labels. Its source revision, pinout mapping and geometry provenance travel in both the SVG asset metadata and the version 2 semantic manifest. This is an editable self-contained vector, not an external `<image>` reference. Contact centers are independently aligned to the pinned KiCad Nano footprint.

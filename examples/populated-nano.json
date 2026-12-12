@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "nano-populated",
+      "type": "nano-populated",
+      "x": 130,
+      "y": 65,
+      "label": "Arduino Nano"
+    }
+  ],
+  "connections": []
+}

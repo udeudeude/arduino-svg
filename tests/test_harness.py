@@ -286,6 +286,26 @@ class HarnessTests(unittest.TestCase):
             "to":{"component":"lamp","pin":"A"}})
         self.assertEqual(atlas.analyze(diagram),[])
 
+    def test_official_populated_nano_vectors_and_electrical_pads(self):
+        component=atlas.PARTS["nano-populated"]
+        mechanical=atlas.PARTS["nano-connector"]
+        self.assertEqual(component["pins"],mechanical["pins"])
+        self.assertEqual(component["nets"],mechanical["nets"])
+        self.assertEqual(component["powerPins"],mechanical["powerPins"])
+        self.assertEqual(len(component["art"]),125)
+        self.assertEqual(sum(x["tag"]=="path" for x in component["art"]),95)
+        self.assertEqual(sum(x["tag"]=="text" for x in component["art"]),30)
+        self.assertEqual(component["artwork"]["license"],"CC-BY-SA-4.0")
+        diagram={"version":1,"components":[{"id":"nano","type":"nano-populated","x":50,"y":50}],
+                 "connections":[{"from":{"component":"nano","pin":"27"},
+                                 "to":{"component":"nano","pin":"4"}}]}
+        self.assertEqual([issue["code"] for issue in atlas.analyze(diagram)],["POWER_SHORT"])
+        svg=atlas.render(diagram)
+        self.assertIn("Arduino official Nano documentation vector",svg)
+        self.assertIn("circuit-atlas-document",svg)
+        self.assertEqual(atlas.extract_svg(svg),diagram)
+        self.assertNotIn("<image",svg)
+
     def test_svg_document_roundtrips_pins_and_circuit(self):
         original=json.loads((ROOT/"examples"/"board-footprints.json").read_text())
         svg=atlas.render(original)

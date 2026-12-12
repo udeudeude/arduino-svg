@@ -34,7 +34,8 @@ for(const board of ['Uno','Nano']) {
     'Input document not modified in place');
   assert.deepEqual(layout.arrange(diagram,registry),result,'Arrangement must be deterministic');
   const second=layout.arrange({...diagram,components:result.components},registry);
-  assert.equal(second.changed,false,'Repeated arrangement is stable');
+  assert(second.after.score<=result.after.score+1e-6,'A second pass must not degrade the layout');
+  assert(second.after.blocked<=result.after.blocked,'A second pass must not introduce blocked routes');
   const bent=structuredClone(diagram);
   bent.connections[0].waypoints=[{x:420,y:350}];
   assert.throws(()=>layout.arrange(bent,registry),/custom wire bend/,

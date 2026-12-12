@@ -231,8 +231,10 @@
       let best=null,score=Infinity;
       for(const side of [item.side,item.side==='left'?'right':'left']){
         const x=side==='left'?b.x-size.w-36:b.x+bd.size.w+36;
-        for(let step=0;step<=12;step++)for(const sign of step?[1,-1]:[1]){
-          const y=round(Math.max(65,item.y)+step*88*sign);
+        for(let step=0;step<=150;step++)for(const sign of step?[1,-1]:[1]){
+          // Fine offsets avoid a near-miss between two label clearances
+          // becoming an unnecessarily wide 88-unit separation.
+          const y=round(Math.max(65,item.y)+step*12*sign);
           if(y<65||y>19000)continue;
           const trial={...c,x:round(x),y};
           if(reserved.some(other=>collide(rect(trial),rect(other))))continue;

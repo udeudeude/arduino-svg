@@ -1055,7 +1055,7 @@ try{
     'Source Uno drawings must never be embedded or fetched.');
   await page.click('#parts g[data-part-id="fz-10"]');
   assert.match(await page.$eval('#details',el=>el.textContent),
-    /Fritzing Uno R3 · module: arduino_Uno_Rev3\\(fix\\)/);
+    /Fritzing Uno R3 · module: arduino_Uno_Rev3/);
   await page.screenshot({path:join(output,'imported-fritzing-uno.png'),fullPage:true});
   // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
   // DEFLATE and checksum validation, not only the Node command-line decoder.

@@ -1499,11 +1499,13 @@ function bindControls() {
     closeLibrary();fit();
     markStatus('New diagram created.');
   };
-  $('#example').onclick=async()=>{
+  $('#example').onclick=()=>{
     try {
-      const response=await fetch('./examples/led-circuit.json');
-      if(!response.ok)throw Error('Example unavailable');
-      setDocument(await response.json());
+      // A fresh example must demonstrate the actual documented Uno board,
+      // not the older schematic-shaped icon retained for backwards compatibility.
+      const sample=CircuitCompose.compose('Arduino Uno Rev3 with one red LED on D3',registry);
+      setDocument(sample.diagram);
+      markStatus('Example: licensed Arduino Uno Rev3 artwork and verified D3/GND contacts. Not an assembly photograph.');
     }catch(error){markStatus(error.message,true);}
   };
   $('#routing-demo').onclick=async()=>{

@@ -47,14 +47,14 @@
       "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_SMD.pretty/SOT-23-8.kicad_mod"
     },
     {
-      "id": "sot89-3",
-      "name": "SOT-89-3 (3 pads)",
-      "library": "Package_TO_SOT_SMD",
-      "stem": "SOT-89-3",
-      "sha": "d05acfbd43d46bc1e2e1a997d1d8766ac6e4de2e",
+      "id": "soic18w",
+      "name": "SOIC-18W (18 pads)",
+      "library": "Package_SO",
+      "stem": "SOIC-18W_7.5x11.6mm_P1.27mm",
+      "sha": "0c7e546197f47de2ebd4ea969bba6855f1627e1c",
       "category": "PCB footprints",
-      "localPath": "sources/kicad/extra/SOT-89-3.kicad_mod",
-      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_SMD.pretty/SOT-89-3.kicad_mod"
+      "localPath": "sources/kicad/extra/SOIC-18W_7.5x11.6mm_P1.27mm.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_SO.pretty/SOIC-18W_7.5x11.6mm_P1.27mm.kicad_mod"
     },
     {
       "id": "dip20",

@@ -208,7 +208,7 @@ The `nano-populated` component contains **95** individually editable paths from 
 ## Optional source-backed footprint pack (20 more parts)
 
 The **Add 20 licensed KiCad footprints** control loads a separate, provenance-checked
-pack on demand. It adds DIP-20/24/28/32, SOT-23 variants, SOT-89-3, LQFP-32/48/64,
+pack on demand. It adds DIP-20/24/28/32, SOT-23 variants, SOIC-18W, LQFP-32/48/64,
 0402/0603/1206 resistor lands, 0603/1206 capacitor lands and 1×4, 1×6 and 2×5 pin
 header mating patterns to the twenty core entries. Parts are searchable in the
 same component picker and are saved/exported with immutable pin identifiers.

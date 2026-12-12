@@ -27,6 +27,25 @@ to omit LED resistors instead of fabricating a circuit. The composer now calcula
 Button inputs require `INPUT_PULLUP` in Arduino code. Loads are placed on the side of the board containing their selected pins, and ground connections share one explicit electrical return rather than overlapping several full-length ground wires. Generated diagrams require hardware
 and software validation before construction. The model intentionally ignores the board's own consumption and other loads; the pin recommendation of 20 mA comes from [Arduino Uno Rev3](https://store.arduino.cc/products/arduino-uno-rev3/) and [classic Nano](https://store.arduino.cc/products/arduino-nano) specifications. The 10 mA model ceiling is deliberately stricter than that recommendation. Board-wide electrical safety is not certified.
 
+## Arrange an existing circuit
+
+Click **Arrange** to reorganize the current circuit without disconnecting a
+single pin. The deterministic graph-aware layout uses actual rotated
+footprints, connector positions and label clearance; it holds the primary
+Arduino/breadboard anchor still while moving connected components toward
+shorter, cleaner wire runs. It penalizes likely straight-line crossings,
+wire paths through component outlines and unused diagram area, then checks the
+real obstacle-aware router before applying a change. A layout that introduces
+more blocked routes is rejected. The full operation is **Undo**-able, and
+SVG/JSON exports retain the new positions and unmodified electrical graph.
+
+For diagrams with custom manually placed wire bends, Arrange refuses to act
+rather than silently relocating or ignoring the authored bend points.
+The optimizer currently supports up to 30 components and 90 connections;
+its objective is a transparent heuristic rather than a claim of globally
+optimal artwork. The status message reports actual post-routing crossing
+counts and wire lengths, which may not each improve in every case.
+
 ## Publication-quality vector plate
 
 Use **Plate SVG** for a composed, source-attributed technical sheet: a restrained

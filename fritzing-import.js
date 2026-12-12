@@ -132,6 +132,123 @@
   MAPPINGS.HalfBreadboardModuleID={
     type:'breadboard-half',pins:Object.fromEntries(halfHoleIds.map(id=>[id,id]))
   };
+
+  // Recompose a single imported half-breadboard as an electrical *diagram*.
+  // Small parts are deliberately OUTSIDE its socket field. The source sketch's
+  // on-board insertion coordinates and physical jumper paths are not inferred.
+  function positionBreadboardGutters(components,nets,registry,records){
+    const boards=components.filter(c=>c.type==='breadboard-half');
+    if(boards.length!==1)return null;
+    const board=boards[0],bd=registry.components[board.type];
+    const movable=components.filter(c=>['resistor','led','button'].includes(c.type));
+    if(!movable.length||movable.length>12)return null;
+    const byId=new Map(components.map(c=>[c.id,c]));
+    const pinOf=(c,id)=>registry.components[c.type]?.pins.find(p=>p.id===id);
+    const direct=new Map();
+    const add=(component,mine,hole)=>{
+      const target=byId.get(component);
+      if(!target||!movable.includes(target)||!pinOf(target,mine)||!pinOf(board,hole))return;
+      const arr=direct.get(component)||[];
+      if(!arr.some(item=>item.mine===mine&&item.hole===hole))arr.push({mine,hole});
+      direct.set(component,arr);
+    };
+    // Follow literal source connector-to-connector references first. They
+    // resolve the intended socket within an internally common five-hole bus.
+    for(const [model,r] of records){
+      for(const con of children(child(r.view,'connectors'),'connector')){
+        for(const edge of children(child(con,'connects'),'connect')){
+          const target=records.get(edge.attrs.modelIndex);
+          if(!target||r.wire||target.wire)continue;
+          if('fz-'+model===board.id)
+            add('fz-'+edge.attrs.modelIndex,target.mapped.pins[edge.attrs.connectorId],
+              r.mapped.pins[con.attrs.connectorId]);
+          else if('fz-'+edge.attrs.modelIndex===board.id)
+            add('fz-'+model,r.mapped.pins[con.attrs.connectorId],
+              target.mapped.pins[edge.attrs.connectorId]);
+        }
+      }
+    }
+    const links=new Map();
+    for(const c of movable){
+      const exact=direct.get(c.id);
+      if(exact?.length){links.set(c.id,exact);continue;}
+      // Multi-segment Fritzing wires may have no direct component-to-socket
+      // reference. Choose a representative *net contact*, not a claim about
+      // which hole the original jumper actually occupied.
+      const inferred=[];
+      for(const net of nets){
+        const local=net.filter(p=>p.component===c.id);
+        const sockets=net.filter(p=>p.component===board.id)
+          .sort((a,b)=>pinOf(board,a.pin).x-pinOf(board,b.pin).x||
+            a.pin.localeCompare(b.pin));
+        if(sockets.length)for(const pin of local)
+          inferred.push({mine:pin.pin,hole:sockets[0].pin});
+      }
+      if(inferred.length)links.set(c.id,inferred);
+    }
+    // Keep this recomposition all-or-nothing. Leaving unassociated small
+    // parts at original Fritzing-scaled positions would create a misleading
+    // hybrid of two incompatible coordinate systems.
+    if(movable.some(c=>!links.has(c.id)))return null;
+    const candidate=components.map(c=>({...c}));
+    const byCandidate=new Map(candidate.map(c=>[c.id,c]));
+    const b=byCandidate.get(board.id);
+    const controllers=candidate.filter(c=>['uno','nano-populated'].includes(c.type));
+    const controllerRight=Math.max(0,...controllers.map(c=>c.x+registry.components[c.type].size.w));
+    b.x=round(Math.max(b.x,controllers.length?controllerRight+180:230));
+    b.y=round(Math.max(b.y,180));
+    const rect=c=>{
+      const def=registry.components[c.type],label=c.label||'';
+      return {l:c.x-14,r:c.x+Math.max(def.size.w,label.length*7)+14,
+        t:c.y-(label?34:14),b:c.y+def.size.h+14};
+    };
+    const collide=(a,d)=>a.l<d.r&&a.r>d.l&&a.t<d.b&&a.b>d.t;
+    const movingIds=new Set(movable.map(c=>c.id));
+    const reserved=candidate.filter(c=>!movingIds.has(c.id));
+    if(reserved.some((c,i)=>reserved.slice(0,i).some(d=>collide(rect(c),rect(d)))))
+      return null;
+    const items=movable.map(c=>{
+      const anchors=links.get(c.id).map(({mine,hole})=>({
+        mine,hole,boardPin:pinOf(board,hole),localPin:pinOf(c,mine)
+      }));
+      const y=anchors.reduce((s,a)=>s+a.boardPin.y-a.localPin.y,0)/anchors.length+b.y;
+      const x=anchors.reduce((s,a)=>s+a.boardPin.x,0)/anchors.length;
+      return {c,anchors,y,side:x<=bd.size.w/2?'left':'right'};
+    }).sort((a,d)=>a.y-d.y||a.c.id.localeCompare(d.c.id));
+    for(const item of items){
+      const c=byCandidate.get(item.c.id),size=registry.components[c.type].size;
+      let best=null,score=Infinity;
+      for(const side of [item.side,item.side==='left'?'right':'left']){
+        const x=side==='left'?b.x-size.w-36:b.x+bd.size.w+36;
+        for(let step=0;step<=12;step++)for(const sign of step?[1,-1]:[1]){
+          const y=round(Math.max(65,item.y)+step*88*sign);
+          if(y<65||y>19000)continue;
+          const trial={...c,x:round(x),y};
+          if(reserved.some(other=>collide(rect(trial),rect(other))))continue;
+          const penalty=Math.abs(y-item.y)+(side!==item.side?240:0);
+          if(penalty<score){best=trial;score=penalty;}
+        }
+      }
+      if(!best)return null;
+      c.x=best.x;c.y=best.y;
+      reserved.push(c);
+    }
+    if(components.some((c,i)=>c.x!==candidate[i].x||c.y!==candidate[i].y)){
+      for(let i=0;i<components.length;i++){
+        components[i].x=candidate[i].x;components[i].y=candidate[i].y;
+      }
+      return {
+        mode:'diagrammatic-external-gutters',
+        breadboard:board.id,
+        repositioned:items.map(item=>({
+          component:item.c.id,sourceContactHints:item.anchors.map(a=>a.hole),
+          basis:direct.has(item.c.id)?'explicit source connector':'electrical net proximity'
+        })),
+        caveat:'Parts are drawn OUTSIDE the breadboard, not inserted in sockets. Original jumper paths and physical source coordinates are not reproduced.'
+      };
+    }
+    return null;
+  }
   const round=n=>Math.round(n*1000)/1000;
   function fromFritzingSketch(source,registry,options={}){
     const tree=xmlTree(source);
@@ -274,6 +391,7 @@
       pins.sort((a,b)=>a.component.localeCompare(b.component)||a.pin.localeCompare(b.pin)))
       .filter(pins=>pins.length>0)
       .sort((a,b)=>a[0].component.localeCompare(b[0].component)||a[0].pin.localeCompare(b[0].pin));
+    const placement=positionBreadboardGutters(components,nets,registry,records);
     const connections=[],sourceNets=[];
     for(let i=0;i<nets.length;i++){
       const pins=nets[i],index=i+1;
@@ -335,7 +453,9 @@
         filename,importer:'Circuit Atlas Fritzing import v1',
         sourceArt:'Only existing Circuit Atlas licensed artwork; no Fritzing drawings copied',
         wiring:'Breadboard connector graph, verified internal breadboard buses and all wire segments; original jumper bends not preserved',
-        scale:'Fritzing breadboard sketch positions adapted to Atlas canvas; not physical coordinates',
+        scale:placement?'Recomposed electrical diagram with non-overlapping external gutters; NOT physical placement':
+          'Fritzing breadboard sketch positions adapted to Atlas canvas; not physical coordinates',
+        ...(placement?{placement}:{}),
         parts:parts.map(p=>({id:'fz-'+p.model,reference:p.label,sourceModule:p.module,
           registryType:p.type,properties:p.properties,
           ...(p.type==='button'?{

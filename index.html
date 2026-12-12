@@ -46,6 +46,7 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 #drawing{display:block;flex:none;margin:auto;background:#f7f8fa;box-shadow:0 12px 40px #0e1c2599;border-radius:3px;touch-action:none}
 .workspace-controls{position:sticky;top:14px;left:14px;z-index:3;width:max-content;align-self:flex-start;flex:none;margin:14px 0 0 14px;display:flex;gap:5px;padding:5px;border-radius:9px;background:#152630ee;border:1px solid #425a67;box-shadow:0 6px 20px #0003}
 .workspace-controls .btn{padding:6px 10px;min-height:30px}
+#zoom-focus{display:none}
 #zoom-label{padding:6px 4px;min-width:46px;text-align:center;color:#bfd1d7;font-size:12px}
 #status{position:sticky;bottom:13px;left:13px;z-index:2;flex:none;align-self:flex-start;margin:0 0 13px 13px;max-width:min(calc(100% - 26px),max-content);color:#d6e6e7;background:#152b35ee;border:1px solid #44606a;border-radius:8px;padding:8px 11px;font-size:12px}
 #status[data-error="true"]{border-color:#ca8b55;color:#ffd8a1}
@@ -152,7 +153,15 @@ a{color:#8bcfca}
  .mobile-panel-tabs .btn{flex:1;text-align:center;font-size:13px;padding:8px 10px}
  .mobile-panel-tabs .btn[aria-pressed="true"]{background:#275f62;border-color:#57b0a8;color:#e8f8f5}
  #drawing{margin:auto}
- .workspace-controls{left:10px}
+ .workspace-controls{left:10px;gap:4px}
+ /* The canvas is the main instrument. An explicit focus mode frees the entire
+    drawing area without hiding the way back to pin inspection. */
+ #zoom-focus{display:inline-block;min-width:55px}
+ .workspace-controls .btn{min-width:40px;min-height:42px;padding:8px 9px;font-size:13px}
+ #zoom-label{min-width:41px;align-self:center;padding-inline:2px}
+ main.canvas-focused{grid-template-rows:minmax(0,1fr)}
+ main.canvas-focused .mobile-resize,main.canvas-focused .panel-right{display:none}
+ main.canvas-focused #viewport{grid-column:1;grid-row:1}
 }
 @media(max-width:360px){
  /* Preserve useful command width on the smallest supported screens. */
@@ -209,7 +218,7 @@ a{color:#8bcfca}
  </aside>
  <div id="viewport" aria-label="Circuit drawing workspace">
   <div class="workspace-controls" aria-label="Canvas zoom">
-   <button class="btn" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button class="btn" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" id="zoom-fit">Fit</button>
+   <button class="btn" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button class="btn" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" id="zoom-fit">Fit</button><button class="btn" id="zoom-focus" type="button" aria-pressed="false" aria-label="Give the drawing the entire phone screen" title="Use the full phone screen for the circuit">Focus</button>
   </div>
   <svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-label="Vector circuit diagram"><title>Circuit Atlas diagram</title><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e4e8eb" stroke-width=".7"/></pattern></defs><rect data-ui="grid" width="1000" height="700" fill="url(#grid)"/><g id="wires"></g><g id="parts"></g><g id="selection"></g></svg>
   <div id="status" role="status" aria-live="polite">Loading component registry…</div>

@@ -763,6 +763,7 @@ svg.addEventListener('pointerdown',event=>{
     const component=diagram.components.find(c=>c.id===group.dataset.partId);
     if(!component)return;
     selected={kind:'component',id:component.id};
+    if(isTouch&&mobileCanvasFocus)markStatus('Selected '+definition(component).name+'. Tap Details to inspect pins and controls.');
     const p=position(event);
     drag={id:component.id,dx:p.x-component.x,dy:p.y-component.y,before:JSON.stringify(diagram)};
     svg.setPointerCapture(event.pointerId);
@@ -1056,6 +1057,24 @@ function closeLibrary(restoreFocus=false){
 // On narrow screens, the user controls how much space belongs to the canvas.
 // A real grid row separator avoids drawing over the inspector's pin picker.
 let mobileCanvasShare=58;
+let mobileCanvasFocus=false;
+// Focus is deliberately transient: returning to Details restores the exact
+// inspector split, while a newly opened session starts with both workspaces.
+function setMobileCanvasFocus(on){
+  mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
+  $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
+  const button=$('#zoom-focus');
+  button.textContent=mobileCanvasFocus?'Details':'Focus';
+  button.setAttribute('aria-pressed',String(mobileCanvasFocus));
+  button.setAttribute('aria-label',mobileCanvasFocus
+    ?'Show the inspector and electrical checks'
+    :'Give the drawing the entire phone screen');
+  button.title=mobileCanvasFocus?'Return to the inspector':'Use the full phone screen for the circuit';
+  if(!mobileCanvasFocus)$('.panel-right').scrollTop=0;
+  // Re-fit after grid layout, not before: the drawing must use its actual
+  // larger viewport rather than retaining the previous small-screen scale.
+  requestAnimationFrame(()=>{fit();updateToolbarNav();});
+}
 function setMobileSplit(share,save=false) {
   const main=$('main');
   const usable=Math.max(1,main.clientHeight-14);
@@ -1112,6 +1131,7 @@ function setupMobileSplit(){
   window.addEventListener('resize',()=>{
     if(window.matchMedia('(max-width:650px)').matches)
       setMobileSplit(mobileCanvasShare);
+    else if(mobileCanvasFocus)setMobileCanvasFocus(false);
     // Deliberately preserve the user's zoom on viewport resizes. Full-page
     // screenshots and transient browser resize measurements can otherwise
     // collapse a fitted drawing to the 20% minimum. The Fit command remains
@@ -1221,6 +1241,7 @@ function bindControls() {
   $('#zoom-in').onclick=()=>zoomCentered(zoom*1.2);
   $('#zoom-out').onclick=()=>zoomCentered(zoom/1.2);
   $('#zoom-fit').onclick=fit;
+  $('#zoom-focus').onclick=()=>setMobileCanvasFocus(!mobileCanvasFocus);
   $('#wire').onclick=()=>setWireMode(!wireMode);
   $('#undo').onclick=undo;$('#redo').onclick=redo;
   $('#delete').onclick=removeSelection;

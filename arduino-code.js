@@ -131,7 +131,10 @@
     if(outputs.length>inputs.length)
       lines.push('  const bool blinkOn = (millis() / 500UL) % 2UL == 0;');
     outputs.forEach((_,i)=>{
-      if(i<inputs.length)lines.push('  digitalWrite(LED_PIN_'+(i+1)+', digitalRead(BUTTON_PIN_'+(i+1)+') == LOW ? HIGH : LOW);');
+      if(i<inputs.length){
+        lines.push('  const bool buttonPressed_'+(i+1)+' = digitalRead(BUTTON_PIN_'+(i+1)+') == LOW;');
+        lines.push('  digitalWrite(LED_PIN_'+(i+1)+', buttonPressed_'+(i+1)+' ? HIGH : LOW);');
+      }
       else lines.push('  digitalWrite(LED_PIN_'+(i+1)+', blinkOn ? HIGH : LOW);');
     });
     inputs.forEach((_,i)=>{
@@ -142,8 +145,11 @@
       lines.push('  previous_'+(i+1)+' = pressed_'+(i+1)+';');
     });
     lines.push('}','');
-    const behavior=outputs.length&&inputs.length
-      ?'The first '+Math.min(outputs.length,inputs.length)+' button(s) light corresponding LEDs while pressed; unpaired LEDs blink.'
+    const paired=Math.min(outputs.length,inputs.length);
+    const behavior=paired
+      ?(paired===1?'Button 1 lights LED 1 while held.':'Buttons 1–'+paired+' light LEDs 1–'+paired+' while held.')+
+        (outputs.length>paired?' Other LEDs blink every half-second.':'')+
+        (inputs.length>paired?' Other button presses appear in the serial monitor.':'')
       :outputs.length?'All connected LEDs blink every half-second.':'Button presses appear in the serial monitor at 9600 baud.';
     return {...result,code:lines.join('\n'),behavior};
   }
@@ -154,7 +160,10 @@
     if(errors.length)return {ok:false,errors,warnings,checkedPinModes:0,topology};
     // Intentional subset of Arduino syntax. Unsupported computed pin
     // expressions produce explicit warnings, never false assurances.
-    const clean=code.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');
+    // Keep comments and quoted strings from masquerading as executable
+    // pinMode calls. This is still a bounded static check, not a C++ parser.
+    const clean=code.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+      match=>match.replace(/[^\n]/g,' '));
     const constants=new Map();
     const declarations=/\b(?:constexpr\s+|const\s+)?(?:uint8_t|int|byte)\s+([A-Za-z_]\w*)\s*=\s*(\d{1,2})\s*;/g;
     for(const m of clean.matchAll(declarations))constants.set(m[1],Number(m[2]));

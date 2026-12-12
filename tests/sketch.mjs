@@ -38,6 +38,12 @@ assert(Sketch.generate(modified,registry).errors.length);
 modified=structuredClone(nano);
 modified.components.push({id:'speaker',type:'buzzer',x:10,y:10});
 assert.match(Sketch.generate(modified,registry).errors.join('; '),/Unsupported component/);
+// C++ strings and comments must not masquerade as a valid configured output.
+const deceptivelyNamed=make('Uno with an LED on D3');
+const deception='void setup(){ Serial.println("pinMode(3, OUTPUT)"); }\n// pinMode(3, OUTPUT)\nvoid loop() {}';
+const bogus=Sketch.check(deception,deceptivelyNamed,registry);
+assert(bogus.errors.some(e=>e.includes('Missing pinMode for wired D3')),
+  'Static checker must not accept pinMode text hidden in comments or strings');
 const plain=JSON.parse(readFileSync(new URL('../examples/led-circuit.json',import.meta.url),'utf8'));
 const example=Sketch.generate(plain,registry);
 assert.equal(example.outputs[0].pin,13);

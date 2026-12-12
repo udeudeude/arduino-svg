@@ -131,10 +131,10 @@
         const rid='r'+(item.index+1),lid='led'+(item.index+1);
         const rx=realUno?p.x-28:nano?p.x+220:p.x;
         const lx=realUno?p.x-40:nano?p.x:p.x+220;
-        components.push({id:rid,type:'resistor',x:rx,y:realUno?190:p.y+12,
+        components.push({id:rid,type:'resistor',x:rx,y:realUno?95:p.y+12,
           ...(realUno?{rotation:90}:{}),
           label:'R'+(item.index+1)+' · '+design.led.seriesResistorOhms+' Ω'});
-        components.push({id:lid,type:'led',x:lx,y:realUno?65:p.y,
+        components.push({id:lid,type:'led',x:lx,y:realUno?-85:p.y,
           ...(realUno?{rotation:270}:nano?{rotation:180}:{}),
           label:'LED '+(item.index+1)+' · '+signal});
         // On the real Uno, current goes upward from its top D header to the
@@ -144,7 +144,7 @@
         grounds.push(ep(lid,'K'));
       } else {
         const id='button'+(item.index+1),bx=realUno?p.x-40:nano?p.x:p.x+220;
-        components.push({id,type:'button',x:bx,y:realUno?190:p.y,
+        components.push({id,type:'button',x:bx,y:realUno?95:p.y,
           ...(realUno?{rotation:270}:nano?{rotation:180}:{}),
           label:'Button '+(item.index+1)+' · '+signal});
         connect('board',locatePin(parts[board],signal),id,'1',colors.input);

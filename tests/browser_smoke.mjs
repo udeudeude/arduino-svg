@@ -721,6 +721,26 @@ try{
     'Mobile inspector artwork must fill the available panel without horizontal clipping');
   assert(inspectorArtwork.vectorChildren>10);
   await page.screenshot({path:join(output,'mobile-inspector.png'),fullPage:true});
+  const priorPartZoom=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));
+  await page.click('#focus-part');
+  await page.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused') &&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=150);
+  const focusedPart=await page.evaluate(()=>{
+    const box=document.querySelector('[data-part-id="board"]').getBoundingClientRect();
+    const panel=document.querySelector('#viewport').getBoundingClientRect();
+    return {zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      partCenterX:(box.left+box.right)/2,viewCenterX:(panel.left+panel.right)/2,
+      partCenterY:(box.top+box.bottom)/2,viewCenterY:(panel.top+panel.bottom)/2};
+  });
+  assert(focusedPart.zoom>priorPartZoom*1.5,'Zoom to part must make hardware materially more legible');
+  assert(Math.abs(focusedPart.partCenterX-focusedPart.viewCenterX)<85 &&
+    Math.abs(focusedPart.partCenterY-focusedPart.viewCenterY)<85,
+    'Zoomed component should be centered in the phone drawing, not stranded off-screen');
+  await page.screenshot({path:join(output,'mobile-focused-part.png'),fullPage:true});
+  await page.click('#zoom-focus');
+  await page.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
+  assert.equal(await page.$eval('#inspect-pin',el=>el.disabled),false,
+    'Returning to Details preserves the selected part and its usable pin picker');
   await page.select('#inspect-pin','D13');
   await page.click('#connect-pin');
   await page.click('[data-part-id="lamp"] rect');

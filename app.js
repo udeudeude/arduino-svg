@@ -551,6 +551,18 @@ function inspector(routes,visuals) {
   const d=definition(part);
   const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
   const meta=document.createElement('div');meta.className='info-meta';meta.textContent=(d.subtitle||'')+' · '+CircuitRotation.angle(part)+'°';target.append(meta);
+  // Physical pads are illegible when an entire board is fitted to a phone.
+  // This command inspects the *actual* part geometry at a useful scale and
+  // centers it; it does not alter the diagram or its export.
+  const locate=document.createElement('button');locate.className='btn';
+  locate.id='focus-part';locate.textContent='Zoom to this part';
+  locate.style.marginTop='9px';
+  locate.onclick=()=>{
+    if(window.matchMedia('(max-width:650px)').matches)setMobileCanvasFocus(true);
+    // Wait until the panel is collapsed and fit() has updated the camera.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
+  };
+  target.append(locate);
   // Inspect full-resolution registered artwork even when the canvas is fitted
   // to a small phone. Preview uses only vetted local SVG primitives.
   const previewFrame=document.createElement('div');previewFrame.className='inspector-preview';
@@ -714,6 +726,20 @@ function zoomAt(value,clientX,clientY) {
   const viewport=$('#viewport');
   viewport.scrollLeft+=after.left+fx*after.width-clientX;
   viewport.scrollTop+=after.top+fy*after.height-clientY;
+}
+function zoomToComponent(component){
+  const size=CircuitRotation.size(component,definition(component));
+  const viewport=$('#viewport');
+  // Small discrete components need magnification; large boards must still
+  // retain enough surrounding context to identify their wiring.
+  const target=Math.min(2.5,Math.max(zoom,Math.min(290/Math.max(1,size.w),280/Math.max(1,size.h))));
+  setZoom(target);
+  const rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
+  const centerX=rect.left+(component.x+size.w/2-camera.x)*zoom;
+  const centerY=rect.top+(component.y+size.h/2-camera.y)*zoom;
+  viewport.scrollLeft+=centerX-(frame.left+frame.width/2);
+  viewport.scrollTop+=centerY-(frame.top+frame.height/2);
+  markStatus('Viewing '+definition(component).name+' at '+Math.round(zoom*100)+'%. Tap Details to return to the pin picker.');
 }
 function beginPinch(){
   const points=[...activeTouches.values()].slice(0,2);

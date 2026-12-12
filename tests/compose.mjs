@@ -35,6 +35,10 @@ function assertDiagram(result,ledCount,buttonCount) {
     assert.equal(connected[endpointKey('button'+i,'2')],groundNet,
       'each INPUT_PULLUP button must connect to ground');
   const routes=Routing.routeAll(d.connections,d.components,registry);
+  if(routes.some(route=>!route.routed))console.error('BLOCKED COMPOSITION',JSON.stringify({
+    components:d.components.map(x=>({id:x.id,type:x.type,x:x.x,y:x.y,rotation:x.rotation??0})),
+    routes:routes.map((route,i)=>({i,routed:route.routed,from:d.connections[i].from,to:d.connections[i].to,points:route.points}))
+  }));
   assert(routes.every(route=>route.routed),'composition must avoid obstructed routes');
   const overlaps=Crossings.decorate(routes).reduce((n,v)=>n+v.overlaps.length,0);
   assert(overlaps<=4,'avoid excessive long overlapping wire runs in composed circuits: '+overlaps);

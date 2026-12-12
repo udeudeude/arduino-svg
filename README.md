@@ -176,3 +176,17 @@ These are electrical topology references, not fabricated image coordinates.
 ## Populated Nano artwork
 
 The official Arduino Nano vector uses 95 native SVG paths, not a bitmap or placeholder. Its 30 physical pad centers are registered against the pinned KiCad Nano footprint with less than 0.05 Atlas units of drift, while 30 separate CC0 annotations identify the mapped signals. Rebuild and verify with `node tools/import_nano.mjs --check`; select **Inspect the populated Arduino Nano** in the example gallery.
+
+
+### More official footprints on demand
+
+Open **Component library → Add 20 licensed KiCad footprints** to extend the
+library from 20 bundled parts to 40. The pack includes larger through-hole
+integrated-circuit footprints, fine-pitch packages, miniature passive-component
+land patterns and pin-header mating footprints. Every footprint comes from
+a pinned and attributed KiCad library file, is converted to safe editable
+vectors, and has digest-verified, physical pad coordinates. Previously loaded
+source files are cached locally for offline reuse. The Python agent harness
+recognizes these parts automatically; read [the registry contract](docs/registry.md)
+for detailed source and electrical limitations. These are **PCB footprints**, not
+photorealistic assembled components or device-specific electrical pinouts.

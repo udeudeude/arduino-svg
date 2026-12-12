@@ -721,7 +721,26 @@ try{
   assert(created.svg.includes('circuit-atlas-document'),'Composed result remains portable, editable SVG');
   assert.equal(created.diagnostics.filter(item=>item.level==='error').length,0,'Composed circuit has no detected electrical errors');
   await page.screenshot({path:join(output,'composed-nano-led-buttons.png'),fullPage:true});
+  // Exercise the opt-in licensed source library after the baseline checks.
+  // This feature must not inflate the initial load or silently change saved diagrams.
+  assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),20);
+  await page.click('#load-optional-footprints');
+  await page.waitForFunction(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length===40,{timeout:20000});
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),40);
+  await page.click('[data-add="lqfp32"]');
+  const optionalSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert(optionalSvg.includes('KiCad official footprint library'));
+  assert(optionalSvg.includes('sourceBlobSha'),'Portable SVG must cite the exact audited source blob');
+  assert(!optionalSvg.includes('<image'),'Optional footprints stay self-contained vectors');
+  writeFileSync(join(output,'optional-footprint.svg'),optionalSvg);
+  const recoveredOptional=JSON.parse(execFileSync('python3',
+    [join(root,'tools/circuit_atlas.py'),'extract',join(output,'optional-footprint.svg')],{encoding:'utf8'}));
+  assert(recoveredOptional.components.some(p=>p.type==='lqfp32'),'Python must recover loaded optional parts');
+  const existing=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.loadOptionalFootprints()),20);
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),existing,'Reloading the pack does not modify diagram state');
   assert.deepEqual(errors,[]);
+
   console.log('Browser smoke test passed: registry, SVG and JSON bidirectional recovery, geometry tamper rejection, sample, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware routing, fan-outs, insulated bridges and mobile layouts.');
 } finally {
   await browser.close();

@@ -204,3 +204,36 @@ artwork; they also do not imply that the analyzer checks general circuit safety.
 ## Official populated Arduino Nano board
 
 The `nano-populated` component contains **95** individually editable paths from [Arduino's official Nano documentation vector](https://github.com/arduino/docs-content/blob/dab66ecbd6ad52cd742da6c19c5b6330a7f2caae/content/hardware/nano/boards/nano/image.svg), under CC BY-SA 4.0, and **30** independently authored CC0 functional pin labels. A deterministic importer registers the original horizontal image to the vertical Nano mating footprint from the pinned KiCad library; **all 30 connector centers agree within 0.05 vector units**. The original artwork and source revision are vendored. The underlying KiCad-derived signal identifiers, conductive nets and power contacts are reused without change. This is a populated-board SVG, but not a manufacturer-certified fabrication drawing. Verify using `node tools/import_nano.mjs --check`.
+
+## Optional source-backed footprint pack (20 more parts)
+
+The **Add 20 licensed KiCad footprints** control loads a separate, provenance-checked
+pack on demand. It adds DIP-20/24/28/32, SOT-23 variants, SOT-89-3, LQFP-32/48/64,
+0402/0603/1206 resistor lands, 0603/1206 capacitor lands and 1×4, 1×6 and 2×5 pin
+header mating patterns to the twenty core entries. Parts are searchable in the
+same component picker and are saved/exported with immutable pin identifiers.
+
+The catalog `registry/optional-kicad.json` references exact KiCad footprints at
+revision `7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd`, retaining the
+upstream CC BY-SA 4.0 license (including KiCad's library exception). Copies are
+vendored in `sources/kicad/extra/`. The browser verifies the actual **Git blob
+digest** of every file before converting copper pads and published silkscreen to
+editable, inline SVG; untrusted source SVG/HTML is never inserted. Successful
+downloads are cached in local storage for subsequent offline sessions. A
+first-time load does require local access to these repository files. The agent
+harness loads and verifies the same pack automatically from its checked-in
+source files, so it can inspect, render and recover a diagram containing optional
+parts without relying on a network call.
+
+**Important semantics:** these are *PCB land patterns*, not representative images
+of assembled integrated circuits, populated boards, or a guarantee of electrical
+function. Their pins are numbered **package contacts** and default to the
+`passive` role; Circuit Atlas does not infer an integrated circuit's power
+pins, specifications or pinout from a footprint. The importer refuses unsupported
+rotated pads and duplicate copper-pad identities rather than silently miswiring.
+Use `python3 tools/optional_kicad.py --check` and
+`node tests/optional_kicad.mjs` to verify the source digests and cross-language
+connector alignment. A portable SVG bundles all geometry, pin semantics and
+source provenance even when the original optional pack is not loaded elsewhere.
+However, reopening it *in Circuit Atlas* requires access to the corresponding
+registered part definitions, which the browser loads on demand and caches.

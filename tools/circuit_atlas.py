@@ -13,9 +13,11 @@ from wire_routing import route_wire, route_wires, svg_path
 from wire_crossings import decorate
 from electrical import analyze_electrical
 from rotation import VALID_ROTATIONS, size as rotated_size, svg_transform
+from optional_kicad import entries as optional_footprints
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTRY = json.loads((ROOT / "registry" / "components.json").read_text(encoding="utf-8"))
+REGISTRY["components"].update(optional_footprints())
 PARTS = REGISTRY["components"]
 SVG_NS = "http://www.w3.org/2000/svg"
 

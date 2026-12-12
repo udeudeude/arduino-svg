@@ -22,6 +22,7 @@ jobs:
         run: |
           python -m py_compile tools/import_kicad.py tools/sync_kicad.py tools/wire_routing.py tools/wire_crossings.py tools/electrical.py tools/rotation.py
           python tools/sync_kicad.py --check
+          python tools/optional_kicad.py --check
           node --check tools/import_arduino.mjs
           node tools/import_arduino.mjs --check
           node --check tools/import_nano.mjs
@@ -36,6 +37,8 @@ jobs:
           node --check placement.js
           node --check pin-search.js
           node --check compose.js
+          node --check optional-kicad.js
+          node tests/optional_kicad.mjs
           node --check tools/compose.mjs
           node --check app.js
           node tests/compose.mjs

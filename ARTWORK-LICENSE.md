@@ -24,3 +24,14 @@ The previously disputed Fritzing graphics have been removed from the active repo
 ## Arduino official Nano artwork
 
 The `nano-populated` component incorporates [Arduino's official Nano documentation vector](https://github.com/arduino/docs-content/blob/dab66ecbd6ad52cd742da6c19c5b6330a7f2caae/content/hardware/nano/boards/nano/image.svg) from pinned revision `dab66ecbd6ad52cd742da6c19c5b6330a7f2caae`, with credit to Arduino documentation contributors under **CC BY-SA 4.0**. Its 95 path elements retain that license, including when exported as a standalone circuit SVG. Thirty additional functional labels authored by Circuit Atlas contributors are separately dedicated to CC0. The 30 connectors are registered to the independent pinned KiCad Nano footprint; the output is an illustration, not a manufacturing drawing. Arduino trademark rights and endorsement are not granted.
+
+## Optional KiCad footprint pack
+
+The twenty opt-in PCB footprint entries have pinned, unchanged source files in
+`sources/kicad/extra/`, with full official source URLs and Git blob digests in
+`registry/optional-kicad.json`. They derive from KiCad footprint library
+contributors, under [CC BY-SA 4.0 with the KiCad library exception](https://www.kicad.org/libraries/license/).
+Their source rights remain separate from the MIT license on the editor and
+the CC0 dedication of original Circuit Atlas artwork. They are physical
+land patterns, not complete populated components. Exports cite each used
+asset and do not depend on external SVG images.

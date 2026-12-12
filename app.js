@@ -146,6 +146,28 @@ function add(type) {
   fit();
   markStatus('Placed '+registry.components[type].name+' in an open area. Drag to reposition.');
 }
+let loadingOptional=null;
+async function loadOptionalFootprints(){
+  if(registry.components.sot23)return 20;
+  if(loadingOptional)return loadingOptional;
+  const button=$('#load-optional-footprints'), status=$('#optional-pack-status');
+  button.disabled=true;
+  button.textContent='Verifying licensed footprints…';
+  status.textContent='Loading pinned KiCad source files and verifying content digests.';
+  loadingOptional=CircuitKiCadPack.load(registry).then(count=>{
+    renderLibrary();render();
+    button.textContent='20 additional footprints loaded';
+    status.textContent='20 verified KiCad footprints available. Originals remain editable vector paths in SVG exports. Source cached for offline reuse.';
+    markStatus(Object.keys(registry.components).length+' total components available, including '+count+' added PCB footprints.');
+    return count;
+  }).catch(error=>{
+    button.disabled=false;button.textContent='Retry adding KiCad footprints';
+    status.textContent='Pack unavailable: '+error.message;
+    markStatus('Optional pack failed: '+error.message,true);
+    throw error;
+  }).finally(()=>{loadingOptional=null;});
+  return loadingOptional;
+}
 function renderLibrary() {
   const filter=$('#component-search').value.trim().toLocaleLowerCase();
   const list=$('#library');
@@ -1038,6 +1060,8 @@ function updateToolbarNav() {
 }
 function bindControls() {
   setupMobileSplit();
+  $('#load-optional-footprints').onclick=()=>loadOptionalFootprints().catch(()=>{});
+
   $('#compose').onclick=()=>{
     $('#compose-errors').textContent='';
     $('#composer').showModal();
@@ -1221,7 +1245,20 @@ function bindControls() {
         if(file.size>10_000_000)throw Error('File exceeds 10 MB import limit.');
         const source=await file.text();
         const svgFile=/\.svg$/i.test(file.name)||/^\s*<\?xml\b/i.test(source)||/^\s*<svg\b/i.test(source);
-        setDocument(svgFile?recoverSvg(source):JSON.parse(source));
+        let candidate;
+        if(svgFile){
+          try{candidate=recoverSvg(source);}
+          catch(error){
+            if(!/unknown type/i.test(error.message)||registry.components.sot23)throw error;
+            await loadOptionalFootprints();
+            candidate=recoverSvg(source);
+          }
+        }else{
+          candidate=JSON.parse(source);
+          if(candidate?.components?.some(part=>part?.type&&!registry.components[part.type]))
+            await loadOptionalFootprints();
+        }
+        setDocument(candidate);
         if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
       }
     }catch(error){markStatus('Import failed: '+error.message,true);}
@@ -1267,6 +1304,8 @@ async function initialize() {
     renderLibrary();
     try {
       const saved=JSON.parse(localStorage.getItem('circuit-atlas'));
+      if(saved?.components?.some(part=>part?.type&&!registry.components[part.type]))
+        await loadOptionalFootprints();
       if(saved&&!validateDiagram(saved).length)diagram=saved;
     }catch{}
     fit();
@@ -1278,6 +1317,7 @@ async function initialize() {
       recoverSVG:recoverSvg,
       loadDocument:setDocument,
       getRegistry:()=>structuredClone(registry),
+      loadOptionalFootprints,
       validate:validateDiagram,
       diagnostics,
       netlist:()=>{const {nets,isolatedPins}=CircuitNetworks.build(diagram,registry);return {nets,isolatedPins};},

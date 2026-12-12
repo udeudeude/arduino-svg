@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "source": "KiCad official footprint library",
+  "revision": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "KiCad Library Contributors",
+  "unitsPerMillimetre": 14,
+  "parts": [
+    {
+      "id": "sot23",
+      "name": "SOT-23 (3 pads)",
+      "library": "Package_TO_SOT_SMD",
+      "stem": "SOT-23",
+      "sha": "50a8c41bf25dc5843c0ceb95820dc83b930321f9",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/SOT-23.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_SMD.pretty/SOT-23.kicad_mod"
+    },
+    {
+      "id": "sot23-5",
+      "name": "SOT-23-5 (5 pads)",
+      "library": "Package_TO_SOT_SMD",
+      "stem": "SOT-23-5",
+      "sha": "4cd21dd28159f731db790461f90ec822ff8c1258",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/SOT-23-5.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_SMD.pretty/SOT-23-5.kicad_mod"
+    },
+    {
+      "id": "sot23-6",
+      "name": "SOT-23-6 (6 pads)",
+      "library": "Package_TO_SOT_SMD",
+      "stem": "SOT-23-6",
+      "sha": "2ec87fd738e721b50f664911bffae6ba9063feef",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/SOT-23-6.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_SMD.pretty/SOT-23-6.kicad_mod"
+    },
+    {
+      "id": "sot23-8",
+      "name": "SOT-23-8 (8 pads)",
+      "library": "Package_TO_SOT_SMD",
+      "stem": "SOT-23-8",
+      "sha": "e0a755f1a487d39c0e80a75a9c8756b374c1d87f",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/SOT-23-8.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_SMD.pretty/SOT-23-8.kicad_mod"
+    },
+    {
+      "id": "sot89-3",
+      "name": "SOT-89-3 (3 pads)",
+      "library": "Package_TO_SOT_SMD",
+      "stem": "SOT-89-3",
+      "sha": "d05acfbd43d46bc1e2e1a997d1d8766ac6e4de2e",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/SOT-89-3.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_TO_SOT_SMD.pretty/SOT-89-3.kicad_mod"
+    },
+    {
+      "id": "dip20",
+      "name": "DIP-20 (7.62 mm)",
+      "library": "Package_DIP",
+      "stem": "DIP-20_W7.62mm",
+      "sha": "a1a3345ecdd2efa6d176fe9a615a3a72f2e42696",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/DIP-20_W7.62mm.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_DIP.pretty/DIP-20_W7.62mm.kicad_mod"
+    },
+    {
+      "id": "dip24",
+      "name": "DIP-24 (7.62 mm)",
+      "library": "Package_DIP",
+      "stem": "DIP-24_W7.62mm",
+      "sha": "c30a34ac516ebb087aacd542d3c28f20636a23ad",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/DIP-24_W7.62mm.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_DIP.pretty/DIP-24_W7.62mm.kicad_mod"
+    },
+    {
+      "id": "dip28",
+      "name": "DIP-28 (7.62 mm)",
+      "library": "Package_DIP",
+      "stem": "DIP-28_W7.62mm",
+      "sha": "cf9dd358f2d2061e109e3aac943a905ad23e01f4",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/DIP-28_W7.62mm.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_DIP.pretty/DIP-28_W7.62mm.kicad_mod"
+    },
+    {
+      "id": "dip32",
+      "name": "DIP-32 (15.24 mm)",
+      "library": "Package_DIP",
+      "stem": "DIP-32_W15.24mm",
+      "sha": "478fd046b7397573a65b5505fb3ae1e10372e45c",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/DIP-32_W15.24mm.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_DIP.pretty/DIP-32_W15.24mm.kicad_mod"
+    },
+    {
+      "id": "lqfp32",
+      "name": "LQFP-32 (0.8 mm pitch)",
+      "library": "Package_QFP",
+      "stem": "LQFP-32_7x7mm_P0.8mm",
+      "sha": "9bfdea45fc5f68e371890b7984861349bdd5b09e",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/LQFP-32_7x7mm_P0.8mm.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_QFP.pretty/LQFP-32_7x7mm_P0.8mm.kicad_mod"
+    },
+    {
+      "id": "lqfp48",
+      "name": "LQFP-48 (0.5 mm pitch)",
+      "library": "Package_QFP",
+      "stem": "LQFP-48_7x7mm_P0.5mm",
+      "sha": "525d976cec502e4e13b4deb263f462760ed82faa",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/LQFP-48_7x7mm_P0.5mm.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_QFP.pretty/LQFP-48_7x7mm_P0.5mm.kicad_mod"
+    },
+    {
+      "id": "lqfp64",
+      "name": "LQFP-64 (0.5 mm pitch)",
+      "library": "Package_QFP",
+      "stem": "LQFP-64_10x10mm_P0.5mm",
+      "sha": "3a4156d60e52889ab9c40e202dfc33fc8900ecbe",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/LQFP-64_10x10mm_P0.5mm.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Package_QFP.pretty/LQFP-64_10x10mm_P0.5mm.kicad_mod"
+    },
+    {
+      "id": "r0402",
+      "name": "0402 resistor land pattern",
+      "library": "Resistor_SMD",
+      "stem": "R_0402_1005Metric",
+      "sha": "fa3f41b68d6e6bb9b7d1874e3696e9267678a4ce",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/R_0402_1005Metric.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod"
+    },
+    {
+      "id": "r0603",
+      "name": "0603 resistor land pattern",
+      "library": "Resistor_SMD",
+      "stem": "R_0603_1608Metric",
+      "sha": "42ca54ec3dc3f88805cc197193b9b6b463125566",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/R_0603_1608Metric.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod"
+    },
+    {
+      "id": "r1206",
+      "name": "1206 resistor land pattern",
+      "library": "Resistor_SMD",
+      "stem": "R_1206_3216Metric",
+      "sha": "eeaf76e819d7363527444e951d3f613f0ebefe85",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/R_1206_3216Metric.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Resistor_SMD.pretty/R_1206_3216Metric.kicad_mod"
+    },
+    {
+      "id": "c0603",
+      "name": "0603 capacitor land pattern",
+      "library": "Capacitor_SMD",
+      "stem": "C_0603_1608Metric",
+      "sha": "e55e431a174386e5b39bac64c0e92ebb0123fe0d",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/C_0603_1608Metric.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod"
+    },
+    {
+      "id": "c1206",
+      "name": "1206 capacitor land pattern",
+      "library": "Capacitor_SMD",
+      "stem": "C_1206_3216Metric",
+      "sha": "833b1fe6d8c223f59a90368a3a98c5ef16f1c32e",
+      "category": "PCB footprints",
+      "localPath": "sources/kicad/extra/C_1206_3216Metric.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod"
+    },
+    {
+      "id": "header1x4",
+      "name": "1×4 vertical pin header footprint",
+      "library": "Connector_PinHeader_2.54mm",
+      "stem": "PinHeader_1x04_P2.54mm_Vertical",
+      "sha": "6656feffa12f142e1ba2561d87ef1c93d7708e52",
+      "category": "Connector footprints",
+      "localPath": "sources/kicad/extra/PinHeader_1x04_P2.54mm_Vertical.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Connector_PinHeader_2.54mm.pretty/PinHeader_1x04_P2.54mm_Vertical.kicad_mod"
+    },
+    {
+      "id": "header1x6",
+      "name": "1×6 vertical pin header footprint",
+      "library": "Connector_PinHeader_2.54mm",
+      "stem": "PinHeader_1x06_P2.54mm_Vertical",
+      "sha": "fcf94888c5ed72480707c976b20b07a4119ae32f",
+      "category": "Connector footprints",
+      "localPath": "sources/kicad/extra/PinHeader_1x06_P2.54mm_Vertical.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Connector_PinHeader_2.54mm.pretty/PinHeader_1x06_P2.54mm_Vertical.kicad_mod"
+    },
+    {
+      "id": "header2x5",
+      "name": "2×5 vertical pin header footprint",
+      "library": "Connector_PinHeader_2.54mm",
+      "stem": "PinHeader_2x05_P2.54mm_Vertical",
+      "sha": "ed4a34c5f2f7bc44fe4fbe49f9136946860079fa",
+      "category": "Connector footprints",
+      "localPath": "sources/kicad/extra/PinHeader_2x05_P2.54mm_Vertical.kicad_mod",
+      "sourceUrl": "https://github.com/KiCad/kicad-footprints/blob/7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd/Connector_PinHeader_2.54mm.pretty/PinHeader_2x05_P2.54mm_Vertical.kicad_mod"
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+'use strict';
+/* Conservative, artwork-independent Fritzing sketch importer.
+ * Only identities whose connector semantics have been checked against Fritzing
+ * part definitions are supported. No Fritzing SVG or custom part is reused.
+ */
+(function(root){
+  const MAX_XML=2_000_000, MAX_PARTS=180;
+  class FritzingImportError extends Error {
+    constructor(message){super(message);this.name='FritzingImportError';}
+  }
+  const fail=message=>{throw new FritzingImportError(message);};
+  const child=(node,tag)=>(node.children||[]).find(e=>e.tag===tag);
+  const children=(node,tag)=>(node?.children||[]).filter(e=>e.tag===tag);
+  const decoded=raw=>{
+    const pattern=/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g;
+    if(raw.replace(pattern,'').includes('&'))fail('Unsupported or malformed XML entity.');
+    return raw.replace(pattern,(_whole,s)=>{
+      const standard={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
+      if(Object.prototype.hasOwnProperty.call(standard,s))return standard[s];
+      const n=s[1]==='x'?parseInt(s.slice(2),16):parseInt(s.slice(1),10);
+      if(!Number.isInteger(n)||n<1||n>0x10ffff||n>=0xd800&&n<=0xdfff)
+        fail('Invalid XML character reference.');
+      return String.fromCodePoint(n);
+    });
+  };
+  function xmlTree(source){
+    if(typeof source!=='string'||!source.length||source.length>MAX_XML)
+      fail('Fritzing sketch must be nonempty and at most 2 MB.');
+    if(/<!\s*(?:DOCTYPE|ENTITY)/i.test(source))fail('DTD and XML entities are not permitted.');
+    const stack=[],roots=[];let position=0,count=0,match;
+    const tokens=/<[^>]*>|[^<]+/g;
+    while((match=tokens.exec(source))){
+      if(match.index!==position)fail('Malformed XML near offset '+position+'.');
+      position=tokens.lastIndex;
+      const token=match[0];
+      if(token.startsWith('<?')){
+        if(!/^<\?xml\b[^?]*\?>$/i.test(token)||position>250)fail('Unsupported XML processing instruction.');
+        continue;
+      }
+      if(token.startsWith('<!--')){
+        if(!/^<!--[^]*-->$/.test(token))fail('Malformed XML comment.');
+        continue;
+      }
+      if(token.startsWith('<!'))fail('Unsupported XML declaration.');
+      if(!token.startsWith('<')){
+        if(stack.length)stack[stack.length-1].text+=decoded(token);
+        else if(token.trim())fail('Text outside Fritzing sketch.');
+        continue;
+      }
+      if(token.startsWith('</')){
+        const close=token.match(/^<\/([A-Za-z_][\w:.-]*)\s*>$/);
+        if(!close||!stack.length||stack[stack.length-1].tag!==close[1])
+          fail('Unmatched XML closing tag.');
+        stack.pop();continue;
+      }
+      const open=token.match(/^<([A-Za-z_][\w:.-]*)([\s\S]*?)>$/);
+      if(!open)fail('Malformed XML opening tag.');
+      const selfClosing=/\/\s*$/.test(open[2]);
+      const remainder=selfClosing?open[2].replace(/\/\s*$/,''):open[2];
+      const attrs={},attr=/\s+([A-Za-z_][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/gy;
+      let offset=0,a;
+      while(offset<remainder.length){
+        if(!remainder.slice(offset).trim())break;
+        attr.lastIndex=offset;a=attr.exec(remainder);
+        if(!a)fail('Malformed XML attribute in '+open[1]+'.');
+        if(Object.prototype.hasOwnProperty.call(attrs,a[1]))fail('Repeated XML attribute '+a[1]+'.');
+        attrs[a[1]]=decoded(a[2]===undefined?a[3]:a[2]);
+        offset=attr.lastIndex;
+      }
+      const entry={tag:open[1],attrs,children:[],text:''};
+      if(stack.length)stack[stack.length-1].children.push(entry);
+      else roots.push(entry);
+      if(++count>90000)fail('Excessive Fritzing XML elements.');
+      if(!selfClosing){
+        stack.push(entry);
+        if(stack.length>70)fail('Fritzing XML nesting exceeds limit.');
+      }
+    }
+    if(position!==source.length||stack.length||roots.length!==1||roots[0].tag!=='module')
+      fail('Expected a single complete Fritzing module document.');
+    if(!roots[0].attrs.fritzingVersion)fail('Fritzing sketch version is missing.');
+    return roots[0];
+  }
+  // Fritzing parts metadata identifies LED connector0 as cathode and 1 as
+  // anode. The resistor terminals are interchangeable. Do not infer the pin
+  // semantics of any other module ID, including arbitrary custom part names.
+  const MAPPINGS={
+    '5mmColorLEDModuleID':{type:'led',pins:{connector0:'K',connector1:'A'}},
+    'ResistorModuleID':{type:'resistor',pins:{connector0:'1',connector1:'2'}}
+  };
+  const round=n=>Math.round(n*1000)/1000;
+  function fromFritzingSketch(source,registry,options={}){
+    const tree=xmlTree(source);
+    if(!registry?.components)fail('Circuit Atlas registry is unavailable.');
+    const raw=children(child(tree,'instances'),'instance');
+    if(!raw.length)fail('No part instances found in Fritzing sketch.');
+    if(raw.length>700)fail('Fritzing sketch has too many instances.');
+    const records=new Map(),unsupported=new Set(),parts=[],wireCount={value:0};
+    for(const inst of raw){
+      const model=inst.attrs.modelIndex,module=inst.attrs.moduleIdRef;
+      if(!/^[0-9]+$/.test(model||'')||!module||records.has(model))
+        fail('Fritzing instances require unique numeric modelIndex and moduleIdRef.');
+      const mapped=MAPPINGS[module],wire=module==='WireModuleID';
+      if(!mapped&&!wire){unsupported.add(module.slice(0,120));continue;}
+      const view=child(child(inst,'views'),'breadboardView');
+      if(!view)fail('Missing breadboard view for Fritzing instance '+model+'.');
+      const geom=child(view,'geometry');
+      if(!geom)fail('Missing breadboard geometry for '+model+'.');
+      const rawX=Number(geom.attrs.x),rawY=Number(geom.attrs.y);
+      if(!Number.isFinite(rawX)||!Number.isFinite(rawY)||Math.abs(rawX)>100000||Math.abs(rawY)>100000)
+        fail('Invalid Fritzing position for '+model+'.');
+      if(child(geom,'transform'))
+        fail('Transformed Fritzing parts require a verified connector-to-artwork rotation mapping.');
+      if(wire)wireCount.value++;
+      else {
+        if(!registry.components[mapped.type])fail('Missing licensed registry artwork: '+mapped.type+'.');
+        // This registry illustration is explicitly RED. Fritzing stores color
+        // as a per-instance property, so reject blue/green values rather than
+        // misrepresenting a differently specified LED.
+        if(mapped.type==='led'){
+          const color=children(inst,'property').find(p=>p.attrs.name?.toLowerCase()==='color')?.attrs.value;
+          if(color&&!/^red(?:\b|\s*\()/i.test(color))
+            fail('Fritzing LED color '+String(color).slice(0,60)+' requires matching licensed artwork.');
+        }
+        parts.push({model,module,type:mapped.type,x:rawX,y:rawY,
+          label:child(inst,'title')?.text?.trim().slice(0,90)||mapped.type,
+          properties:children(inst,'property').map(p=>({
+            name:String(p.attrs.name||'').slice(0,90),
+            value:String(p.attrs.value||'').slice(0,120)
+          }))});
+      }
+      records.set(model,{inst,view,geom,mapped,wire});
+    }
+    if(unsupported.size)fail('Unsupported Fritzing module(s): '+[...unsupported].slice(0,6).join(', ')+
+      '. No replacement artwork was guessed.');
+    if(!parts.length||parts.length>MAX_PARTS)fail('Supported part count must be between 1 and '+MAX_PARTS+'.');
+    // A wire connects its two ends internally. Other connections are explicit
+    // per-connector references, sometimes recorded in both directions.
+    const parent=new Map(),find=k=>{
+      if(!parent.has(k))parent.set(k,k);
+      let x=k;while(parent.get(x)!==x)x=parent.get(x);
+      while(parent.get(k)!==k){const next=parent.get(k);parent.set(k,x);k=next;}
+      return x;
+    };
+    const union=(a,b)=>{const x=find(a),y=find(b);if(x!==y)parent.set(y,x);};
+    const key=(model,connector)=>model+'|'+connector;
+    for(const [model,r] of records){
+      const valid=r.wire?{connector0:true,connector1:true}:r.mapped.pins;
+      if(r.wire)union(key(model,'connector0'),key(model,'connector1'));
+      for(const con of children(child(r.view,'connectors'),'connector')){
+        const id=con.attrs.connectorId;
+        if(!Object.prototype.hasOwnProperty.call(valid,id))
+          fail('Unknown Fritzing connector '+model+'/'+id+'.');
+        for(const edge of children(child(con,'connects'),'connect')){
+          const target=records.get(edge.attrs.modelIndex);
+          if(!target)fail('Wire references unknown Fritzing instance '+edge.attrs.modelIndex+'.');
+          const targetId=edge.attrs.connectorId;
+          const targetPins=target.wire?{connector0:true,connector1:true}:target.mapped.pins;
+          if(!Object.prototype.hasOwnProperty.call(targetPins,targetId))
+            fail('Wire references unknown Fritzing connector '+edge.attrs.modelIndex+'/'+targetId+'.');
+          union(key(model,id),key(edge.attrs.modelIndex,targetId));
+        }
+      }
+    }
+    const minX=Math.min(...parts.map(p=>p.x)),minY=Math.min(...parts.map(p=>p.y));
+    const components=parts.map(p=>({
+      id:'fz-'+p.model,type:p.type,x:round(90+(p.x-minX)*1.8),
+      y:round(90+(p.y-minY)*1.8),label:p.label
+    }));
+    const grouped=new Map();
+    for(const p of parts)for(const [from,to] of Object.entries(MAPPINGS[p.module].pins)){
+      const k=key(p.model,from);
+      if(!parent.has(k))continue;
+      const net=find(k);
+      if(!grouped.has(net))grouped.set(net,[]);
+      grouped.get(net).push({component:'fz-'+p.model,pin:to});
+    }
+    const nets=[...grouped.values()].map(pins=>
+      pins.sort((a,b)=>a.component.localeCompare(b.component)||a.pin.localeCompare(b.pin)))
+      .filter(pins=>pins.length>0)
+      .sort((a,b)=>a[0].component.localeCompare(b[0].component)||a[0].pin.localeCompare(b[0].pin));
+    const connections=[],sourceNets=[];
+    for(let i=0;i<nets.length;i++){
+      const pins=nets[i],index=i+1;
+      sourceNets.push({id:'F'+index,name:'',pins:pins.map(p=>({...p}))});
+      for(let j=1;j<pins.length;j++)connections.push({
+        from:{...pins[0]},to:{...pins[j]},color:'#63899a'
+      });
+    }
+    // Do not claim a faithful wiring import if some wire segments were not
+    // connected to any supported part terminal.
+    for(const [model,r] of records)if(r.wire){
+      const net=find(key(model,'connector0'));
+      const attached=[...grouped.entries()].find(([k])=>find(k)===net)?.[1]||[];
+      if(attached.length<2)
+        fail('Floating or dangling Fritzing wire '+model+' cannot be represented faithfully.');
+    }
+    const filename=String(options.filename||'unnamed.fz').split(/[/\\]/).pop().slice(0,160);
+    return {
+      version:1,components,connections,
+      sourceImport:{
+        format:'Fritzing .fz',
+        filename,importer:'Circuit Atlas Fritzing import v1',
+        sourceArt:'Only existing Circuit Atlas licensed artwork; no Fritzing drawings copied',
+        wiring:'Breadboard connector graph including all wire segments; source wire bends are not preserved',
+        scale:'Fritzing breadboard sketch positions adapted to Atlas canvas; not physical coordinates',
+        parts:parts.map(p=>({id:'fz-'+p.model,reference:p.label,sourceModule:p.module,
+          registryType:p.type,properties:p.properties})),
+        nets:sourceNets,
+        wireSegments:wireCount.value
+      }
+    };
+  }
+  const api={fromFritzingSketch,FritzingImportError};
+  root.CircuitFritzingImport=api;
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

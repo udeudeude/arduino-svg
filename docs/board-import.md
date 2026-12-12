@@ -25,7 +25,7 @@ Only front-side footprints at multiples of 90 degrees are accepted. Mirrored bac
 
 KiCad footprint and board **data** may have their own licenses. The importer does not embed the incoming board art; registered artwork retains its pinned, separately attributed license in exported SVG. The source board designer remains responsible for sharing their design under applicable terms.
 
-**Fritzing .fz/.fzz files are not yet supported.** Fritzing parts have independent connector/view identifiers requiring verified mappings to licensed registered artwork. Importing a wiring graph while silently substituting unrelated artwork would be misleading. See the [source licensing audit](source-audit.md). Fritzing support should begin with verifiable per-part mappings and a topology-preserving archive parser.
+**Fritzing .fz/.fzz support now exists for a narrow, source-verified subset.** See [Fritzing import](fritzing-import.md): currently historical generic red LEDs and resistors, including original wire segment graph traversal; Arduino boards, breadboards, and other unverified parts still reject. Fritzing parts have independent connector/view identifiers requiring verified mappings to licensed registered artwork. Importing a wiring graph while silently substituting unrelated artwork would be misleading. See the [source licensing audit](source-audit.md). Fritzing support should begin with verifiable per-part mappings and a topology-preserving archive parser.
 
 ## Verification
 

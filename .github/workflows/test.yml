@@ -48,6 +48,10 @@ jobs:
           node --check external-import.js
           node --check tools/import_board.mjs
           node tests/external_import.mjs
+          node --check fritzing-import.js
+          node --check fritzing-zip.js
+          node --check tools/import_fritzing.mjs
+          node tests/fritzing_import.mjs
           node --check plate.js
           node tests/plate.mjs
           node tests/optional_kicad.mjs

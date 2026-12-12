@@ -560,6 +560,46 @@ try{
   await page.click('#toolbar-more');
   assert.equal(await page.$eval('.toolbar',el=>el.scrollLeft),0,
     'A second tap should return to Parts and New');
+  // The default split is useful for detailed editing, but no permanent lower
+  // panel should consume almost half the phone when the circuit is being read.
+  const startingSplit=Number(await page.$eval('#mobile-resize',el=>el.getAttribute('aria-valuenow')));
+  await page.click('#zoom-focus');
+  const focusMetrics=await page.evaluate(()=>{
+    const main=document.querySelector('main').getBoundingClientRect();
+    const canvas=document.querySelector('#viewport').getBoundingClientRect();
+    const bar=document.querySelector('.workspace-controls').getBoundingClientRect();
+    return {mainHeight:main.height,canvasHeight:canvas.height,
+      panelHidden:getComputedStyle(document.querySelector('.panel-right')).display==='none',
+      splitterHidden:getComputedStyle(document.querySelector('#mobile-resize')).display==='none',
+      buttonVisible:bar.right<=innerWidth,
+      zoomButtons:[...document.querySelectorAll('.workspace-controls .btn')].every(button=>button.getBoundingClientRect().height>=40)};
+  });
+  assert(focusMetrics.panelHidden&&focusMetrics.splitterHidden,'Focus must truly free the inspector rows');
+  assert(focusMetrics.canvasHeight>=focusMetrics.mainHeight-1,'Focused drawing must occupy the available phone height');
+  assert(focusMetrics.buttonVisible&&focusMetrics.zoomButtons,'Focus and zoom must remain reachable by touch');
+  assert.equal(await page.$eval('#zoom-focus',el=>el.getAttribute('aria-pressed')),'true');
+  await page.screenshot({path:join(output,'mobile-canvas-focus.png'),fullPage:true});
+  // A short phone must also keep the focus escape control on-screen and avoid
+  // scrolling the entire document horizontally.
+  await page.setViewport({width:375,height:667});
+  const narrow=await page.evaluate(()=>({
+    docWidth:document.documentElement.scrollWidth,
+    viewportWidth:innerWidth,
+    buttonRight:document.querySelector('#zoom-focus').getBoundingClientRect().right,
+    visibleCanvas:document.querySelector('#viewport').getBoundingClientRect().height
+  }));
+  assert(narrow.docWidth<=narrow.viewportWidth+1,'Focused controls must not cause page-level horizontal overflow');
+  assert(narrow.buttonRight<=narrow.viewportWidth,'Details escape must remain visible on small phones');
+  assert(narrow.visibleCanvas>480,'Short phones must retain a useful full-height drawing');
+  await page.screenshot({path:join(output,'mobile-canvas-focus-small.png'),fullPage:true});
+  await page.click('#zoom-focus');
+  assert.equal(await page.$eval('#zoom-focus',el=>el.getAttribute('aria-pressed')),'false');
+  // At 375 x 667 the minimum inspector height temporarily clamps the
+  // effective split. Returning to the original phone size must restore the
+  // preferred (not the short-screen clamped) ratio.
+  await page.setViewport({width:430,height:840});
+  assert.equal(Number(await page.$eval('#mobile-resize',el=>el.getAttribute('aria-valuenow'))),startingSplit,
+    'Restoring phone size should recover the previous inspector split');
   const mobileInspectorHeight=await page.evaluate(()=>document.querySelector('.panel-right').getBoundingClientRect().height);
   assert(mobileInspectorHeight>=250,'Mobile inspector should not be clipped to a narrow 145px strip');
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
@@ -684,6 +724,26 @@ try{
     'Mobile inspector artwork must fill the available panel without horizontal clipping');
   assert(inspectorArtwork.vectorChildren>10);
   await page.screenshot({path:join(output,'mobile-inspector.png'),fullPage:true});
+  const priorPartZoom=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));
+  await page.click('#focus-part');
+  await page.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused') &&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=150);
+  const focusedPart=await page.evaluate(()=>{
+    const box=document.querySelector('[data-part-id="board"]').getBoundingClientRect();
+    const panel=document.querySelector('#viewport').getBoundingClientRect();
+    return {zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      partCenterX:(box.left+box.right)/2,viewCenterX:(panel.left+panel.right)/2,
+      partCenterY:(box.top+box.bottom)/2,viewCenterY:(panel.top+panel.bottom)/2};
+  });
+  assert(focusedPart.zoom>priorPartZoom*1.5,'Zoom to part must make hardware materially more legible');
+  assert(Math.abs(focusedPart.partCenterX-focusedPart.viewCenterX)<85 &&
+    Math.abs(focusedPart.partCenterY-focusedPart.viewCenterY)<85,
+    'Zoomed component should be centered in the phone drawing, not stranded off-screen');
+  await page.screenshot({path:join(output,'mobile-focused-part.png'),fullPage:true});
+  await page.click('#zoom-focus');
+  await page.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
+  assert.equal(await page.$eval('#inspect-pin',el=>el.disabled),false,
+    'Returning to Details preserves the selected part and its usable pin picker');
   await page.select('#inspect-pin','D13');
   await page.click('#connect-pin');
   await page.click('[data-part-id="lamp"] rect');

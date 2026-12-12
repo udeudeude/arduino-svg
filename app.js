@@ -551,6 +551,18 @@ function inspector(routes,visuals) {
   const d=definition(part);
   const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
   const meta=document.createElement('div');meta.className='info-meta';meta.textContent=(d.subtitle||'')+' · '+CircuitRotation.angle(part)+'°';target.append(meta);
+  // Physical pads are illegible when an entire board is fitted to a phone.
+  // This command inspects the *actual* part geometry at a useful scale and
+  // centers it; it does not alter the diagram or its export.
+  const locate=document.createElement('button');locate.className='btn';
+  locate.id='focus-part';locate.textContent='Zoom to this part';
+  locate.style.marginTop='9px';
+  locate.onclick=()=>{
+    if(window.matchMedia('(max-width:650px)').matches)setMobileCanvasFocus(true);
+    // Wait until the panel is collapsed and fit() has updated the camera.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
+  };
+  target.append(locate);
   // Inspect full-resolution registered artwork even when the canvas is fitted
   // to a small phone. Preview uses only vetted local SVG primitives.
   const previewFrame=document.createElement('div');previewFrame.className='inspector-preview';
@@ -715,6 +727,24 @@ function zoomAt(value,clientX,clientY) {
   viewport.scrollLeft+=after.left+fx*after.width-clientX;
   viewport.scrollTop+=after.top+fy*after.height-clientY;
 }
+function zoomToComponent(component){
+  const size=CircuitRotation.size(component,definition(component));
+  const viewport=$('#viewport');
+  // Small discrete components need magnification; large boards must still
+  // retain enough surrounding context to identify their wiring.
+  // The whole point is to read actual pin labels, not refit a miniature
+  // board. Permit intentional local panning rather than limiting zoom to the
+  // full board's original, often landscape, bounding rectangle.
+  const target=Math.min(2.5,Math.max(zoom,1.6,
+    Math.min(290/Math.max(1,size.w),Math.min(540,viewport.clientHeight*.8)/Math.max(1,size.h))));
+  setZoom(target);
+  const rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
+  const centerX=rect.left+(component.x+size.w/2-camera.x)*zoom;
+  const centerY=rect.top+(component.y+size.h/2-camera.y)*zoom;
+  viewport.scrollLeft+=centerX-(frame.left+frame.width/2);
+  viewport.scrollTop+=centerY-(frame.top+frame.height/2);
+  markStatus('Viewing '+definition(component).name+' at '+Math.round(zoom*100)+'%. Tap Details to return to the pin picker.');
+}
 function beginPinch(){
   const points=[...activeTouches.values()].slice(0,2);
   if(points.length<2)return;
@@ -763,6 +793,7 @@ svg.addEventListener('pointerdown',event=>{
     const component=diagram.components.find(c=>c.id===group.dataset.partId);
     if(!component)return;
     selected={kind:'component',id:component.id};
+    if(isTouch&&mobileCanvasFocus)markStatus('Selected '+definition(component).name+'. Tap Details to inspect pins and controls.');
     const p=position(event);
     drag={id:component.id,dx:p.x-component.x,dy:p.y-component.y,before:JSON.stringify(diagram)};
     svg.setPointerCapture(event.pointerId);
@@ -1056,6 +1087,25 @@ function closeLibrary(restoreFocus=false){
 // On narrow screens, the user controls how much space belongs to the canvas.
 // A real grid row separator avoids drawing over the inspector's pin picker.
 let mobileCanvasShare=58;
+let preferredMobileCanvasShare=58;
+let mobileCanvasFocus=false;
+// Focus is deliberately transient: returning to Details restores the exact
+// inspector split, while a newly opened session starts with both workspaces.
+function setMobileCanvasFocus(on){
+  mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
+  $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
+  const button=$('#zoom-focus');
+  button.textContent=mobileCanvasFocus?'Details':'Focus';
+  button.setAttribute('aria-pressed',String(mobileCanvasFocus));
+  button.setAttribute('aria-label',mobileCanvasFocus
+    ?'Show the inspector and electrical checks'
+    :'Give the drawing the entire phone screen');
+  button.title=mobileCanvasFocus?'Return to the inspector':'Use the full phone screen for the circuit';
+  if(!mobileCanvasFocus)$('.panel-right').scrollTop=0;
+  // Re-fit after grid layout, not before: the drawing must use its actual
+  // larger viewport rather than retaining the previous small-screen scale.
+  requestAnimationFrame(()=>{fit();updateToolbarNav();});
+}
 function setMobileSplit(share,save=false) {
   const main=$('main');
   const usable=Math.max(1,main.clientHeight-14);
@@ -1069,15 +1119,18 @@ function setMobileSplit(share,save=false) {
   divider.setAttribute('aria-valuemax',String(maximum));
   divider.setAttribute('aria-valuenow',String(mobileCanvasShare));
   divider.setAttribute('aria-valuetext','Canvas '+mobileCanvasShare+' percent; inspector '+(100-mobileCanvasShare)+' percent');
-  if(save)try{localStorage.setItem('circuit-atlas-mobile-canvas-share',String(mobileCanvasShare));}catch{}
+  if(save){
+    preferredMobileCanvasShare=mobileCanvasShare;
+    try{localStorage.setItem('circuit-atlas-mobile-canvas-share',String(preferredMobileCanvasShare));}catch{}
+  }
 }
 function setupMobileSplit(){
   const handle=$('#mobile-resize');
   try {
     const stored=Number(localStorage.getItem('circuit-atlas-mobile-canvas-share'));
-    if(Number.isFinite(stored)&&stored>0)mobileCanvasShare=stored;
+    if(Number.isFinite(stored)&&stored>0)preferredMobileCanvasShare=stored;
   }catch{}
-  setMobileSplit(mobileCanvasShare);
+  setMobileSplit(preferredMobileCanvasShare);
   let resizing=false;
   handle.addEventListener('pointerdown',event=>{
     if(event.button!==0)return;
@@ -1111,7 +1164,8 @@ function setupMobileSplit(){
   });
   window.addEventListener('resize',()=>{
     if(window.matchMedia('(max-width:650px)').matches)
-      setMobileSplit(mobileCanvasShare);
+      setMobileSplit(preferredMobileCanvasShare);
+    else if(mobileCanvasFocus)setMobileCanvasFocus(false);
     // Deliberately preserve the user's zoom on viewport resizes. Full-page
     // screenshots and transient browser resize measurements can otherwise
     // collapse a fitted drawing to the 20% minimum. The Fit command remains
@@ -1221,6 +1275,7 @@ function bindControls() {
   $('#zoom-in').onclick=()=>zoomCentered(zoom*1.2);
   $('#zoom-out').onclick=()=>zoomCentered(zoom/1.2);
   $('#zoom-fit').onclick=fit;
+  $('#zoom-focus').onclick=()=>setMobileCanvasFocus(!mobileCanvasFocus);
   $('#wire').onclick=()=>setWireMode(!wireMode);
   $('#undo').onclick=undo;$('#redo').onclick=redo;
   $('#delete').onclick=removeSelection;

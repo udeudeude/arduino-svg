@@ -446,13 +446,13 @@ try{
     connections:[]
   }));
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.netlist().nets.length),44);
-  assert.equal(await page.$eval('.net-row',rows=>rows.length),30);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.net-row').length),30);
   await page.click('#net-more');
-  assert.equal(await page.$eval('.net-row',rows=>rows.length),44,
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.net-row').length),44,
     'The page control must expose all connected nets, including the last ones');
   assert.equal(await page.$('#net-more'),null);
   await page.type('#net-search','boardB');
-  assert.equal(await page.$eval('.net-row',rows=>rows.length),22,
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.net-row').length),22,
     'Net search must filter all nets by component ID');
   assert.match(await page.$eval('#net-list p',p=>p.textContent),/22 of 44/);
   await page.click('.net-row');
@@ -462,7 +462,7 @@ try{
     el.value='missing-part';
     el.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  assert.equal(await page.$eval('.net-row',rows=>rows.length),0);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.net-row').length),0);
   assert.match(await page.$eval('#net-list',el=>el.textContent),/No connected nets match/);
   await page.screenshot({path:join(output,'net-search.png'),fullPage:true});
 

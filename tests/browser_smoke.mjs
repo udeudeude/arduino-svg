@@ -737,6 +737,43 @@ try{
   assert(created.svg.includes('circuit-atlas-document'),'Composed result remains portable, editable SVG');
   assert.equal(created.diagnostics.filter(item=>item.level==='error').length,0,'Composed circuit has no detected electrical errors');
   await page.screenshot({path:join(output,'composed-nano-led-buttons.png'),fullPage:true});
+  // One-click graph-aware arrangement must alter only geometry, be undoable,
+  // retain modeled electrical assumptions, and improve a genuinely scattered draft.
+  const scattered=await page.evaluate(()=>{
+    const old=window.CircuitAtlas.getDocument();
+    const moved=structuredClone(old);
+    moved.components.slice(1).forEach((p,i)=>{p.x+=850+270*i;p.y+=620+110*i;});
+    window.CircuitAtlas.loadDocument(moved);
+    return moved;
+  });
+  const initialLayout=await page.evaluate(()=>{
+    const d=window.CircuitAtlas.getDocument();
+    return window.CircuitAutoLayout.assess(d.components,d.connections,window.CircuitAtlas.getRegistry());
+  });
+  await page.click('#auto-layout');
+  const arranged=await page.evaluate(()=>{
+    const d=window.CircuitAtlas.getDocument(),reg=window.CircuitAtlas.getRegistry();
+    return {document:d,score:window.CircuitAutoLayout.assess(d.components,d.connections,reg),
+      status:document.querySelector('#status').textContent,
+      routed:window.CircuitAtlas.inspectRoutes().every(r=>r.routed)};
+  });
+  assert(arranged.score.score<initialLayout.score,'Auto-arrange improves scattered diagram');
+  assert.equal(arranged.score.collisions,0,'Arranged artwork and captions must not overlap');
+  assert.deepEqual(arranged.document.connections,scattered.connections,'Wiring and pin identities are unchanged');
+  assert.deepEqual(arranged.document.generatedDesign,scattered.generatedDesign,
+    'A geometry-only edit preserves calculated electrical assumptions');
+  assert.equal(arranged.document.components[0].x,scattered.components[0].x,
+    'The main board remains anchored');
+  assert(arranged.routed,'New arrangement has routed rather than blocked wires');
+  assert.match(arranged.status,/Arranged 6 components/);
+  await page.screenshot({path:join(output,'auto-arranged-nano.png'),fullPage:true});
+  await page.click('#undo');
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),scattered,
+    'Undo restores the exact pre-arrangement diagram');
+  await page.click('#redo');
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),arranged.document,
+    'Redo restores the arranged diagram');
+
   // A pin-geometry edit must invalidate the old calculation, rather than
   // leaving reassuring milliamps on an electrically changed document.
   await page.click('#parts [data-part-id="led1"]');

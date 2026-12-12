@@ -1115,6 +1115,19 @@ try{
   assert.deepEqual(browserHalf.components.map(c=>c.type),
     ['uno','breadboard-half','resistor','led']);
   assert.equal(browserHalf.connections.length,5);
+  assert.equal(browserHalf.sourceImport.placement?.mode,'diagrammatic-external-gutters',
+    'The browser and command-line importer must agree on diagrammatic placement.');
+  const laidOut=await page.evaluate(()=>{
+    const routes=window.CircuitAtlas.inspectRoutes();
+    const doc=window.CircuitAtlas.getDocument(),board=doc.components.find(p=>p.id==='fz-20');
+    return {unroutable:routes.filter(r=>!r.routed).length,
+      rotations:doc.components.filter(p=>p.rotation).map(p=>[p.id,p.rotation]),
+      boardX:board.x};
+  });
+  assert.equal(laidOut.unroutable,0,'Placed diagram wires must route clear of component artwork.');
+  assert(laidOut.boardX>=480,'Board must reserve a dedicated gutter outside the Uno.');
+  assert.deepEqual(laidOut.rotations,[['fz-30',180]],
+    'The physical hole remains fixed while the logical resistor symbol faces it.');
   const halfArt=await page.evaluate(()=>{
     const board=document.querySelector('#parts g[data-part-id="fz-20"]');
     return {present:!!board,circles:board?.querySelectorAll('circle').length||0};

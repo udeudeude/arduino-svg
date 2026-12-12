@@ -87,10 +87,15 @@
       reserve(pins[0],'button',button.id);
       inputs.push({component:button.id,pin:pins[0],activeLow:true});
     }
-    // Every used digital contact must have a recognized role, including
-    // alternative physical pads for a named signal on populated boards.
+    // Registered boards include physically common pads (for example
+    // Uno D11/D12/D13 and their ICSP counterparts). Their internal nets
+    // exist even without a jumper. Do not misdiagnose these unused internal
+    // copper groups as externally wired Arduino outputs.
+    const externallyWiredNets=new Set(diagram.connections.flatMap(wire=>
+      [netId(wire.from.component,wire.from.pin),netId(wire.to.component,wire.to.pin)]).filter(Boolean));
     for(const pin of boardPins){
-      const n=signal(pin);if(n===null||!netId(board.id,pin.id))continue;
+      const n=signal(pin);
+      if(n===null||!externallyWiredNets.has(netId(board.id,pin.id)))continue;
       if(!used.has(n))fail('Wired D'+n+' has no supported LED/button topology.');
     }
     for(const resistor of diagram.components.filter(c=>c.type==='resistor')){

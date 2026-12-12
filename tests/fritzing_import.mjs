@@ -307,6 +307,11 @@ assert.equal(halfDoc.sourceImport.placement?.mode,'diagrammatic-external-gutters
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.map(p=>p.component),['fz-40','fz-30']);
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-30').sourceContactHints,['E1']);
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-40').sourceContactHints,['W1']);
+assert.equal(halfDoc.components.find(p=>p.id==='fz-30').rotation,180,
+  'Resistor terminal 1 must face the contacted breadboard, with pad identity unchanged.');
+assert.equal(halfDoc.components.find(p=>p.id==='fz-40').rotation??0,0,
+  'LED cathode already faces its rail, so do not flip its polarity artwork.');
+assert.equal(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-30').diagramRotation,180);
 assert(halfDoc.sourceImport.placement.caveat.includes('OUTSIDE'));
 const bb=halfDoc.components.find(c=>c.id==='fz-20');
 const boardSize=halfDef.size;

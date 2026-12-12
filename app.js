@@ -200,7 +200,10 @@ function renderLibrary() {
     if(!categories.has(d.category))categories.set(d.category,[]);
     categories.get(d.category).push({id,d});
   }
-  for(const [category,entries] of categories) {
+  // Put recognizable, source-verified boards before passives and test fixtures.
+  // A newcomer shouldn't have to dig past dozens of footprints to find Uno.
+  for(const [category,entries] of [...categories].sort((a,b)=>
+    (a[0]==='Boards'?-1:0)-(b[0]==='Boards'?-1:0))) {
     const heading=document.createElement('div');heading.className='category';heading.textContent=category;list.append(heading);
     for(const {id,d} of entries) {
       const button=document.createElement('button');button.className='part-btn';button.dataset.add=id;

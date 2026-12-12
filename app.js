@@ -306,7 +306,7 @@ function render() {
       'pointer-events':'none','data-ui':'alignment-guide'
     },selectionLayer);
   }
-  if(selectedNet)for(const member of connectivity.nets.find(n=>n.id===selectedNet)?.members||[]) {
+  if(selectedNet&&!selectedBus)for(const member of connectivity.nets.find(n=>n.id===selectedNet)?.members||[]) {
     const point=xy(member);
     if(point)node('circle',{cx:point.x,cy:point.y,r:13,fill:'none',stroke:'#008e91',
       'stroke-width':3,'pointer-events':'none','data-ui':'net-highlight'},selectionLayer);
@@ -319,9 +319,13 @@ function render() {
       const bus=CircuitBusInspector.inspect(diagram,registry,selectedBus.component,selectedBus.pin);
       for(const pin of bus.internalPins) {
         const p=xy({component:bus.component,pin});
-        if(p)node('circle',{cx:p.x,cy:p.y,r:8.2,fill:'none',stroke:'#088e91',
-          'stroke-width':2.4,'pointer-events':'none','data-ui':'bus-internal'},selectionLayer);
+        if(p)node('circle',{cx:p.x,cy:p.y,r:6.1,fill:'none',stroke:'#088e91',
+          'stroke-width':1.8,'pointer-events':'none','data-ui':'bus-internal'},selectionLayer);
       }
+      const contact=xy({component:bus.component,pin:bus.pin});
+      if(contact)node('circle',{cx:contact.x,cy:contact.y,r:10,fill:'none',
+        stroke:'#e8a13d','stroke-width':2.3,'pointer-events':'none',
+        'data-ui':'bus-selected'},selectionLayer);
       for(const end of bus.externalPins) {
         const p=xy(end);
         if(p)node('circle',{cx:p.x,cy:p.y,r:13,fill:'none',stroke:'#e99b36',

@@ -302,6 +302,68 @@ assert.deepEqual(centralNet.pins.map(p=>p.component+'.'+p.pin).sort(),
 const railNet=halfDoc.sourceImport.nets.find(n=>n.pins.some(p=>p.pin==='W1'));
 assert.deepEqual(railNet.pins.map(p=>p.component+'.'+p.pin).sort(),
   ['fz-10.GND','fz-20.W1','fz-20.W25','fz-40.K']);
+
+assert.equal(halfDoc.sourceImport.placement?.mode,'diagrammatic-external-gutters');
+assert.deepEqual(halfDoc.sourceImport.placement.repositioned.map(p=>p.component),['fz-40','fz-30']);
+assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-30').sourceContactHints,['E1']);
+assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-40').sourceContactHints,['W1']);
+assert(halfDoc.sourceImport.placement.caveat.includes('OUTSIDE'));
+const bb=halfDoc.components.find(c=>c.id==='fz-20');
+const boardSize=halfDef.size;
+for(const p of halfDoc.components.filter(c=>['led','resistor'].includes(c.type))){
+  const sz=registry.components[p.type].size;
+  assert(p.x+sz.w<bb.x||p.x>bb.x+boardSize.w,
+    'Diagrammatic symbol must not appear inserted into actual breadboard holes.');
+}
+const occupied=p=>{
+  const def=registry.components[p.type],label=p.label||'';
+  return {l:p.x-14,r:p.x+Math.max(def.size.w,label.length*7)+14,
+    t:p.y-(label?34:14),b:p.y+def.size.h+14};
+};
+for(let i=0;i<halfDoc.components.length;i++)for(let j=0;j<i;j++){
+  const a=occupied(halfDoc.components[i]),b=occupied(halfDoc.components[j]);
+  assert(!(a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t),
+    'Imported breadboard diagram should not have overlapping component art or captions.');
+}
+const overallWidth=parts=>{
+  const left=Math.min(...parts.map(p=>p.x)),right=Math.max(...parts.map(p=>
+    p.x+registry.components[p.type].size.w));
+  return right-left;
+};
+const sourceScaled=[{id:'fz-10',type:'uno',x:90,y:90},
+  {id:'fz-20',type:'breadboard-half',x:396,y:90},
+  {id:'fz-30',type:'resistor',x:954,y:162},
+  {id:'fz-40',type:'led',x:1170,y:234}];
+assert(overallWidth(halfDoc.components)<overallWidth(sourceScaled)*0.9,
+  'Board-relative gutter arrangement should materially reduce needless width.');
+// A Fritzing WireModuleID can interrupt the direct component-to-hole edge.
+// Only net proximity, not an invented original contact, may then guide layout.
+const routedHalf=halfSource
+  .replace('<connect modelIndex="30" connectorId="connector0"/>',
+    '<connect modelIndex="50" connectorId="connector0"/>')
+  .replace('<connect modelIndex="20" connectorId="E1"/>',
+    '<connect modelIndex="50" connectorId="connector1"/>')
+  .replace('</instances></module>',
+    '<instance moduleIdRef="WireModuleID" modelIndex="50"><views><breadboardView>'+
+    '<geometry x="270" y="70"/><connectors>'+
+    '<connector connectorId="connector0"><connects><connect modelIndex="20" connectorId="E1"/></connects></connector>'+
+    '<connector connectorId="connector1"><connects><connect modelIndex="30" connectorId="connector0"/></connects></connector>'+
+    '</connectors></breadboardView></views></instance></instances></module>');
+const routedDoc=fromFritzingSketch(routedHalf,registry);
+assert.equal(routedDoc.sourceImport.placement?.mode,'diagrammatic-external-gutters');
+assert.equal(routedDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-30').basis,
+  'electrical net proximity');
+assert.equal(routedDoc.sourceImport.wireSegments,1);
+assert.deepEqual(routedDoc.sourceImport.nets.map(n=>n.pins),halfDoc.sourceImport.nets.map(n=>n.pins),
+  'Drawing location must not alter reconstructed electrical topology.');
+const disconnected=halfSource.replace('</instances></module>',
+  '<instance moduleIdRef="ResistorModuleID" modelIndex="77"><title>Unconnected</title>'+
+  '<views><breadboardView><geometry x="800" y="50"/></breadboardView></views>'+
+  '</instance></instances></module>');
+const conservative=fromFritzingSketch(disconnected,registry);
+assert(!conservative.sourceImport.placement,
+  'A detached part must not be silently folded into a misleading partial arrangement.');
+
 assert(!halfDoc.connections.some(c=>c.from.component==='fz-20'&&c.to.component==='fz-20'),
   'Internal copper must not become an external jumper.');
 assert.deepEqual(JSON.parse(execFileSync(process.execPath,

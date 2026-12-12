@@ -743,7 +743,10 @@ function zoomToComponent(component){
   const centerY=rect.top+(component.y+size.h/2-camera.y)*zoom;
   viewport.scrollLeft+=centerX-(frame.left+frame.width/2);
   viewport.scrollTop+=centerY-(frame.top+frame.height/2);
-  markStatus('Viewing '+definition(component).name+' at '+Math.round(zoom*100)+'%. Tap Details to return to the pin picker.');
+  const hint=window.matchMedia('(max-width:650px)').matches
+    ?' Tap Details to return to the pin picker.'
+    :' Use Fit to return to the full circuit.';
+  markStatus('Viewing '+definition(component).name+' at '+Math.round(zoom*100)+'%.'+hint);
 }
 function beginPinch(){
   const points=[...activeTouches.values()].slice(0,2);

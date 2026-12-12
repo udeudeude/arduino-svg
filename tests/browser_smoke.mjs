@@ -587,7 +587,9 @@ try{
       panelHidden:getComputedStyle(document.querySelector('.panel-right')).display==='none',
       splitterHidden:getComputedStyle(document.querySelector('#mobile-resize')).display==='none',
       buttonVisible:bar.right<=innerWidth,
-      zoomButtons:[...document.querySelectorAll('.workspace-controls .btn')].every(button=>button.getBoundingClientRect().height>=40)};
+      zoomButtons:[...document.querySelectorAll('.workspace-controls .btn')]
+        .filter(button=>!button.hidden&&getComputedStyle(button).display!=='none')
+        .every(button=>button.getBoundingClientRect().height>=40)};
   });
   assert(focusMetrics.panelHidden&&focusMetrics.splitterHidden,'Focus must truly free the inspector rows');
   assert(focusMetrics.canvasHeight>=focusMetrics.mainHeight-1,'Focused drawing must occupy the available phone height');

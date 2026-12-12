@@ -10,6 +10,8 @@
   // checked for tolerance and power rating before physical assembly.
   const e12=[10,12,15,18,22,27,33,39,47,56,68,82];
   const round=value=>Math.round(value*100)/100;
+  const upper=value=>Math.ceil(value*100-1e-10)/100;
+  const lower=value=>Math.floor(value*100+1e-10)/100;
   function selectE12(minimumOhms) {
     if(!Number.isFinite(minimumOhms)||minimumOhms<=0)throw RangeError('Invalid minimum resistance.');
     for(let decade=0;decade<=6;decade++)for(const value of e12) {
@@ -44,10 +46,10 @@
     const tolerance=0.05;
     const requiredOhms=(rail.maximumVolts-forward.minimumVolts)/((maxLedMilliAmps/1000)*(1-tolerance));
     const resistorOhms=selectE12(requiredOhms);
-    const maxPerPinMilliAmps=round(1000*(rail.maximumVolts-forward.minimumVolts)/(resistorOhms*(1-tolerance)));
+    const maxPerPinMilliAmps=upper(1000*(rail.maximumVolts-forward.minimumVolts)/(resistorOhms*(1-tolerance)));
     const nominalPerPinMilliAmps=round(1000*(rail.nominalVolts-forward.nominalVolts)/resistorOhms);
-    const minPerPinMilliAmps=round(Math.max(0,1000*(rail.minimumVolts-forward.maximumVolts)/(resistorOhms*(1+tolerance))));
-    const resistorPeakMilliwatts=round(1000*(rail.maximumVolts-forward.minimumVolts)**2/(resistorOhms*(1-tolerance)));
+    const minPerPinMilliAmps=lower(Math.max(0,1000*(rail.minimumVolts-forward.maximumVolts)/(resistorOhms*(1+tolerance))));
+    const resistorPeakMilliwatts=upper(1000*(rail.maximumVolts-forward.minimumVolts)**2/(resistorOhms*(1-tolerance)));
     if(maxPerPinMilliAmps>20||maxPerPinMilliAmps*ledCount>100)
       throw RangeError('Calculated current exceeds conservative digital-output planning limits.');
     return {...base,buttonInputs:'INPUT_PULLUP with switch to GND',

@@ -20,7 +20,10 @@ assert.equal(base.led.peakResistorMilliwatts,15.28);
 assert.equal(base.recommendedBoardPinLimitMilliAmps,20);
 assert.deepEqual(plan('nano-populated',0).led,null);
 assert.equal(plan('uno',8,10).led.seriesResistorOhms,390);
-assert.equal(plan('uno',8,10).led.maximumAllOnMilliAmps,74.48);
+assert.equal(plan('uno',8,10).led.maximumAllOnMilliAmps,74.56);
+const near=plan('uno',1,4);
+assert(near.led.estimatedPerPinMilliAmps.maximum>=3450/(near.led.seriesResistorOhms*0.95),
+  'Reported maximum must round upward, never understate the bound');
 for(const value of [0,-1,11,Infinity,NaN,'5'])
   assert.throws(()=>plan('uno',1,value),RangeError);
 for(const value of [-1,9,1.2,Infinity])

@@ -73,7 +73,7 @@ const faults=[
   [source.replace('ResistorModuleID','UnverifiedCustomPart'),/Unsupported Fritzing module/],
   [source.replace('connectorId="connector1" layer="breadboardWire"','connectorId="connector9" layer="breadboardWire"'),/unknown Fritzing connector/i],
   [source.replace('modelIndex="400" connectorId="connector0"','modelIndex="900" connectorId="connector0"'),/unknown Fritzing instance/],
-  [source.replace('modelIndex="300"','modelIndex="100"'),/unique numeric modelIndex/],
+  [source.replace('<instance moduleIdRef="5mmColorLEDModuleID" modelIndex="300">','<instance moduleIdRef="5mmColorLEDModuleID" modelIndex="100">'),/unique numeric modelIndex/],
   [source.replace('x="120" y="40"','x="nan" y="40"'),/Invalid Fritzing position/],
   [source.replace('<geometry x="120" y="40" z="2.5"/>',
     '<geometry x="120" y="40" z="2.5"><transform m11="0" m22="0"/></geometry>'),/Transformed Fritzing parts/],

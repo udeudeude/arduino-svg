@@ -820,12 +820,17 @@ try{
   const visiblePartTools=await page.evaluate(()=>{
     const button=document.querySelector('#inspect-rotate').getBoundingClientRect();
     const right=document.querySelector('[data-nudge="right"]').getBoundingClientRect();
-    return {buttonBottom:button.bottom,rightEdge:right.right,windowWidth:innerWidth,windowHeight:innerHeight};
+    const panel=document.querySelector('.panel-right').getBoundingClientRect();
+    const hit=rect=>{const target=document.elementFromPoint((rect.left+rect.right)/2,(rect.top+rect.bottom)/2);return target?.closest('#inspect-rotate,[data-nudge]');};
+    return {buttonBottom:button.bottom,rightEdge:right.right,windowWidth:innerWidth,windowHeight:innerHeight,
+      panelTop:panel.top,panelBottom:panel.bottom,rotateHit:hit(button)?.id==='inspect-rotate',rightHit:hit(right)?.dataset.nudge==='right'};
   });
   console.log('375px part controls:',JSON.stringify(visiblePartTools));
   await page.screenshot({path:join(output,'mobile-375-part-controls-before-scroll.png'),fullPage:true});
-  assert(visiblePartTools.buttonBottom<visiblePartTools.windowHeight&&visiblePartTools.rightEdge<visiblePartTools.windowWidth,
-    'At 375 pixels, Rotate and Move must be onscreen immediately after selecting a part');
+  assert(visiblePartTools.rotateHit&&visiblePartTools.rightHit&&
+    visiblePartTools.buttonBottom<=Math.min(visiblePartTools.windowHeight,visiblePartTools.panelBottom)&&
+    visiblePartTools.rightEdge<visiblePartTools.windowWidth,
+    'At 375 pixels, Rotate and Move must be actually tappable in the visible Inspector, not merely offscreen DOM elements');
   const ledBefore=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));
   await page.click('#inspect-rotate');
   const ledRotated=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));

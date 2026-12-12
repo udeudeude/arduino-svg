@@ -155,7 +155,7 @@
           ' artwork; import refused instead of silently relocating connections.');
       components.push({id,type:matched.id,x:round(centerX),y:round(centerY),
         ...(rotation?{rotation}:{}),label:ref});
-      original.push({reference:ref,value,sourceFootprint,registryType:matched.id});
+      original.push({id,reference:ref,value,sourceFootprint,registryType:matched.id});
     }
     if(unsupported.size)fail('No registered, licensed artwork for '+unsupported.size+
       ' KiCad footprint type(s): '+[...unsupported].slice(0,5).join(', ')+

@@ -167,6 +167,19 @@ def _svg_element(shape):
     return f"<{tag} {attrs}/>"
 
 
+def _render_art_shape(shape, part, definition):
+    """Match browser label orientation without changing source registry art."""
+    angle = part.get("rotation", 0)
+    if (shape["tag"] == "text" and angle and
+            definition.get("render") == "original-vector" and
+            "transform" not in shape["attrs"] and
+            all(axis in shape["attrs"] for axis in ("x", "y"))):
+        attrs = {**shape["attrs"], "transform":
+                 f'rotate({-angle} {shape["attrs"]["x"]} {shape["attrs"]["y"]})'}
+        return _svg_element({**shape, "attrs": attrs})
+    return _svg_element(shape)
+
+
 def component_contracts(data):
     """Record electrical semantics and licensed origin for each used part type."""
     kinds = sorted({part["type"] for part in data["components"]})
@@ -297,7 +310,7 @@ def render(data):
     for part in data["components"]:
         definition = PARTS[part["type"]]
         out.append(f'<g data-part-id="{html.escape(part["id"],quote=True)}" transform="{svg_transform(part,definition)}">')
-        out.extend(_svg_element(shape) for shape in definition["art"])
+        out.extend(_render_art_shape(shape, part, definition) for shape in definition["art"])
         # Captions stay horizontal when the footprint turns.
         for pin in definition["pins"]:
             # KiCad-derived art includes real pads and drill holes; don't mask them

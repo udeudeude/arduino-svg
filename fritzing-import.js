@@ -525,6 +525,55 @@
       if(attached.length<2)
         fail('Floating or dangling Fritzing wire '+model+' cannot be represented faithfully.');
     }
+    // Preserve the original wire-instance endpoint graph independently of
+    // the simplified electrical tree. Fritzing often writes links on only ONE
+    // side of an edge; collect forward and reverse references symmetrically.
+    // These are source coordinates and identifiers, NOT reconstructed jumper
+    // bends, physical lead positions, or licensed Fritzing artwork.
+    const wireIncoming=new Map();
+    for(const [otherModel,record] of records){
+      for(const connector of children(child(record.view,'connectors'),'connector')){
+        for(const edge of children(child(connector,'connects'),'connect')){
+          if(!records.get(edge.attrs.modelIndex)?.wire)continue;
+          const k=key(edge.attrs.modelIndex,edge.attrs.connectorId);
+          if(!wireIncoming.has(k))wireIncoming.set(k,[]);
+          wireIncoming.get(k).push({instance:'fz-'+otherModel,connector:connector.attrs.connectorId});
+        }
+      }
+    }
+    const sourceWires=[];
+    for(const [model,record] of records){
+      if(!record.wire)continue;
+      const sourceGeometry={};
+      for(const field of ['x','y','x1','y1','x2','y2','z']){
+        if(record.geom.attrs[field]===undefined)continue;
+        const value=Number(record.geom.attrs[field]);
+        if(!Number.isFinite(value)||Math.abs(value)>100000)
+          fail('Invalid source wire geometry '+model+'/'+field+'.');
+        sourceGeometry[field]=value;
+      }
+      if(record.geom.attrs.wireFlags!==undefined)
+        sourceGeometry.wireFlags=String(record.geom.attrs.wireFlags).slice(0,60);
+      const ends=['connector0','connector1'].map(connector=>{
+        const direct=[];
+        for(const node of children(child(record.view,'connectors'),'connector')){
+          if(node.attrs.connectorId!==connector)continue;
+          for(const edge of children(child(node,'connects'),'connect'))
+            direct.push({instance:'fz-'+edge.attrs.modelIndex,connector:edge.attrs.connectorId});
+        }
+        const all=[...direct,...(wireIncoming.get(key(model,connector))||[])];
+        const dedup=new Map();
+        for(const ref of all)dedup.set(ref.instance+'|'+ref.connector,ref);
+        return {connector,linkedTo:[...dedup.values()].sort((a,b)=>
+          a.instance.localeCompare(b.instance,undefined,{numeric:true})||
+          a.connector.localeCompare(b.connector,undefined,{numeric:true}))};
+      });
+      sourceWires.push({id:'fz-'+model,sourceGeometry,ends,
+        properties:children(record.inst,'property').map(p=>({
+          name:String(p.attrs.name||'').slice(0,90),
+          value:String(p.attrs.value||'').slice(0,120)
+        }))});
+    }
     if(placement)refineBreadboardRoutes(components,connections,registry,placement);
     const filename=String(options.filename||'unnamed.fz').split(/[/\\]/).pop().slice(0,160);
     return {
@@ -556,7 +605,9 @@
             representation:'Source-verified 30-pin Nano Rev3 logical and physical header identity in independently licensed Arduino artwork; Fritzing artwork, ICSP pads and original wire bends are not reproduced'
           }:{})})),
         nets:sourceNets,
-        wireSegments:wireCount.value
+        wireSegments:wireCount.value,
+        sourceWires,
+        sourceWireFidelity:'Source wire instance identifiers, endpoint references, and original view geometry only. No original jumper path, bends, color, physical scale, or lead insertion is reconstructed.'
       }
     };
   }

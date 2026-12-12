@@ -646,7 +646,11 @@ function inspector(routes,visuals) {
     };
     nudges.append(button);
   }
-  actions.append(nudges);target.append(actions);
+  actions.append(nudges);
+  // On short phones put actions immediately after the component selector.
+  // Otherwise the title, import metadata and preview push Rotate offscreen.
+  if(window.matchMedia('(max-width:650px)').matches)target.insertBefore(actions,title);
+  else target.append(actions);
   // Board designs retain the actual KiCad reference/value without pretending
   // that a physical land pattern identifies the underlying electronic device.
   const importedPart=Array.isArray(diagram.sourceImport?.parts)

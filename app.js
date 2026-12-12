@@ -771,15 +771,41 @@ function setDocument(data) {
 // Save semantic connections inside the SVG as inert text. An SVG remains
 // independently editable in vector applications; its embedded diagram permits
 // a lossless return to Circuit Atlas without guessing nets from drawn lines.
+// A portable SVG must lock down what its components MEAN, not merely where
+// their connectors happen to be. A changed breadboard bus or pin role could
+// otherwise silently alter the circuit after reopening an old drawing.
+function componentContracts(kinds) {
+  return Object.fromEntries(kinds.map(type=>{
+    const d=registry.components[type];
+    return [type,{
+      size:d.size,
+      pinSemantics:d.pins.map(pin=>[pin.id,pin.signal??null,pin.role??null]),
+      conductiveNets:d.nets||[],
+      powerPins:d.powerPins||[],
+      artwork:d.artwork
+    }];
+  }));
+}
+function sameContract(a,b) {
+  if(a===b)return true;
+  if(Array.isArray(a)||Array.isArray(b))
+    return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&
+      a.every((value,i)=>sameContract(value,b[i]));
+  if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
+  const keys=Object.keys(a),other=Object.keys(b);
+  return keys.length===other.length&&keys.every(key=>
+    Object.prototype.hasOwnProperty.call(b,key)&&sameContract(a[key],b[key]));
+}
 function portableEnvelope() {
   const kinds=[...new Set(diagram.components.map(part=>part.type))].sort();
   return {
     format:'circuit-atlas/diagram+json',
-    envelopeVersion:1,
+    envelopeVersion:2,
     registrySchemaVersion:registry.schemaVersion,
     connectorGeometry:Object.fromEntries(kinds.map(type=>[
       type,registry.components[type].pins.map(pin=>[pin.id,pin.x,pin.y])
     ])),
+    componentContracts:componentContracts(kinds),
     diagram:structuredClone(diagram)
   };
 }
@@ -800,7 +826,7 @@ function recoverSvg(svgText) {
   let data;
   try{data=JSON.parse(entries[0].textContent);}
   catch{throw Error('Circuit Atlas SVG contains invalid diagram metadata.');}
-  if(!data||data.format!=='circuit-atlas/diagram+json'||data.envelopeVersion!==1||
+  if(!data||data.format!=='circuit-atlas/diagram+json'||![1,2].includes(data.envelopeVersion)||
       data.registrySchemaVersion!==registry.schemaVersion)
     throw Error('Incompatible Circuit Atlas SVG metadata or registry version.');
   const diagramData=data.diagram;
@@ -812,6 +838,8 @@ function recoverSvg(svgText) {
      types.some(type=>JSON.stringify(data.connectorGeometry[type])!==
        JSON.stringify(registry.components[type].pins.map(pin=>[pin.id,pin.x,pin.y]))))
     throw Error('Connector geometry differs from the installed registry; importing could silently relocate wires.');
+  if(data.envelopeVersion===2&&!sameContract(data.componentContracts,componentContracts(types)))
+    throw Error('Component definitions differ from the installed registry (nets, pin roles, geometry, or artwork provenance); importing could silently change circuit meaning.');
   return diagramData;
 }
 function exportedSvg() {

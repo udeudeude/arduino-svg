@@ -305,6 +305,36 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Connector geometry"):
             atlas.extract_svg(ET.tostring(root,encoding="unicode"))
 
+    def test_svg_rejects_semantic_or_license_drift(self):
+        original=json.loads((ROOT/"examples"/"board-footprints.json").read_text())
+        root=ET.fromstring(atlas.render(original))
+        metadata=next(e for e in root if e.get("id")=="circuit-atlas-document")
+        envelope=json.loads(metadata.text)
+        self.assertEqual(envelope["envelopeVersion"],2)
+        self.assertEqual(set(envelope["componentContracts"]),{
+            p["type"] for p in original["components"]})
+        kind=original["components"][0]["type"]
+        for category, mutate in (
+            ("pin signal", lambda d: d["pinSemantics"][0].__setitem__(1, "GND-CHANGED")),
+            ("hidden electrical bus", lambda d: d["conductiveNets"].append(["1","2"])),
+            ("power contact", lambda d: d.__setitem__("powerPins", [] if d["powerPins"] else ["1"])),
+            ("mechanical size", lambda d: d["size"].__setitem__("w", d["size"]["w"]+1)),
+            ("source license", lambda d: d["artwork"].__setitem__("license", "CC0-CHANGED")),
+        ):
+            with self.subTest(category=category):
+                changed=json.loads(json.dumps(envelope))
+                mutate(changed["componentContracts"][kind])
+                metadata.text=json.dumps(changed)
+                with self.assertRaisesRegex(ValueError,"Component definitions differ"):
+                    atlas.extract_svg(ET.tostring(root,encoding="unicode"))
+        # The old envelope remains readable, but offers only pin-geometry
+        # compatibility checking; the stronger contract is v2-only.
+        legacy=json.loads(json.dumps(envelope))
+        legacy["envelopeVersion"]=1
+        legacy.pop("componentContracts")
+        metadata.text=json.dumps(legacy)
+        self.assertEqual(atlas.extract_svg(ET.tostring(root,encoding="unicode")),original)
+
     def test_svg_rejects_untrusted_or_legacy_markup(self):
         sample=atlas.render(self.data)
         with self.assertRaisesRegex(ValueError,"entity declarations"):

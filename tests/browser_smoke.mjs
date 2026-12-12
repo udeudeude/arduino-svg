@@ -146,6 +146,34 @@ try{
     try{window.CircuitAtlas.recoverSVG(new XMLSerializer().serializeToString(xml));return false;}catch{return true;}
   },svg);
   assert(alteredGeometry,'Connector drift must be detected before importing a circuit');
+  const semanticChecks=await page.evaluate(source=>{
+    const editEnvelope=mutate=>{
+      const xml=new DOMParser().parseFromString(source,'image/svg+xml');
+      const meta=xml.getElementById('circuit-atlas-document');
+      const data=JSON.parse(meta.textContent);
+      mutate(data);
+      meta.textContent=JSON.stringify(data);
+      try{window.CircuitAtlas.recoverSVG(new XMLSerializer().serializeToString(xml));return 'accepted';}
+      catch(e){return String(e.message);}
+    };
+    const meta=new DOMParser().parseFromString(source,'image/svg+xml')
+      .getElementById('circuit-atlas-document');
+    const original=JSON.parse(meta.textContent);
+    const kind=Object.keys(original.componentContracts)[0];
+    return {
+      version:original.envelopeVersion,
+      license:editEnvelope(d=>{d.componentContracts[kind].artwork.license='FAKE-CLEARANCE';}),
+      bus:editEnvelope(d=>{d.componentContracts[kind].conductiveNets.push(['EXTRA','BUS']);}),
+      role:editEnvelope(d=>{d.componentContracts[kind].pinSemantics[0][1]='MOVED-SIGNAL';}),
+      legacy:editEnvelope(d=>{d.envelopeVersion=1;delete d.componentContracts;})
+    };
+  },svg);
+  assert.equal(semanticChecks.version,2,'New SVG files need version-two semantic manifests');
+  for(const key of ['license','bus','role'])
+    assert.match(semanticChecks[key],/Component definitions differ/,
+      'Changed '+key+' must not silently alter the imported circuit');
+  assert.equal(semanticChecks.legacy,'accepted',
+    'Historic version-one SVG exports must remain readable');
   // Exercise the visible Open control with a real file input, not merely a helper.
   await page.evaluate(()=>window.CircuitAtlas.loadDocument({version:1,components:[],connections:[]}));
   const input=await page.$('#file');

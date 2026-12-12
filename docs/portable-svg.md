@@ -24,9 +24,13 @@ All harness commands accepting a circuit document now accept either JSON or a Ci
 The SVG contains two separate metadata elements:
 
 - **circuit-atlas-provenance:** original source attribution and per-asset licensing, retained from earlier exports.
-- **circuit-atlas-document:** JSON with format = circuit-atlas/diagram+json, envelopeVersion = 1, registrySchemaVersion = 1, connectorGeometry, and diagram.
+- **circuit-atlas-document:** JSON with format = circuit-atlas/diagram+json, envelopeVersion = 2, registrySchemaVersion = 1, connectorGeometry, componentContracts, and diagram.
 
 The connectorGeometry mapping contains each used type's exact [pinId, x, y] triples. Both importers reject an SVG if the installed registry would place a connector differently. They also validate diagram structure. This prevents silently relocating wires after a registry update.
+
+**Version 2 adds a semantic registry lockfile.** The componentContracts mapping records, for each *used* type, its physical size, pin signal names and electrical roles, conductive buses, power-pin declarations, and full source-artwork provenance including the declared license and revision. Browser and Python importers independently verify these against the installed registry. A newly edited library entry cannot silently change how an older SVG circuit is electrically interpreted or which upstream artwork it claims. The check is structural and key-order-independent. Existing version 1 exports still open using the older geometry-only guard, but do **not** receive the new semantic protection retroactively.
+
+This is a **compatibility check, not a cryptographic signature**, and does not prohibit visual vector edits in external editors. It locks the registry interpretation used when a Circuit Atlas document is reopened, not external changes to SVG appearance.
 
 The diagram's optional `connections[].waypoints` contains up to twelve ordered absolute vector coordinates (`{"x":720,"y":570}`), used as mandatory visual routing stops by both renderers. They remain editable after SVG import, but do not change electrical connectivity. A waypoint inside a component clearance region yields a conspicuous dashed, blocked wire rather than being ignored. The browser supports dragging gold bend handles and editing coordinates in the wire inspector.
 
@@ -39,7 +43,7 @@ Legacy vector-only SVG exports remain valid drawings, but cannot automatically r
 - Imports parse XML only to find metadata; uploaded SVG elements are **never attached to the live browser document**. Circuit Atlas renders only the structurally validated circuit using its local registry.
 - Document type and entity declarations are refused. Input size is capped at 10 MB.
 - External image references, active scripts, arbitrary vector art and styles in uploaded SVGs are ignored.
-- The pin-geometry guard does not cryptographically verify all artwork or electrical roles. A future manifest can cover entire definitions.
+- The version 2 semantic contract verifies pin meanings, conductive nets, dimensions, and declared provenance, but is not a cryptographic digest of every artwork path. It does not authenticate a maliciously altered document or assert that a source license is legally valid.
 - No exported SVG can infer meaningful changes to electronic connections from external vector line edits. The embedded JSON is authoritative.
 - Circuit warnings remain conservative checks, not electrical safety certification.
 

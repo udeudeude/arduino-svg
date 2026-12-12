@@ -165,17 +165,34 @@ def _svg_element(shape):
     return f"<{tag} {attrs}/>"
 
 
+def component_contracts(data):
+    """Record electrical semantics and licensed origin for each used part type."""
+    kinds = sorted({part["type"] for part in data["components"]})
+    return {
+        kind: {
+            "size": PARTS[kind]["size"],
+            "pinSemantics": [[p["id"], p.get("signal"), p.get("role")]
+                             for p in PARTS[kind]["pins"]],
+            "conductiveNets": PARTS[kind].get("nets", []),
+            "powerPins": PARTS[kind].get("powerPins", []),
+            "artwork": PARTS[kind]["artwork"],
+        }
+        for kind in kinds
+    }
+
+
 def portable_envelope(data):
-    """Pack the editable circuit alongside exact connector geometry used to draw it."""
+    """Pack the editable circuit and the exact registry contract used to draw it."""
     kinds = sorted({part["type"] for part in data["components"]})
     return {
         "format": "circuit-atlas/diagram+json",
-        "envelopeVersion": 1,
+        "envelopeVersion": 2,
         "registrySchemaVersion": REGISTRY["schemaVersion"],
         "connectorGeometry": {
             kind: [[p["id"], p["x"], p["y"]] for p in PARTS[kind]["pins"]]
             for kind in kinds
         },
+        "componentContracts": component_contracts(data),
         "diagram": data,
     }
 
@@ -206,7 +223,7 @@ def extract_svg(source):
         raise ValueError("Invalid Circuit Atlas diagram metadata") from exc
     if (not isinstance(envelope, dict)
             or envelope.get("format") != "circuit-atlas/diagram+json"
-            or envelope.get("envelopeVersion") != 1
+            or envelope.get("envelopeVersion") not in (1, 2)
             or envelope.get("registrySchemaVersion") != REGISTRY["schemaVersion"]):
         raise ValueError("Unsupported Circuit Atlas SVG metadata or registry version")
     diagram = envelope.get("diagram")
@@ -216,6 +233,9 @@ def extract_svg(source):
     actual = portable_envelope(diagram)["connectorGeometry"]
     if envelope.get("connectorGeometry") != actual:
         raise ValueError("Connector geometry differs from installed registry; wires might shift")
+    if envelope["envelopeVersion"] == 2 and envelope.get("componentContracts") != component_contracts(diagram):
+        raise ValueError("Component definitions differ from installed registry "
+                         "(nets, pin roles, geometry, or artwork provenance); circuit meaning might change")
     return diagram
 
 

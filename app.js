@@ -32,6 +32,16 @@ function node(tag, attrs={}, parent=null, body=null) {
   if (parent) parent.appendChild(n);
   return n;
 }
+// Graphic labels (A/K, resistor markings, etc.) follow their components
+// while retaining upright glyph orientation. Physical source silkscreen with
+// an authored transform is deliberately left untouched.
+function artAttributes(part,definition,shape) {
+  if(shape.tag!=='text'||shape.attrs.transform||
+     definition.render!=='original-vector'||!CircuitRotation.angle(part))return shape.attrs;
+  const {x,y}=shape.attrs;
+  if(!Number.isFinite(Number(x))||!Number.isFinite(Number(y)))return shape.attrs;
+  return {...shape.attrs,transform:'rotate('+(-CircuitRotation.angle(part))+' '+x+' '+y+')'};
+}
 function markStatus(message, error=false) {
   $('#status').textContent = message;
   $('#status').dataset.error = error ? 'true' : 'false';
@@ -233,7 +243,7 @@ function render() {
     const group=node('g',{transform:CircuitRotation.svgTransform(part,d),'data-part-id':part.id},partLayer);
     for(const shape of d.art) {
       if(!allowedTags.has(shape.tag))continue;
-      node(shape.tag,shape.attrs,group,shape.tag==='text'?shape.text:null);
+      node(shape.tag,artAttributes(part,d,shape),group,shape.tag==='text'?shape.text:null);
     }
     // Captions remain horizontal above rotated artwork.
     if(part.label)node('text',{x:part.x,y:part.y-10,'font-size':12,fill:'#243a45','font-family':'system-ui,Arial,sans-serif','data-part-id':part.id},partLayer,part.label);
@@ -515,7 +525,7 @@ function inspector(routes,visuals) {
   const previewArt=node('g',{transform:CircuitRotation.localTransform(part,d)},previewSvg);
   for(const shape of d.art) {
     if(!allowedTags.has(shape.tag))continue;
-    node(shape.tag,shape.attrs,previewArt,shape.tag==='text'?shape.text:null);
+    node(shape.tag,artAttributes(part,d,shape),previewArt,shape.tag==='text'?shape.text:null);
   }
   const previewHighlight=node('circle',{
     cx:d.pins[0]?.x??0,cy:d.pins[0]?.y??0,r:13,

@@ -30,7 +30,9 @@ and software validation before construction. The model intentionally ignores the
 ## Arrange an existing circuit
 
 Click **Arrange** to reorganize the current circuit without disconnecting a
-single pin. The deterministic graph-aware layout uses actual rotated
+single pin. For scripted workflows, run `node tools/arrange.mjs diagram.json --output arranged.json`;
+omit `--output` for a machine-readable report including before/after metrics and
+an importable diagram. The deterministic graph-aware layout uses actual rotated
 footprints, connector positions and label clearance; it holds the primary
 Arduino/breadboard anchor still while moving connected components toward
 shorter, cleaner wire runs. It penalizes likely straight-line crossings,

@@ -580,7 +580,11 @@ function inspector(routes,visuals) {
   if(importedPart){
     const detail=document.createElement('div');detail.className='info-meta';
     detail.textContent=diagram.sourceImport?.format?.startsWith('Fritzing')
-      ? 'Fritzing '+String(importedPart.reference)+' · module: '+String(importedPart.sourceModule)
+      ? 'Fritzing '+String(importedPart.reference)+' · module: '+String(importedPart.sourceModule)+
+        (Array.isArray(importedPart.properties)&&importedPart.properties.length
+          ? ' · '+importedPart.properties.filter(p=>p.name&&p.value).slice(0,4)
+            .map(p=>String(p.name)+': '+String(p.value)).join(' · ')
+          : '')
       : 'KiCad '+String(importedPart.reference)+
         (importedPart.value?' · value: '+String(importedPart.value):'')+
         ' · footprint: '+String(importedPart.sourceFootprint);

@@ -572,6 +572,18 @@ function inspector(routes,visuals) {
   const d=definition(part);
   const title=document.createElement('div');title.className='info-title';title.textContent=d.name;target.append(title);
   const meta=document.createElement('div');meta.className='info-meta';meta.textContent=(d.subtitle||'')+' · '+CircuitRotation.angle(part)+'°';target.append(meta);
+  // Board designs retain the actual KiCad reference/value without pretending
+  // that a physical land pattern identifies the underlying electronic device.
+  const importedPart=Array.isArray(diagram.sourceImport?.parts)
+    ?diagram.sourceImport.parts.find(item=>item?.reference===part.id.slice(4)&&part.id.startsWith('pcb-'))
+    :null;
+  if(importedPart){
+    const detail=document.createElement('div');detail.className='info-meta';
+    detail.textContent='KiCad '+String(importedPart.reference)+
+      (importedPart.value?' · value: '+String(importedPart.value):'')+
+      ' · footprint: '+String(importedPart.sourceFootprint);
+    detail.style.overflowWrap='anywhere';target.append(detail);
+  }
   // Physical pads are illegible when an entire board is fitted to a phone.
   // This command inspects the *actual* part geometry at a useful scale and
   // centers it; it does not alter the diagram or its export.

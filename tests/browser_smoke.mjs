@@ -805,6 +805,40 @@ try{
   assert(created.svg.includes('circuit-atlas-document'),'Composed result remains portable, editable SVG');
   assert.equal(created.diagnostics.filter(item=>item.level==='error').length,0,'Composed circuit has no detected electrical errors');
   await page.screenshot({path:join(output,'composed-nano-led-buttons.png'),fullPage:true});
+  // Inspect generated source from actual board connectors and verify the
+  // sketch/check/save dialog; edits must revoke the checked state.
+  await page.click('#sketch-open');
+  const sketchInitial=await page.evaluate(()=>({
+    open:document.querySelector('#sketch-dialog').open,
+    code:document.querySelector('#sketch-code').value,
+    summary:document.querySelector('#sketch-summary').textContent,
+    canSave:!document.querySelector('#sketch-download').disabled,
+    analysis:window.CircuitAtlas.generateSketch()
+  }));
+  assert(sketchInitial.open && sketchInitial.canSave,'A valid composed circuit must offer checked editable Arduino source');
+  assert.equal(sketchInitial.analysis.outputs.length,2);
+  assert.equal(sketchInitial.analysis.inputs[0].pin,2);
+  assert.match(sketchInitial.code,/LED_PIN_1 = 3;/,'Nano source must use D3, not physical pad 6');
+  assert.match(sketchInitial.code,/INPUT_PULLUP/,'Ground-connected button must use INPUT_PULLUP');
+  await page.click('#sketch-check');
+  assert.match(await page.$eval('#sketch-results',el=>el.textContent),/No mismatches found/);
+  await page.$eval('#sketch-code',el=>{
+    el.value=el.value.replace('BUTTON_PIN_1 = 2','BUTTON_PIN_1 = 8');
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert(await page.$eval('#sketch-download',el=>el.disabled),'Code edits must invalidate previously checked output');
+  await page.click('#sketch-check');
+  assert.match(await page.$eval('#sketch-results',el=>el.textContent),/Missing pinMode for wired D2/);
+  assert(await page.$eval('#sketch-download',el=>el.disabled),'Mismatch must forbid checked-download status');
+  await page.screenshot({path:join(output,'arduino-sketch-pin-mismatch.png'),fullPage:true});
+  await page.$eval('#sketch-code',el=>{
+    el.value=el.value.replace('BUTTON_PIN_1 = 8','BUTTON_PIN_1 = 2');
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await page.click('#sketch-check');
+  assert.equal(await page.$eval('#sketch-download',el=>el.disabled),false);
+  await page.screenshot({path:join(output,'arduino-sketch-verified.png'),fullPage:true});
+  await page.click('#sketch-close');
   // One-click graph-aware arrangement must alter only geometry, be undoable,
   // retain modeled electrical assumptions, and improve a genuinely scattered draft.
   const scattered=await page.evaluate(()=>{

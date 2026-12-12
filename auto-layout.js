@@ -180,19 +180,40 @@
       }
       if(!moved)break;
     }
-    const result=original.map(p=>placed.find(q=>q.id===p.id));
+    const proposed=original.map(p=>placed.find(q=>q.id===p.id));
     const before=assess(original,document.connections,registry);
-    const after=assess(result,document.connections,registry);
     const oldRoutes=routeMetrics(original,document.connections,registry);
-    const newRoutes=routeMetrics(result,document.connections,registry);
-    // Never replace a successfully routed drawing with a blocked one.
-    const improved=(before.collisions>0||after.score<before.score-EPS)&&
-      newRoutes.blocked<=oldRoutes.blocked&&after.collisions===0;
-    const components=improved?result:original;
-    return {components,changed:improved&&components.some((p,i)=>p.x!==original[i].x||p.y!==original[i].y),
-      reason:improved?'':'Existing arrangement is at least as good under the current layout criteria.',
-      before:{...before,...oldRoutes},after:improved?{...after,...newRoutes}:{...before,...oldRoutes},
-      anchor:anchor.id};
+    // The proxy may discover an aesthetically promising compact position that
+    // the real router cannot clear. Instead of discarding the entire attempt,
+    // conservatively move toward it until the real traces remain routable.
+    // Route metrics, not our linear proxy, have final veto power.
+    const total=(quality,routes)=>quality.score+routes.bridgeCount*180+
+      routes.overlappingWireUnits*8;
+    let chosen=null,chosenQuality=null,chosenRoutes=null;
+    let bestTotal=total(before,oldRoutes);
+    for(const fraction of [1,.9,.8,.7,.6,.5,.4,.3,.2,.1,.05]) {
+      const trial=original.map((part,i)=>({
+        ...part,
+        x:Math.round(part.x+(proposed[i].x-part.x)*fraction),
+        y:Math.round(part.y+(proposed[i].y-part.y)*fraction)
+      }));
+      const quality=assess(trial,document.connections,registry);
+      if(quality.collisions||quality.score>=before.score-EPS)continue;
+      const routes=routeMetrics(trial,document.connections,registry);
+      if(routes.blocked>oldRoutes.blocked)continue;
+      const scored=total(quality,routes);
+      if(scored<bestTotal-EPS){
+        chosen=trial;chosenQuality=quality;chosenRoutes=routes;bestTotal=scored;
+      }
+    }
+    return {
+      components:chosen||original,
+      changed:Boolean(chosen&&chosen.some((p,i)=>p.x!==original[i].x||p.y!==original[i].y)),
+      reason:chosen?'':'No layout improved the wiring without introducing component collisions or blocked traces.',
+      before:{...before,...oldRoutes},
+      after:chosen?{...chosenQuality,...chosenRoutes}:{...before,...oldRoutes},
+      anchor:anchor.id
+    };
   }
   const api={arrange,assess,rect,routeMetrics};
   root.CircuitAutoLayout=api;

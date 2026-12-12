@@ -342,6 +342,42 @@ assert(halfDoc.sourceImport.placement.routing.finalWireLength<
   halfDoc.sourceImport.placement.routing.initialWireLength*0.7,
   'The actual editor route lengths must improve materially, not just move symbols.');
 
+const halfMetric=halfDoc.sourceImport.placement.routing;
+assert.equal(halfMetric.finalWireLength,Math.round(routeLength),
+  'Optimizer must report the actual editor route length.');
+assert.equal(halfMetric.finalLongestWire,Math.round(Math.max(...halfRouting.map(r=>
+  r.points.slice(1).reduce((sum,p,i)=>sum+
+    Math.abs(p.x-r.points[i].x)+Math.abs(p.y-r.points[i].y),0)))),
+  'Longest return wire must be measured from displayed route points.');
+const crossings=require('../crossings.js').decorate(halfRouting);
+assert.equal(halfMetric.finalBridges,crossings.reduce((n,v)=>n+v.bridges.length,0));
+assert.equal(halfMetric.finalOverlapUnits,Math.round(crossings.reduce((n,v)=>
+  n+v.overlaps.reduce((sum,o)=>sum+o.length,0),0)));
+assert([0,-90,90,180].includes(halfMetric.verticalShift),
+  'Only vetted bounded vertical translations may be used.');
+assert.equal(halfDoc.components.find(c=>c.id==='fz-10').x,90,
+  'Two-axis gutter refinement must keep the controller anchored.');
+assert.equal(halfDoc.components.find(c=>c.id==='fz-10').y,90,
+  'Two-axis gutter refinement must keep the controller anchored vertically.');
+// The same netlist with a controller below the imported board should be
+// eligible for a vertical cluster translation, without changing any
+// physical source pad or a single source connectivity fact.
+const movedUnoSource=halfSource.replace('geometry x="0" y="40" z="1"',
+  'geometry x="0" y="290" z="1"');
+assert.notEqual(movedUnoSource,halfSource);
+const movedUnoDoc=fromFritzingSketch(movedUnoSource,registry);
+const movedMetric=movedUnoDoc.sourceImport.placement?.routing;
+assert(movedMetric,'Offset-controller fixture must still use bounded gutter composition.');
+assert.equal(movedMetric.finalBlocked,0,'Shifting a group must not create blocked traces.');
+assert(movedMetric.verticalShift!==0,
+  'Offset controller should exercise the new vertical return-wire alignment.');
+assert.deepEqual(movedUnoDoc.sourceImport.nets,halfDoc.sourceImport.nets,
+  'Layout variation must not rewrite the source electrical netlist.');
+assert.deepEqual(movedUnoDoc.sourceImport.parts[1].sourceBreadboardPosition,
+  halfDoc.sourceImport.parts[1].sourceBreadboardPosition,
+  'Source board geometry is immutable when optimizing rendered layout.');
+
+
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.map(p=>p.component),['fz-40','fz-30']);
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-30').sourceContactHints,['E1']);
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-40').sourceContactHints,['W1']);

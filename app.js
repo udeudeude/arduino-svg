@@ -962,8 +962,29 @@ function setMobileTab(tab) {
   $('#show-inspector').setAttribute('aria-pressed',String(active==='inspector'));
   $('#show-checks').setAttribute('aria-pressed',String(active==='checks'));
 }
+// Keep the overflow affordance independent of scroll gestures: users should
+// discover Export SVG even when the toolbar is narrower than its commands.
+function updateToolbarNav() {
+  const bar=$('.toolbar'),button=$('#toolbar-more');
+  const maximum=Math.max(0,bar.scrollWidth-bar.clientWidth);
+  const atEnd=bar.scrollLeft>=maximum-2;
+  button.textContent=atEnd?'‹':'›';
+  const label=atEnd?'Return to first editor commands':'Show more editor commands, including Export SVG';
+  button.title=label;
+  button.setAttribute('aria-label',label);
+  button.disabled=maximum<2;
+}
 function bindControls() {
   setupMobileSplit();
+  $('#toolbar-more').onclick=()=>{
+    const bar=$('.toolbar');
+    const maximum=Math.max(0,bar.scrollWidth-bar.clientWidth);
+    bar.scrollLeft=bar.scrollLeft>=maximum-2?0:maximum;
+    updateToolbarNav();
+  };
+  $('.toolbar').addEventListener('scroll',updateToolbarNav,{passive:true});
+  window.addEventListener('resize',updateToolbarNav);
+  requestAnimationFrame(updateToolbarNav);
   $('#show-inspector').onclick=()=>setMobileTab('inspector');
   $('#show-checks').onclick=()=>setMobileTab('checks');
   $('#net-search').oninput=()=>{

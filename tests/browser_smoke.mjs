@@ -478,6 +478,23 @@ try{
   assert(compactHeader.toolbarWidth>175 && compactHeader.toolbarRight<=compactHeader.viewportWidth+1,
     'Mobile commands need a scrollable area inside the viewport');
   assert(compactHeader.partsVisible,'The Parts button must be visible without scrolling');
+  assert.equal(await page.$eval('#toolbar-more',el=>el.getAttribute('aria-label')),
+    'Show more editor commands, including Export SVG');
+  await page.click('#toolbar-more');
+  const farCommands=await page.evaluate(()=>{
+    const bar=document.querySelector('.toolbar').getBoundingClientRect();
+    const save=document.querySelector('#save').getBoundingClientRect();
+    const element=document.querySelector('.toolbar');
+    return {scroll:element.scrollLeft,max:element.scrollWidth-element.clientWidth,
+      saveVisible:save.left>=bar.left-1 && save.right<=bar.right+1};
+  });
+  assert(farCommands.scroll>100 && Math.abs(farCommands.scroll-farCommands.max)<3,
+    'More-commands control must jump to the hidden end of the toolbar');
+  assert(farCommands.saveVisible,'Export SVG must become entirely visible');
+  await page.screenshot({path:join(output,'mobile-export-commands.png'),fullPage:true});
+  await page.click('#toolbar-more');
+  assert.equal(await page.$eval('.toolbar',el=>el.scrollLeft),0,
+    'A second tap should return to Parts and New');
   const mobileInspectorHeight=await page.evaluate(()=>document.querySelector('.panel-right').getBoundingClientRect().height);
   assert(mobileInspectorHeight>=250,'Mobile inspector should not be clipped to a narrow 145px strip');
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));

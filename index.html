@@ -70,6 +70,7 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 #diagnostics .issue-jump:hover,#diagnostics .issue-jump[aria-pressed="true"]{border-color:#ffe7b8;box-shadow:inset 3px 0 #f4c37b}
 #diagnostics .issue-locate{display:block;margin-top:6px;font-size:11px;font-weight:750;color:#ffe0a9;letter-spacing:.02em}
 #diagnostics .okay{color:#9dc5b5}
+#toolbar-more{flex:none}
 #net-search{margin-top:8px}
 #net-list{margin-top:10px;max-height:min(48vh,460px);overflow-y:auto}
 #net-list .net-more{width:100%;margin-top:8px;text-align:center}
@@ -109,6 +110,8 @@ a{color:#8bcfca}
  .brand-name{font-size:15px;white-space:nowrap}
  .toolbar{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;max-width:none;padding-bottom:2px;scrollbar-width:thin}
  .toolbar .btn{flex:none}
+ #toolbar-more{min-width:32px;min-height:32px;padding:4px 7px;font-size:20px;line-height:1;color:#9ce2d8;
+   background:#1b3843;border-color:#527b7c}
  .mobile-only{display:inline-block}
  main{position:relative;grid-template-columns:minmax(0,1fr);
   grid-template-rows:minmax(165px,var(--canvas-flex,58fr)) 14px minmax(150px,var(--details-flex,42fr))}
@@ -157,6 +160,8 @@ a{color:#8bcfca}
   <button class="btn primary" id="save" title="Export a portable, editable SVG that can be reopened in Circuit Atlas">Export SVG</button>
   <input id="file" type="file" accept=".json,.svg,application/json,image/svg+xml" hidden>
  </div>
+ <button class="btn mobile-only" id="toolbar-more" type="button"
+   title="Show more editor commands, including Export SVG" aria-label="Show more editor commands, including Export SVG">›</button>
 </header>
 <div id="app-error" role="alert"></div>
 <main>

@@ -44,8 +44,11 @@ const uno=compose('Make an Arduino Uno with two LEDs on D3 and D5 and a button o
 assert.deepEqual(uno.assignments,{leds:['D3','D5'],buttons:['D2']});
 assert.equal(uno.diagram.components[0].type,'uno-r3-populated',
   'Compose must render the licensed populated Uno Rev3, not the deprecated rectangular mockup');
-assert.equal(uno.diagram.components[0].rotation,90,
-  'Rotate the complete physical vector and its pin locations together');
+assert.equal(uno.diagram.components[0].rotation??0,0,
+  'Preserve the official landscape artwork and readable physical silkscreen');
+assert.equal(uno.diagram.components.find(c=>c.id==='r1').rotation,90,
+  'Orient the resistor between the physical D header and LED');
+assert.equal(uno.diagram.components.find(c=>c.id==='led1').rotation,270);
 assert(uno.diagram.connections.some(w=>w.from.component==='board'&&w.from.pin==='connector64'),
   'Uno digital D3 must resolve to its source-verified physical shield connector');
 assert(uno.diagram.connections.some(w=>w.to.component==='board'&&w.to.pin==='connector57'),

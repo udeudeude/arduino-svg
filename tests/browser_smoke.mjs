@@ -809,7 +809,7 @@ try{
   // A full Uno at Fit makes LEDs and resistors much too small to tap.
   // Select from the Inspector instead, rotate without scrolling the toolbar,
   // and move the small part by touch-sized directional buttons.
-  const pickerLabels=await page.$eval('#inspect-component option',opts=>opts.map(o=>o.textContent));
+  const pickerLabels=await page.$$eval('#inspect-component option',opts=>opts.map(o=>o.textContent));
   assert(pickerLabels.some(label=>label.includes('Arduino Uno')) && pickerLabels.some(label=>label.includes('LED')),
     'Inspector must list every component, even when unselected at miniature zoom');
   await page.select('#inspect-component','lamp');

@@ -41,6 +41,9 @@ jobs:
           node --check design.js
           node tests/design.mjs
           node --check compose.js
+          node --check arduino-code.js
+          node --check tools/sketch.mjs
+          node tests/sketch.mjs
           node --check optional-kicad.js
           node --check plate.js
           node tests/plate.mjs
@@ -65,6 +68,9 @@ jobs:
           python tools/circuit_atlas.py validate examples/led-circuit.json
           node tools/arrange.mjs examples/led-circuit.json --output /tmp/arranged-circuit.json
           python tools/circuit_atlas.py validate /tmp/arranged-circuit.json
+          node tools/compose.mjs 'Nano with one LED on D3 and one button on D2' --output /tmp/sketch-input.json
+          node tools/sketch.mjs /tmp/sketch-input.json --output /tmp/CircuitAtlasDemo.ino
+          node tools/sketch.mjs /tmp/sketch-input.json --check /tmp/CircuitAtlasDemo.ino
           python tools/circuit_atlas.py analyze examples/led-circuit.json
           python tools/circuit_atlas.py analyze examples/switch-led-hazard.json
           python tools/circuit_atlas.py routes examples/wire-bridges.json > /tmp/crossing-routes.json

@@ -92,7 +92,7 @@
     // regulated 5V and ground terminals ONLY; reset/VIN/3V3/ICSP/etc
     // are intentionally unsupported until matching Atlas pins exist.
     'arduino_Uno_Rev3(fix)':{type:'uno',pins:{
-      connector0:'A0',connector1:'A1',connector2:'A2',connector3:'A3',connector4:'A4',connector5:'A5',connector51:'D8',connector52:'D7',connector53:'D6',connector54:'D5',connector55:'D4',connector56:'D3',connector61:'D0',connector62:'D1',connector63:'D2',connector64:'D3',connector65:'D4',connector66:'D5',connector67:'D6',connector68:'D7',connector40:'5V',connector46:'5V',connector87:'5V',connector44:'GND',connector50:'GND',connector57:'GND',connector88:'GND',connector89:'GND',connector59:'A4',connector60:'A5'
+      connector0:'A0',connector1:'A1',connector2:'A2',connector3:'A3',connector4:'A4',connector5:'A5',connector51:'D8',connector52:'D9',connector53:'D10',connector54:'D11',connector55:'D12',connector56:'D13',connector61:'D0',connector62:'D1',connector63:'D2',connector64:'D3',connector65:'D4',connector66:'D5',connector67:'D6',connector68:'D7',connector40:'5V',connector46:'5V',connector87:'5V',connector44:'GND',connector50:'GND',connector57:'GND',connector88:'GND',connector89:'GND',connector59:'A4',connector60:'A5'
     }}
   };
   const round=n=>Math.round(n*1000)/1000;

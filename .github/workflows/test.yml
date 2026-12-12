@@ -71,6 +71,20 @@ jobs:
           node tools/compose.mjs 'Nano with one LED on D3 and one button on D2' --output /tmp/sketch-input.json
           node tools/sketch.mjs /tmp/sketch-input.json --output /tmp/CircuitAtlasDemo.ino
           node tools/sketch.mjs /tmp/sketch-input.json --check /tmp/CircuitAtlasDemo.ino
+          # Syntax-check generated C++ with Arduino API declarations. This is
+          # deliberately not a claim of board-specific compilation.
+          cat > /tmp/Arduino.h <<'CPP'
+          #pragma once
+          #include <stdint.h>
+          constexpr int HIGH=1, LOW=0, OUTPUT=1, INPUT_PULLUP=2;
+          void pinMode(uint8_t,int);
+          int digitalRead(uint8_t);
+          void digitalWrite(uint8_t,int);
+          unsigned long millis();
+          struct SerialPort { void begin(int); void println(const char*); };
+          extern SerialPort Serial;
+          CPP
+          g++ -std=c++17 -fsyntax-only -x c++ -I /tmp /tmp/CircuitAtlasDemo.ino
           python tools/circuit_atlas.py analyze examples/led-circuit.json
           python tools/circuit_atlas.py analyze examples/switch-led-hazard.json
           python tools/circuit_atlas.py routes examples/wire-bridges.json > /tmp/crossing-routes.json

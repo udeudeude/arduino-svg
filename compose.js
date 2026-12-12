@@ -134,7 +134,7 @@
         components.push({id:rid,type:'resistor',x:rx,y:realUno?95:p.y+12,
           ...(realUno?{rotation:90}:{}),
           label:'R'+(item.index+1)+' · '+design.led.seriesResistorOhms+' Ω'});
-        components.push({id:lid,type:'led',x:lx,y:realUno?-85:p.y,
+        components.push({id:lid,type:'led',x:lx,y:realUno?(items.length<=3?-135:-195):p.y,
           ...(realUno?{rotation:270}:nano?{rotation:180}:{}),
           label:'LED '+(item.index+1)+' · '+signal});
         // On the real Uno, current goes upward from its top D header to the

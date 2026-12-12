@@ -739,6 +739,39 @@ try{
   const existing=await page.evaluate(()=>window.CircuitAtlas.getDocument());
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.loadOptionalFootprints()),20);
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),existing,'Reloading the pack does not modify diagram state');
+  // Publication-grade vector plate must remain a genuine editable diagram.
+  // Verify printed credit hierarchy, source metadata and geometry round-trip.
+  const plate=await page.evaluate(()=>{
+    const source=window.CircuitAtlas.exportPlateSVG();
+    const xml=new DOMParser().parseFromString(source,'image/svg+xml');
+    const root=xml.documentElement;
+    const original=new DOMParser().parseFromString(window.CircuitAtlas.exportSVG(),'image/svg+xml').documentElement;
+    return {
+      source,
+      diagram:window.CircuitAtlas.recoverSVG(source),
+      errors:xml.getElementsByTagName('parsererror').length,
+      matte:xml.querySelector('#circuit-atlas-plate')?.querySelectorAll('rect,line,text').length||0,
+      printCredits:xml.getElementById('circuit-atlas-plate')?.textContent||'',
+      width:Number(root.getAttribute('width')),
+      originalWidth:Number(original.getAttribute('width')),
+      imageCount:xml.querySelectorAll('image,foreignObject,script').length,
+      metadata:xml.getElementById('circuit-atlas-document')?.textContent||''
+    };
+  });
+  assert.equal(plate.errors,0,'The publication plate must be valid SVG XML');
+  assert(plate.width>plate.originalWidth,'The plate needs a separate print margin');
+  assert(plate.matte>=10,'Publication typography and rules should be editable vector elements');
+  assert.match(plate.printCredits,/CIRCUIT STUDY/);
+  assert.match(plate.printCredits,/ARTWORK & RIGHTS/);
+  assert.match(plate.printCredits,/KiCad Library Contributors/);
+  assert.equal(plate.imageCount,0,'Plate must never be rasterized or include external assets');
+  assert(plate.metadata.includes('connectorGeometry'));
+  assert.deepEqual(plate.diagram,existing,'Publication wrapper cannot alter circuit semantics');
+  const plateFile=join(output,'publication-plate.svg');
+  writeFileSync(plateFile,plate.source);
+  assert.deepEqual(JSON.parse(execFileSync('python3',
+    [join(root,'tools/circuit_atlas.py'),'extract',plateFile],{encoding:'utf8'})),existing,
+    'Python must recover plate diagrams and unchanged physical pin identities');
   assert.deepEqual(errors,[]);
 
   console.log('Browser smoke test passed: registry, SVG and JSON bidirectional recovery, geometry tamper rejection, sample, undo/redo, wiring, short detection, KiCad footprints, obstacle-aware routing, fan-outs, insulated bridges and mobile layouts.');

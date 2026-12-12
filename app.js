@@ -378,7 +378,7 @@ function render() {
       :diagram.connections.some(w=>w.waypoints?.length)?'Clear custom wire bends before conversion.'
       :null;
     $('#legacy-summary').textContent=reason||
-      'Older Uno illustration: inaccurate shape and USB position. Replace it without disconnecting wires.';
+      'Saved Uno artwork has the wrong outline and USB position.';
     $('#legacy-upgrade').disabled=!!reason;
     $('#legacy-upgrade').title=reason||'Replace the obsolete illustration with licensed official Uno Rev3 vector artwork; Undo restores it.';
   }

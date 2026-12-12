@@ -11,7 +11,7 @@ const registry=JSON.parse(readFileSync(new URL('../registry/components.json',imp
 const make=(prompt)=>compose(prompt,registry).diagram;
 for(const prompt of [
   'Uno with 2 LEDs on D3 and D5 and a button on D2',
-  'Nano with 3 LEDs on D3 D5 D6 and 2 buttons on D2 D4',
+  'Arduino Nano with three LEDs on pins D3, D5 and D6',
   'Uno with two buttons on D2 D4',
   'Uno with three LEDs on D3 D5 D6'
 ]){

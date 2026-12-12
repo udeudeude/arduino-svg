@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
 const require=createRequire(import.meta.url);
 const {migrate,verify,PIN_MAP,LegacyUpgradeError}=require('../legacy-upgrade.js');
 const registry=JSON.parse(readFileSync(new URL('../registry/components.json',import.meta.url),'utf8'));
@@ -68,4 +71,15 @@ fail(invalid,'do not infer unregistered contacts');
 const tampered=structuredClone(registry);
 tampered.components['uno-r3-populated'].pins.find(p=>p.id==='connector56').signal='D12/MISO';
 assert.throws(()=>migrate(original,tampered),LegacyUpgradeError,'fail closed on registry changes');
+// The CLI must emit an importable, connected diagram and never overwrite input.
+const directory=mkdtempSync(join(tmpdir(),'circuit-atlas-uno-'));
+try {
+  const inFile=join(directory,'old.json'),outFile=join(directory,'official.json');
+  writeFileSync(inFile,JSON.stringify(original));
+  execFileSync('node',[new URL('../tools/upgrade-legacy-uno.mjs',import.meta.url).pathname,
+    inFile,'--output',outFile]);
+  const exported=JSON.parse(readFileSync(outFile,'utf8'));
+  assert.deepEqual(exported,result.diagram);
+  assert.equal(JSON.parse(readFileSync(inFile,'utf8')).components[0].type,'uno');
+} finally {rmSync(directory,{recursive:true,force:true});}
 console.log('Legacy Uno conversion passed: 22 verified contacts, geometry, undo-safe purity and refusal paths.');

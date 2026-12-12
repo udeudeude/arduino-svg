@@ -183,8 +183,9 @@
     // connected to any supported part terminal.
     for(const [model,r] of records)if(r.wire){
       const net=find(key(model,'connector0'));
-      if(![...grouped.keys()].some(k=>find(k)===net))
-        fail('Floating Fritzing wire '+model+' cannot be represented faithfully.');
+      const attached=[...grouped.entries()].find(([k])=>find(k)===net)?.[1]||[];
+      if(attached.length<2)
+        fail('Floating or dangling Fritzing wire '+model+' cannot be represented faithfully.');
     }
     const filename=String(options.filename||'unnamed.fz').split(/[/\\]/).pop().slice(0,160);
     return {

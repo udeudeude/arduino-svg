@@ -118,6 +118,20 @@
       connector40:'21',connector41:'20',connector42:'19',connector43:'18',connector44:'17',connector45:'16'
     }}
   };
+
+  // Exact connector inventory of pinned Fritzing halfBreadboard.fzp:
+  // rows A-J have 98,99,1..30; four rails W/X/Y/Z have holes 1..29
+  // excluding 6/12/18/24. Internal metal is defined in the independent
+  // registry's 68 buses, not inferred from adjacent hole names.
+  const halfColumns=[98,99,...Array.from({length:30},(_,i)=>i+1)];
+  const railColumns=Array.from({length:29},(_,i)=>i+1).filter(n=>n%6!==0);
+  const halfHoleIds=[
+    ...'ABCDEFGHIJ'.split('').flatMap(r=>halfColumns.map(n=>r+n)),
+    ...'WXYZ'.split('').flatMap(r=>railColumns.map(n=>r+n))
+  ];
+  MAPPINGS.HalfBreadboardModuleID={
+    type:'breadboard-half',pins:Object.fromEntries(halfHoleIds.map(id=>[id,id]))
+  };
   const round=n=>Math.round(n*1000)/1000;
   function fromFritzingSketch(source,registry,options={}){
     const tree=xmlTree(source);
@@ -151,6 +165,16 @@
           const color=children(inst,'property').find(p=>p.attrs.name?.toLowerCase()==='color')?.attrs.value;
           if(color&&!/^red(?:\b|\s*\()/i.test(color))
             fail('Fritzing LED color '+String(color).slice(0,60)+' requires matching licensed artwork.');
+        }
+        if(mapped.type==='breadboard-half'){
+          for(const prop of children(inst,'property')){
+            const name=String(prop.attrs.name||'').toLowerCase().trim();
+            const value=String(prop.attrs.value||'').trim();
+            if(name==='size'&&!/^half$/i.test(value))
+              fail('Unsupported Fritzing half breadboard size '+value.slice(0,80)+'.');
+            if(name==='family'&&!/^breadboard$/i.test(value))
+              fail('Unsupported Fritzing breadboard family '+value.slice(0,80)+'.');
+          }
         }
         if(mapped.type==='button'){
           // A normally-closed or latching variant must not be rendered as the
@@ -310,7 +334,7 @@
         format:'Fritzing .fz',
         filename,importer:'Circuit Atlas Fritzing import v1',
         sourceArt:'Only existing Circuit Atlas licensed artwork; no Fritzing drawings copied',
-        wiring:'Breadboard connector graph including all wire segments; source wire bends are not preserved',
+        wiring:'Breadboard connector graph, verified internal breadboard buses and all wire segments; original jumper bends not preserved',
         scale:'Fritzing breadboard sketch positions adapted to Atlas canvas; not physical coordinates',
         parts:parts.map(p=>({id:'fz-'+p.model,reference:p.label,sourceModule:p.module,
           registryType:p.type,properties:p.properties,
@@ -319,6 +343,11 @@
             representation:p.module==='20A9BBEE34_ST'
               ?'Logical normally-open two-terminal switch; original four physical legs and artwork are not reproduced'
               :'Logical normally-open two-terminal switch; original mechanical artwork is not reproduced'
+          }:{}),
+          ...(p.type==='breadboard-half'?{
+            representation:'Original Atlas vector with 420 historical Fritzing half-board contacts; source hole identities and internal metal buses are preserved, not exact part placement or source jumper paths. Four rail buses W/X/Y/Z remain independent.',
+            sourceConnectorToAtlasPin:'identity (all 420 historical hole labels unchanged)',
+            connectivity:'68 independent pinned internal buses; no fictitious external jumpers'
           }:{}),
           ...(p.type==='nano-populated'?{
             sourceConnectorToAtlasPin:{...MAPPINGS[p.module].pins},

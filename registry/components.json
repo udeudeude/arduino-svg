@@ -13527,6 +13527,8155 @@
           "text": "VIN"
         }
       ]
+    },
+    "breadboard-half": {
+      "name": "Half breadboard, 32 strip positions",
+      "category": "Prototyping",
+      "size": {
+        "w": 510,
+        "h": 310
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original vector; connector and bus data audited against Fritzing core/halfBreadboard.fzp commit 27535f2fd02097be9bed229b75aa8e9be282a4a0",
+        "license": "CC0-1.0",
+        "accuracy": "Original Atlas drawing using source-aligned hole positions and pinned bus topology; not third-party Fritzing art."
+      },
+      "pins": [
+        {
+          "id": "A98",
+          "x": 26.84,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A99",
+          "x": 41.24,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A1",
+          "x": 55.64,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A2",
+          "x": 70.04,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A3",
+          "x": 84.44,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A4",
+          "x": 98.84,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A5",
+          "x": 113.24,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A6",
+          "x": 127.64,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A7",
+          "x": 142.04,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A8",
+          "x": 156.44,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A9",
+          "x": 170.84,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A10",
+          "x": 185.24,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A11",
+          "x": 199.64,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A12",
+          "x": 214.04,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A13",
+          "x": 228.44,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A14",
+          "x": 242.84,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A15",
+          "x": 257.24,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A16",
+          "x": 271.64,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A17",
+          "x": 286.04,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A18",
+          "x": 300.44,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A19",
+          "x": 314.84,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A20",
+          "x": 329.24,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A21",
+          "x": 343.64,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A22",
+          "x": 358.04,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A23",
+          "x": 372.44,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A24",
+          "x": 386.84,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A25",
+          "x": 401.24,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A26",
+          "x": 415.64,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A27",
+          "x": 430.04,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A28",
+          "x": 444.44,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A29",
+          "x": 458.84,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "A30",
+          "x": 473.24,
+          "y": 77,
+          "role": "breadboard"
+        },
+        {
+          "id": "B98",
+          "x": 26.84,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B99",
+          "x": 41.24,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B1",
+          "x": 55.64,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B2",
+          "x": 70.04,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B3",
+          "x": 84.44,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B4",
+          "x": 98.84,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B5",
+          "x": 113.24,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B6",
+          "x": 127.64,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B7",
+          "x": 142.04,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B8",
+          "x": 156.44,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B9",
+          "x": 170.84,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B10",
+          "x": 185.24,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B11",
+          "x": 199.64,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B12",
+          "x": 214.04,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B13",
+          "x": 228.44,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B14",
+          "x": 242.84,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B15",
+          "x": 257.24,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B16",
+          "x": 271.64,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B17",
+          "x": 286.04,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B18",
+          "x": 300.44,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B19",
+          "x": 314.84,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B20",
+          "x": 329.24,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B21",
+          "x": 343.64,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B22",
+          "x": 358.04,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B23",
+          "x": 372.44,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B24",
+          "x": 386.84,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B25",
+          "x": 401.24,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B26",
+          "x": 415.64,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B27",
+          "x": 430.04,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B28",
+          "x": 444.44,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B29",
+          "x": 458.84,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "B30",
+          "x": 473.24,
+          "y": 91.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "C98",
+          "x": 26.84,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C99",
+          "x": 41.24,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C1",
+          "x": 55.64,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C2",
+          "x": 70.04,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C3",
+          "x": 84.44,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C4",
+          "x": 98.84,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C5",
+          "x": 113.24,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C6",
+          "x": 127.64,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C7",
+          "x": 142.04,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C8",
+          "x": 156.44,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C9",
+          "x": 170.84,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C10",
+          "x": 185.24,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C11",
+          "x": 199.64,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C12",
+          "x": 214.04,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C13",
+          "x": 228.44,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C14",
+          "x": 242.84,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C15",
+          "x": 257.24,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C16",
+          "x": 271.64,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C17",
+          "x": 286.04,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C18",
+          "x": 300.44,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C19",
+          "x": 314.84,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C20",
+          "x": 329.24,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C21",
+          "x": 343.64,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C22",
+          "x": 358.04,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C23",
+          "x": 372.44,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C24",
+          "x": 386.84,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C25",
+          "x": 401.24,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C26",
+          "x": 415.64,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C27",
+          "x": 430.04,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C28",
+          "x": 444.44,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C29",
+          "x": 458.84,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "C30",
+          "x": 473.24,
+          "y": 105.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "D98",
+          "x": 26.84,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D99",
+          "x": 41.24,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D1",
+          "x": 55.64,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D2",
+          "x": 70.04,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D3",
+          "x": 84.44,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D4",
+          "x": 98.84,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D5",
+          "x": 113.24,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D6",
+          "x": 127.64,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D7",
+          "x": 142.04,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D8",
+          "x": 156.44,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D9",
+          "x": 170.84,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D10",
+          "x": 185.24,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D11",
+          "x": 199.64,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D12",
+          "x": 214.04,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D13",
+          "x": 228.44,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D14",
+          "x": 242.84,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D15",
+          "x": 257.24,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D16",
+          "x": 271.64,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D17",
+          "x": 286.04,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D18",
+          "x": 300.44,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D19",
+          "x": 314.84,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D20",
+          "x": 329.24,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D21",
+          "x": 343.64,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D22",
+          "x": 358.04,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D23",
+          "x": 372.44,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D24",
+          "x": 386.84,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D25",
+          "x": 401.24,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D26",
+          "x": 415.64,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D27",
+          "x": 430.04,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D28",
+          "x": 444.44,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D29",
+          "x": 458.84,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "D30",
+          "x": 473.24,
+          "y": 120.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "E98",
+          "x": 26.84,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E99",
+          "x": 41.24,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E1",
+          "x": 55.64,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E2",
+          "x": 70.04,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E3",
+          "x": 84.44,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E4",
+          "x": 98.84,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E5",
+          "x": 113.24,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E6",
+          "x": 127.64,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E7",
+          "x": 142.04,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E8",
+          "x": 156.44,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E9",
+          "x": 170.84,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E10",
+          "x": 185.24,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E11",
+          "x": 199.64,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E12",
+          "x": 214.04,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E13",
+          "x": 228.44,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E14",
+          "x": 242.84,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E15",
+          "x": 257.24,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E16",
+          "x": 271.64,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E17",
+          "x": 286.04,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E18",
+          "x": 300.44,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E19",
+          "x": 314.84,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E20",
+          "x": 329.24,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E21",
+          "x": 343.64,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E22",
+          "x": 358.04,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E23",
+          "x": 372.44,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E24",
+          "x": 386.84,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E25",
+          "x": 401.24,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E26",
+          "x": 415.64,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E27",
+          "x": 430.04,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E28",
+          "x": 444.44,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E29",
+          "x": 458.84,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "E30",
+          "x": 473.24,
+          "y": 134.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "F98",
+          "x": 26.84,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F99",
+          "x": 41.24,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F1",
+          "x": 55.64,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F2",
+          "x": 70.04,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F3",
+          "x": 84.44,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F4",
+          "x": 98.84,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F5",
+          "x": 113.24,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F6",
+          "x": 127.64,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F7",
+          "x": 142.04,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F8",
+          "x": 156.44,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F9",
+          "x": 170.84,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F10",
+          "x": 185.24,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F11",
+          "x": 199.64,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F12",
+          "x": 214.04,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F13",
+          "x": 228.44,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F14",
+          "x": 242.84,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F15",
+          "x": 257.24,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F16",
+          "x": 271.64,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F17",
+          "x": 286.04,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F18",
+          "x": 300.44,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F19",
+          "x": 314.84,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F20",
+          "x": 329.24,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F21",
+          "x": 343.64,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F22",
+          "x": 358.04,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F23",
+          "x": 372.44,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F24",
+          "x": 386.84,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F25",
+          "x": 401.24,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F26",
+          "x": 415.64,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F27",
+          "x": 430.04,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F28",
+          "x": 444.44,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F29",
+          "x": 458.84,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "F30",
+          "x": 473.24,
+          "y": 177.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "G98",
+          "x": 26.84,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G99",
+          "x": 41.24,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G1",
+          "x": 55.64,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G2",
+          "x": 70.04,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G3",
+          "x": 84.44,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G4",
+          "x": 98.84,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G5",
+          "x": 113.24,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G6",
+          "x": 127.64,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G7",
+          "x": 142.04,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G8",
+          "x": 156.44,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G9",
+          "x": 170.84,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G10",
+          "x": 185.24,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G11",
+          "x": 199.64,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G12",
+          "x": 214.04,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G13",
+          "x": 228.44,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G14",
+          "x": 242.84,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G15",
+          "x": 257.24,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G16",
+          "x": 271.64,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G17",
+          "x": 286.04,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G18",
+          "x": 300.44,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G19",
+          "x": 314.84,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G20",
+          "x": 329.24,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G21",
+          "x": 343.64,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G22",
+          "x": 358.04,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G23",
+          "x": 372.44,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G24",
+          "x": 386.84,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G25",
+          "x": 401.24,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G26",
+          "x": 415.64,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G27",
+          "x": 430.04,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G28",
+          "x": 444.44,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G29",
+          "x": 458.84,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "G30",
+          "x": 473.24,
+          "y": 192.2,
+          "role": "breadboard"
+        },
+        {
+          "id": "H98",
+          "x": 26.84,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H99",
+          "x": 41.24,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H1",
+          "x": 55.64,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H2",
+          "x": 70.04,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H3",
+          "x": 84.44,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H4",
+          "x": 98.84,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H5",
+          "x": 113.24,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H6",
+          "x": 127.64,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H7",
+          "x": 142.04,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H8",
+          "x": 156.44,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H9",
+          "x": 170.84,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H10",
+          "x": 185.24,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H11",
+          "x": 199.64,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H12",
+          "x": 214.04,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H13",
+          "x": 228.44,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H14",
+          "x": 242.84,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H15",
+          "x": 257.24,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H16",
+          "x": 271.64,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H17",
+          "x": 286.04,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H18",
+          "x": 300.44,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H19",
+          "x": 314.84,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H20",
+          "x": 329.24,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H21",
+          "x": 343.64,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H22",
+          "x": 358.04,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H23",
+          "x": 372.44,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H24",
+          "x": 386.84,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H25",
+          "x": 401.24,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H26",
+          "x": 415.64,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H27",
+          "x": 430.04,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H28",
+          "x": 444.44,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H29",
+          "x": 458.84,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "H30",
+          "x": 473.24,
+          "y": 206.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "I98",
+          "x": 26.84,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I99",
+          "x": 41.24,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I1",
+          "x": 55.64,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I2",
+          "x": 70.04,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I3",
+          "x": 84.44,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I4",
+          "x": 98.84,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I5",
+          "x": 113.24,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I6",
+          "x": 127.64,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I7",
+          "x": 142.04,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I8",
+          "x": 156.44,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I9",
+          "x": 170.84,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I10",
+          "x": 185.24,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I11",
+          "x": 199.64,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I12",
+          "x": 214.04,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I13",
+          "x": 228.44,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I14",
+          "x": 242.84,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I15",
+          "x": 257.24,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I16",
+          "x": 271.64,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I17",
+          "x": 286.04,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I18",
+          "x": 300.44,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I19",
+          "x": 314.84,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I20",
+          "x": 329.24,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I21",
+          "x": 343.64,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I22",
+          "x": 358.04,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I23",
+          "x": 372.44,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I24",
+          "x": 386.84,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I25",
+          "x": 401.24,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I26",
+          "x": 415.64,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I27",
+          "x": 430.04,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I28",
+          "x": 444.44,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I29",
+          "x": 458.84,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "I30",
+          "x": 473.24,
+          "y": 221,
+          "role": "breadboard"
+        },
+        {
+          "id": "J98",
+          "x": 26.84,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J99",
+          "x": 41.24,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J1",
+          "x": 55.64,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J2",
+          "x": 70.04,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J3",
+          "x": 84.44,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J4",
+          "x": 98.84,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J5",
+          "x": 113.24,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J6",
+          "x": 127.64,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J7",
+          "x": 142.04,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J8",
+          "x": 156.44,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J9",
+          "x": 170.84,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J10",
+          "x": 185.24,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J11",
+          "x": 199.64,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J12",
+          "x": 214.04,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J13",
+          "x": 228.44,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J14",
+          "x": 242.84,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J15",
+          "x": 257.24,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J16",
+          "x": 271.64,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J17",
+          "x": 286.04,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J18",
+          "x": 300.44,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J19",
+          "x": 314.84,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J20",
+          "x": 329.24,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J21",
+          "x": 343.64,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J22",
+          "x": 358.04,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J23",
+          "x": 372.44,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J24",
+          "x": 386.84,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J25",
+          "x": 401.24,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J26",
+          "x": 415.64,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J27",
+          "x": 430.04,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J28",
+          "x": 444.44,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J29",
+          "x": 458.84,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "J30",
+          "x": 473.24,
+          "y": 235.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W1",
+          "x": 55.64,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W2",
+          "x": 70.04,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W3",
+          "x": 84.44,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W4",
+          "x": 98.84,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W5",
+          "x": 113.24,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W7",
+          "x": 142.04,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W8",
+          "x": 156.44,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W9",
+          "x": 170.84,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W10",
+          "x": 185.24,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W11",
+          "x": 199.64,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W13",
+          "x": 228.44,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W14",
+          "x": 242.84,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W15",
+          "x": 257.24,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W16",
+          "x": 271.64,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W17",
+          "x": 286.04,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W19",
+          "x": 314.84,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W20",
+          "x": 329.24,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W21",
+          "x": 343.64,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W22",
+          "x": 358.04,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W23",
+          "x": 372.44,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W25",
+          "x": 401.24,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W26",
+          "x": 415.64,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W27",
+          "x": 430.04,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W28",
+          "x": 444.44,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "W29",
+          "x": 458.84,
+          "y": 19.4,
+          "role": "breadboard"
+        },
+        {
+          "id": "X1",
+          "x": 55.64,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X2",
+          "x": 70.04,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X3",
+          "x": 84.44,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X4",
+          "x": 98.84,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X5",
+          "x": 113.24,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X7",
+          "x": 142.04,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X8",
+          "x": 156.44,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X9",
+          "x": 170.84,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X10",
+          "x": 185.24,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X11",
+          "x": 199.64,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X13",
+          "x": 228.44,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X14",
+          "x": 242.84,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X15",
+          "x": 257.24,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X16",
+          "x": 271.64,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X17",
+          "x": 286.04,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X19",
+          "x": 314.84,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X20",
+          "x": 329.24,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X21",
+          "x": 343.64,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X22",
+          "x": 358.04,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X23",
+          "x": 372.44,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X25",
+          "x": 401.24,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X26",
+          "x": 415.64,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X27",
+          "x": 430.04,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X28",
+          "x": 444.44,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "X29",
+          "x": 458.84,
+          "y": 33.8,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y1",
+          "x": 55.64,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y2",
+          "x": 70.04,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y3",
+          "x": 84.44,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y4",
+          "x": 98.84,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y5",
+          "x": 113.24,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y7",
+          "x": 142.04,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y8",
+          "x": 156.44,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y9",
+          "x": 170.84,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y10",
+          "x": 185.24,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y11",
+          "x": 199.64,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y13",
+          "x": 228.44,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y14",
+          "x": 242.84,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y15",
+          "x": 257.24,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y16",
+          "x": 271.64,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y17",
+          "x": 286.04,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y19",
+          "x": 314.84,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y20",
+          "x": 329.24,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y21",
+          "x": 343.64,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y22",
+          "x": 358.04,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y23",
+          "x": 372.44,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y25",
+          "x": 401.24,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y26",
+          "x": 415.64,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y27",
+          "x": 430.04,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y28",
+          "x": 444.44,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Y29",
+          "x": 458.84,
+          "y": 278.6,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z1",
+          "x": 55.64,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z2",
+          "x": 70.04,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z3",
+          "x": 84.44,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z4",
+          "x": 98.84,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z5",
+          "x": 113.24,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z7",
+          "x": 142.04,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z8",
+          "x": 156.44,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z9",
+          "x": 170.84,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z10",
+          "x": 185.24,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z11",
+          "x": 199.64,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z13",
+          "x": 228.44,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z14",
+          "x": 242.84,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z15",
+          "x": 257.24,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z16",
+          "x": 271.64,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z17",
+          "x": 286.04,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z19",
+          "x": 314.84,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z20",
+          "x": 329.24,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z21",
+          "x": 343.64,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z22",
+          "x": 358.04,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z23",
+          "x": 372.44,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z25",
+          "x": 401.24,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z26",
+          "x": 415.64,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z27",
+          "x": 430.04,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z28",
+          "x": 444.44,
+          "y": 293,
+          "role": "breadboard"
+        },
+        {
+          "id": "Z29",
+          "x": 458.84,
+          "y": 293,
+          "role": "breadboard"
+        }
+      ],
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 2,
+            "y": 2,
+            "width": 506,
+            "height": 304,
+            "rx": 9,
+            "fill": "#e7e8e2",
+            "stroke": "#a7aaa4",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 7,
+            "width": 494,
+            "height": 294,
+            "rx": 6,
+            "fill": "#f5f6ef",
+            "stroke": "#d3d5cd",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 147,
+            "width": 482,
+            "height": 19,
+            "rx": 3,
+            "fill": "#c9cbc5",
+            "stroke": "#aeb3af",
+            "stroke-width": 0.9
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 149,
+            "x2": 492,
+            "y2": 149,
+            "stroke": "#ffffff",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 16,
+            "y1": 164,
+            "x2": 492,
+            "y2": 164,
+            "stroke": "#adb2b0",
+            "stroke-width": 1.3
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50,
+            "y1": 19.4,
+            "x2": 467,
+            "y2": 19.4,
+            "stroke": "#d97b73",
+            "stroke-width": 1.6,
+            "opacity": 0.7
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50,
+            "y1": 33.8,
+            "x2": 467,
+            "y2": 33.8,
+            "stroke": "#7e9bb6",
+            "stroke-width": 1.6,
+            "opacity": 0.7
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50,
+            "y1": 278.6,
+            "x2": 467,
+            "y2": 278.6,
+            "stroke": "#d97b73",
+            "stroke-width": 1.6,
+            "opacity": 0.7
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 50,
+            "y1": 293,
+            "x2": 467,
+            "y2": 293,
+            "stroke": "#7e9bb6",
+            "stroke-width": 1.6,
+            "opacity": 0.7
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 77,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 91.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 105.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 120.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 134.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 177.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 192.2,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 206.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 221,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 26.84,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 41.24,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 127.64,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 214.04,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 300.44,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 386.84,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 473.24,
+            "cy": 235.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 19.4,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 33.8,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 278.6,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 55.64,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 70.04,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 84.44,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 98.84,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 113.24,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 142.04,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 156.44,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 170.84,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 185.24,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 199.64,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 228.44,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 242.84,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 257.24,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 271.64,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 286.04,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 314.84,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 329.24,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 343.64,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 358.04,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 372.44,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 401.24,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 415.64,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 430.04,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 444.44,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": 458.84,
+            "cy": 293,
+            "r": 3.65,
+            "fill": "#293b3d",
+            "stroke": "#c0c9c4",
+            "stroke-width": 1.5
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 79.6,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "A"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 94,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "B"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 108.4,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "C"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 122.8,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "D"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 137.2,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "E"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 180.4,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "F"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 194.8,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "G"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 209.2,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "H"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 223.6,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "I"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 238,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "J"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 22,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "W"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 36.4,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "X"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 281.2,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "Y"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 7,
+            "y": 295.6,
+            "fill": "#607079",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif",
+            "font-weight": 600
+          },
+          "text": "Z"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 52.64,
+            "y": 68,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 52.64,
+            "y": 255,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110.24,
+            "y": 68,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110.24,
+            "y": 255,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "5"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 182.24,
+            "y": 68,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "10"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 182.24,
+            "y": 255,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "10"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 254.24,
+            "y": 68,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "15"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 254.24,
+            "y": 255,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "15"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 326.24,
+            "y": 68,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "20"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 326.24,
+            "y": 255,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "20"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 398.24,
+            "y": 68,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "25"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 398.24,
+            "y": 255,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "25"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 470.24,
+            "y": 68,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "30"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 470.24,
+            "y": 255,
+            "fill": "#67767b",
+            "font-size": 8.5,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "30"
+        }
+      ],
+      "nets": [
+        [
+          "A98",
+          "B98",
+          "C98",
+          "D98",
+          "E98"
+        ],
+        [
+          "A99",
+          "B99",
+          "C99",
+          "D99",
+          "E99"
+        ],
+        [
+          "A1",
+          "B1",
+          "C1",
+          "D1",
+          "E1"
+        ],
+        [
+          "A2",
+          "B2",
+          "C2",
+          "D2",
+          "E2"
+        ],
+        [
+          "A3",
+          "B3",
+          "C3",
+          "D3",
+          "E3"
+        ],
+        [
+          "A4",
+          "B4",
+          "C4",
+          "D4",
+          "E4"
+        ],
+        [
+          "A5",
+          "B5",
+          "C5",
+          "D5",
+          "E5"
+        ],
+        [
+          "A6",
+          "B6",
+          "C6",
+          "D6",
+          "E6"
+        ],
+        [
+          "A7",
+          "B7",
+          "C7",
+          "D7",
+          "E7"
+        ],
+        [
+          "A8",
+          "B8",
+          "C8",
+          "D8",
+          "E8"
+        ],
+        [
+          "A9",
+          "B9",
+          "C9",
+          "D9",
+          "E9"
+        ],
+        [
+          "A10",
+          "B10",
+          "C10",
+          "D10",
+          "E10"
+        ],
+        [
+          "A11",
+          "B11",
+          "C11",
+          "D11",
+          "E11"
+        ],
+        [
+          "A12",
+          "B12",
+          "C12",
+          "D12",
+          "E12"
+        ],
+        [
+          "A13",
+          "B13",
+          "C13",
+          "D13",
+          "E13"
+        ],
+        [
+          "A14",
+          "B14",
+          "C14",
+          "D14",
+          "E14"
+        ],
+        [
+          "A15",
+          "B15",
+          "C15",
+          "D15",
+          "E15"
+        ],
+        [
+          "A16",
+          "B16",
+          "C16",
+          "D16",
+          "E16"
+        ],
+        [
+          "A17",
+          "B17",
+          "C17",
+          "D17",
+          "E17"
+        ],
+        [
+          "A18",
+          "B18",
+          "C18",
+          "D18",
+          "E18"
+        ],
+        [
+          "A19",
+          "B19",
+          "C19",
+          "D19",
+          "E19"
+        ],
+        [
+          "A20",
+          "B20",
+          "C20",
+          "D20",
+          "E20"
+        ],
+        [
+          "A21",
+          "B21",
+          "C21",
+          "D21",
+          "E21"
+        ],
+        [
+          "A22",
+          "B22",
+          "C22",
+          "D22",
+          "E22"
+        ],
+        [
+          "A23",
+          "B23",
+          "C23",
+          "D23",
+          "E23"
+        ],
+        [
+          "A24",
+          "B24",
+          "C24",
+          "D24",
+          "E24"
+        ],
+        [
+          "A25",
+          "B25",
+          "C25",
+          "D25",
+          "E25"
+        ],
+        [
+          "A26",
+          "B26",
+          "C26",
+          "D26",
+          "E26"
+        ],
+        [
+          "A27",
+          "B27",
+          "C27",
+          "D27",
+          "E27"
+        ],
+        [
+          "A28",
+          "B28",
+          "C28",
+          "D28",
+          "E28"
+        ],
+        [
+          "A29",
+          "B29",
+          "C29",
+          "D29",
+          "E29"
+        ],
+        [
+          "A30",
+          "B30",
+          "C30",
+          "D30",
+          "E30"
+        ],
+        [
+          "F98",
+          "G98",
+          "H98",
+          "I98",
+          "J98"
+        ],
+        [
+          "F99",
+          "G99",
+          "H99",
+          "I99",
+          "J99"
+        ],
+        [
+          "F1",
+          "G1",
+          "H1",
+          "I1",
+          "J1"
+        ],
+        [
+          "F2",
+          "G2",
+          "H2",
+          "I2",
+          "J2"
+        ],
+        [
+          "F3",
+          "G3",
+          "H3",
+          "I3",
+          "J3"
+        ],
+        [
+          "F4",
+          "G4",
+          "H4",
+          "I4",
+          "J4"
+        ],
+        [
+          "F5",
+          "G5",
+          "H5",
+          "I5",
+          "J5"
+        ],
+        [
+          "F6",
+          "G6",
+          "H6",
+          "I6",
+          "J6"
+        ],
+        [
+          "F7",
+          "G7",
+          "H7",
+          "I7",
+          "J7"
+        ],
+        [
+          "F8",
+          "G8",
+          "H8",
+          "I8",
+          "J8"
+        ],
+        [
+          "F9",
+          "G9",
+          "H9",
+          "I9",
+          "J9"
+        ],
+        [
+          "F10",
+          "G10",
+          "H10",
+          "I10",
+          "J10"
+        ],
+        [
+          "F11",
+          "G11",
+          "H11",
+          "I11",
+          "J11"
+        ],
+        [
+          "F12",
+          "G12",
+          "H12",
+          "I12",
+          "J12"
+        ],
+        [
+          "F13",
+          "G13",
+          "H13",
+          "I13",
+          "J13"
+        ],
+        [
+          "F14",
+          "G14",
+          "H14",
+          "I14",
+          "J14"
+        ],
+        [
+          "F15",
+          "G15",
+          "H15",
+          "I15",
+          "J15"
+        ],
+        [
+          "F16",
+          "G16",
+          "H16",
+          "I16",
+          "J16"
+        ],
+        [
+          "F17",
+          "G17",
+          "H17",
+          "I17",
+          "J17"
+        ],
+        [
+          "F18",
+          "G18",
+          "H18",
+          "I18",
+          "J18"
+        ],
+        [
+          "F19",
+          "G19",
+          "H19",
+          "I19",
+          "J19"
+        ],
+        [
+          "F20",
+          "G20",
+          "H20",
+          "I20",
+          "J20"
+        ],
+        [
+          "F21",
+          "G21",
+          "H21",
+          "I21",
+          "J21"
+        ],
+        [
+          "F22",
+          "G22",
+          "H22",
+          "I22",
+          "J22"
+        ],
+        [
+          "F23",
+          "G23",
+          "H23",
+          "I23",
+          "J23"
+        ],
+        [
+          "F24",
+          "G24",
+          "H24",
+          "I24",
+          "J24"
+        ],
+        [
+          "F25",
+          "G25",
+          "H25",
+          "I25",
+          "J25"
+        ],
+        [
+          "F26",
+          "G26",
+          "H26",
+          "I26",
+          "J26"
+        ],
+        [
+          "F27",
+          "G27",
+          "H27",
+          "I27",
+          "J27"
+        ],
+        [
+          "F28",
+          "G28",
+          "H28",
+          "I28",
+          "J28"
+        ],
+        [
+          "F29",
+          "G29",
+          "H29",
+          "I29",
+          "J29"
+        ],
+        [
+          "F30",
+          "G30",
+          "H30",
+          "I30",
+          "J30"
+        ],
+        [
+          "W1",
+          "W2",
+          "W3",
+          "W4",
+          "W5",
+          "W7",
+          "W8",
+          "W9",
+          "W10",
+          "W11",
+          "W13",
+          "W14",
+          "W15",
+          "W16",
+          "W17",
+          "W19",
+          "W20",
+          "W21",
+          "W22",
+          "W23",
+          "W25",
+          "W26",
+          "W27",
+          "W28",
+          "W29"
+        ],
+        [
+          "X1",
+          "X2",
+          "X3",
+          "X4",
+          "X5",
+          "X7",
+          "X8",
+          "X9",
+          "X10",
+          "X11",
+          "X13",
+          "X14",
+          "X15",
+          "X16",
+          "X17",
+          "X19",
+          "X20",
+          "X21",
+          "X22",
+          "X23",
+          "X25",
+          "X26",
+          "X27",
+          "X28",
+          "X29"
+        ],
+        [
+          "Y1",
+          "Y2",
+          "Y3",
+          "Y4",
+          "Y5",
+          "Y7",
+          "Y8",
+          "Y9",
+          "Y10",
+          "Y11",
+          "Y13",
+          "Y14",
+          "Y15",
+          "Y16",
+          "Y17",
+          "Y19",
+          "Y20",
+          "Y21",
+          "Y22",
+          "Y23",
+          "Y25",
+          "Y26",
+          "Y27",
+          "Y28",
+          "Y29"
+        ],
+        [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4",
+          "Z5",
+          "Z7",
+          "Z8",
+          "Z9",
+          "Z10",
+          "Z11",
+          "Z13",
+          "Z14",
+          "Z15",
+          "Z16",
+          "Z17",
+          "Z19",
+          "Z20",
+          "Z21",
+          "Z22",
+          "Z23",
+          "Z25",
+          "Z26",
+          "Z27",
+          "Z28",
+          "Z29"
+        ]
+      ],
+      "subtitle": "32 distinct five-hole strips per side; four isolated longitudinal rails",
+      "warning": "Source-verified 420-hole half breadboard. Rails W/X/Y/Z are independent conductors; colored guide lines imply no voltage. Fritzing SVG and jumper paths are not copied."
     }
   }
 }

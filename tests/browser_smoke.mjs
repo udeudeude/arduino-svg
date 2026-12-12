@@ -1105,6 +1105,28 @@ try{
     'Imported Nano must use real editable populated-board vector paths.');
   // No screenshot generated: the assertion inspects live vector artwork.
 
+  // Import actual Fritzing half-board electrical buses through browser Open.
+  const halfPath=join(root,'examples/fritzing-half-breadboard.fz');
+  await (await page.$('#file')).uploadFile(halfPath);
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().sourceImport?.parts?.
+    some(p=>p.sourceModule==='HalfBreadboardModuleID'),{timeout:15000});
+  const browserHalf=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.deepEqual(browserHalf.components.map(c=>c.type),
+    ['uno','breadboard-half','resistor','led']);
+  assert.equal(browserHalf.connections.length,5);
+  const halfArt=await page.evaluate(()=>{
+    const board=document.querySelector('#parts g[data-part-id="fz-20"]');
+    return {present:!!board,circles:board?.querySelectorAll('circle').length||0};
+  });
+  assert(halfArt.present&&halfArt.circles>=420,
+    'Half board must contain 420 independently authored socket vectors.');
+  await page.click('#parts g[data-part-id="fz-20"]');
+  assert.match(await page.$eval('#details',el=>el.textContent),/420 historical/);
+  const halfSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),halfSvg),browserHalf);
+  assert(!/<image\\b|<foreignObject\\b|<script\\b/i.test(halfSvg));
+  await page.screenshot({path:join(output,'imported-fritzing-half-board.png'),fullPage:true});
+
   // FZZ is an ordinary ZIP containing a sketch. Exercise actual browser raw
   // DEFLATE and checksum validation, not only the Node command-line decoder.
   const fzzPath=join(output,'fritzing-browser-test.fzz');

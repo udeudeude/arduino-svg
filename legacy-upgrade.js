@@ -21,8 +21,16 @@
   function verify(registry){
     const legacy=registry?.components?.uno;
     const actual=registry?.components?.['uno-r3-populated'];
-    if(!legacy||!actual||actual.artwork?.sourceUrl?.indexOf('github.com/arduino/')<0)
-      throw new LegacyUpgradeError('The pinned official Uno Rev3 artwork is not available.');
+    // This migration is intentionally bound to the audited source revision.
+    // Do not repurpose contact geometry when a different drawing is installed.
+    if(!legacy||!actual||
+        actual.artwork?.revision!=='dab66ecbd6ad52cd742da6c19c5b6330a7f2caae'||
+        actual.artwork?.license!=='CC-BY-SA-4.0'||
+        actual.artwork?.sourceUrl!==
+          'https://github.com/arduino/docs-content/blob/dab66ecbd6ad52cd742da6c19c5b6330a7f2caae/content/hardware/uno/boards/uno-rev3/image.svg'||
+        Math.abs(actual.size.w-1048.8817)>0.001||
+        Math.abs(actual.size.h-746.76)>0.001)
+      throw new LegacyUpgradeError('The pinned, licensed and source-aligned Uno Rev3 artwork is unavailable.');
     if(legacy.pins.length!==Object.keys(PIN_MAP).length)
       throw new LegacyUpgradeError('Legacy pin registry has changed; conversion has been disabled.');
     for(const pin of legacy.pins){

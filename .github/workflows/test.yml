@@ -42,6 +42,7 @@ jobs:
           node tests/design.mjs
           node --check compose.js
           node --check legacy-upgrade.js
+          node --check tools/upgrade-legacy-uno.mjs
           node tests/legacy_upgrade.mjs
           node --check arduino-code.js
           node --check tools/sketch.mjs

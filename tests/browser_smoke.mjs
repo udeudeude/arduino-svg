@@ -897,6 +897,19 @@ try{
     Math.abs(focusedPart.partCenterY-focusedPart.viewCenterY)<85,
     'Zoomed component should be centered in the phone drawing, not stranded off-screen');
   await page.screenshot({path:join(output,'mobile-focused-part.png'),fullPage:true});
+  const canvasRotate=await page.evaluate(()=>{
+    const b=document.querySelector('#canvas-rotate'),r=b.getBoundingClientRect();
+    return {visible:!b.hidden,right:r.right,bottom:r.bottom,
+      reachable:document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)===b,
+      focused:document.querySelector('main').classList.contains('canvas-focused')};
+  });
+  assert(canvasRotate.visible&&canvasRotate.reachable&&canvasRotate.focused&&
+    canvasRotate.right<=375&&canvasRotate.bottom<=667,
+    'Rotate must remain visible and touchable above the canvas while phone Details is hidden');
+  await page.click('#canvas-rotate');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='board').rotation),90,
+    'Canvas Rotate must rotate the selected Arduino even in full-screen Focus');
+  await page.screenshot({path:join(output,'mobile-focus-rotated-board.png'),fullPage:true});
   await page.click('#zoom-focus');
   await page.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   assert.equal(await page.$eval('#inspect-pin',el=>el.disabled),false,

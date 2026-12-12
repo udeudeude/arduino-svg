@@ -11,13 +11,14 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const input=join(root,'examples/kicad-pcb-import-demo.kicad_pcb');
 const src=readFileSync(input,'utf8');
 const registry=JSON.parse(readFileSync(join(root,'registry/components.json'),'utf8'));
-const doc=fromKiCadBoard(src,registry,{filename:'subdir/demo.kicad_pcb'});
+const doc=fromKiCadBoard(src,registry,{filename:'subdir/kicad-pcb-import-demo.kicad_pcb'});
 assert.equal(doc.version,1);
 assert.deepEqual(doc.components.map(p=>p.type),['dip8','r0805','c0805']);
 assert.deepEqual(doc.components.map(p=>p.id),['pcb-U1','pcb-R1','pcb-C1']);
 assert.equal(doc.components[1].rotation,270);
 assert.equal(doc.connections.length,3);
-assert.equal(doc.sourceImport.filename,'demo.kicad_pcb');
+assert.equal(doc.sourceImport.filename,'kicad-pcb-import-demo.kicad_pcb');
+assert.equal(fromKiCadBoard(src,registry,{filename:'subdir/demo.kicad_pcb'}).sourceImport.filename,'demo.kicad_pcb');
 assert.deepEqual(doc.sourceImport.nets.map(n=>[n.id,n.name,n.pins.length]),
   [['1','SIGNAL',2],['2','LOAD',2],['3','RETURN',2]]);
 const edges=doc.connections.map(c=>
@@ -25,7 +26,7 @@ const edges=doc.connections.map(c=>
 assert(edges.includes('pcb-R1.1 ↔ pcb-U1.1'));
 assert(edges.includes('pcb-C1.1 ↔ pcb-R1.2'));
 assert(edges.includes('pcb-C1.2 ↔ pcb-U1.4'));
-assert.deepEqual(doc,fromKiCadBoard(src,registry,{filename:'subdir/demo.kicad_pcb'}),
+assert.deepEqual(doc,fromKiCadBoard(src,registry,{filename:'subdir/kicad-pcb-import-demo.kicad_pcb'}),
   'Board import must be deterministic.');
 for(const component of doc.components){
   const d=registry.components[component.type];

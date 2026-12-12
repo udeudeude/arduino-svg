@@ -207,9 +207,29 @@
     for(let i=0;i<nets.length;i++){
       const pins=nets[i],index=i+1;
       sourceNets.push({id:'F'+index,name:'',pins:pins.map(p=>({...p}))});
-      for(let j=1;j<pins.length;j++)connections.push({
-        from:{...pins[0]},to:{...pins[j]},color:'#63899a'
-      });
+      // Topologically equivalent wire trees are not necessarily legible:
+      // a lexicographic star routed every shared-ground branch all the way
+      // to the Uno, even when the two LEDs were adjacent. Use a stable
+      // minimum-distance spanning tree, preserving the source net in full.
+      const point=p=>{
+        const part=components.find(c=>c.id===p.component);
+        const def=registry.components[part.type];
+        const pin=def.pins.find(x=>x.id===p.pin);
+        return {x:part.x+pin.x,y:part.y+pin.y};
+      };
+      const positions=pins.map(point),linked=new Set([0]);
+      while(linked.size<pins.length){
+        let best=null;
+        for(let a=0;a<pins.length;a++)if(linked.has(a))
+          for(let b=0;b<pins.length;b++)if(!linked.has(b)){
+            const dx=positions[a].x-positions[b].x,dy=positions[a].y-positions[b].y;
+            const score=dx*dx+dy*dy;
+            if(best===null||score<best.score)best={a,b,score};
+          }
+        if(best===null)fail('Fritzing net cannot be connected.');
+        connections.push({from:{...pins[best.a]},to:{...pins[best.b]},color:'#63899a'});
+        linked.add(best.b);
+      }
     }
     // Do not claim a faithful wiring import if some wire segments were not
     // connected to any supported part terminal.

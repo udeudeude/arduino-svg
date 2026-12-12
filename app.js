@@ -732,7 +732,11 @@ function zoomToComponent(component){
   const viewport=$('#viewport');
   // Small discrete components need magnification; large boards must still
   // retain enough surrounding context to identify their wiring.
-  const target=Math.min(2.5,Math.max(zoom,Math.min(290/Math.max(1,size.w),280/Math.max(1,size.h))));
+  // The whole point is to read actual pin labels, not refit a miniature
+  // board. Permit intentional local panning rather than limiting zoom to the
+  // full board's original, often landscape, bounding rectangle.
+  const target=Math.min(2.5,Math.max(zoom,1.6,
+    Math.min(290/Math.max(1,size.w),Math.min(540,viewport.clientHeight*.8)/Math.max(1,size.h))));
   setZoom(target);
   const rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
   const centerX=rect.left+(component.x+size.w/2-camera.x)*zoom;

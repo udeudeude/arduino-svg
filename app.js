@@ -543,7 +543,6 @@ function inspector(routes,visuals) {
       selectedBus=null;
       selected=choose.value?{kind:'component',id:choose.value}:null;
       render();
-      if(selected)revealCompactSelectionTools();
       if(selected)markStatus('Selected '+definition(diagram.components.find(p=>p.id===selected.id)).name+'. Use Rotate, Move or Zoom to this part.');
     };
     target.append(label,choose);
@@ -1089,9 +1088,7 @@ function finishPointer(event) {
     }
   }
   if(canvasPan?.pointerId===event.pointerId)canvasPan=null;
-  const tappedPart=event.pointerType==='touch'&&drag?.id&&drag.before===JSON.stringify(diagram);
   if(!pinch)stopDrag();
-  if(tappedPart)revealCompactSelectionTools();
 }
 svg.addEventListener('pointerup',finishPointer);
 svg.addEventListener('pointercancel',finishPointer);
@@ -1333,16 +1330,6 @@ function setMobileCanvasFocus(on){
   // Re-fit after grid layout, not before: the drawing must use its actual
   // larger viewport rather than retaining the previous small-screen scale.
   requestAnimationFrame(()=>{fit();updateToolbarNav();});
-}
-// Tiny screens cannot show both a tall canvas and the selected-part actions.
-// Only after a deliberate selection, temporarily give the Inspector room;
-// dragging the circuit does not change the split mid-gesture.
-function revealCompactSelectionTools(){
-  if(window.matchMedia('(max-width:650px) and (max-height:740px)').matches &&
-    !mobileCanvasFocus && mobileCanvasShare>40){
-    setMobileSplit(40);
-    fit();
-  }
 }
 function setMobileSplit(share,save=false) {
   const main=$('main');

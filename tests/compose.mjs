@@ -42,6 +42,16 @@ function assertDiagram(result,ledCount,buttonCount) {
 }
 const uno=compose('Make an Arduino Uno with two LEDs on D3 and D5 and a button on D2',registry);
 assert.deepEqual(uno.assignments,{leds:['D3','D5'],buttons:['D2']});
+assert.equal(uno.diagram.components[0].type,'uno-r3-populated',
+  'Compose must render the licensed populated Uno Rev3, not the deprecated rectangular mockup');
+assert.equal(uno.diagram.components[0].rotation,90,
+  'Rotate the complete physical vector and its pin locations together');
+assert(uno.diagram.connections.some(w=>w.from.component==='board'&&w.from.pin==='connector64'),
+  'Uno digital D3 must resolve to its source-verified physical shield connector');
+assert(uno.diagram.connections.some(w=>w.to.component==='board'&&w.to.pin==='connector57'),
+  'Use a documented Uno ground connector adjacent to the digital header');
+assert(!uno.diagram.components.some(c=>c.type==='uno'),'Do not generate legacy artwork');
+
 assert.equal(uno.design.led.seriesResistorOhms,820);
 assert.equal(uno.diagram.generatedDesign.led.seriesResistorOhms,820);
 assert(uno.design.led.estimatedPerPinMilliAmps.maximum<=5);

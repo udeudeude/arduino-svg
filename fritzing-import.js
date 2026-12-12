@@ -5,6 +5,7 @@
  */
 (function(root){
   const MAX_XML=2_000_000, MAX_PARTS=180;
+  const Routing=typeof module!=='undefined'&&module.exports?require('./routing.js'):root.CircuitRouting;
   class FritzingImportError extends Error {
     constructor(message){super(message);this.name='FritzingImportError';}
   }
@@ -265,6 +266,69 @@
     }
     return null;
   }
+  // After building the real electrical tree, run the SAME clearance router
+  // as the editor. Reserve more space around Fritzing gutters when needed;
+  // visual adjacency never constitutes a physically inserted connection.
+  function refineBreadboardRoutes(components,connections,registry,placement){
+    if(!placement||!Routing?.routeAll||components.length>16||connections.length>18)
+      return;
+    const original=components.map(c=>({...c}));
+    const sourceBoard=original.find(c=>c.id===placement.breadboard);
+    if(!sourceBoard)return;
+    const move=new Set(placement.repositioned.map(p=>p.component));
+    const boardSize=registry.components[sourceBoard.type].size;
+    const rect=c=>{
+      const def=registry.components[c.type],label=c.label||'';
+      return {left:c.x-14,right:c.x+Math.max(def.size.w,label.length*7)+14,
+        top:c.y-(label?34:14),bottom:c.y+def.size.h+14};
+    };
+    const collides=parts=>parts.some((c,i)=>parts.slice(0,i).some(other=>{
+      const a=rect(c),b=rect(other);
+      return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+    }));
+    const measure=parts=>{
+      const routes=Routing.routeAll(connections,parts,registry);
+      return {blocked:routes.filter(r=>!r.routed).length,
+        wireLength:Math.round(routes.reduce((sum,r)=>sum+r.points.slice(1).reduce((s,p,i)=>
+          s+Math.abs(p.x-r.points[i].x)+Math.abs(p.y-r.points[i].y),0),0))};
+    };
+    const before=measure(original);
+    let best=original,bestMetric=before,bestScore=before.blocked*10000000+before.wireLength;
+    let tried=0,bestShift=0,bestGap=0;
+    for(const shift of [0,60,120,180]){
+      for(const extraGap of [0,36,72]){
+        if(shift===0&&extraGap===0)continue;
+        const trial=original.map(c=>{
+          if(c.id===sourceBoard.id)return {...c,x:round(c.x+shift)};
+          if(!move.has(c.id))return {...c};
+          const def=registry.components[c.type];
+          const left=c.x+def.size.w/2 < sourceBoard.x+boardSize.w/2;
+          return {...c,x:round(c.x+shift+(left?-extraGap:extraGap))};
+        });
+        if(collides(trial))continue;
+        tried++;
+        const metric=measure(trial);
+        // Prioritize clear routes, then shorter paths, while penalizing a
+        // larger canvas. No best-effort claim of physical jumper fidelity.
+        const score=metric.blocked*10000000+metric.wireLength+2*shift+2*extraGap;
+        if(score<bestScore){
+          best=trial;bestMetric=metric;bestScore=score;
+          bestShift=shift;bestGap=extraGap;
+        }
+      }
+    }
+    for(let i=0;i<components.length;i++){
+      components[i].x=best[i].x;components[i].y=best[i].y;
+    }
+    placement.routing={
+      method:'bounded gutter-spacing search using the editor orthogonal router',
+      candidatesChecked:tried+1,
+      initialBlocked:before.blocked,finalBlocked:bestMetric.blocked,
+      initialWireLength:before.wireLength,finalWireLength:bestMetric.wireLength,
+      boardShift:bestShift,extraGutter:bestGap,
+      caveat:'Router clearance is diagrammatic. It does not validate jumper routing or physical assembly.'
+    };
+  }
   const round=n=>Math.round(n*1000)/1000;
   function fromFritzingSketch(source,registry,options={}){
     const tree=xmlTree(source);
@@ -461,6 +525,7 @@
       if(attached.length<2)
         fail('Floating or dangling Fritzing wire '+model+' cannot be represented faithfully.');
     }
+    if(placement)refineBreadboardRoutes(components,connections,registry,placement);
     const filename=String(options.filename||'unnamed.fz').split(/[/\\]/).pop().slice(0,160);
     return {
       version:1,components,connections,

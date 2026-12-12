@@ -1125,6 +1125,10 @@ try{
       boardX:board.x};
   });
   assert.equal(laidOut.unroutable,0,'Placed diagram wires must route clear of component artwork.');
+  assert.equal(browserHalf.sourceImport.placement.routing.finalBlocked,0,
+    'Imported diagram must include measured router clearance evidence.');
+  assert(browserHalf.sourceImport.placement.routing.finalWireLength<3000,
+    'Browser result must avoid unnecessarily long perimeter wire detours.');
   assert(laidOut.boardX>=480,'Board must reserve a dedicated gutter outside the Uno.');
   assert.deepEqual(laidOut.rotations,[['fz-30',180]],
     'The physical hole remains fixed while the logical resistor symbol faces it.');

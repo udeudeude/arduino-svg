@@ -307,6 +307,19 @@ assert.deepEqual(railNet.pins.map(p=>p.component+'.'+p.pin).sort(),
   ['fz-10.GND','fz-20.W1','fz-20.W25','fz-40.K']);
 
 assert.equal(halfDoc.sourceImport.placement?.mode,'diagrammatic-external-gutters');
+const halfRouting=require('../routing.js').routeAll(halfDoc.connections,halfDoc.components,registry);
+assert(halfRouting.every(r=>r.routed),
+  'Optimized imported breadboard wires must clear all component and label bounds.');
+const routeLength=halfRouting.reduce((sum,r)=>sum+r.points.slice(1).reduce((s,p,i)=>
+  s+Math.abs(p.x-r.points[i].x)+Math.abs(p.y-r.points[i].y),0),0);
+assert(routeLength<3000,'Avoid pathological breadboard perimeter detours: '+routeLength);
+assert(halfDoc.sourceImport.placement.routing.initialBlocked>0,
+  'Fixture must reproduce the blocked stub from the unrefined layout.');
+assert.equal(halfDoc.sourceImport.placement.routing.finalBlocked,0);
+assert(halfDoc.sourceImport.placement.routing.finalWireLength<
+  halfDoc.sourceImport.placement.routing.initialWireLength*0.7,
+  'The actual editor route lengths must improve materially, not just move symbols.');
+
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.map(p=>p.component),['fz-40','fz-30']);
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-30').sourceContactHints,['E1']);
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-40').sourceContactHints,['W1']);

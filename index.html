@@ -70,7 +70,9 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 #diagnostics .issue-jump:hover,#diagnostics .issue-jump[aria-pressed="true"]{border-color:#ffe7b8;box-shadow:inset 3px 0 #f4c37b}
 #diagnostics .issue-locate{display:block;margin-top:6px;font-size:11px;font-weight:750;color:#ffe0a9;letter-spacing:.02em}
 #diagnostics .okay{color:#9dc5b5}
-#net-list{margin-top:12px;max-height:min(48vh,460px);overflow-y:auto}
+#net-search{margin-top:8px}
+#net-list{margin-top:10px;max-height:min(48vh,460px);overflow-y:auto}
+#net-list .net-more{width:100%;margin-top:8px;text-align:center}
 .net-row{display:block;text-align:left;width:100%;margin:5px 0;padding:8px 10px;background:#203541;border:1px solid #3e5360;border-radius:7px;color:#d9edef}
 .net-row:hover,.net-row[aria-pressed="true"]{background:#285c60;border-color:#4db6ac}
 .net-row strong{display:block;font-size:12px;letter-spacing:.025em}
@@ -99,9 +101,13 @@ a{color:#8bcfca}
 @media(max-width:510px){.brand-name{font-size:16px}.panel-right{max-height:135px}.toolbar .btn{font-size:11px;padding:6px}}
 
 @media(max-width:650px){
- header{display:block}
- .brand{margin-bottom:7px}
- .toolbar{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:3px;scrollbar-width:thin}
+ /* Keep the identity and command rail on one line. On short phones the old
+    stacked header consumed a disproportionate share of the circuit canvas. */
+ header{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:7px 9px}
+ .brand{margin:0;flex:none;gap:7px}
+ .mark{width:28px;height:28px;border-radius:7px;font-size:17px}
+ .brand-name{font-size:15px;white-space:nowrap}
+ .toolbar{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;max-width:none;padding-bottom:2px;scrollbar-width:thin}
  .toolbar .btn{flex:none}
  .mobile-only{display:inline-block}
  main{position:relative;grid-template-columns:minmax(0,1fr);
@@ -125,6 +131,10 @@ a{color:#8bcfca}
  .mobile-panel-tabs .btn[aria-pressed="true"]{background:#275f62;border-color:#57b0a8;color:#e8f8f5}
  #drawing{margin:auto}
  .workspace-controls{left:10px}
+}
+@media(max-width:360px){
+ /* Preserve useful command width on the smallest supported screens. */
+ .brand-name{display:none}
 }
 </style>
 </head>
@@ -168,7 +178,7 @@ a{color:#8bcfca}
  <aside class="panel panel-right" aria-label="Details and validation" data-mobile-tab="inspector">
   <div class="mobile-panel-tabs" aria-label="Inspector view"><button class="btn" id="show-inspector" type="button" aria-pressed="true" aria-controls="inspector-panel">Inspector</button><button class="btn" id="show-checks" type="button" aria-pressed="false" aria-controls="checks-panel">Electrical checks</button></div>
   <section id="inspector-panel"><h2>Inspector</h2><div id="details" class="muted">Select a component to inspect its connections.</div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
-  <section id="checks-panel"><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><div id="net-list" aria-label="Connected electrical nets"></div><button class="btn" id="netlist-export" title="Download connected nets as JSON" style="margin-top:8px">Export netlist</button><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
+  <section id="checks-panel"><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><input id="net-search" class="field" type="search" placeholder="Find pin, signal or part" aria-label="Filter electrical nets by pin, signal or component"><div id="net-list" aria-label="Connected electrical nets"></div><button class="btn" id="netlist-export" title="Download connected nets as JSON" style="margin-top:8px">Export netlist</button><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
  </aside>
 </main>
 <script src="./rotation.js" defer></script>

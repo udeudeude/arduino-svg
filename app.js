@@ -11,6 +11,7 @@ let registry = null;
 let diagram = blank();
 let selected = null;
 let selectedNet = null;
+let netListLimit = 30;
 let selectedIssueKey = null;
 let firstPin = null;
 const issueKey=issue=>JSON.stringify([issue.code,issue.message]);
@@ -298,16 +299,39 @@ function render() {
   $('#rotate').disabled=selected?.kind!=='component';
 }
 function renderConnectivity(connectivity) {
-  const target=$('#net-list');const previousScroll=target.scrollTop;target.replaceChildren();
-  const summary=document.createElement('p');summary.className='mini';
-  summary.textContent=connectivity.nets.length+' connected nets · '+
-    connectivity.isolatedPins+' isolated pins';
+  const target=$('#net-list');
+  const previousScroll=target.scrollTop;
+  const filter=$('#net-search').value.trim().toLocaleLowerCase();
+  const parts=new Map(diagram.components.map(part=>[part.id,part]));
+  // Search the COMPLETE connectivity model, not just the first 30 results.
+  // Human-readable signal names come from the same registry as the inspector.
+  const matches=filter?connectivity.nets.filter(net=>
+    net.id.toLocaleLowerCase().includes(filter)||net.members.some(member=>{
+      const part=parts.get(member.component);
+      const pin=registry.components[part.type].pins.find(p=>p.id===member.pin);
+      return [member.component,member.component+'/'+member.pin,part.type,
+        part.label,member.pin,pin?.signal,pin?.role]
+        .some(value=>String(value||'').toLocaleLowerCase().includes(filter));
+    })
+  ):connectivity.nets;
+  target.replaceChildren();
+  const summary=document.createElement('p');
+  summary.className='mini';
+  summary.setAttribute('role','status');
+  summary.textContent=filter
+    ? matches.length+' of '+connectivity.nets.length+' connected nets match · '+connectivity.isolatedPins+' isolated pins'
+    : connectivity.nets.length+' connected nets · '+connectivity.isolatedPins+' isolated pins';
   target.append(summary);
-  if(!connectivity.nets.length)return;
+  if(!matches.length) {
+    if(filter){const empty=document.createElement('p');empty.className='mini';
+      empty.textContent='No connected nets match. Try a component ID, pin number, or signal name.';
+      target.append(empty);}
+    return;
+  }
   const description=document.createElement('p');description.className='mini';
-  description.textContent='Select a net to highlight all connected pins and wires, including hidden breadboard buses.';
+  description.textContent='Select a net to highlight its pins and wires, including hidden breadboard buses.';
   target.append(description);
-  for(const net of connectivity.nets.slice(0,30)) {
+  for(const net of matches.slice(0,netListLimit)) {
     const button=document.createElement('button');
     button.type='button';button.className='net-row';
     button.setAttribute('aria-pressed',String(selectedNet===net.id));
@@ -324,9 +348,11 @@ function renderConnectivity(connectivity) {
     };
     target.append(button);
   }
-  if(connectivity.nets.length>30){
-    const more=document.createElement('p');more.className='mini';
-    more.textContent='Showing the first 30 nets; export the JSON netlist for the full connectivity model.';
+  if(matches.length>netListLimit){
+    const more=document.createElement('button');
+    more.type='button';more.id='net-more';more.className='btn net-more';
+    more.textContent='Show '+Math.min(30,matches.length-netListLimit)+' more of '+matches.length+' nets';
+    more.onclick=()=>{netListLimit+=30;renderConnectivity(connectivity);};
     target.append(more);
   }
   target.scrollTop=previousScroll;
@@ -735,6 +761,8 @@ function removeSelection() {
 function setDocument(data) {
   const errors=validateDiagram(data);
   if(errors.length)throw Error(errors.slice(0,4).join('; '));
+  $('#net-search').value='';
+  netListLimit=30;
   commit(()=>{diagram=structuredClone(data);selected=null;selectedNet=null;firstPin=null;});
   wireMode=false;$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
@@ -938,6 +966,11 @@ function bindControls() {
   setupMobileSplit();
   $('#show-inspector').onclick=()=>setMobileTab('inspector');
   $('#show-checks').onclick=()=>setMobileTab('checks');
+  $('#net-search').oninput=()=>{
+    netListLimit=30;
+    $('#net-list').scrollTop=0;
+    render();
+  };
   $('#library-scrim').onclick=()=>closeLibrary(true);
   $('#toggle-library').onclick=()=>{
     const opened=$('#library-panel').classList.toggle('open');
@@ -959,6 +992,8 @@ function bindControls() {
   $('#rotate').onclick=rotateSelection;
   $('#new').onclick=()=>{
     if(diagram.components.length&&!confirm('Clear the entire diagram?'))return;
+    $('#net-search').value='';
+    netListLimit=30;
     commit(()=>{diagram=blank();selected=null;selectedNet=null;firstPin=null;});
     wireMode=false;$('#wire').setAttribute('aria-pressed','false');
     closeLibrary();fit();

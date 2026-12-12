@@ -437,8 +437,47 @@ try{
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#parts [data-part-id="dip8"] [data-pin]:not([data-ui])').length),0);
   await page.screenshot({path:join(output,'footprints.png'),fullPage:true});
 
+  // A single breadboard has 22 separate conductive strips. With two,
+  // every one of 44 nets must be reachable in the inspector, not just 30.
+  await page.evaluate(()=>window.CircuitAtlas.loadDocument({
+    version:1,
+    components:[{id:'boardA',type:'breadboard',x:20,y:20},
+      {id:'boardB',type:'breadboard',x:590,y:20}],
+    connections:[]
+  }));
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.netlist().nets.length),44);
+  assert.equal(await page.$eval('.net-row',rows=>rows.length),30);
+  await page.click('#net-more');
+  assert.equal(await page.$eval('.net-row',rows=>rows.length),44,
+    'The page control must expose all connected nets, including the last ones');
+  assert.equal(await page.$('#net-more'),null);
+  await page.type('#net-search','boardB');
+  assert.equal(await page.$eval('.net-row',rows=>rows.length),22,
+    'Net search must filter all nets by component ID');
+  assert.match(await page.$eval('#net-list p',p=>p.textContent),/22 of 44/);
+  await page.click('.net-row');
+  assert(await page.evaluate(()=>document.querySelectorAll('[data-ui="net-highlight"]').length)>0,
+    'Filtered nets remain interactive and highlight their connected pins');
+  await page.$eval('#net-search',el=>{
+    el.value='missing-part';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.equal(await page.$eval('.net-row',rows=>rows.length),0);
+  assert.match(await page.$eval('#net-list',el=>el.textContent),/No connected nets match/);
+  await page.screenshot({path:join(output,'net-search.png'),fullPage:true});
+
   await page.setViewport({width:430,height:840});
   await page.reload({waitUntil:'networkidle0'});
+  const compactHeader=await page.evaluate(()=>{
+    const h=document.querySelector('header').getBoundingClientRect();
+    const toolbar=document.querySelector('.toolbar').getBoundingClientRect();
+    return {height:h.height,toolbarWidth:toolbar.width,toolbarRight:toolbar.right,
+      viewportWidth:innerWidth,partsVisible:document.querySelector('#toggle-library').getBoundingClientRect().right<=innerWidth};
+  });
+  assert(compactHeader.height<68,'Single-line mobile header must leave more height for the drawing');
+  assert(compactHeader.toolbarWidth>175 && compactHeader.toolbarRight<=compactHeader.viewportWidth+1,
+    'Mobile commands need a scrollable area inside the viewport');
+  assert(compactHeader.partsVisible,'The Parts button must be visible without scrolling');
   const mobileInspectorHeight=await page.evaluate(()=>document.querySelector('.panel-right').getBoundingClientRect().height);
   assert(mobileInspectorHeight>=250,'Mobile inspector should not be clipped to a narrow 145px strip');
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));

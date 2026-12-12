@@ -17,7 +17,9 @@ This ledger measures actual changes, not feature completeness. Each scheduled ex
 
 | Additional run | Improvement | Status and remaining gaps |
 | --- | --- | --- |
-| 9 | First Fritzing import | **Partial, subject to workflow verification:** authored a bounded XML .fz and ZIP .fzz reader, source-verified historical LED and resistor connector mappings, direct and multi-segment wire graph traversal, browser Open and agent CLI, sourceImport identity and provenance, strict refusal of unknown parts, and tests including SVG round-trip. Does not claim ordinary Fritzing boards, Arduino, breadboard, custom modules, transformations, exact graphics or original wiring bends. Refer to [Fritzing import](fritzing-import.md). |
+| 9 | First Fritzing import | **Partial, exact-head checks passed and merged in #3:** authored a bounded XML .fz and ZIP .fzz reader, source-verified historical LED and resistor connector mappings, direct and multi-segment wire graph traversal, browser Open and agent CLI, sourceImport identity and provenance, strict refusal of unknown parts, and tests including SVG round-trip. Does not claim ordinary Fritzing boards, Arduino, breadboard, custom modules, transformations, exact graphics or original wiring bends. Refer to [Fritzing import](fritzing-import.md). |
+
+| 10 | Source-verified Uno R3 Fritzing import | **Partial**: mapped 30 official historical Uno connector IDs to the independently licensed Atlas populated-board artwork; imported digital D0–D13, analog A0–A5, shared 5V/GND contacts with topology-preserving bus collapse, a two-LED reproducible example, browser preview and strict negative tests. Other Uno variants, 3V3/VIN/ICSP contacts, Nano, breadboards, wire placement and true Fritzing graphic fidelity remain unsupported. Verification and deployment status tracked in the associated pull request. |
 
 The eight primary-focus runs are now recorded. Subsequent hourly runs should choose the most consequential still-open user-visible quality gap (including Fritzing mapping, component provenance/art, live visual inspection and routing), rather than restarting this sequence.
 

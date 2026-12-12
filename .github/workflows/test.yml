@@ -45,6 +45,9 @@ jobs:
           node --check tools/sketch.mjs
           node tests/sketch.mjs
           node --check optional-kicad.js
+          node --check external-import.js
+          node --check tools/import_board.mjs
+          node tests/external_import.mjs
           node --check plate.js
           node tests/plate.mjs
           node tests/optional_kicad.mjs

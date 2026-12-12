@@ -806,6 +806,8 @@ try{
     components:[{id:'board',type:'uno',x:85,y:90},{id:'lamp',type:'led',x:490,y:175}],
     connections:[]
   }));
+  await page.setViewport({width:375,height:667});
+  await page.click('#zoom-fit');
   // A full Uno at Fit makes LEDs and resistors much too small to tap.
   // Select from the Inspector instead, rotate without scrolling the toolbar,
   // and move the small part by touch-sized directional buttons.
@@ -815,6 +817,13 @@ try{
   await page.select('#inspect-component','lamp');
   assert.equal(await page.$eval('#inspect-component',el=>el.value),'lamp');
   assert.equal(await page.$eval('#inspect-rotate',el=>el.textContent),'Rotate 90° ↻');
+  const visiblePartTools=await page.evaluate(()=>{
+    const button=document.querySelector('#inspect-rotate').getBoundingClientRect();
+    const right=document.querySelector('[data-nudge="right"]').getBoundingClientRect();
+    return {buttonBottom:button.bottom,rightEdge:right.right,windowWidth:innerWidth,windowHeight:innerHeight};
+  });
+  assert(visiblePartTools.buttonBottom<visiblePartTools.windowHeight&&visiblePartTools.rightEdge<visiblePartTools.windowWidth,
+    'At 375 pixels, Rotate and Move must be onscreen immediately after selecting a part');
   const ledBefore=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));
   await page.click('#inspect-rotate');
   const ledRotated=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp'));

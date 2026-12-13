@@ -39,6 +39,54 @@ try{
     }));
     throw Error('Editor initialization failed: '+JSON.stringify(diagnostic)+'; browser errors: '+errors.join('; '));
   });
+  // Fresh visitors must see the manufacturer-derived, *connected* Uno on
+  // arrival, not an empty canvas or the deprecated conceptual rectangle.
+  const firstVisit=await page.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument();
+    const board=doc.components.find(part=>part.id==='board');
+    const def=window.CircuitAtlas.getRegistry().components[board?.type];
+    return {board,partTypes:doc.components.map(part=>part.type),
+      connections:doc.connections,issues:window.CircuitAtlas.diagnostics(),
+      blocked:window.CircuitAtlas.inspectRoutes().filter(route=>!route.routed).length,
+      artPaths:document.querySelectorAll('[data-part-id="board"] path').length,
+      renderer:def?.render,boardSize:def?.size,
+      status:document.querySelector('#status').textContent};
+  });
+  assert.equal(firstVisit.board?.type,'uno-r3-populated','First visit must open the official Uno');
+  assert.deepEqual(firstVisit.partTypes.sort(),['button','led','resistor','uno-r3-populated']);
+  assert.equal(firstVisit.connections.length,5,'The starter must contain actual connected LED and button paths');
+  assert(firstVisit.connections.some(w=>w.from.component==='board'&&w.from.pin==='connector57'||
+    w.to.component==='board'&&w.to.pin==='connector57'),
+    'Starter ground must use the documented official Uno header');
+  assert.equal(firstVisit.board.rotation??0,0,'The official Uno must be upright with USB on the left');
+  assert.equal(firstVisit.renderer,'arduino-official-vector');
+  assert(firstVisit.boardSize.w>1000&&firstVisit.boardSize.h>700,'Do not substitute the old 230x320 rectangle');
+  assert(firstVisit.artPaths>100,'Render the populated manufacturer artwork, not a silhouette');
+  assert.deepEqual(firstVisit.issues,[]);
+  assert.equal(firstVisit.blocked,0,'Do not launch with red dashed broken wires');
+  assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
+  await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
+  await page.setViewport({width:375,height:667});
+  const freshPhone=await page.evaluate(()=>{
+    const frame=document.querySelector('#viewport').getBoundingClientRect();
+    const drawing=document.querySelector('#drawing').getBoundingClientRect();
+    return {frame:frame.toJSON(),drawing:drawing.toJSON(),
+      width:document.documentElement.scrollWidth};
+  });
+  assert(freshPhone.width<=375,'First-visit app must not cause horizontal phone scrolling');
+  assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
+    'Actual official Uno starter must fit the mobile canvas');
+  await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // A user who intentionally chose New must never get the sample put back on
+  // refresh. The persisted empty draft is distinguishable from missing storage.
+  await page.evaluate(()=>localStorage.setItem('circuit-atlas',JSON.stringify({
+    version:1,components:[],connections:[]
+  })));
+  await page.reload({waitUntil:'networkidle0'});
+  await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.length),0,
+    'Do not silently replace an intentionally empty saved project');
+  await page.setViewport({width:1440,height:920});
   const visibleRegistryCount=await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length);
   assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount-1,
     'Only the source-verified populated Uno must be offered for new projects');

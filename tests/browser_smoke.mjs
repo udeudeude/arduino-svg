@@ -893,6 +893,41 @@ try{
   assert.equal(ledNudged.x,ledRotated.x+10,'Inspector movement must work without precision dragging');
   assert.equal(ledNudged.y,ledRotated.y);
   await page.screenshot({path:join(output,'mobile-rotate-nudge-inspector.png'),fullPage:true});
+  // When a part is only a handful of pixels wide, the canvas itself needs
+  // a visible, reliable finger-sized grab handle, not only Inspector arrows.
+  const moveHandle=await page.evaluate(()=>{
+    const handle=document.querySelector('[data-ui="compact-move-handle"]');
+    const rect=handle?.getBoundingClientRect();
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    const centerX=(rect.left+rect.right)/2,centerY=(rect.top+rect.bottom)/2;
+    return {width:rect.width,height:rect.height,centerX,centerY,
+      hit:document.elementFromPoint(centerX,centerY)?.closest('[data-drag-part]')?.dataset.dragPart,
+      inViewport:centerX>=viewport.left&&centerX<=viewport.right&&centerY>=viewport.top&&centerY<=viewport.bottom};
+  });
+  assert(moveHandle.hit==='lamp'&&moveHandle.inViewport&&
+    Math.abs(moveHandle.width-44)<2&&Math.abs(moveHandle.height-44)<2,
+    'Selected miniature part must have a tappable 44-pixel MOVE handle at 375px');
+  assert(!(await page.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('compact-move-handle'),
+    'The editor-only drag handle must never contaminate an editable exported SVG');
+  const lampBeforeGrab=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x);
+  const grabSession=await page.createCDPSession();
+  await grabSession.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  await grabSession.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{x:moveHandle.centerX,y:moveHandle.centerY,radiusX:2,radiusY:2}]});
+  await grabSession.send('Input.dispatchTouchEvent',{type:'touchMove',
+    touchPoints:[{x:moveHandle.centerX+30,y:moveHandle.centerY,radiusX:2,radiusY:2}]});
+  await grabSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await grabSession.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  const lampAfterGrab=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x);
+  assert(lampAfterGrab>lampBeforeGrab+10,
+    'Dragging the on-canvas MOVE handle must move the small part, not pan the board');
+  await page.screenshot({path:join(output,'mobile-part-move-handle.png'),fullPage:true});
+  // Reset the LED for the independent near-outline touch regression. The
+  // 30px grab-handle movement can push it beyond the fitted SVG viewport.
+  await page.evaluate(()=>document.querySelector('#undo').click());
+  assert.equal(await page.evaluate(()=>
+    window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x),
+    lampBeforeGrab,'MOVE-handle dragging must be Undo-able');
   // Tapping near, rather than directly on, miniature vector strokes must
   // select and drag a compact component. Exercise compositor touch events.
   const lampTouch=await page.evaluate(()=>{
@@ -946,12 +981,12 @@ try{
   await page.screenshot({path:join(output,'mobile-focused-part.png'),fullPage:true});
   const canvasRotate=await page.evaluate(()=>{
     const b=document.querySelector('#canvas-rotate'),r=b.getBoundingClientRect();
-    return {visible:!b.hidden,right:r.right,bottom:r.bottom,
+    return {visible:!b.hidden,right:r.right,bottom:r.bottom,label:b.textContent.trim(),
       reachable:document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)===b,
       focused:document.querySelector('main').classList.contains('canvas-focused')};
   });
   assert(canvasRotate.visible&&canvasRotate.reachable&&canvasRotate.focused&&
-    canvasRotate.right<=375&&canvasRotate.bottom<=667,
+    canvasRotate.label.includes('Rotate')&&canvasRotate.right<=375&&canvasRotate.bottom<=667,
     'Rotate must remain visible and touchable above the canvas while phone Details is hidden');
   await page.click('#canvas-rotate');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='board').rotation),90,

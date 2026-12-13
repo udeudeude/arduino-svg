@@ -4,6 +4,10 @@
 
 **Web app:** https://udeudeude.github.io/arduino-svg/
 
+## Move small parts on an iPhone
+
+Users on narrow phones can select a tiny LED, resistor or button from **Inspector → Choose a component**. When a small part is selected, a 44-pixel **MOVE** grab target appears beside it on the canvas: drag that target with one finger to move the real part without having to hit its tiny vector strokes. The handle scales with zoom and disappears for large components and in Wire mode; it is never exported. **Rotate** stays visible on the canvas, while **Zoom to this part** in the Inspector magnifies real pad geometry. Use **Fit** to return to the whole diagram.
+
 ## Compose a circuit from a description
 
 Choose **Compose** in the browser, where Create and Cancel stay at the top of the

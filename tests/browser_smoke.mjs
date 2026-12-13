@@ -749,6 +749,21 @@ try{
     groups.map(group=>group.getAttribute('data-route-status')));
   assert(visibleRoutes.length===5&&visibleRoutes.every(status=>status==='clear'),
     'The default phone composition must contain no red-dashed blocked wires');
+  const inputTrace=await page.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument();
+    const catalog=window.CircuitAtlas.getRegistry();
+    const board=doc.components.find(part=>part.id==='board');
+    const button=doc.components.find(part=>part.id==='button1');
+    const d2=catalog.components[board.type].pins.find(pin=>pin.id==='connector63');
+    const index=doc.connections.findIndex(wire=>wire.from.component==='board'&&
+      wire.from.pin==='connector63'&&wire.to.component==='button1'&&wire.to.pin==='1');
+    const route=window.CircuitAtlas.inspectRoutes()[index];
+    return {rotation:button.rotation,d2X:board.x+d2.x,
+      rightmost:Math.max(...route.points.map(point=>point.x)),clear:route.routed};
+  });
+  assert(inputTrace.rotation===270&&inputTrace.clear&&
+    inputTrace.rightmost<=inputTrace.d2X+14,
+    'Default Uno D2 lead should approach from the header side, not loop around the right of the switch');
   // The actual long Compose success message wraps on a 375px phone. The first
   // release of the Fit ribbon covered that message even though a short status
   // regression passed. Inspect the real positions, including the physical SVG.

@@ -1983,9 +1983,9 @@ function bindControls() {
           ? 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.'
           : 'Unwired board only. Connect parts using the editor.');
       const behavior=result.requestedBehavior==='button-held-led'
-        ?'Verified example program: the LED is on only while the button is pressed.'
+        ?'Example firmware (not compiled): the LED is on only while the button is pressed.'
         :result.requestedBehavior==='blink-led'
-          ?'Verified example program: the LED alternates on/off every 500 ms.'
+          ?'Example firmware (not compiled): the LED alternates on/off every 500 ms.'
           :'Sketch can generate a demonstration program from the verified connections.';
       $('#compose-errors').textContent='';
       $('#compose-preview').dataset.error='false';
@@ -2004,7 +2004,7 @@ function bindControls() {
       $('#compose-preview').dataset.error=String(hasPrompt);
       $('#compose-preview').textContent=hasPrompt
         ? 'Cannot create yet: '+error.message
-        : 'Try “Arduino Uno with 2 LEDs on D3 and D5 and a button on D2”. Only Uno/Nano, LEDs and pushbuttons are supported.';
+        : 'Try “Arduino Uno with 2 red LEDs on D3 and D5 and a button on D2”. Only Uno/Nano, red LEDs and pushbuttons are supported.';
     }
   };
   const fillComposeExample=prompt=>{

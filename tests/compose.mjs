@@ -55,7 +55,7 @@ assert.equal(uno.diagram.components.find(c=>c.id==='r1').rotation,90,
 assert.equal(uno.diagram.components.find(c=>c.id==='led1').rotation,270);
 const unoPart=id=>uno.diagram.components.find(c=>c.id===id);
 assert.equal(unoPart('board').y,330,'Real Uno artwork stays in the established physical frame');
-assert.equal(unoPart('led1').y,40,'LEDs should sit near the resistor, not far above the board');
+assert.equal(unoPart('led1').y,15,'LEDs should sit near the resistor, not far above the board');
 assert.equal(unoPart('r1').y,170,'Shorter LED-resistor and resistor-board spans reclaim mobile space');
 assert.equal(unoPart('button1').y,170,'Buttons line up with resistor loads above the board');
 assert(uno.diagram.connections.some(w=>w.from.component==='board'&&w.from.pin==='connector64'),

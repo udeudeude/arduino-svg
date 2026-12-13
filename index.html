@@ -42,6 +42,32 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 .part-icon svg{display:block;width:100%;height:100%;min-width:0;min-height:0}
 .part-btn>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
 .part-btn small{display:block;color:#9db1ba;font-size:11px}
+/* Manufacturer-derived board selection should look like choosing actual
+   hardware, not a 52px generic rectangle. These are the very same original
+   vector shapes and geometry used by the canvas and portable SVG export. */
+.part-btn.board-card{display:flex;flex-direction:column;align-items:stretch;
+  gap:9px;padding:9px;border-color:#3f6870;background:#203943}
+.part-btn.board-card:hover{border-color:#79bcb8;background:#294953}
+.board-card .part-icon{box-sizing:border-box;width:100%;height:124px;flex:none;
+  border-radius:7px;background:#f5f7f5;border-color:#93b9b5}
+.board-card[data-add="nano-populated"] .part-icon{height:145px}
+.board-card .part-caption{display:block;min-width:0;font-weight:700;
+  font-size:13px;line-height:1.36}
+.board-card .part-caption small{font-weight:400;line-height:1.4;margin-top:3px}
+.board-provenance{display:block;margin-top:6px;color:#b0e3d9;
+  font-size:11px;font-weight:650;line-height:1.4}
+.board-card:focus-visible{outline:2px solid #b6ebe2;outline-offset:2px}
+/* Hide optional package-download marketing until explicitly requested so
+   hardware and its authentic board artwork appear first, even on phones. */
+.optional-library-pack{margin:8px 0 4px;border-bottom:1px solid #3b5660}
+.optional-library-pack summary{display:list-item;min-height:41px;box-sizing:border-box;
+  padding:12px 2px 10px 4px;cursor:pointer;color:#acc8cd;font-size:12px;font-weight:650}
+.optional-library-pack summary::marker{color:#89bdb5}
+.optional-library-pack summary:focus-visible{outline:2px solid #b6ebe2;outline-offset:-2px}
+.optional-library-pack #load-optional-footprints{display:block;width:100%;
+  text-align:left;margin:3px 0 5px;min-height:40px}
+.optional-library-pack .mini{margin:5px 0 12px}
+
 #viewport{overflow:auto;background:#253744;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch}
 #drawing{display:block;flex:none;margin:auto;background:#f7f8fa;box-shadow:0 12px 40px #0e1c2599;border-radius:3px;touch-action:none}
 .workspace-controls{position:sticky;top:14px;left:14px;z-index:3;width:max-content;align-self:flex-start;flex:none;margin:14px 0 0 14px;display:flex;gap:5px;padding:5px;border-radius:9px;background:#152630ee;border:1px solid #425a67;box-shadow:0 6px 20px #0003}
@@ -382,7 +408,7 @@ a{color:#8bcfca}
 <main>
  <div class="library-scrim" id="library-scrim" aria-hidden="true"></div>
  <aside class="panel panel-left" id="library-panel" aria-label="Component library">
-  <section><h2>Component library</h2><input id="component-search" type="search" placeholder="Search components" aria-label="Search components"><button class="btn" id="load-optional-footprints" style="width:100%;text-align:left;margin:9px 0 3px" type="button">Add 20 licensed KiCad footprints</button><p class="mini" id="optional-pack-status" role="status">Load on demand: surface-mount packages, integrated-circuit footprints and pin headers. Exact copper pads, not populated components.</p><div id="library"></div></section>
+  <section><h2>Component library</h2><input id="component-search" type="search" placeholder="Search components" aria-label="Search components"><details class="optional-library-pack"><summary>Additional PCB footprints</summary><button class="btn" id="load-optional-footprints" type="button">Add 20 licensed KiCad footprints</button><p class="mini" id="optional-pack-status" role="status">Optional: precise surface-mount and through-hole footprints. These represent copper pads, not populated hardware.</p></details><div id="library"></div></section>
   <section><h2>Example gallery</h2><button class="btn" id="rotation-demo" style="width:100%;text-align:left;margin-bottom:7px">Inspect rotated vector components</button><button class="btn" id="routing-demo" style="width:100%;text-align:left;margin-bottom:7px">Try obstacle-aware routing</button><button class="btn" id="waypoint-demo" style="width:100%;text-align:left;margin-bottom:7px">Drag a custom wire bend</button><button class="btn" id="fanout-demo" style="width:100%;text-align:left;margin-bottom:7px">See separated wire fan-out</button><button class="btn" id="bridges-demo" style="width:100%;text-align:left;margin-bottom:7px">Explore insulated wire bridges</button><button class="btn" id="populated-board-demo" style="width:100%;text-align:left;margin-bottom:7px">Inspect the populated Arduino Uno R3</button><button class="btn" id="populated-nano-demo" style="width:100%;text-align:left;margin-bottom:7px">Inspect the populated Arduino Nano</button><button class="btn" id="board-footprint-demo" style="width:100%;text-align:left;margin-bottom:7px">Inspect Arduino mating footprints</button><button class="btn" id="footprint-demo" style="width:100%;text-align:left;margin-bottom:7px">Explore precise PCB footprints</button><button class="btn" id="unsafe-led-demo" style="width:100%;text-align:left;margin-bottom:7px">Diagnose an unsafe LED circuit</button><button class="btn" id="rail-conflict-demo" style="width:100%;text-align:left;margin-bottom:7px">Detect a 3.3 V / 5 V rail collision</button><button class="btn" id="switch-short-demo" style="width:100%;text-align:left;margin-bottom:7px">Find a short requiring two switch presses</button><button class="btn" id="switch-led-demo" style="width:100%;text-align:left">Find an LED hazard requiring two switch presses</button><p class="muted">Move the breadboard and watch the wires reroute. Fan-out branches are separated to reduce ambiguous overlaps. Footprints come from KiCad. The populated Uno uses Arduino's official CC BY-SA 4.0 vector, with 32 shield-header positions independently verified against KiCad.</p></section>
   <section><h2>Portable files</h2><p class="muted"><strong>Export SVG</strong> saves the compact editable diagram. <strong>Plate SVG</strong> adds a typographic title, connection counts, artwork credits and a print-style border without rasterizing or relocating any pins. <strong>Open</strong> also accepts KiCad <code>.kicad_pcb</code> boards when every front-side footprint matches licensed registry artwork and all physical pads match. Imported wires depict net connectivity, not PCB copper tracks. Fritzing <code>.fz</code>/<code>.fzz</code> sketches can also be opened when all modules have verified pin mappings (currently the standard LED and resistor); wire bends and Fritzing art are not copied. Both carry identical machine-readable circuit metadata; use Open to restore either. Direct edits made in another vector editor do not update the embedded circuit data.</p></section>
   <section><h2>Shortcuts</h2><p class="muted">New parts find an open position. **Arrange** groups connected components while leaving pin identities intact. Undo restores the prior layout; custom wire bends must be removed first. Drag to move; teal guides align edges and centers, or hold <kbd>Alt</kbd> to bypass snapping. Selected parts move with arrow keys (1 unit), or <kbd>Shift</kbd> + arrow (10 units). Select a wire to add or edit precise bend points; drag gold handles with 10-unit snapping, or hold <kbd>Alt</kbd> for fine adjustment. Press <kbd>R</kbd> or Rotate ↻ to turn a selected part clockwise without disconnecting its wires. Wires route around parts · Crossing arcs mean no junction · Select Wire and tap two gold pads · <kbd>Del</kbd> removes · <kbd>Esc</kbd> cancels wiring · <kbd>Ctrl Z</kbd> undoes. On touch screens: drag empty canvas to pan, pinch to zoom, and resize the inspector with its divider.</p></section>

@@ -1435,9 +1435,11 @@ function dockStatusForLayout(){
   const status=$('#status');
   const mobileSplit=window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus;
   if(mobileSplit){
-    const tabs=$('.mobile-panel-tabs');
-    if(status.previousElementSibling!==tabs||status.parentElement!==tabs.parentElement)
-      tabs.insertAdjacentElement('afterend',status);
+    const panel=$('.panel-right');
+    // Keep the Rotate and directional controls above the fold at 375px.
+    // Dock after the inspector/check content, never before those actions.
+    if(status.parentElement!==panel||status.nextElementSibling)
+      panel.append(status);
   }else if(status.parentElement!==$('#viewport')){
     $('#viewport').append(status);
   }

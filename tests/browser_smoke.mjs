@@ -108,6 +108,48 @@ try{
   assert(mobileWelcome.wiringVisible,
     'First phone view should show the verified D3/button ground paths');
   await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-focused-uno.png'),fullPage:true});
+  // Switching to Pins previously put the sticky status over the official
+  // board's USB/header art in the short split viewport. Keep the SAME live
+  // region, but dock it just after the Inspector/Checks tabs instead.
+  await phoneWelcome.click('#zoom-focus');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
+    ===document.querySelector('.panel-right'));
+  const splitDock=await phoneWelcome.evaluate(()=>{
+    const status=document.querySelector('#status');
+    const svg=document.querySelector('#drawing');
+    const frame=document.querySelector('#viewport');
+    const dock=document.querySelector('.panel-right');
+    const statusRect=status.getBoundingClientRect();
+    const frameRect=frame.getBoundingClientRect();
+    const drawingRect=svg.getBoundingClientRect();
+    return {statusParent:status.parentElement.className,
+      statusAfterTabs:status.previousElementSibling?.classList.contains('mobile-panel-tabs'),
+      statusRole:status.getAttribute('role'),statusLive:status.getAttribute('aria-live'),
+      statusWithinInspector:statusRect.top>=dock.getBoundingClientRect().top,
+      statusOutsideCanvas:statusRect.top>=frameRect.bottom,
+      drawingLeft:drawingRect.left,drawingRight:drawingRect.right,
+      pageWidth:document.documentElement.scrollWidth};
+  });
+  assert(splitDock.statusParent.includes('panel-right')&&splitDock.statusAfterTabs,
+    'Pins view must place the single status region at the top of the inspector');
+  assert(splitDock.statusRole==='status'&&splitDock.statusLive==='polite',
+    'Status docking must retain the one accessible live region');
+  assert(splitDock.statusWithinInspector&&splitDock.statusOutsideCanvas,
+    'Status must be visible below the split, not superimposed on the physical Uno');
+  assert(splitDock.pageWidth<=375&&splitDock.drawingRight<=376,
+    'Docking cannot enlarge or clip the physical board at 375 pixels');
+  await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-inspector-unobscured.png'),fullPage:true});
+  // The same status node must return to the canvas in full-height Read and
+  // desktop modes, then dock again after phone orientation changes.
+  await phoneWelcome.click('#zoom-focus');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement?.id==='viewport');
+  await phoneWelcome.setViewport({width:800,height:667});
+  assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.id),'viewport');
+  await phoneWelcome.setViewport({width:375,height:667});
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#zoom-focus').offsetWidth>0);
+  await phoneWelcome.click('#zoom-focus');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
+    ===document.querySelector('.panel-right'));
   await phoneWelcome.close();
   // A user who intentionally chose New must never get the sample put back on
   // refresh. The persisted empty draft is distinguishable from missing storage.

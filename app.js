@@ -302,6 +302,19 @@ function render() {
     if(c) {
       const s=CircuitRotation.size(c,definition(c));
       node('rect',{x:c.x-5,y:c.y-5,width:s.w+10,height:s.h+10,rx:9,fill:'none',stroke:'#edb660','stroke-width':2,'stroke-dasharray':'6 4','pointer-events':'none','data-ui':'selection'},selectionLayer);
+      // An actual 44 CSS-pixel grab target for miniature hardware on phones.
+      // The model, terminal positions and exported vector stay untouched.
+      if(window.matchMedia('(max-width:650px)').matches){
+        const handle=node('g',{'data-ui':'compact-move-handle',
+          'data-drag-part':c.id,style:'cursor:grab'},selectionLayer);
+        node('circle',{cx:0,cy:0,r:22,fill:'#e7faf6',stroke:'#226f71',
+          'stroke-width':2.5},handle);
+        node('text',{x:0,y:4.2,'text-anchor':'middle','font-size':12,
+          'font-weight':800,'font-family':'system-ui,Arial,sans-serif',
+          fill:'#164b51','pointer-events':'none'},handle,'MOVE');
+        node('title',{},handle,'Drag to move '+(c.label||definition(c).name));
+        updateCompactHandle();
+      }
     }
   }
   // Temporary alignment guides never become part of the exported SVG.
@@ -907,6 +920,24 @@ function pinClick(component,pin) {
   commit(()=>{diagram.connections.push(wire);selected={kind:'wire',index:diagram.connections.length-1};firstPin=null;});
   markStatus('Wire connected. Choose another pair of pins.');
 }
+// Preserve a finger-sized SVG move target as the zoom and component position
+// change. Transform order converts 44 physical screen pixels to Atlas units;
+// it is an editor-only overlay, not part artwork or an exported connector.
+function updateCompactHandle(){
+  const handle=selectionLayer.querySelector('[data-ui="compact-move-handle"]');
+  if(!handle||selected?.kind!=='component')return;
+  const part=diagram.components.find(p=>p.id===selected.id);
+  if(!part)return;
+  const size=CircuitRotation.size(part,definition(part));
+  const compact=Math.max(size.w,size.h)*zoom<130;
+  handle.style.display=compact?'':'none';
+  if(!compact)return;
+  const centerX=part.x+size.w/2,centerY=part.y+size.h/2;
+  const rightEdge=centerX+54/zoom;
+  const offset=rightEdge>camera.x+camera.w?-32:32;
+  handle.setAttribute('transform',
+    'translate('+centerX+' '+centerY+') scale('+(1/zoom)+') translate('+offset+' 0)');
+}
 // Touch gestures live on the SVG because touch-action:none is required for
 // precise component dragging. Without explicit panning, zoomed-in diagrams
 // were stranded off-screen on phones and tablets.
@@ -996,7 +1027,10 @@ svg.addEventListener('pointerdown',event=>{
     event.preventDefault();return;
   }
   const pin=event.target.closest('[data-pin]');
+  const grab=event.target.closest('[data-drag-part]');
   let group=event.target.closest('[data-part-id]');
+  if(grab&&!wireMode)group=[...partLayer.children].find(item=>
+    item.dataset.partId===grab.dataset.dragPart)||null;
   if(!group&&isTouch&&!wireMode){
     const nearby=compactPartNearTouch(event);
     if(nearby)group=[...partLayer.children].find(item=>item.dataset.partId===nearby.id)||null;
@@ -1323,6 +1357,7 @@ function setZoom(value) {
   svg.style.width=(camera.w*zoom)+'px';
   svg.style.height=(camera.h*zoom)+'px';
   $('#zoom-label').textContent=Math.round(zoom*100)+'%';
+  updateCompactHandle();
 }
 function fit() {
   camera=documentBounds();

@@ -818,6 +818,7 @@ try{
     return {visible:!panel.hidden,rows:[...panel.querySelectorAll('.overview-row')]
       .map(node=>({kind:node.dataset.pathKind,text:node.textContent})),
       left:frame.left,right:frame.right,top:frame.top,bottom:frame.bottom,
+      boardBottom:document.querySelector('#drawing').getBoundingClientRect().bottom,
       statusTop:status.top};
   });
   assert(overview.visible&&overview.rows.length===2,
@@ -830,6 +831,8 @@ try{
     'The Fit companion must name the actual pull-up switch path');
   assert(overview.left>=0&&overview.right<=375&&overview.bottom<=overview.statusTop+2,
     'The readable companion must fit the phone without covering the status');
+  assert(overview.top>=overview.boardBottom+2,
+    'The connection ribbon must not obscure any of the physical board drawing');
   assert(!(await page.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('overview-wiring'),
     'Responsive wiring companion must never be embedded into a portable vector');
   await page.screenshot({path:join(output,'mobile-fit-readable-connections.png'),fullPage:true});

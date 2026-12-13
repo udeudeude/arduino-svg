@@ -268,6 +268,10 @@ a{color:#8bcfca}
  main.canvas-focused{grid-template-rows:minmax(0,1fr)}
  main.canvas-focused .mobile-resize,main.canvas-focused .panel-right{display:none}
  main.canvas-focused #viewport{grid-column:1;grid-row:1}
+ /* At Fit scale the vertically centered SVG wasted nearly 100px above the
+    board while the electrical map collided with wrapped status below. Put the
+    full source vector just beneath the rail, leaving honest space for both. */
+ main.canvas-focused #drawing{margin:16px auto auto}
 }
 @media(max-width:360px){
  /* Preserve useful command width on the smallest supported screens. */

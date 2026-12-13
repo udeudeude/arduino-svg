@@ -46,6 +46,9 @@ function artAttributes(part,definition,shape) {
 function markStatus(message, error=false) {
   $('#status').textContent = message;
   $('#status').dataset.error = error ? 'true' : 'false';
+  // A multi-line Compose result can grow beneath the electrical-path ribbon.
+  // Re-measure after the new status text wraps at phone width.
+  if ($('#overview-wiring')) requestAnimationFrame(updateOverviewWiringVisibility);
 }
 function definition(part) {return registry.components[part.type];}
 function pinOf(component,pinId) {return definition(component).pins.find(p=>p.id===pinId);}
@@ -1425,10 +1428,20 @@ function updateOverviewWiringVisibility(){
   const shouldShow=mobileCanvasFocus&&!mobileReadingActive&&zoom<=.55&&
     $('#viewport').clientHeight>=470&&!!panel.querySelector('.overview-row');
   panel.hidden=!shouldShow;
-  // In dense or short compositions, do not solve tiny parts by covering
-  // authentic board ink. The Find map is available instead.
-  if(shouldShow&&panel.getBoundingClientRect().top<svg.getBoundingClientRect().bottom+2)
-    panel.hidden=true;
+  if(!shouldShow)return;
+  const viewport=$('#viewport').getBoundingClientRect();
+  const status=$('#status').getBoundingClientRect();
+  // The status may wrap to three lines after Compose. A fixed 70px bottom
+  // offset covered its first line even though the short Fit status passed tests.
+  // Position the map above the ACTUAL status, not its assumed height.
+  panel.style.bottom=Math.max(70,Math.ceil(viewport.bottom-status.top+9))+'px';
+  const bounds=panel.getBoundingClientRect();
+  const controls=$('.workspace-controls').getBoundingClientRect();
+  // Never trade manufacturer artwork or a readable status for the helper map.
+  // Short phones and unusually tall status messages can use Find instead.
+  if(bounds.bottom>status.top-7 ||
+     bounds.top<svg.getBoundingClientRect().bottom+7 ||
+     bounds.top<controls.bottom+7)panel.hidden=true;
 }
 function refreshOverviewWiring(){
   const panel=$('#overview-wiring');

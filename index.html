@@ -289,6 +289,12 @@ a{color:#8bcfca}
     board while the electrical map collided with wrapped status below. Put the
     full source vector just beneath the rail, leaving honest space for both. */
  main.canvas-focused #drawing{margin:16px auto auto}
+ /* Magnified Read/Find is a work surface, not an overlay backdrop.
+    Preserve the one accessible live status after the original SVG, never
+    over genuine connector pads or hardware detail. */
+ main.canvas-reading #drawing{margin:16px auto 0}
+ main.canvas-reading #status{position:static;bottom:auto;left:auto;z-index:auto;
+   align-self:stretch;margin:12px 12px 18px;max-width:none}
 }
 @media(max-width:360px){
  /* Preserve useful command width on the smallest supported screens. */

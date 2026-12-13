@@ -1392,8 +1392,10 @@ function documentBounds() {
           w:Math.ceil(Math.max(280,right-left+inset*2)),
           h:Math.ceil(Math.max(230,bottom-top+inset*2))};
 }
-function setZoom(value) {
-  zoom=Math.max(.2,Math.min(2.5,value));
+function setZoom(value,minimum=.2) {
+  // A whole-circuit overview may need less than 20% on a narrow phone.
+  // The normal zoom controls retain a 20% floor for interactive inspection.
+  zoom=Math.max(minimum,Math.min(2.5,value));
   svg.style.width=(camera.w*zoom)+'px';
   svg.style.height=(camera.h*zoom)+'px';
   $('#zoom-label').textContent=Math.round(zoom*100)+'%';
@@ -1410,7 +1412,16 @@ function fit() {
     x:camera.x,y:camera.y,width:camera.w,height:camera.h
   }))grid.setAttribute(attr,String(value));
   const viewport=$('#viewport');
-  setZoom(Math.min(1.5,(viewport.clientWidth-42)/camera.w,(viewport.clientHeight-95)/camera.h));
+  // Fit must mean *all* connected parts are visible, even with eight outputs,
+  // several controls, or imported artwork far apart. The former hard 20%
+  // zoom floor silently cropped large circuits while calling the result Fit.
+  // Keep an 8px margin at each phone edge; desktop retains its established
+  // breathing room. Never force distorted footprints to fill the viewport.
+  const horizontalGutter=window.matchMedia('(max-width:650px)').matches?16:42;
+  const overviewScale=Math.min(1.5,
+    (viewport.clientWidth-horizontalGutter)/camera.w,
+    (viewport.clientHeight-95)/camera.h);
+  setZoom(overviewScale,.01);
   // Read and component magnification pan the scroll container. Fit is a full
   // overview, so clear stale pan BEFORE measuring the map. Otherwise an old
   // scroll offset can make its safety-clearance test hide the map permanently.
@@ -1558,6 +1569,10 @@ function refreshOverviewWiring(){
   updateOverviewWiringVisibility();
 }
 function updateMobileReadFitButton(){
+  // During magnified reading, let the physical vector occupy the viewport.
+  // The live status stays accessible *after* the drawing instead of hovering
+  // over the USB, real pads or wires at the bottom of the phone.
+  $('main').classList.toggle('canvas-reading',mobileCanvasFocus&&mobileReadingActive);
   const button=$('#zoom-fit');
   const canRead=mobileCanvasFocus&&!mobileReadingActive;
   button.textContent=canRead?'Read':'Fit';

@@ -193,6 +193,59 @@ try{
   assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.classList.contains('panel-right')),true);
   await phoneWelcome.screenshot({path:join(output,'mobile-return-from-desktop-status-docked.png'),fullPage:true});
   await phoneWelcome.close();
+  // Even a sprawling hand-placed project must Fit *in full* on a phone.
+  // The historical 20% minimum silently cropped remote parts while the UI
+  // claimed to show the whole circuit. Focus/Find provide readable details.
+  const wideContext=await browser.createBrowserContext();
+  const widePhone=await wideContext.newPage();
+  await widePhone.setViewport({width:375,height:667});
+  await widePhone.goto(base,{waitUntil:'networkidle0'});
+  await widePhone.waitForFunction(()=>Boolean(window.CircuitAtlas)&&
+    document.querySelector('main').classList.contains('canvas-focused'));
+  const wideBefore=await widePhone.evaluate(()=>{
+    const documentData=window.CircuitAtlas.getDocument();
+    documentData.components.push({id:'remote-led',type:'led',x:3700,y:170,label:'Remote LED'});
+    window.CircuitAtlas.loadDocument(documentData);
+    return JSON.stringify(window.CircuitAtlas.getDocument());
+  });
+  await widePhone.click('#zoom-fit'); // focus Fit -> Read; use direct fit instead below
+  await widePhone.click('#zoom-fit'); // Read -> whole-circuit Fit
+  await widePhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const wideOverview=await widePhone.evaluate(()=>{
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    const drawing=document.querySelector('#drawing').getBoundingClientRect();
+    return {zoom:Number.parseInt(document.querySelector('#zoom-label').textContent,10),
+      viewport:viewport.toJSON(),drawing:drawing.toJSON(),
+      documentWidth:document.documentElement.scrollWidth};
+  });
+  assert(wideOverview.zoom<20,'Wide mobile circuit needs a true sub-20% Fit');
+  assert(wideOverview.drawing.left>=wideOverview.viewport.left-1&&
+    wideOverview.drawing.right<=wideOverview.viewport.right+1&&
+    wideOverview.drawing.top>=wideOverview.viewport.top-1&&
+    wideOverview.drawing.bottom<=wideOverview.viewport.bottom+1,
+    'Fit must contain entire wide SVG, not crop distant components');
+  assert(wideOverview.documentWidth<=375,'Wide Fit must not create horizontal page scrolling');
+  assert.equal(JSON.stringify(await widePhone.evaluate(()=>window.CircuitAtlas.getDocument())),
+    wideBefore,'Fit must never alter actual artwork, component placement or connections');
+  await widePhone.screenshot({path:join(output,'mobile-wide-circuit-true-fit.png'),fullPage:true});
+  await widePhone.click('#part-locator-toggle');
+  await widePhone.click('[data-part-ref="remote-led"]');
+  // Component navigation waits for two animation frames while the phone's
+  // scroll container settles. Assert after the real zoom, not on the old label.
+  await widePhone.waitForFunction(()=>Number.parseInt(
+    document.querySelector('#zoom-label').textContent,10)>=160,{timeout:5000});
+  const remoteZoom=Number.parseInt(await widePhone.$eval('#zoom-label',el=>el.textContent),10);
+  assert(remoteZoom>=160,'Find must recover legible hardware after a sub-20% overview');
+  const remoteDock=await widePhone.evaluate(()=>{
+    const drawing=document.querySelector('#drawing').getBoundingClientRect();
+    const status=document.querySelector('#status').getBoundingClientRect();
+    return {reading:document.querySelector('main').classList.contains('canvas-reading'),
+      noOverlap:status.top>=drawing.bottom-1};
+  });
+  assert(remoteDock.reading&&remoteDock.noOverlap,
+    'Find close-up must not superimpose status on hardware either');
+  await widePhone.screenshot({path:join(output,'mobile-wide-circuit-remote-detail.png'),fullPage:true});
+  await wideContext.close();
   // A circuit whose behavior Sketch cannot prove still needs truthful, usable
   // navigation at 375px. Describe exact physical wire endpoints instead of
   // hallucinating an LED chain or leaving the lower overview completely blank.
@@ -1080,6 +1133,17 @@ try{
     'At least one real connected header pad must be visible when Read starts');
   assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReading,'Read must not alter any vector component, pad identity or electrical wire');
+  const readingDock=await page.evaluate(()=>{
+    const main=document.querySelector('main');
+    const drawing=document.querySelector('#drawing').getBoundingClientRect();
+    const status=document.querySelector('#status').getBoundingClientRect();
+    return {reading:main.classList.contains('canvas-reading'),
+      drawingBottom:drawing.bottom,statusTop:status.top,
+      statusPosition:getComputedStyle(document.querySelector('#status')).position};
+  });
+  assert(readingDock.reading&&readingDock.statusPosition==='static'&&
+    readingDock.statusTop>=readingDock.drawingBottom-1,
+    'Full-screen Read must not cover real board artwork with sticky status');
   await page.screenshot({path:join(output,'mobile-real-connected-pads-read.png'),fullPage:true});
   await page.click('#zoom-fit');
   const restoredFit=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));

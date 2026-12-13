@@ -67,8 +67,9 @@ try{
   assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
   await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
   await page.setViewport({width:375,height:667});
-  // The editor refits on an animation frame after media-query layout changes.
-  // Inspect the settled phone geometry, not the old desktop 75% canvas.
+  // Resizing deliberately preserves user magnification. Explicit Fit should
+  // then fit this same diagram to the narrow canvas without altering pins.
+  await page.click('#zoom-fit');
   await page.waitForFunction(()=>{
     const drawing=document.querySelector('#drawing').getBoundingClientRect();
     return drawing.width>0&&drawing.left>=-1&&drawing.right<=376;

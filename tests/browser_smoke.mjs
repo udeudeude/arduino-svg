@@ -173,7 +173,12 @@ try{
   await phoneWelcome.setViewport({width:800,height:667});
   assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.id),'viewport');
   await phoneWelcome.setViewport({width:375,height:667});
-  await phoneWelcome.waitForFunction(()=>document.querySelector('#zoom-focus').offsetWidth>0);
+  // Desktop mode intentionally cancels mobile focus. Returning to 375px
+  // therefore starts in split Pins (status docked); Read moves it back.
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
+    ===document.querySelector('.panel-right'));
+  await phoneWelcome.click('#zoom-focus');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement?.id==='viewport');
   await phoneWelcome.click('#zoom-focus');
   await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
     ===document.querySelector('.panel-right'));

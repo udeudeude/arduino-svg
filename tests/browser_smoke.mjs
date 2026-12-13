@@ -193,6 +193,59 @@ try{
   assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.classList.contains('panel-right')),true);
   await phoneWelcome.screenshot({path:join(output,'mobile-return-from-desktop-status-docked.png'),fullPage:true});
   await phoneWelcome.close();
+  // A circuit whose behavior Sketch cannot prove still needs truthful, usable
+  // navigation at 375px. Describe exact physical wire endpoints instead of
+  // hallucinating an LED chain or leaving the lower overview completely blank.
+  const directPhone=await browser.newPage();
+  await directPhone.setViewport({width:375,height:667});
+  await directPhone.goto(base,{waitUntil:'networkidle0'});
+  await directPhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  const directBefore=await directPhone.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument();
+    doc.components=doc.components.filter(part=>['board','r1'].includes(part.id));
+    doc.connections=doc.connections.filter(wire=>
+      wire.from.component==='board'&&wire.to.component==='r1');
+    if(doc.connections.length!==1)throw Error('Missing documented Uno D3 to resistor test wire');
+    window.CircuitAtlas.loadDocument(doc);
+    return JSON.stringify(doc);
+  });
+  await directPhone.waitForFunction(()=>{
+    const rows=document.querySelectorAll('#overview-wiring .overview-row[data-path-kind="wire"]');
+    return rows.length===1&&!document.querySelector('#overview-wiring').hidden;
+  },{timeout:5000});
+  const directOverview=await directPhone.evaluate(()=>{
+    const map=document.querySelector('#overview-wiring');
+    const row=map.querySelector('.overview-row');
+    const frame=map.getBoundingClientRect();
+    const status=document.querySelector('#status').getBoundingClientRect();
+    const physical=document.querySelector('#drawing').getBoundingClientRect();
+    return {title:map.querySelector('.overview-heading')?.textContent,
+      text:row?.textContent,kind:row?.dataset.pathKind,
+      targets:[...row.querySelectorAll('[data-overview-target]')].map(b=>b.dataset.overviewTarget),
+      left:frame.left,right:frame.right,top:frame.top,bottom:frame.bottom,
+      statusTop:status.top,physicalBottom:physical.bottom,
+      documentWidth:document.documentElement.scrollWidth,
+      exportContainsMap:window.CircuitAtlas.exportSVG().includes('Direct wires')};
+  });
+  assert.equal(directOverview.kind,'wire');
+  assert.match(directOverview.title,/Direct wires.*no circuit behavior inferred/);
+  assert.match(directOverview.text,/Arduino Uno Rev3.*D3.*R1.*2/,
+    'Read the real Uno D3 terminal and resistor pin 2, not an invented series LED path');
+  assert.deepEqual(directOverview.targets,['board','r1']);
+  assert(directOverview.left>=0&&directOverview.right<=375&&directOverview.documentWidth<=375,
+    'Literal wire navigation must not cause phone horizontal overflow');
+  assert(directOverview.top>=directOverview.physicalBottom+2&&
+    directOverview.bottom<=directOverview.statusTop-2,
+    'Unrecognized circuit helper must not cover genuine Uno artwork or live status');
+  assert.equal(directOverview.exportContainsMap,false,
+    'Mobile wire navigation must not enter exported vector geometry');
+  await directPhone.screenshot({path:join(output,'mobile-generic-direct-wires.png'),fullPage:true});
+  await directPhone.click('#overview-wiring [data-overview-target="r1"]');
+  await directPhone.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)>=100);
+  assert.equal(JSON.stringify(await directPhone.evaluate(()=>window.CircuitAtlas.getDocument())),
+    directBefore,'Navigating an arbitrary actual wire must preserve its original pins and components');
+  await directPhone.screenshot({path:join(output,'mobile-generic-wire-resistor-detail.png'),fullPage:true});
+  await directPhone.close();
   // A user who intentionally chose New must never get the sample put back on
   // refresh. The persisted empty draft is distinguishable from missing storage.
   await page.evaluate(()=>localStorage.setItem('circuit-atlas',JSON.stringify({

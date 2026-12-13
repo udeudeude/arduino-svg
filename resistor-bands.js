@@ -33,10 +33,21 @@
   }
   function forPart(part,diagram){
     if(part?.type!=='resistor')return null;
-    const modeled=diagram?.generatedDesign?.led;
-    if(!modeled||modeled.resistorTolerancePercent!==5)return null;
     const value=nominalOhms(part.label);
-    if(value===null||Math.abs(value-modeled.seriesResistorOhms)>1e-8)return null;
+    if(value===null)return null;
+    // New compositions attach the nominal component specification to the
+    // resistor itself. Moving a part invalidates global circuit estimates,
+    // not the actual nominal resistance represented by that same part.
+    // Refuse to color when an edited label disagrees with its specification.
+    if(part.resistanceOhms!==undefined||part.resistorTolerancePercent!==undefined){
+      if(part.resistorTolerancePercent!==5||
+         Math.abs(value-part.resistanceOhms)>1e-8)return null;
+      return encodeFourBands(value);
+    }
+    // Older saved Compose documents only stored the global design snapshot.
+    const modeled=diagram?.generatedDesign?.led;
+    if(!modeled||modeled.resistorTolerancePercent!==5||
+       Math.abs(value-modeled.seriesResistorOhms)>1e-8)return null;
     return encodeFourBands(value);
   }
   function artFor(part,diagram,definition){

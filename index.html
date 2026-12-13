@@ -87,6 +87,10 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5px}
 #app-error{display:none;background:#672e30;color:#fff;padding:10px 16px}
 #app-error.visible{display:block}
+#legacy-notice:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#3a3022;border-bottom:1px solid #94713d;color:#f5e6c8;padding:8px 13px;font-size:12px}
+#legacy-notice strong{font-weight:720;flex:1;min-width:120px}
+#legacy-upgrade{background:#3c726c;color:#f3faf8;border-color:#69b4aa;min-height:40px}
+@media(max-width:650px){#legacy-notice:not([hidden]){justify-content:space-between;text-align:left;gap:6px;padding:6px 10px}#legacy-upgrade{min-height:40px}}
 .part-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px 0;border-block:1px solid #375461}
 .part-actions .btn{min-height:44px;touch-action:manipulation}
 .part-actions .mini{margin:0}
@@ -227,6 +231,7 @@ a{color:#8bcfca}
    title="Show more editor commands, including Export SVG" aria-label="Show more editor commands, including Export SVG">›</button>
 </header>
 <div id="app-error" role="alert"></div>
+<div id="legacy-notice" hidden role="note"><strong id="legacy-summary">This circuit uses an inaccurate older Uno illustration.</strong><button class="btn" type="button" id="legacy-upgrade" title="Retain wire identities and replace the old illustration with Arduino’s licensed source artwork">Use official Uno</button></div>
 <dialog id="composer" aria-labelledby="compose-heading">
   <h2 id="compose-heading">Describe a circuit</h2>
   <div class="compose-actions">
@@ -294,6 +299,7 @@ a{color:#8bcfca}
 <script src="./pin-search.js" defer></script>
 <script src="./design.js" defer></script>
 <script src="./compose.js" defer></script>
+<script src="./legacy-upgrade.js" defer></script>
 <script src="./arduino-code.js" defer></script>
 <script src="./optional-kicad.js" defer></script>
 <script src="./plate.js" defer></script>

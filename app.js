@@ -371,6 +371,17 @@ function render() {
   $('#rotate').disabled=selected?.kind!=='component';
   $('#mobile-rotate').hidden=selected?.kind!=='component';
   $('#canvas-rotate').hidden=selected?.kind!=='component';
+  const historic=diagram.components.filter(p=>p.type==='uno');
+  $('#legacy-notice').hidden=!historic.length;
+  if(historic.length){
+    const reason=diagram.sourceImport?'Imported source provenance must not be rewritten.'
+      :diagram.connections.some(w=>w.waypoints?.length)?'Clear custom wire bends before conversion.'
+      :null;
+    $('#legacy-summary').textContent=reason||
+      'Saved Uno artwork has the wrong outline and USB position.';
+    $('#legacy-upgrade').disabled=!!reason;
+    $('#legacy-upgrade').title=reason||'Replace the obsolete illustration with licensed official Uno Rev3 vector artwork; Undo restores it.';
+  }
 }
 function renderConnectivity(connectivity) {
   const target=$('#net-list');
@@ -1121,6 +1132,26 @@ function removeSelection() {
     selected=null;
   });
 }
+function upgradeLegacyUno() {
+  try {
+    const result=CircuitLegacyUpgrade.migrate(diagram,registry);
+    const errors=validateDiagram(result.diagram);
+    if(errors.length)throw Error('Converted diagram did not validate: '+errors[0]);
+    commit(()=>{
+      diagram=result.diagram;
+      selected={kind:'component',id:result.componentId};
+      selectedBus=null;selectedNet=null;
+    },true);
+    fit();
+    markStatus('Official Arduino Uno Rev3 vector now replaces the inaccurate illustration; '+
+      result.remappedContacts+' wire endpoints preserved and '+result.shiftedComponents+
+      ' other components repositioned. Undo restores the original drawing.');
+    return result;
+  } catch(error) {
+    markStatus('Uno artwork upgrade: '+error.message,true);
+    return null;
+  }
+}
 function setDocument(data) {
   const errors=validateDiagram(data);
   if(errors.length)throw Error(errors.slice(0,4).join('; '));
@@ -1130,7 +1161,7 @@ function setDocument(data) {
   wireMode=false;$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.'+
-    (diagram.components.some(part=>part.type==='uno')?' This document retains the older illustrative Uno; use Compose or Example for the authentic Uno Rev3 drawing.':''));
+    (diagram.components.some(part=>part.type==='uno')?' This document contains an inaccurate old Uno illustration. Use the visible artwork upgrade control to replace it without disconnecting wires.':''));
 }
 // Save semantic connections inside the SVG as inert text. An SVG remains
 // independently editable in vector applications; its embedded diagram permits
@@ -1513,6 +1544,7 @@ function bindControls() {
   });
   $('#compose-current').addEventListener('input',previewDesign);
   $('#auto-layout').onclick=autoArrange;
+  $('#legacy-upgrade').onclick=upgradeLegacyUno;
   $('#compose').onclick=()=>{
     $('#compose-errors').textContent='';
     previewDesign();
@@ -1813,7 +1845,7 @@ async function initialize() {
     fit();
     render();
     markStatus(diagram.components.some(part=>part.type==='uno')
-      ? 'This saved circuit still uses the old illustrative Uno. Choose Example or Compose to see the actual Uno Rev3 artwork; your saved wiring is unchanged.'
+      ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
       : (Object.keys(registry.components).length-1)+' new components available. Choose Parts, Example, or Compose.');
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
@@ -1822,6 +1854,7 @@ async function initialize() {
       generateSketch:()=>CircuitSketch.generate(diagram,registry),
       checkSketch:source=>CircuitSketch.check(source,diagram,registry),
       autoArrange,
+      upgradeLegacyUno,
       inspectBus:(component,pin)=>CircuitBusInspector.inspect(diagram,registry,component,pin),
       getDocument:()=>structuredClone(diagram),
       recoverSVG:recoverSvg,

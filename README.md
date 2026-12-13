@@ -13,7 +13,26 @@ LEDs on D3, D5 and D6, and a button on D2`. A named board alone, such as
 editable official-board diagram**, rather than silently adding components.
 The **Example** button also generates a sourced, populated Uno Rev3 diagram.
 Older documents using the deprecated conceptual `uno` icon remain readable
-without silently rewriting their electrical contacts.
+without silently rewriting their electrical contacts. If you open one, a prominent
+**Use official Uno** command appears above the canvas, including
+on an iPhone. This explicit, Undo-able operation replaces the incorrect board
+silhouette/USB position with the existing licensed Arduino vector, maps **all
+22** legacy pin identifiers to verified official Rev3 connectors, and moves
+nearby symbols away from the larger board. Your wires keep their electrical
+endpoints and are rerouted using the current diagram geometry. Source-imported
+boards, overlaps and manually bent wires require manual resolution rather than
+a misleading automatic conversion. In complex designs, use **Arrange** and
+inspect the wire paths after migrating; board graphics cannot guarantee physical
+assembly correctness.
+
+For an agent or scripted conversion, write a **new file** rather than changing
+the original:
+
+```sh
+node tools/upgrade-legacy-uno.mjs old-circuit.json --output converted-circuit.json
+python tools/circuit_atlas.py validate converted-circuit.json
+```
+
 The same deterministic, offline compiler is available to agents:
 
 ```sh

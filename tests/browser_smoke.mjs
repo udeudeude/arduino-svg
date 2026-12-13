@@ -1106,6 +1106,8 @@ try{
   assert(mobileRail.rightmost<=375,
     'All mobile canvas controls must fit on-screen without hiding Find behind an overflow');
   await page.screenshot({path:join(output,'mobile-focused-single-row-controls.png'),fullPage:true});
+  assert.match(await page.$eval('#status',el=>el.textContent),/Tap Pins to return/,
+    'Focused-part guidance must name the visible Pins control, not an obsolete Details button');
   const canvasRotate=await page.evaluate(()=>{
     const b=document.querySelector('#canvas-rotate'),r=b.getBoundingClientRect();
     return {visible:!b.hidden,right:r.right,bottom:r.bottom,label:b.getAttribute('aria-label'),

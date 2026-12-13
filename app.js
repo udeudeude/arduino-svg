@@ -972,7 +972,7 @@ function zoomToComponent(component){
   viewport.scrollLeft+=centerX-(frame.left+frame.width/2);
   viewport.scrollTop+=centerY-(frame.top+frame.height/2);
   const hint=window.matchMedia('(max-width:650px)').matches
-    ?' Tap Details to return to the pin picker.'
+    ?' Tap Pins to return to the pin picker.'
     :' Use Fit to return to the full circuit.';
   markStatus('Viewing '+definition(component).name+' at '+Math.round(zoom*100)+'%.'+hint);
 }
@@ -1069,7 +1069,7 @@ svg.addEventListener('pointerdown',event=>{
       const tiny=Math.max(size.w,size.h)*zoom<130;
       markStatus('Selected '+definition(component).name+'. '+
         (tiny?'Drag the MOVE handle to reposition it.':'Drag the board to reposition it.')+
-        ' Tap Rotate to turn it or Details to inspect pins.');
+        ' Tap Rotate to turn it or Pins to inspect connectors.');
     }
     const p=position(event);
     drag={id:component.id,dx:p.x-component.x,dy:p.y-component.y,before:JSON.stringify(diagram)};

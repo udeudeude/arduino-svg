@@ -79,7 +79,7 @@
       throw new ComposeError('Blinking with a button needs an explicit behavior design. The current demo would make the first LED follow the button, not blink. No circuit was created.');
     if(wantsButtonLed&&(leds.count!==1||buttons.count!==1))
       throw new ComposeError('Button-controlled templates currently support exactly one LED and one button. A larger circuit would receive unrequested blinking behavior; no circuit was created.');
-    if(/\b(?:toggle|latch(?:ing)?|until|normally[- ]on|when\s+released|on\s+release)\b|\b(?:off|dark)\s+(?:while|when)\b/i.test(input))
+    if(/\b(?:toggl(?:e|es|ing|ed)|latch(?:ing)?|until|normally[- ]on|when\s+released|on\s+release)\b|\b(?:off|dark)\s+(?:while|when)\b/i.test(input))
       throw new ComposeError('The requested switching behavior is not implemented by the firmware templates. No circuit was created.');
 
     if(/\b(?:fade|dimm(?:ing|able)?|pulse|pwm|servo|temperature|humidity|distance|motion|alarm|timer|clock|wireless)\b/i.test(input))

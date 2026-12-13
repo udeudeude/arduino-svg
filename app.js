@@ -1422,8 +1422,13 @@ let mobileReadingActive=false;
 function updateOverviewWiringVisibility(){
   const panel=$('#overview-wiring');
   if(!panel)return;
-  panel.hidden=!(mobileCanvasFocus&&!mobileReadingActive&&zoom<=.55&&
-    $('#viewport').clientHeight>=470&&panel.querySelector('.overview-row'));
+  const shouldShow=mobileCanvasFocus&&!mobileReadingActive&&zoom<=.55&&
+    $('#viewport').clientHeight>=470&&!!panel.querySelector('.overview-row');
+  panel.hidden=!shouldShow;
+  // In dense or short compositions, do not solve tiny parts by covering
+  // authentic board ink. The Find map is available instead.
+  if(shouldShow&&panel.getBoundingClientRect().top<svg.getBoundingClientRect().bottom+2)
+    panel.hidden=true;
 }
 function refreshOverviewWiring(){
   const panel=$('#overview-wiring');

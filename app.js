@@ -1924,10 +1924,20 @@ function bindControls() {
         :result.requestedBehavior==='blink-led'
           ?'Verified example program: the LED alternates on/off every 500 ms.'
           :'Sketch can generate a demonstration program from the verified connections.';
+      $('#compose-errors').textContent='';
       $('#compose-preview').dataset.error='false';
       $('#compose-preview').textContent=(assignment?assignment+' · ':'')+estimate+' '+behavior;
     } catch(error) {
       const hasPrompt=Boolean($('#compose-prompt').value.trim());
+      // Keep the actionable error next to the always-visible dialog actions,
+      // even when an iPhone keyboard hides the long detailed preview below.
+      const warning=hasPrompt?error.message:'';
+      const brief=/red-LED voltage model/.test(warning)
+        ?'Only red LEDs have a checked voltage model.'
+        :/5 V Arduino output/.test(warning)
+          ?'Only 5 V Arduino outputs are supported here.'
+          :warning.length>95?warning.slice(0,92)+'…':warning;
+      if($('#compose-errors').textContent!==brief)$('#compose-errors').textContent=brief;
       $('#compose-preview').dataset.error=String(hasPrompt);
       $('#compose-preview').textContent=hasPrompt
         ? 'Cannot create yet: '+error.message
@@ -1941,10 +1951,7 @@ function bindControls() {
   };
   $('#compose-example').onclick=()=>fillComposeExample('Arduino Uno Rev3: Button controls an LED on D3');
   $('#compose-blink-example').onclick=()=>fillComposeExample('Make a blinking red LED on D3 with Arduino Uno Rev3');
-  $('#compose-prompt').addEventListener('input',()=>{
-    $('#compose-errors').textContent='';
-    previewDesign();
-  });
+  $('#compose-prompt').addEventListener('input',previewDesign);
   $('#compose-current').addEventListener('input',previewDesign);
   $('#auto-layout').onclick=autoArrange;
   $('#legacy-upgrade').onclick=upgradeLegacyUno;

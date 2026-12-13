@@ -172,8 +172,12 @@
         grounds.push(ep(lid,'K'));
       } else {
         const id='button'+(item.index+1),bx=compactUno?p.x:realUno?p.x-40:nano?p.x:p.x+220;
+        // Put the signal-side button terminal on the edge facing the Uno D
+        // header, with its ground-side terminal above the switch. The
+        // previous 180-degree rotation forced a long U-shaped signal run
+        // around the right side of the physical board on a narrow phone.
         components.push({id,type:'button',x:bx,y:compactUno?140:realUno?170:p.y,
-          ...(compactUno?{rotation:180}:realUno?{rotation:270}:nano?{rotation:180}:{}),
+          ...(compactUno?{rotation:270}:realUno?{rotation:270}:nano?{rotation:180}:{}),
           label:'Button '+(item.index+1)+' · '+signal});
         connect('board',locatePin(parts[board],signal),id,'1',colors.input);
         grounds.push(ep(id,'2'));

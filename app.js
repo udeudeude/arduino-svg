@@ -21,6 +21,11 @@ let drag = null;
 // A reading finger explores the drawing; it must never reposition live hardware.
 let readTap = null;
 let zoom = 1;
+// Distinguish an intentional whole-circuit Fit from a manual close-up.
+// Otherwise rotating a phone can preserve a desktop-sized canvas offscreen,
+// or a transient zero-height resize can permanently reduce it to 1%.
+let fitRequested = true;
+let responsiveFitScheduled = false;
 let undoStack = [];
 let redoStack = [];
 const allowedTags = new Set(['rect','circle','path','line','ellipse','polygon','polyline','text']);
@@ -1500,6 +1505,7 @@ function documentBounds() {
 function setZoom(value,minimum=.2) {
   // A whole-circuit overview may need less than 20% on a narrow phone.
   // The normal zoom controls retain a 20% floor for interactive inspection.
+  fitRequested=false;
   zoom=Math.max(minimum,Math.min(2.5,value));
   svg.style.width=(camera.w*zoom)+'px';
   svg.style.height=(camera.h*zoom)+'px';
@@ -1517,6 +1523,11 @@ function fit() {
     x:camera.x,y:camera.y,width:camera.w,height:camera.h
   }))grid.setAttribute(attr,String(value));
   const viewport=$('#viewport');
+  fitRequested=true;
+  // A CSS breakpoint or keyboard may temporarily report a 0px-height canvas.
+  // Do not turn that incomplete measurement into a destructive 1% camera.
+  // The ResizeObserver below retries after the actual layout is established.
+  if(viewport.clientWidth<160||viewport.clientHeight<145)return;
   // Fit must mean *all* connected parts are visible, even with eight outputs,
   // several controls, or imported artwork far apart. The former hard 20%
   // zoom floor silently cropped large circuits while calling the result Fit.
@@ -1527,6 +1538,7 @@ function fit() {
     (viewport.clientWidth-horizontalGutter)/camera.w,
     (viewport.clientHeight-95)/camera.h);
   setZoom(overviewScale,.01);
+  fitRequested=true;
   // Read and component magnification pan the scroll container. Fit is a full
   // overview, so clear stale pan BEFORE measuring the map. Otherwise an old
   // scroll offset can make its safety-clearance test hide the map permanently.
@@ -1541,6 +1553,16 @@ function fit() {
     // after that layout; a premature overlap rejection must not stick.
     requestAnimationFrame(()=>requestAnimationFrame(updateOverviewWiringVisibility));
   }
+}
+function scheduleResponsiveFit(){
+  if(responsiveFitScheduled||!fitRequested)return;
+  responsiveFitScheduled=true;
+  // Run after the breakpoint, flex rows and status docking have all settled.
+  // A fresh viewport ResizeObserver notification can request another pass.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    responsiveFitScheduled=false;
+    if(fitRequested)fit();
+  }));
 }
 function closeLibrary(restoreFocus=false){
   $('#library-panel').classList.remove('open');
@@ -1815,11 +1837,18 @@ function setupMobileSplit(){
       setMobileSplit(preferredMobileCanvasShare);
     else if(mobileCanvasFocus)setMobileCanvasFocus(false);
     dockStatusForLayout();
-    // Deliberately preserve the user's zoom on viewport resizes. Full-page
-    // screenshots and transient browser resize measurements can otherwise
-    // collapse a fitted drawing to the 20% minimum. The Fit command remains
-    // available after an orientation change or window resize.
+    // Re-fit only users already viewing the *entire* circuit. Preserve
+    // intentional Read, Find, and pinch magnification on orientation changes.
+    scheduleResponsiveFit();
   });
+  // CSS breakpoints and the mobile Inspector splitter can change the drawing
+  // viewport after the window resize event, particularly on iPhone Safari.
+  // Observe the usable drawing box rather than assuming its dimensions are
+  // final when the resize event fires.
+  if(typeof ResizeObserver!=='undefined'){
+    const canvasSizeObserver=new ResizeObserver(()=>scheduleResponsiveFit());
+    canvasSizeObserver.observe($('#viewport'));
+  }
 }
 function setMobileTab(tab) {
   const active=tab==='checks'?'checks':'inspector';

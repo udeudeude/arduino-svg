@@ -1409,7 +1409,7 @@ function setMobileCanvasFocus(on){
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
   $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
   const button=$('#zoom-focus');
-  button.textContent=mobileCanvasFocus?'Details':'Focus';
+  button.textContent=mobileCanvasFocus?'Pins':'Focus';
   button.setAttribute('aria-pressed',String(mobileCanvasFocus));
   button.setAttribute('aria-label',mobileCanvasFocus
     ?'Show the inspector and electrical checks'
@@ -1681,6 +1681,27 @@ function bindControls() {
     if(lastCheckedSketch!==source){$('#sketch-download').disabled=true;return;}
     download('CircuitAtlasDemo.ino',source,'text/plain');
   };
+  // An iPhone virtual keyboard can shrink and offset visualViewport without
+  // changing innerHeight or 100dvh. Keep the modal and sticky action row in
+  // the actually visible region. Do not scroll the prompt on resize.
+  const syncComposerViewport=()=>{
+    const modal=$('#composer');
+    if(!modal.open)return;
+    const view=window.visualViewport;
+    const numbers={
+      '--compose-viewport-top':view?.offsetTop??0,
+      '--compose-viewport-left':view?.offsetLeft??0,
+      '--compose-viewport-height':view?.height??window.innerHeight,
+      '--compose-viewport-width':view?.width??window.innerWidth
+    };
+    for(const [name,value] of Object.entries(numbers))
+      modal.style.setProperty(name,Math.max(0,value)+'px');
+  };
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',syncComposerViewport,{passive:true});
+    window.visualViewport.addEventListener('scroll',syncComposerViewport,{passive:true});
+  }
+  window.addEventListener('resize',syncComposerViewport);
   const composeOptions=()=>({maxLedMilliAmps:Number($('#compose-current').value)});
   const previewDesign=()=>{
     try {
@@ -1720,6 +1741,7 @@ function bindControls() {
     $('#compose-errors').textContent='';
     previewDesign();
     $('#composer').showModal();
+    syncComposerViewport();
     // On iPhone, opening the keyboard immediately can hide the drawing and
     // the dialog controls. Keep the action visible until typing is requested.
     if(window.matchMedia('(max-width:650px)').matches)

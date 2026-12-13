@@ -77,6 +77,7 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 
 #canvas-rotate{display:none}
 #zoom-label{padding:6px 4px;min-width:46px;text-align:center;color:#bfd1d7;font-size:12px}
+.locator-short{display:none}
 #status{position:sticky;bottom:13px;left:13px;z-index:2;flex:none;align-self:flex-start;margin:0 0 13px 13px;max-width:min(calc(100% - 26px),max-content);color:#d6e6e7;background:#152b35ee;border:1px solid #44606a;border-radius:8px;padding:8px 11px;font-size:12px}
 #status[data-error="true"]{border-color:#ca8b55;color:#ffd8a1}
 .info-title{font-weight:700;font-size:17px;margin:2px 0 6px}
@@ -140,7 +141,21 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #compose-example{min-height:38px;margin:8px 0}
 #composer details{margin:10px 0;color:#bed2d6;font-size:12px;line-height:1.5}
 #composer details summary{cursor:pointer;touch-action:manipulation;padding:8px 0;color:#d8e5e7}
-@media(max-width:650px){#composer{padding:16px;width:calc(100vw - 20px);max-height:calc(100dvh - 18px)}#composer textarea{min-height:90px}#composer .compose-actions{top:0}}
+/* Native dialogs are centered in the layout viewport; iPhone keyboards shrink
+   the visual viewport instead. JavaScript tracks that real visible region. */
+@media(max-width:650px){
+ #composer{
+  position:fixed;inset:auto auto auto auto;margin:0;
+  left:calc(var(--compose-viewport-left,0px) + var(--compose-viewport-width,100vw)/2);
+  top:calc(var(--compose-viewport-top,0px) + var(--compose-viewport-height,100dvh)/2);
+  transform:translate(-50%,-50%);
+  width:min(570px,calc(var(--compose-viewport-width,100vw) - 20px));
+  max-height:calc(var(--compose-viewport-height,100dvh) - 16px);
+  padding:12px 14px;
+ }
+ #composer textarea{min-height:84px}
+ #composer .compose-actions{top:0;padding:6px 0}
+}
 
 #composer textarea{width:100%;min-height:105px;resize:vertical;background:#0e222d;
   color:#f0f9f9;border:1px solid #63818b;border-radius:8px;padding:11px;font:inherit}
@@ -220,13 +235,18 @@ a{color:#8bcfca}
   #drawing .wire-ink{vector-effect:non-scaling-stroke;stroke-width:2px}
   #drawing .wire-ink[data-emphasis="true"]{stroke-width:3.5px}
   #drawing{margin:auto}
- .workspace-controls{left:10px;gap:4px;max-width:calc(100% - 20px);flex-wrap:wrap}
+ /* One row, not a second floating strip across the magnified physical pads. */
+ .workspace-controls{left:8px;gap:3px;margin:8px 0 0 8px;max-width:calc(100% - 16px);flex-wrap:nowrap;padding:4px}
+ .locator-long{display:none}
+ .locator-short{display:inline}
  /* The canvas is the main instrument. An explicit focus mode frees the entire
     drawing area without hiding the way back to pin inspection. */
  #zoom-focus{display:inline-block;min-width:55px}
- #canvas-rotate:not([hidden]){display:inline-block;min-width:44px;background:#275f62;border-color:#57b0a8;color:#e8f8f5}
- .workspace-controls .btn{min-width:40px;min-height:42px;padding:8px 9px;font-size:13px}
- #zoom-label{min-width:41px;align-self:center;padding-inline:2px}
+ #canvas-rotate:not([hidden]){display:inline-block;min-width:42px;background:#275f62;border-color:#57b0a8;color:#e8f8f5}
+ .workspace-controls .btn{min-width:38px;min-height:42px;padding:7px 6px;font-size:12px}
+ #zoom-label{min-width:38px;align-self:center;padding-inline:2px}
+ #zoom-focus{min-width:47px}
+ #part-locator-toggle{min-width:48px}
  main.canvas-focused{grid-template-rows:minmax(0,1fr)}
  main.canvas-focused .mobile-resize,main.canvas-focused .panel-right{display:none}
  main.canvas-focused #viewport{grid-column:1;grid-row:1}
@@ -309,7 +329,7 @@ a{color:#8bcfca}
  </aside>
  <div id="viewport" aria-label="Circuit drawing workspace">
   <div class="workspace-controls" aria-label="Canvas zoom">
-   <button class="btn" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button class="btn" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" id="zoom-fit">Fit</button><button class="btn" id="zoom-focus" type="button" aria-pressed="false" aria-label="Give the drawing the entire phone screen" title="Use the full phone screen for the circuit">Focus</button><button class="btn" id="canvas-rotate" type="button" aria-label="Rotate selected component 90 degrees" title="Rotate selected component without leaving canvas Focus" hidden>Rotate ↻</button><button class="btn" id="part-locator-toggle" type="button" aria-expanded="false" aria-controls="part-locator-panel" title="Select and zoom to any component">Find part</button><div id="part-locator-panel" hidden role="group" aria-label="Find a component"><h3>Find a component</h3><div id="part-locator-list"></div><button class="btn" id="part-locator-fit" type="button">Show whole circuit</button></div>
+   <button class="btn" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button class="btn" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" id="zoom-fit">Fit</button><button class="btn" id="zoom-focus" type="button" aria-pressed="false" aria-label="Give the drawing the entire phone screen" title="Use the full phone screen for the circuit">Focus</button><button class="btn" id="canvas-rotate" type="button" aria-label="Rotate selected component 90 degrees" title="Rotate selected component without leaving canvas Focus" hidden>↻</button><button class="btn" id="part-locator-toggle" type="button" aria-label="Find and magnify a component" aria-expanded="false" aria-controls="part-locator-panel" title="Select and zoom to any component"><span class="locator-long">Find part</span><span class="locator-short" aria-hidden="true">Find</span></button><div id="part-locator-panel" hidden role="group" aria-label="Find a component"><h3>Find a component</h3><div id="part-locator-list"></div><button class="btn" id="part-locator-fit" type="button">Show whole circuit</button></div>
   </div>
   <svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-label="Vector circuit diagram"><title>Circuit Atlas diagram</title><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e4e8eb" stroke-width=".7"/></pattern></defs><rect data-ui="grid" width="1000" height="700" fill="url(#grid)"/><g id="wires"></g><g id="parts"></g><g id="selection"></g></svg>
   <div id="status" role="status" aria-live="polite">Loading component registry…</div>

@@ -70,6 +70,17 @@ try{
   // Resizing deliberately preserves user magnification. Explicit Fit should
   // then fit this same diagram to the narrow canvas without altering pins.
   await page.click('#zoom-fit');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const firstPhoneGeometry=await page.evaluate(()=>{
+    const drawing=document.querySelector('#drawing').getBoundingClientRect();
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    return {drawing:drawing.toJSON(),viewport:viewport.toJSON(),
+      statusParent:document.querySelector('#status').parentElement.className,
+      zoom:document.querySelector('#zoom-label').textContent,
+      documentWidth:document.documentElement.scrollWidth};
+  });
+  console.log('First phone fit after desktop resize:',JSON.stringify(firstPhoneGeometry));
+  await page.screenshot({path:join(output,'mobile-first-visit-resize-fit-debug.png'),fullPage:true});
   await page.waitForFunction(()=>{
     const drawing=document.querySelector('#drawing').getBoundingClientRect();
     return drawing.width>0&&drawing.left>=-1&&drawing.right<=376;

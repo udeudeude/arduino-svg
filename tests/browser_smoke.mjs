@@ -827,6 +827,10 @@ try{
   assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReading,'Switching back to Fit must preserve exact diagram data');
   await page.screenshot({path:join(output,'mobile-real-connected-pads-fit.png'),fullPage:true});
+  await page.waitForFunction(()=>!document.querySelector('#overview-wiring').hidden,
+    {timeout:3000}); // Previous merged-main run left it hidden after a Read-to-Fit pan.
+  assert.equal(await page.$eval('#viewport',v=>v.scrollTop),0,
+    'Fit must clear the stale vertical pan left by magnified Read');
   // The 28% physical Fit is not legible as an electrical drawing by itself.
   // Verify a compact, directly navigable *derived* electrical companion that
   // does not distort, replace, or enter the source-authentic vector export.

@@ -1396,11 +1396,19 @@ function fit() {
   }))grid.setAttribute(attr,String(value));
   const viewport=$('#viewport');
   setZoom(Math.min(1.5,(viewport.clientWidth-42)/camera.w,(viewport.clientHeight-95)/camera.h));
+  // Read and component magnification pan the scroll container. Fit is a full
+  // overview, so clear stale pan BEFORE measuring the map. Otherwise an old
+  // scroll offset can make its safety-clearance test hide the map permanently.
+  viewport.scrollLeft=0;
+  viewport.scrollTop=0;
   // Any programmatic fit (new document, opening another example, rotation,
   // etc.) is an overview too. Keep the focused toolbar truthful.
   if(mobileCanvasFocus){
     mobileReadingActive=false;
     updateMobileReadFitButton();
+    // Flex margins and scroll clamping settle during layout. Re-check only
+    // after that layout; a premature overlap rejection must not stick.
+    requestAnimationFrame(()=>requestAnimationFrame(updateOverviewWiringVisibility));
   }
 }
 function closeLibrary(restoreFocus=false){

@@ -230,6 +230,12 @@ function renderLibrary() {
     const heading=document.createElement('div');heading.className='category';heading.textContent=category;list.append(heading);
     for(const {id,d} of entries) {
       const button=document.createElement('button');button.className='part-btn';button.dataset.add=id;
+      // The verified populated-board image is the most important identifying
+      // information in the picker. A 52px glyph hid its USB and header layout.
+      // Give official boards a genuine, larger preview while leaving the
+      // compact technical footprints and their ordering untouched.
+      const officialBoard=d.category==='Boards'&&d.render==='arduino-official-vector';
+      if(officialBoard)button.classList.add('board-card');
       // Preview the same audited vector artwork that will appear in the
       // circuit and SVG export. No external requests or miniature substitutes.
       const icon=document.createElement('span');icon.className='part-icon';
@@ -242,9 +248,19 @@ function renderLibrary() {
         if(!allowedTags.has(shape.tag)||shape.tag==='text')continue;
         node(shape.tag,shape.attrs,preview);
       }
-      const caption=document.createElement('span');caption.textContent=d.name;
+      const caption=document.createElement('span');caption.className='part-caption';
+      caption.textContent=d.name;
       const sub=document.createElement('small');sub.textContent=d.subtitle||'';
-      caption.append(sub);button.append(icon,caption);button.onclick=()=>add(id);list.append(button);
+      caption.append(sub);
+      if(officialBoard){
+        const provenance=document.createElement('span');provenance.className='board-provenance';
+        provenance.textContent=id==='uno-r3-populated'
+          ?'Populated artwork · USB left · verified shield headers'
+          :'Populated artwork · USB top · verified pin headers';
+        caption.append(provenance);
+        button.setAttribute('aria-label','Add '+d.name+'. '+provenance.textContent);
+      }
+      button.append(icon,caption);button.onclick=()=>add(id);list.append(button);
     }
   }
   if(!categories.size){const p=document.createElement('p');p.className='muted';p.textContent='No matching components';list.append(p);}

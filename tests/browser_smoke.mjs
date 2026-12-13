@@ -77,6 +77,31 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // Check a genuinely fresh narrow browser, not a desktop tab resized to
+  // 375px. It should open the whole physical board with the readable
+  // electrical companion, without requiring an initial tap on Read.
+  const phoneWelcome=await browser.newPage();
+  await phoneWelcome.setViewport({width:375,height:667});
+  await phoneWelcome.goto(base,{waitUntil:'networkidle0'});
+  await phoneWelcome.waitForFunction(()=>window.CircuitAtlas&&
+    document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#zoom-fit').textContent==='Read',{timeout:8000});
+  const mobileWelcome=await phoneWelcome.evaluate(()=>({
+    board:window.CircuitAtlas.getDocument().components[0]?.type,
+    zoom:document.querySelector('#zoom-label').textContent,
+    wiringVisible:!document.querySelector('#overview-wiring').hidden,
+    screenWidth:document.documentElement.scrollWidth,
+    stored:localStorage.getItem('circuit-atlas')
+  }));
+  assert.equal(mobileWelcome.board,'uno-r3-populated');
+  assert.equal(mobileWelcome.stored,null,'An untouched welcome circuit must not overwrite stored work');
+  assert(mobileWelcome.screenWidth<=375,'Welcome view must fit the phone width');
+  assert(parseInt(mobileWelcome.zoom,10)>=25,
+    'Start with the full-height board, not a tiny split-inspector thumbnail');
+  assert(mobileWelcome.wiringVisible,
+    'First phone view should show the verified D3/button ground paths');
+  await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-focused-uno.png'),fullPage:true});
+  await phoneWelcome.close();
   // A user who intentionally chose New must never get the sample put back on
   // refresh. The persisted empty draft is distinguishable from missing storage.
   await page.evaluate(()=>localStorage.setItem('circuit-atlas',JSON.stringify({

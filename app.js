@@ -669,7 +669,7 @@ function inspector(routes,visuals) {
     };
     target.append(label,choose);
   }
-  if(!selected) {const p=document.createElement('p');p.textContent='Choose a part to see its full artwork and pins, or tap a connection below.';target.append(p);return;}
+  if(!selected) {const p=document.createElement('p');p.textContent=diagram.components.length?'Choose any component to inspect its original artwork and physical pins.':'Start with Compose or Parts to add hardware.';target.append(p);return;}
   if(selected.kind==='wire'){
     const w=diagram.connections[selected.index];if(!w)return;
     const t=document.createElement('div');t.className='info-title';t.textContent='Connection '+(selected.index+1);target.append(t);

@@ -96,6 +96,13 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
   background:#265b63;border:1px solid #64989b;color:#fff;font:inherit;
   cursor:pointer;touch-action:manipulation}
 .overview-jump:focus-visible{outline:2px solid #cbf3db;outline-offset:1px}
+/* A direct wire is not a proven series circuit. Wrap real endpoint names
+   inside the narrow phone ribbon instead of clipping connector labels. */
+.overview-row[data-path-kind="wire"]{flex-wrap:wrap;white-space:normal;
+  gap:3px 5px;padding:4px 0;overflow-wrap:anywhere}
+.overview-row[data-path-kind="wire"] .overview-jump{max-width:43%;
+  overflow-wrap:anywhere;text-align:left}
+.overview-note{font-size:11px;color:#bfd8d8;padding:6px 2px}
 #status{position:sticky;bottom:13px;left:13px;z-index:2;flex:none;align-self:flex-start;margin:0 0 13px 13px;max-width:min(calc(100% - 26px),max-content);color:#d6e6e7;background:#152b35ee;border:1px solid #44606a;border-radius:8px;padding:8px 11px;font-size:12px}
 #status[data-error="true"]{border-color:#ca8b55;color:#ffd8a1}
 .info-title{font-weight:700;font-size:17px;margin:2px 0 6px}

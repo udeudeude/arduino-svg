@@ -1611,11 +1611,16 @@ function bindControls() {
   const previewDesign=()=>{
     try {
       const result=CircuitCompose.compose($('#compose-prompt').value,registry,composeOptions());
-      $('#compose-preview').textContent=result.design.led
+      const assignment=[
+        result.assignments.leds.length?'LEDs on '+result.assignments.leds.join(', '):'',
+        result.assignments.buttons.length?'Buttons on '+result.assignments.buttons.join(', '):''
+      ].filter(Boolean).join(' · ');
+      const estimate=result.design.led
         ? result.design.led.seriesResistorOhms+' Ω E12 resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
         : (result.assignments.buttons.length
           ? 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.'
           : 'Unwired board only. Connect parts using the editor.');
+      $('#compose-preview').textContent=(assignment?assignment+' · ':'')+estimate;
     } catch {
       $('#compose-preview').textContent='Enter a supported description to see calculated resistor and current estimates.';
     }

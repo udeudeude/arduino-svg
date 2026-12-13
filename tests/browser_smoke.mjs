@@ -750,6 +750,50 @@ try{
   assert(visibleRoutes.length===5&&visibleRoutes.every(status=>status==='clear'),
     'The default phone composition must contain no red-dashed blocked wires');
   await page.screenshot({path:join(output,'mobile-composed-official-uno.png'),fullPage:true});
+  // Read must make the actual connected header discernible without stretching
+  // a conceptual substitute for the licensed physical board. Fit is still the
+  // complete, unmodified electrical overview, so the user can switch scales.
+  const beforeReading=JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument()));
+  await page.click('#zoom-focus'); // leave the prior full-screen session
+  await page.waitForFunction(()=>document.querySelector('#zoom-focus').getAttribute('aria-pressed')==='false');
+  const diagramFitZoom=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));
+  await page.click('#zoom-focus');
+  await page.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)>=60);
+  const boardReading=await page.evaluate(()=>{
+    const diagram=window.CircuitAtlas.getDocument(),catalog=window.CircuitAtlas.getRegistry();
+    const board=diagram.components.find(c=>c.id==='board');
+    const svg=document.querySelector('#drawing'),rect=document.querySelector('#viewport').getBoundingClientRect();
+    const padPositions=diagram.connections.flatMap(wire=>[wire.from,wire.to])
+      .filter(end=>end.component===board.id)
+      .map(end=>catalog.components[board.type].pins.find(pin=>pin.id===end.pin))
+      .filter(Boolean).map(pin=>{
+        const p=svg.createSVGPoint();p.x=board.x+pin.x;p.y=board.y+pin.y;
+        return p.matrixTransform(svg.getScreenCTM());
+      });
+    return {zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      padCount:padPositions.length,viewport:rect.toJSON(),
+      visiblePads:padPositions.filter(p=>p.x>=rect.left+10&&p.x<=rect.right-10
+        &&p.y>=rect.top+10&&p.y<=rect.bottom-10).length,
+      boardType:board.type,focused:document.querySelector('main').classList.contains('canvas-focused')};
+  });
+  assert(boardReading.focused&&boardReading.boardType==='uno-r3-populated',
+    'Read should retain the actual manufacturer-derived populated Uno');
+  assert(boardReading.zoom>=60&&boardReading.zoom>=diagramFitZoom*1.5,
+    'Read must enlarge actual Uno pads materially rather than staying at 28% Fit');
+  assert(boardReading.padCount>0&&boardReading.visiblePads>0,
+    'At least one real connected header pad must be visible when Read starts');
+  assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
+    beforeReading,'Read must not alter any vector component, pad identity or electrical wire');
+  await page.screenshot({path:join(output,'mobile-real-connected-pads-read.png'),fullPage:true});
+  await page.click('#zoom-fit');
+  const restoredFit=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));
+  assert(restoredFit<=diagramFitZoom+1,'Fit must restore the complete full-circuit view after Read');
+  assert.match(await page.$eval('#status',el=>el.textContent),
+    /^Whole circuit at \d+%\./,'Fit must not keep claiming the 62% reading close-up is still shown');
+  assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
+    beforeReading,'Switching back to Fit must preserve exact diagram data');
+  await page.screenshot({path:join(output,'mobile-real-connected-pads-fit.png'),fullPage:true});
+
   // A user should be able to locate a 3%-screen-width LED without pixel-perfect
   // tapping or opening Details, even with the real board in the same drawing.
   const beforePartFind=await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument()));

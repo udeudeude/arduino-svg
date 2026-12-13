@@ -153,7 +153,7 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #inspect-component{width:100%;min-height:44px;margin-bottom:8px}
 /* A legible electrical companion to manufacturer-scale art, not new vector art.
    The full-size Uno makes 5 mm components illegible in the whole-board view. */
-#inspector-paths{margin-top:12px;padding-top:12px;border-top:1px solid #36515b}
+#inspector-paths{margin:8px 0 12px;padding-top:10px;border-top:1px solid #36515b}
 #inspector-paths[hidden]{display:none}
 #inspector-paths h3{font-size:12px;font-weight:750;letter-spacing:.055em;color:#bce8e0;margin:0 0 8px}
 .inspector-path{padding:10px 11px;margin:7px 0;border:1px solid #395d67;border-radius:9px;background:#1b3541;color:#f0f6f6;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
@@ -398,7 +398,7 @@ a{color:#8bcfca}
  <div class="mobile-resize" id="mobile-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize canvas and inspector" aria-valuemin="30" aria-valuemax="70" aria-valuenow="58" aria-valuetext="Canvas 58 percent"></div>
  <aside class="panel panel-right" aria-label="Details and validation" data-mobile-tab="inspector">
   <div class="mobile-panel-tabs" aria-label="Inspector view"><button class="btn" id="show-inspector" type="button" aria-pressed="true" aria-controls="inspector-panel">Inspector</button><button class="btn" id="show-checks" type="button" aria-pressed="false" aria-controls="checks-panel" aria-label="Electrical checks" title="Electrical checks">Checks</button><button class="btn" id="mobile-rotate" type="button" title="Rotate selected component 90°" aria-label="Rotate selected component 90 degrees" hidden>Rotate ↻</button></div>
-  <section id="inspector-panel"><h2>Inspector</h2><div id="details" class="muted">Select a component to inspect its connections.</div><div id="inspector-paths" aria-label="Readable circuit connections" hidden></div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
+  <section id="inspector-panel"><h2>Inspector</h2><div id="inspector-paths" aria-label="Readable circuit connections" hidden></div><div id="details" class="muted">Select a component to inspect its connections.</div><button class="btn" id="delete" style="margin-top:12px" disabled>Delete selection</button></section>
   <section id="checks-panel"><h2>Electrical checks</h2><div id="diagnostics" class="muted">Connections are structurally validated. Electrical checks are preliminary.</div><h2 style="margin:15px 0 7px">Connectivity</h2><input id="net-search" class="field" type="search" placeholder="Find pin, signal or part" aria-label="Filter electrical nets by pin, signal or component"><div id="net-list" aria-label="Connected electrical nets"></div><button class="btn" id="netlist-export" title="Download connected nets as JSON" style="margin-top:8px">Export netlist</button><p class="mini">Illustrative artwork, not manufacturing drawings. Verify real hardware before construction.</p></section>
  </aside>
 </main>

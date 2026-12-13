@@ -60,6 +60,16 @@
     const board=boardName||'uno-r3-populated';
     const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
+    // Support a narrowly defined functional request without pretending to
+    // understand arbitrary prose. A button-controlled LED needs one of each.
+    // An explicit count or pin assignment always takes precedence.
+    const wantsBlink=/\bblink(?:ing)?\b/i.test(input);
+    const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b/i.test(input);
+    if(wantsBlink&&!leds.count)leds.count=1;
+    if(wantsButtonLed){if(!leds.count)leds.count=1;if(!buttons.count)buttons.count=1;}
+    if(/\b(?:fade|dimm(?:ing|able)?|pulse|pwm|servo|temperature|humidity|distance|motion|alarm|timer|clock|wireless)\b/i.test(input))
+      throw new ComposeError('This behavior is not supported by the verified circuit templates. No circuit was created.');
+
     if(!leds.count&&!buttons.count&&!boardName)throw new ComposeError('Name an Arduino Uno or Nano board, or describe LEDs and buttons to add. Other hardware is not inferred.');
     const parts=registry.components;
     for(const type of [board,...(leds.count?['led','resistor']:[]),...(buttons.count?['button']:[])])
@@ -200,6 +210,8 @@
     if(!boardName)assumptions.push('Assumed Arduino Uno because no board was named.');
     if(ledPins.length)assumptions.push('Assumed red LED forward voltage 1.8–2.2 V and modeled supply 4.75–5.25 V. Selected '+design.led.seriesResistorOhms+' Ω E12 resistors to keep modeled worst-case current at or below '+design.led.targetCeilingMilliAmps+' mA per LED (upper estimate '+design.led.estimatedPerPinMilliAmps.maximum+' mA). These estimates depend on assumptions, not specific LED measurements.');
     if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
+    if(wantsBlink)assumptions.push('Interpreted “blink” as one LED output circuit; timing and firmware behavior must be implemented and checked separately.');
+    if(wantsButtonLed)assumptions.push('Interpreted “button-controlled LED” as an LED output and a separate INPUT_PULLUP button input. Firmware must explicitly implement their relationship.');
     assumptions.push('Board power, other loads, resistor tolerances, firmware and physical assembly require independent validation. Generated design data is an advisory snapshot, invalidated by subsequent editing.');
     return {format:'circuit-atlas/composition-result',version:1,
       prompt:input,summary:(!ledPins.length&&!buttonPins.length)

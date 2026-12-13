@@ -8,6 +8,8 @@
 
 Use **Find part** beside the canvas zoom controls to select any board, light-emitting diode, resistor or button by name. On an iPhone it opens the full-height canvas and zooms to the *original editable vector* at a legible scale, without changing physical dimensions or circuit connections. Use **Fit** to see the full drawing again, or **Details** to return to the Inspector. Alternatively, select a part from **Inspector → Choose a component**. When a small part is selected, a 44-pixel **MOVE** grab target appears beside it on the canvas: drag that target with one finger to move the real part without having to hit its tiny vector strokes. The handle scales with zoom and disappears for large components and in Wire mode; it is never exported. **Rotate** stays visible on the canvas, while **Zoom to this part** in the Inspector magnifies real pad geometry. Use **Fit** to return to the whole diagram.
 
+**Readable electrical map on phones:** Open **Find part** to see a touch-sized D-pin → resistor → LED → ground or D-pin → button → ground map when the current *connected electrical graph* passes the Arduino Sketch topology check. Tap a component in the map to magnify its registered art. For unsupported circuits, Find part continues to list individual editable components without inventing a schematic. The map describes electrical connectivity, **not** physical jumper placement. On narrow displays, connection traces remain 2 screen pixels thick at fitted zoom; this editor-only treatment does not change saved SVG stroke sizes or actual connector geometry.
+
 ## Compose a circuit from a description
 
 Choose **Compose** in the browser, where Create and Cancel stay at the top of the

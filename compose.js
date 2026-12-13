@@ -176,7 +176,7 @@
         // header, with its ground-side terminal above the switch. The
         // previous 180-degree rotation forced a long U-shaped signal run
         // around the right side of the physical board on a narrow phone.
-        components.push({id,type:'button',x:bx,y:compactUno?140:realUno?170:p.y,
+        components.push({id,type:'button',x:bx,y:compactUno?110:realUno?170:p.y,
           ...(compactUno?{rotation:270}:realUno?{rotation:270}:nano?{rotation:180}:{}),
           label:'Button '+(item.index+1)+' · '+signal});
         connect('board',locatePin(parts[board],signal),id,'1',colors.input);

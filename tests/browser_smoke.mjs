@@ -1017,6 +1017,9 @@ try{
   assert.match(await page.$eval('#compose-preview',e=>e.textContent),
     /LEDs on D3, D5.*Buttons on D2/);
   assert.equal(await page.$eval('#compose-errors',e=>e.textContent),'');
+  assert.match(await page.$eval('#compose-preview',e=>e.textContent),
+    /Button 1 lights LED 1 while held.*Other LEDs blink every half-second/,
+    'Unspecified firmware behavior must be disclosed before Create');
   await page.screenshot({path:join(output,'mobile-compose-two-red-leds.png'),fullPage:true});
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';

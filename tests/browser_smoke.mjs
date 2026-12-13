@@ -232,6 +232,14 @@ try{
   await widePhone.click('[data-part-ref="remote-led"]');
   const remoteZoom=Number.parseInt(await widePhone.$eval('#zoom-label',el=>el.textContent),10);
   assert(remoteZoom>=160,'Find must recover legible hardware after a sub-20% overview');
+  const remoteDock=await widePhone.evaluate(()=>{
+    const drawing=document.querySelector('#drawing').getBoundingClientRect();
+    const status=document.querySelector('#status').getBoundingClientRect();
+    return {reading:document.querySelector('main').classList.contains('canvas-reading'),
+      noOverlap:status.top>=drawing.bottom-1};
+  });
+  assert(remoteDock.reading&&remoteDock.noOverlap,
+    'Find close-up must not superimpose status on hardware either');
   await widePhone.screenshot({path:join(output,'mobile-wide-circuit-remote-detail.png'),fullPage:true});
   await wideContext.close();
   // A circuit whose behavior Sketch cannot prove still needs truthful, usable
@@ -1121,6 +1129,17 @@ try{
     'At least one real connected header pad must be visible when Read starts');
   assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReading,'Read must not alter any vector component, pad identity or electrical wire');
+  const readingDock=await page.evaluate(()=>{
+    const main=document.querySelector('main');
+    const drawing=document.querySelector('#drawing').getBoundingClientRect();
+    const status=document.querySelector('#status').getBoundingClientRect();
+    return {reading:main.classList.contains('canvas-reading'),
+      drawingBottom:drawing.bottom,statusTop:status.top,
+      statusPosition:getComputedStyle(document.querySelector('#status')).position};
+  });
+  assert(readingDock.reading&&readingDock.statusPosition==='static'&&
+    readingDock.statusTop>=readingDock.drawingBottom-1,
+    'Full-screen Read must not cover real board artwork with sticky status');
   await page.screenshot({path:join(output,'mobile-real-connected-pads-read.png'),fullPage:true});
   await page.click('#zoom-fit');
   const restoredFit=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));

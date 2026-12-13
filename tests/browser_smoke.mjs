@@ -1600,6 +1600,15 @@ try{
   assert.equal(created.open,false,'Composer closes on successful creation');
   assert.equal(created.diagram.components.length,6,'Composer creates board, LEDs, resistors and button');
   assert.equal(created.diagram.generatedDesign.led.seriesResistorOhms,1000);
+  assert.equal(created.diagram.components.find(c=>c.id==='r1').resistanceOhms,1000,
+    'Selected resistor nominal value must remain attached after layout edits');
+  assert.equal(created.diagram.components.find(c=>c.id==='r1').resistorTolerancePercent,5);
+  assert.deepEqual(await page.evaluate(()=>{
+    const d=window.CircuitAtlas.getDocument();
+    delete d.generatedDesign;
+    return CircuitResistorBands.forPart(d.components.find(c=>c.id==='r1'),d);
+  }),['#67432f','#161d21','#ba352c','#c6a046'],
+  'Modeled resistor color survives invalidation of global circuit calculations');
   // The physical resistor illustration must agree with the modeled E12 value,
   // not display a generic (and potentially incorrect) fixed stripe pattern.
   const bandInk=await page.$$eval('[data-part-id="r1"] [data-resistor-band]',

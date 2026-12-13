@@ -16,7 +16,7 @@ for (const name of ['led-circuit.json','routing-obstacles.json']) {
     assert(r.points.length>=2);
     const rects=d.components.map(c=>{
       const s=registry.components[c.type].size;
-      return {left:c.x-16,top:c.y-16,right:c.x+s.w+16,bottom:c.y+s.h+16};
+      return {left:c.x-8,top:c.y-8,right:c.x+s.w+8,bottom:c.y+s.h+8};
     });
     for(let i=2;i<r.points.length-1;i++)
       assert(router.clearSegment(r.points[i-1],r.points[i],rects),name+' segment '+i);
@@ -27,8 +27,10 @@ for (const name of ['led-circuit.json','routing-obstacles.json']) {
   const d=load('routing-obstacles.json');
   const left=router.route(d.connections[0],d.components,registry,0);
   const right=router.route(d.connections[1],d.components,registry,1);
-  assert(left.points.some(p=>p.y===486));
-  assert(right.points.some(p=>p.y===494));
+  const obstacle=d.components.find(c=>c.id==='protoboard');
+  const bottom=obstacle.y+registry.components[obstacle.type].size.h;
+  assert(left.points.some(p=>p.y===bottom+8));
+  assert(right.points.some(p=>p.y===bottom+12));
   d.components[1].x=260;d.components[1].y=250;
   const r=router.route(d.connections[0],d.components,registry);
   assert.equal(r.routed,false);

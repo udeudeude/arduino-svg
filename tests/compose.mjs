@@ -65,6 +65,15 @@ assert.equal(compact.diagram.components.find(c=>c.id==='board').y,260,
   'The standard single-LED/button example uses a shorter header-side arrangement');
 assert.equal(compact.diagram.components.find(c=>c.id==='led1').rotation,180,
   'The compact LED cathode points toward its return wire');
+const compactButton=compact.diagram.components.find(c=>c.id==='button1');
+assert.equal(compactButton.rotation,270,
+  'The compact button must face its signal terminal toward the physical D header');
+const Rotation=require('../rotation.js');
+const buttonPins=registry.components.button.pins;
+const signalContact=Rotation.point(compactButton,buttonPins.find(p=>p.id==='1'),registry.components.button);
+const groundContact=Rotation.point(compactButton,buttonPins.find(p=>p.id==='2'),registry.components.button);
+assert(signalContact.y>groundContact.y+60,
+  'The actual ground pad must face the upper return while the D2 contact faces the board');
 assertDiagram(compact,1,1);
 assert(uno.diagram.connections.some(w=>w.from.component==='board'&&w.from.pin==='connector64'),
   'Uno digital D3 must resolve to its source-verified physical shield connector');

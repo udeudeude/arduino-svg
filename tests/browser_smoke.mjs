@@ -236,6 +236,23 @@ try{
   assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReadTouch,'Opening the inspector wiring guide must not mutate the original circuit');
   await phoneWelcome.screenshot({path:join(output,'mobile-inspector-readable-paths.png'),fullPage:true});
+  await phoneWelcome.click('#inspector-paths [data-inspector-target="r1"]');
+  await phoneWelcome.waitForFunction(()=>
+    document.querySelector('main').classList.contains('canvas-focused')&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=160,
+    {timeout:5000});
+  assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),
+    beforeReadTouch,'Magnifying from Inspector must not change electrical or physical data');
+  await phoneWelcome.screenshot({path:join(output,'mobile-inspector-path-magnified-resistor.png'),fullPage:true});
+  await phoneWelcome.click('#zoom-focus'); // restore split without undoing the selection
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
+    ===document.querySelector('.panel-right'));
+  await phoneWelcome.$eval('#inspect-component',el=>{
+    el.value='';el.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  assert.equal(await phoneWelcome.$eval('#inspector-paths',el=>el.hidden),false,
+    'Returning from a connection should restore its readable Inspector map');
+
 
   // The full status remains reachable via inspector scrolling, including
   // long Compose results, without covering the board or pushing actions down.

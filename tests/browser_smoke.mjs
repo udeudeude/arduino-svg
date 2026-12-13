@@ -449,6 +449,71 @@ try{
     assert(preview.present&&preview.shapes>0,'Every part needs an actual vector thumbnail: '+preview.id);
     assert(!preview.external,'Library thumbnails must use safe, offline vector shapes');
   }
+  // The manufacturer-derived drawing must be recognizable when choosing a
+  // board, not a 52x46px approximation hidden behind optional footprint ads.
+  const boardPickers=await page.evaluate(()=>['uno-r3-populated','nano-populated'].map(id=>{
+    const button=document.querySelector('[data-add="'+id+'"]');
+    const image=button.querySelector('.part-icon');
+    const svg=image.querySelector('svg');
+    const rect=image.getBoundingClientRect();
+    return {id,official:button.classList.contains('board-card'),
+      width:rect.width,height:rect.height,paths:svg.querySelectorAll('path').length,
+      provenance:button.querySelector('.board-provenance')?.textContent||''};
+  }));
+  for(const picker of boardPickers){
+    assert(picker.official&&picker.width>=155&&picker.height>=120,
+      'Official populated boards need meaningful physical artwork previews: '+picker.id);
+    assert(picker.paths>50,'Board picker must draw the original source vector paths: '+picker.id);
+    assert.match(picker.provenance,/USB (left|top).*verified/i,
+      'The card must disclose correct connector orientation and pin provenance');
+  }
+  assert.equal(await page.$eval('.optional-library-pack',el=>el.open),false,
+    'Optional PCB footprints must not displace the official boards on first visit');
+  await page.screenshot({path:join(output,'desktop-large-source-board-picker.png'),fullPage:true});
+  const pickerPhone=await browser.newPage();
+  await pickerPhone.setViewport({width:375,height:667});
+  await pickerPhone.goto(base,{waitUntil:'networkidle0'});
+  await pickerPhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  await pickerPhone.click('#toggle-library');
+  await pickerPhone.waitForFunction(()=>{
+    const p=document.querySelector('#library-panel').getBoundingClientRect();
+    return p.left>=-1&&p.right>=200;
+  });
+  const phoneBoardCard=await pickerPhone.evaluate(()=>{
+    const panel=document.querySelector('#library-panel').getBoundingClientRect();
+    const button=document.querySelector('[data-add="uno-r3-populated"]');
+    const card=button.getBoundingClientRect();
+    const image=button.querySelector('.part-icon').getBoundingClientRect();
+    const icon=button.querySelector('.part-icon svg');
+    return {panel:panel.toJSON(),card:card.toJSON(),image:image.toJSON(),
+      pathCount:icon.querySelectorAll('path').length,
+      optionalOpen:document.querySelector('.optional-library-pack').open,
+      scrollWidth:document.querySelector('#library-panel').scrollWidth,
+      clientWidth:document.querySelector('#library-panel').clientWidth};
+  });
+  assert(phoneBoardCard.card.left>=phoneBoardCard.panel.left-1 &&
+    phoneBoardCard.card.right<=phoneBoardCard.panel.right+1,
+    'Official Uno selection card must fit a 375px iPhone drawer');
+  assert(phoneBoardCard.image.width>180&&phoneBoardCard.image.height>=120,
+    'Make the USB and header layout visible in a source-authentic iPhone preview');
+  assert(phoneBoardCard.pathCount>100&&!phoneBoardCard.optionalOpen,
+    'The first visible mobile choice must be the real Uno, not optional footprints');
+  assert(phoneBoardCard.scrollWidth<=phoneBoardCard.clientWidth+1,
+    'Board selection must not create horizontal overflow in the mobile drawer');
+  await pickerPhone.screenshot({path:join(output,'mobile-375-source-board-picker.png'),fullPage:true});
+  const beforePickerTap=await pickerPhone.evaluate(()=>
+    window.CircuitAtlas.getDocument().components.length);
+  await pickerPhone.click('[data-add="uno-r3-populated"]');
+  const selectedFromPicker=await pickerPhone.evaluate(()=>({
+    parts:window.CircuitAtlas.getDocument().components,
+    open:document.querySelector('#library-panel').classList.contains('open')
+  }));
+  assert.equal(selectedFromPicker.parts.length,beforePickerTap+1);
+  assert.equal(selectedFromPicker.parts.at(-1).type,'uno-r3-populated',
+    'Tapping the recognizable artwork must add the official electrical part');
+  assert.equal(selectedFromPicker.open,false,
+    'Choosing the correct board must return to the circuit');
+  await pickerPhone.close();
   // Real-browser regression: new parts must respect their registered sizes.
   for(const type of ['uno-r3-populated','led','resistor'])
     await page.click('[data-add="'+type+'"]');

@@ -2171,7 +2171,7 @@
       "artwork": {
         "source": "Circuit Atlas original artwork",
         "license": "CC0-1.0",
-        "accuracy": "illustrative; not a mechanical drawing"
+        "accuracy": "Illustrative axial resistor; neutralized decorative bands because a fixed color code would falsely specify the resistance of every instance. The numeric component value must come from the design, not the illustration."
       },
       "pins": [
         {
@@ -2231,7 +2231,7 @@
             "width": 5,
             "height": 18,
             "rx": 0,
-            "fill": "#7c4936",
+            "fill": "#b5a080",
             "stroke": "none",
             "stroke-width": 1.5
           }
@@ -2244,7 +2244,7 @@
             "width": 5,
             "height": 18,
             "rx": 0,
-            "fill": "#202d39",
+            "fill": "#b5a080",
             "stroke": "none",
             "stroke-width": 1.5
           }
@@ -2257,7 +2257,7 @@
             "width": 5,
             "height": 18,
             "rx": 0,
-            "fill": "#be5435",
+            "fill": "#b5a080",
             "stroke": "none",
             "stroke-width": 1.5
           }
@@ -2270,7 +2270,7 @@
             "width": 4,
             "height": 18,
             "rx": 0,
-            "fill": "#cfa02c",
+            "fill": "#b5a080",
             "stroke": "none",
             "stroke-width": 1.5
           }

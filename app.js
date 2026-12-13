@@ -1403,6 +1403,19 @@ function closeLibrary(restoreFocus=false){
 let mobileCanvasShare=58;
 let preferredMobileCanvasShare=58;
 let mobileCanvasFocus=false;
+let mobileReadingActive=false;
+// On a focused phone canvas, the same toolbar slot switches between a legible
+// close-up and the whole circuit. The separate Pins button always returns to
+// the electrical inspector, so an overview must not become a dead end.
+function updateMobileReadFitButton(){
+  const button=$('#zoom-fit');
+  const canRead=mobileCanvasFocus&&!mobileReadingActive;
+  button.textContent=canRead?'Read':'Fit';
+  button.setAttribute('aria-label',canRead
+    ?'Magnify actual connected pins again'
+    :'Fit the complete circuit in the canvas');
+  button.title=canRead?'Return to the connected-pad close-up':'See the whole circuit';
+}
 // Focus is deliberately transient: returning to Details restores the exact
 // inspector split, while a newly opened session starts with both workspaces.
 // Reading mode is deliberately distinct from Fit: at 375px a genuine 1049-unit
@@ -1416,8 +1429,14 @@ function focusReadableCircuit(){
     ?diagram.components.find(part=>part.id===selected.id):null;
   const board=diagram.components.find(part=>
     part.type==='uno-r3-populated'||part.type==='nano-populated');
+  if(!board&&!active){
+    markStatus('Nothing to read yet. Add an Arduino or choose a component.',true);
+    return;
+  }
+  mobileReadingActive=true;
+  updateMobileReadFitButton();
   if(active&&active!==board){zoomToComponent(active);return;}
-  if(!board){if(active)zoomToComponent(active);return;}
+  if(!board){zoomToComponent(active);return;}
   const endpoints=diagram.connections.flatMap(wire=>[wire.from,wire.to])
     .filter(endpoint=>endpoint.component===board.id)
     .map(endpoint=>xy(endpoint)).filter(Boolean);
@@ -1437,6 +1456,8 @@ function focusReadableCircuit(){
 }
 function setMobileCanvasFocus(on){
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
+  mobileReadingActive=false;
+  updateMobileReadFitButton();
   $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
   const button=$('#zoom-focus');
   button.textContent=mobileCanvasFocus?'Pins':'Read';
@@ -1829,9 +1850,16 @@ function bindControls() {
   $('#zoom-in').onclick=()=>zoomCentered(zoom*1.2);
   $('#zoom-out').onclick=()=>zoomCentered(zoom/1.2);
   $('#zoom-fit').onclick=()=>{
+    if(mobileCanvasFocus&&!mobileReadingActive){
+      focusReadableCircuit();
+      return;
+    }
     fit();
-    if(mobileCanvasFocus)
-      markStatus('Whole circuit at '+Math.round(zoom*100)+'%. Use Find to magnify a part, or Pins for electrical details.');
+    if(mobileCanvasFocus){
+      mobileReadingActive=false;
+      updateMobileReadFitButton();
+      markStatus('Whole circuit at '+Math.round(zoom*100)+'%. Tap Read for real pins, or Pins for electrical details.');
+    }
   };
   $('#zoom-focus').onclick=()=>setMobileCanvasFocus(!mobileCanvasFocus);
   $('#wire').onclick=()=>setWireMode(!wireMode);

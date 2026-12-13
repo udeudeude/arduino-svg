@@ -1,0 +1,29 @@
+# Circuit Atlas: user-value roadmap
+
+This supersedes feature-count-driven priorities. Each item is a user-visible outcome, not a claim of completion.
+
+| Rank | Outcome | Current evidence | Next acceptance test |
+|---|---|---|---|
+| 1 | Describe an idea and receive a buildable circuit design | **Partial:** bounded Uno/Nano LED and button templates; intent recognition for blinking and button-controlled LEDs; calculations only for modeled LED loads | Give a previously unseen request; verify chosen parts, electrical paths, resistor sizing, assumptions and code behavior; reject unsupported requests without inventing circuits |
+| 2 | Beautiful, realistic, physically accurate hardware illustrations | **Partial:** official populated Uno/Nano SVG and KiCad-derived footprints; generic LED/resistor/button illustrations are conceptual | Side-by-side compare each SVG to primary mechanical/artwork references; validate USB, outline, headers, dimensions, component orientation and connector coordinates; inspect at iPhone and print sizes |
+| 3 | Design using actual inventory | Not integrated | Read canonical gear inventory and distinguish available, uncertain, and missing parts |
+| 4 | Interactive assembly instructions | Not built | Show physical hole-by-hole wiring with checked steps, not merely schematic connectivity |
+| 5 | Photograph a circuit and reconstruct it | Not built | Separate visible evidence from occluded or inferred connections |
+| 6 | Excellent iPhone workshop editor | Partial | Real iPhone Safari tests for selection, drag, rotate, Compose keyboard, legibility and accessibility |
+| 7 | Generate and check Arduino firmware | Partial | Compile and hardware-test generated sketch; verify code matches wiring and desired behavior |
+| 8 | Broad licensed component catalog | Partial | Import a new audited part without hardcoding, preserve provenance, dimensions and offline portability |
+| 9 | Interactive troubleshooting | Mostly absent | Given a measured fault, propose safe diagnostic measurements and revise the design based on evidence |
+| 10 | Durable portable project record | Partial | Round-trip circuit, code, notes, photos, bill of materials and revisions without loss |
+
+## Execution principles
+
+- **Design vs illustration:** a visually plausible diagram is not evidence of electrical correctness.
+- **Source fidelity:** manufacturer artwork, footprint geometry, and schematic semantics must remain separately traceable.
+- **No false claims:** only call a design buildable after its relevant electrical limits and assembly topology have been checked.
+- **Human-scale verification:** a technically correct board that cannot be read or manipulated on an iPhone is not a satisfactory result.
+- **First two workstreams:** (1) grow the bounded intent-to-design workflow with explicit assumptions and electrical checks; (2) audit and replace conceptual part artwork against source references, without changing verified board pin geometry.
+
+## Current work
+
+- Priority 1: Added recognition for two narrow functional requests: blinking LED and button-controlled LED. Both still produce editable circuit topology; firmware behavior is explicitly **not** implemented by the composer.
+- Priority 2: The populated Uno/Nano and KiCad footprints remain source-backed; the generic resistor, LED and button illustrations remain conceptual and require physical-artwork replacements. The fixed resistor color bands are not a trustworthy value encoding and must not be used as a resistance specification.

@@ -127,6 +127,57 @@ try{
   assert(mobileWelcome.wiringVisible,
     'First phone view should show the verified D3/button ground paths');
   await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-focused-uno.png'),fullPage:true});
+  // Read must be an inspection tool, NOT a disguised drag-to-move command.
+  // A prior phone gesture on the genuine Uno silently displaced the entire
+  // wired board, invalidating the generated electrical estimate. Test the
+  // actual compositor touch path on a real populated board, not empty SVG.
+  await phoneWelcome.click('#zoom-fit');
+  await phoneWelcome.waitForFunction(()=>Number.parseInt(
+    document.querySelector('#zoom-label').textContent,10)>=110);
+  const beforeReadTouch=await phoneWelcome.evaluate(()=>
+    JSON.stringify(window.CircuitAtlas.getDocument()));
+  const boardReadPoint=async()=>phoneWelcome.evaluate(()=>{
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    const controls=document.querySelector('.workspace-controls').getBoundingClientRect();
+    for(let y=Math.ceil(controls.bottom+45);y<viewport.bottom-45;y+=9)
+      for(let x=Math.ceil(viewport.left+35);x<viewport.right-35;x+=9){
+        const node=document.elementFromPoint(x,y);
+        if(node?.closest?.('[data-part-id]')?.dataset.partId==='board')
+          return {x,y,scrollLeft:document.querySelector('#viewport').scrollLeft};
+      }
+    return null;
+  });
+  const readPoint=await boardReadPoint();
+  assert(readPoint,'Read should show the physical Uno surface for touch navigation');
+  const readTouch=await phoneWelcome.createCDPSession();
+  await readTouch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  await readTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+    {x:readPoint.x,y:readPoint.y,id:43,radiusX:2,radiusY:2}
+  ]});
+  await readTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[
+    {x:readPoint.x-68,y:readPoint.y,id:43,radiusX:2,radiusY:2}
+  ]});
+  await readTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const afterReadPan=await phoneWelcome.$eval('#viewport',el=>el.scrollLeft);
+  assert(afterReadPan>readPoint.scrollLeft+30,
+    'Dragging the *board surface* in Read should scroll the camera');
+  assert.equal(await phoneWelcome.evaluate(()=>
+    JSON.stringify(window.CircuitAtlas.getDocument())),beforeReadTouch,
+    'Read gestures must not move the board or invalidate connected circuit data');
+  await phoneWelcome.screenshot({path:join(output,'mobile-actual-board-read-pan-115-percent.png'),fullPage:true});
+  const readTapPoint=await boardReadPoint();
+  assert(readTapPoint,'After panning, a visible real board area must remain');
+  await readTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+    {x:readTapPoint.x,y:readTapPoint.y,id:44,radiusX:2,radiusY:2}
+  ]});
+  await readTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.equal(await phoneWelcome.$eval('#canvas-rotate',el=>el.hidden),false,
+    'A stationary tap in Read should still select a real component');
+  assert.equal(await phoneWelcome.evaluate(()=>
+    JSON.stringify(window.CircuitAtlas.getDocument())),beforeReadTouch,
+    'Read selection is non-destructive');
+  await readTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await phoneWelcome.click('#zoom-fit');
   // Switching to Pins previously put the sticky status over the official
   // board's USB/header art. Keep the SAME live region after the Inspector
   // content so Rotate and Move stay tappable above the fold at 375px.

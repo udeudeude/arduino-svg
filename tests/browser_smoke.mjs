@@ -1986,6 +1986,7 @@ try{
   // Exercise the opt-in licensed source library after the baseline checks.
   // This feature must not inflate the initial load or silently change saved diagrams.
   assert.equal(await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length),visibleRegistryCount);
+  await page.$eval('.optional-library-pack',el=>{el.open=true;});
   await page.click('#load-optional-footprints');
   await page.waitForFunction(count=>Object.keys(window.CircuitAtlas.getRegistry().components).length===count+20,{timeout:20000},visibleRegistryCount);
   assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount+19);

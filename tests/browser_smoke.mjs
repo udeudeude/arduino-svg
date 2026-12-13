@@ -674,6 +674,32 @@ try{
   assert(dialogControls.create.bottom<=dialogControls.vh-2&&dialogControls.cancel.bottom<=dialogControls.vh-2,
     'Create and Cancel must both be on screen without scrolling');
   await page.screenshot({path:join(output,'mobile-compose-open-actions.png'),fullPage:true});
+  // Simulate Safari's virtual keyboard: the visible viewport shrinks and can
+  // shift even though CSS layout viewport and innerHeight remain unchanged.
+  // This is a browser geometry regression, not a substitute for iPhone Safari.
+  await page.evaluate(()=>{
+    const view=window.visualViewport;
+    Object.defineProperty(view,'height',{configurable:true,value:286});
+    Object.defineProperty(view,'width',{configurable:true,value:375});
+    Object.defineProperty(view,'offsetTop',{configurable:true,value:53});
+    view.dispatchEvent(new Event('resize'));
+  });
+  const keyboardCompose=await page.evaluate(()=>{
+    const bounds=id=>document.querySelector(id).getBoundingClientRect();
+    return {innerHeight,dialog:bounds('#composer').toJSON(),
+      cancel:bounds('#compose-cancel').toJSON(),create:bounds('#compose-submit').toJSON()};
+  });
+  assert.equal(keyboardCompose.innerHeight,667,'Keyboard simulation must preserve layout viewport');
+  assert(keyboardCompose.dialog.top>=52&&keyboardCompose.dialog.bottom<=340,
+    'Compose must fit inside a 286px visual viewport offset 53px from layout top');
+  assert(keyboardCompose.cancel.top>=53&&keyboardCompose.create.bottom<=339,
+    'Create and Cancel must remain reachable with virtual keyboard displayed');
+  await page.screenshot({path:join(output,'mobile-compose-keyboard.png'),fullPage:true});
+  await page.evaluate(()=>{
+    const view=window.visualViewport;
+    for(const name of ['height','width','offsetTop'])delete view[name];
+    view.dispatchEvent(new Event('resize'));
+  });
   // Unsupported hardware should be explained while typing, not only after
   // pressing Create and hunting for an error at the top of a scrolling modal.
   await page.$eval('#compose-prompt',el=>{
@@ -1063,9 +1089,28 @@ try{
     Math.abs(focusedPart.partCenterY-focusedPart.viewCenterY)<85,
     'Zoomed component should be centered in the phone drawing, not stranded off-screen');
   await page.screenshot({path:join(output,'mobile-focused-part.png'),fullPage:true});
+  const mobileRail=await page.evaluate(()=>{
+    const rail=document.querySelector('.workspace-controls');
+    const buttons=[...rail.children].filter(node=>node.tagName==='BUTTON'&&
+      !node.hidden&&getComputedStyle(node).display!=='none');
+    const boxes=buttons.map(b=>b.getBoundingClientRect());
+    return {height:rail.getBoundingClientRect().height,
+      tops:boxes.map(r=>r.top),rightmost:Math.max(...boxes.map(r=>r.right)),
+      includesRotate:buttons.some(b=>b.id==='canvas-rotate'),
+      includesFind:buttons.some(b=>b.id==='part-locator-toggle')};
+  });
+  assert(mobileRail.includesRotate&&mobileRail.includesFind,
+    'Rotate and Find must both be present for the selected magnified part');
+  assert(mobileRail.height<=58&&Math.max(...mobileRail.tops)-Math.min(...mobileRail.tops)<2,
+    'Magnified iPhone canvas controls must occupy one row, not obscure another 50px of artwork');
+  assert(mobileRail.rightmost<=375,
+    'All mobile canvas controls must fit on-screen without hiding Find behind an overflow');
+  await page.screenshot({path:join(output,'mobile-focused-single-row-controls.png'),fullPage:true});
+  assert.match(await page.$eval('#status',el=>el.textContent),/Tap Pins to return/,
+    'Focused-part guidance must name the visible Pins control, not an obsolete Details button');
   const canvasRotate=await page.evaluate(()=>{
     const b=document.querySelector('#canvas-rotate'),r=b.getBoundingClientRect();
-    return {visible:!b.hidden,right:r.right,bottom:r.bottom,label:b.textContent.trim(),
+    return {visible:!b.hidden,right:r.right,bottom:r.bottom,label:b.getAttribute('aria-label'),
       reachable:document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)===b,
       focused:document.querySelector('main').classList.contains('canvas-focused')};
   });

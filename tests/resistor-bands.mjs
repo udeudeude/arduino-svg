@@ -18,5 +18,12 @@ assert.equal(Bands.artFor({type:'resistor',label:'R1'},model,art),art.art);
 assert.equal(Bands.artFor({type:'resistor',label:'R1 · 1 kΩ'},model,art),art.art);
 assert.equal(Bands.artFor(resistor,{generatedDesign:{led:{seriesResistorOhms:820,resistorTolerancePercent:1}}},art),art.art);
 assert.equal(Bands.artFor(resistor,{},art),art.art);
+const persisted={...resistor,resistanceOhms:820,resistorTolerancePercent:5};
+assert.deepEqual(Bands.forPart(persisted,{}),Bands.encodeFourBands(820),
+  'Moving a component removes the design estimate, not its nominal resistance');
+assert.equal(Bands.forPart({...persisted,label:'R1 · 560 Ω'},{}),null,
+  'Do not paint resistor bands when a changed label disagrees with saved specification');
+assert.equal(Bands.forPart({...persisted,resistorTolerancePercent:1},{}),null,
+  'A 5%-tolerance gold stripe must not be painted on a 1% resistor');
 assert.equal(Bands.artFor({type:'led',label:'820 Ω'},model,art),art.art);
 console.log('PASS: resistor art only codes explicitly modeled resistance and tolerance');

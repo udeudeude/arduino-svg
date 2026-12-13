@@ -2211,7 +2211,7 @@ async function initialize() {
     fit();
     render();
     markStatus(firstVisit
-      ? 'Starter: official Arduino Uno Rev3, LED on D3 and pull-up button on D2. Choose Compose to describe your own circuit, or New to start empty.'
+      ? 'Starter: official Arduino Uno Rev3 · LED D3 · pull-up button D2. Choose Compose or New.'
       : diagram.components.some(part=>part.type==='uno')
         ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
         : (Object.keys(registry.components).length-1)+' new components available. Choose Parts, Example, or Compose.');

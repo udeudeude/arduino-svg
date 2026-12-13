@@ -4,6 +4,23 @@
 
 **Web app:** https://udeudeude.github.io/arduino-svg/
 
+## What opens on your first visit
+
+On a browser with no saved Circuit Atlas draft, the editor now opens an
+editable **official Arduino Uno Rev3** with a red LED on D3 through an
+automatically calculated series resistor, and a ground-connected button on D2.
+This is a *demonstration circuit*, not a claim that these parts are physically
+assembled. The actual populated board artwork, USB connector, header positions,
+electrical pin mapping and calculated design assumptions come from the existing
+verified registry and deterministic Compose compiler. **New** starts empty;
+**Compose** replaces the demonstration with a supported described circuit.
+
+A saved diagram always takes precedence, including a deliberately empty one.
+The starter is not written to browser storage until the diagram is edited.
+Previously saved diagrams with the deprecated rectangular Uno remain intact
+and continue to offer the explicit, undoable **Use official Uno** migration.
+
+
 ## Move small parts on an iPhone
 
 Use **Find part** beside the canvas zoom controls to select any board, light-emitting diode, resistor or button by name. On an iPhone it opens the full-height canvas and zooms to the *original editable vector* at a legible scale, without changing physical dimensions or circuit connections. Use **Fit** to see the full drawing again, or **Details** to return to the Inspector. Alternatively, select a part from **Inspector → Choose a component**. When a small part is selected, a 44-pixel **MOVE** grab target appears beside it on the canvas: drag that target with one finger to move the real part without having to hit its tiny vector strokes. The handle scales with zoom and disappears for large components and in Wire mode; it is never exported. **Rotate** stays visible on the canvas, while **Zoom to this part** in the Inspector magnifies real pad geometry. Use **Fit** to return to the whole diagram.

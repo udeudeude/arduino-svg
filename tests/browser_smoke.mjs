@@ -720,6 +720,42 @@ try{
   assert(findMenu.open&&findMenu.choices>=4,'Find part should enumerate editable board and devices');
   assert(findMenu.left>=0&&findMenu.right<=findMenu.windowWidth,
     'Part navigator must fit a 375-pixel phone without horizontal clipping');
+  // The board's physical scale leaves resistor ink ~16 pixels wide at Fit.
+  // A connection-map companion must remain readable without rescaling real
+  // artwork, inventing nets, or confusing its topology with jumper placement.
+  const wiringMap=await page.evaluate(()=>{
+    const map=document.querySelector('#locator-wire-map');
+    const rows=[...map?.querySelectorAll('.locator-route')||[]];
+    return {visible:!!map&&!map.hidden,rows:rows.map(r=>({
+      kind:r.dataset.routeKind,text:r.textContent})),rect:map?.getBoundingClientRect().toJSON()};
+  });
+  assert(wiringMap.visible&&wiringMap.rows.length===2,
+    'Recognized LED/button circuit must have two readable electrical paths');
+  assert(wiringMap.rows.some(r=>r.kind==='LED'&&r.text.includes('D3')&&
+    r.text.includes('R1')&&r.text.includes('LED 1')&&r.text.includes('GND')),
+    'LED row must identify verified D3 to resistor to LED to ground series chain');
+  assert(wiringMap.rows.some(r=>r.kind==='button'&&r.text.includes('D2')&&
+    r.text.includes('Button')&&r.text.includes('GND')),
+    'Button row must show its actual pull-up input and ground');
+  assert(wiringMap.rect.left>=0&&wiringMap.rect.right<=375,
+    'Readable wiring map must not overflow a 375px phone');
+  const ink=await page.$eval('#wires .wire-ink',el=>({
+    vectorEffect:getComputedStyle(el).vectorEffect,
+    width:getComputedStyle(el).strokeWidth}));
+  assert.equal(ink.vectorEffect,'non-scaling-stroke',
+    'At small fitted zoom mobile connection ink must not disappear into subpixel traces');
+  assert.equal(ink.width,'2px');
+  assert(!(await page.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('non-scaling-stroke'),
+    'The editor-only readability aid must not change original wire widths in saved SVG');
+  await page.screenshot({path:join(output,'mobile-readable-wiring-map.png'),fullPage:true});
+  await page.click('#locator-wire-map [data-route-target="r1"]');
+  await page.waitForFunction(()=>Number(document.querySelector('#zoom-label').textContent.replace('%',''))>=160);
+  assert.equal(await page.$eval('#inspect-component',el=>el.value),'r1',
+    'Tap on a series resistor in the map should magnify that actual resistor');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),beforePartFind,
+    'The wiring map must only navigate: it may not edit actual topology or part geometry');
+  await page.click('#zoom-fit');
+  await page.click('#part-locator-toggle');
   await page.click('#part-locator-list [data-part-ref="led1"]');
   await page.waitForFunction(()=>Number(document.querySelector('#zoom-label').textContent.replace('%',''))>=160);
   assert.equal(await page.$eval('#inspect-component',el=>el.value),'led1',

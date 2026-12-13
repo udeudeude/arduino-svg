@@ -248,7 +248,7 @@ function render() {
     // Only jumper arcs get an opaque backing, not every wire segment.
     for(const arc of visual.arches)
       node('path',{d:arc,fill:'none',stroke:'#f7f8fa','stroke-width':8,'stroke-linecap':'round'},g);
-    node('path',{d,fill:'none',stroke:highlighted?'#f0b352':netSelected?'#009c99':route.routed?(w.color||'#c45138'):'#dd5e47',
+    node('path',{d,fill:'none',class:'wire-ink','data-emphasis':String(Boolean(highlighted||netSelected)),stroke:highlighted?'#f0b352':netSelected?'#009c99':route.routed?(w.color||'#c45138'):'#dd5e47',
       'stroke-width':highlighted||netSelected?5:3,opacity:selectedNet&&!netSelected?.37:1,'stroke-linecap':'round','stroke-linejoin':'round',
       ...(route.routed?{}:{'stroke-dasharray':'7 5'})},g);
     node('path',{d,fill:'none',stroke:'transparent','stroke-width':14,'data-ui':'wire-hit'},g);
@@ -1513,12 +1513,83 @@ function autoArrange() {
 // A fitted physical Uno makes miniature parts almost impossible to hit on a
 // phone. The locator navigates the *existing* circuit; it neither scales part
 // artwork nor changes terminals, electrical topology, or SVG export.
+// A data-derived, readable overview complements the manufacturer-accurate
+// board. It never moves connectors or substitutes enlarged artwork in SVG.
+function locatePart(partId){
+  const part=diagram.components.find(item=>item.id===partId);
+  if(!part)return;
+  togglePartLocator(false);
+  if(wireMode)setWireMode(false);
+  selected={kind:'component',id:part.id};
+  selectedBus=null;selectedNet=null;
+  render();
+  // Focus grows the mobile canvas before a local camera is calculated.
+  if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
+    setMobileCanvasFocus(true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
+}
 function togglePartLocator(open) {
   const panel=$('#part-locator-panel'),toggle=$('#part-locator-toggle');
   panel.hidden=!open;
   toggle.setAttribute('aria-expanded',String(open));
   if(!open)return;
   const list=$('#part-locator-list');list.replaceChildren();
+  // Only show a series/ground schematic when the same connectivity-based
+  // inspection used by Sketch proves the topology. Imported and arbitrary
+  // circuits never receive an invented LED or button signal path.
+  const oldMap=panel.querySelector('#locator-wire-map');
+  if(oldMap)oldMap.remove();
+  let recognized=null;
+  try{recognized=CircuitSketch.inspect(diagram,registry);}catch{}
+  if(recognized&&!recognized.errors.length&&
+     (recognized.outputs.length||recognized.inputs.length)){
+    const map=document.createElement('section');
+    map.id='locator-wire-map';map.className='locator-wire-map';
+    const heading=document.createElement('h4');
+    heading.textContent='Readable wiring map';map.append(heading);
+    const partLabel=(id,fallback)=>{
+      const part=diagram.components.find(item=>item.id===id);
+      return part?.label||fallback;
+    };
+    const endpoint=(caption)=>{
+      const span=document.createElement('span');span.className='locator-signal';
+      span.textContent=caption;return span;
+    };
+    const arrow=()=>{
+      const span=document.createElement('span');span.className='locator-arrow';
+      span.textContent='→';span.setAttribute('aria-hidden','true');return span;
+    };
+    const target=(id,caption)=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='locator-target';
+      button.dataset.routeTarget=id;
+      button.textContent=caption;
+      button.title='Zoom to '+caption;
+      button.onclick=()=>locatePart(id);
+      return button;
+    };
+    for(const branch of recognized.outputs){
+      const row=document.createElement('div');
+      row.className='locator-route';row.dataset.routeKind='LED';
+      row.append(endpoint('D'+branch.pin),arrow(),
+        target(branch.resistor,partLabel(branch.resistor,branch.resistor)),arrow(),
+        target(branch.component,partLabel(branch.component,branch.component)),arrow(),
+        endpoint('GND'));
+      map.append(row);
+    }
+    for(const branch of recognized.inputs){
+      const row=document.createElement('div');
+      row.className='locator-route';row.dataset.routeKind='button';
+      row.append(endpoint('D'+branch.pin),arrow(),
+        target(branch.component,partLabel(branch.component,branch.component)),arrow(),
+        endpoint('GND'));
+      map.append(row);
+    }
+    const note=document.createElement('p');note.className='mini';
+    note.textContent='Derived from connected pins, not component placement. Tap a device to magnify its original vector artwork. Not a physical jumper plan.';
+    map.append(note);
+    list.before(map);
+  }
   for(const [index,part] of diagram.components.entries()){
     const btn=document.createElement('button');btn.type='button';
     btn.className='btn';btn.dataset.partRef=part.id;
@@ -1529,18 +1600,7 @@ function togglePartLocator(open) {
     btn.append(title,detail);
     if(selected?.kind==='component'&&selected.id===part.id)
       btn.setAttribute('aria-current','true');
-    btn.onclick=()=>{
-      togglePartLocator(false);
-      if(wireMode)setWireMode(false);
-      selected={kind:'component',id:part.id};
-      selectedBus=null;selectedNet=null;
-      render();
-      // Focus grows the mobile canvas *before* we calculate a local camera.
-      // The two frames place the camera after the layout's pending Fit.
-      if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
-        setMobileCanvasFocus(true);
-      requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
-    };
+    btn.onclick=()=>locatePart(part.id);
     list.append(btn);
   }
   if(!diagram.components.length){

@@ -1479,14 +1479,19 @@ function refreshOverviewWiring(){
   panel.replaceChildren();
   let inspected;
   try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
-  if(!inspected||inspected.errors.length||
-     !(inspected.outputs.length||inspected.inputs.length)){
+  // Never infer an LED/button chain from merely adjacent artwork or a wire.
+  // When Sketch cannot prove a chain, show the literal wire endpoints instead
+  // of leaving owners of arbitrary/imported circuits with an unreadable Fit.
+  const proven=!!inspected&&!inspected.errors.length&&
+    !!(inspected.outputs.length||inspected.inputs.length);
+  if(!proven&&!diagram.connections.length){
     updateOverviewWiringVisibility();
     return;
   }
   const heading=document.createElement('div');
   heading.className='overview-heading';
-  heading.textContent='Connected paths · not a jumper plan';
+  heading.textContent=proven?'Connected paths · not a jumper plan':
+    'Direct wires · no circuit behavior inferred';
   panel.append(heading);
   const rows=document.createElement('div');rows.className='overview-rows';
   panel.append(rows);
@@ -1501,18 +1506,43 @@ function refreshOverviewWiring(){
     return button;
   };
   const text=(value)=>document.createTextNode(value);
-  for(const branch of inspected.outputs){
-    const row=document.createElement('div');
-    row.className='overview-row';row.dataset.pathKind='LED';
-    row.append(text('D'+branch.pin+' → '),jump(branch.resistor),
-      text(' → '),jump(branch.component),text(' → GND'));
-    rows.append(row);
-  }
-  for(const branch of inspected.inputs){
-    const row=document.createElement('div');
-    row.className='overview-row';row.dataset.pathKind='button';
-    row.append(text('D'+branch.pin+' → '),jump(branch.component),text(' → GND'));
-    rows.append(row);
+  if(proven){
+    for(const branch of inspected.outputs){
+      const row=document.createElement('div');
+      row.className='overview-row';row.dataset.pathKind='LED';
+      row.append(text('D'+branch.pin+' → '),jump(branch.resistor),
+        text(' → '),jump(branch.component),text(' → GND'));
+      rows.append(row);
+    }
+    for(const branch of inspected.inputs){
+      const row=document.createElement('div');
+      row.className='overview-row';row.dataset.pathKind='button';
+      row.append(text('D'+branch.pin+' → '),jump(branch.component),text(' → GND'));
+      rows.append(row);
+    }
+  }else{
+    // These rows describe only explicit wires. A resistor does NOT transmit
+    // the same net across its two terminals; a switch is not assumed closed.
+    // Display the registered signal name when one exists, otherwise its
+    // literal connector ID. Never silently relabel a physical Uno contact.
+    const pinName=endpoint=>{
+      const part=diagram.components.find(part=>part.id===endpoint.component);
+      const pin=part&&registry.components[part.type]?.pins.find(p=>p.id===endpoint.pin);
+      return pin?.signal||endpoint.pin;
+    };
+    for(const wire of diagram.connections.slice(0,30)){
+      const row=document.createElement('div');
+      row.className='overview-row';row.dataset.pathKind='wire';
+      row.append(jump(wire.from.component),text(' '+pinName(wire.from)+' ↔ '),
+        jump(wire.to.component),text(' '+pinName(wire.to)));
+      rows.append(row);
+    }
+    if(diagram.connections.length>30){
+      const note=document.createElement('div');
+      note.className='overview-note';
+      note.textContent='Showing 30 of '+diagram.connections.length+' direct wires. Open Pins for all connections.';
+      rows.append(note);
+    }
   }
   updateOverviewWiringVisibility();
 }

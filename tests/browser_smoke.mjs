@@ -749,6 +749,25 @@ try{
     groups.map(group=>group.getAttribute('data-route-status')));
   assert(visibleRoutes.length===5&&visibleRoutes.every(status=>status==='clear'),
     'The default phone composition must contain no red-dashed blocked wires');
+  // The actual long Compose success message wraps on a 375px phone. The first
+  // release of the Fit ribbon covered that message even though a short status
+  // regression passed. Inspect the real positions, including the physical SVG.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const composedFitSpacing=await page.evaluate(()=>{
+    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+    return {mapHidden:document.querySelector('#overview-wiring').hidden,
+      map:rect('#overview-wiring').toJSON(),drawing:rect('#drawing').toJSON(),
+      status:rect('#status').toJSON(),rail:rect('.workspace-controls').toJSON()};
+  });
+  assert(!composedFitSpacing.mapHidden,
+    'Standard Uno LED/button composition must keep its readable connection map');
+  assert(composedFitSpacing.map.bottom<=composedFitSpacing.status.top-7,
+    'Phone connection map must not obscure a wrapped Compose status message');
+  assert(composedFitSpacing.map.top>=composedFitSpacing.drawing.bottom+7,
+    'Connection map must not cover original Arduino board artwork');
+  assert(composedFitSpacing.drawing.top>=composedFitSpacing.rail.bottom&&
+    composedFitSpacing.drawing.top-composedFitSpacing.rail.bottom<35,
+    'Use empty phone space below controls for the physical board, not 100px of dead air');
   await page.screenshot({path:join(output,'mobile-composed-official-uno.png'),fullPage:true});
   // Read must make the actual connected header discernible without stretching
   // a conceptual substitute for the licensed physical board. Fit is still the

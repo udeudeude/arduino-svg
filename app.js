@@ -10,6 +10,8 @@ const blank = () => ({version:1, components:[], connections:[]});
 let registry = null;
 let diagram = blank();
 let selected = null;
+// A reading-only contact locator, never a synthetic pad or an electrical edit.
+let focusedContact = null;
 let selectedNet = null;
 let selectedBus = null;
 let netListLimit = 30;
@@ -317,6 +319,19 @@ function render() {
       node('title',{},hit,pin.id+' · '+(pin.signal||pin.role));
     }
   }
+  if(focusedContact) {
+    const board=diagram.components.find(part=>part.id===focusedContact.component);
+    const def=board&&registry.components[board.type];
+    const pin=def?.pins.find(p=>p.id===focusedContact.pin);
+    if(pin){
+      // Highlight only the manufacturer/KiCad-registered contact. This lives
+      // in the non-exported selection layer; the artwork itself is untouched.
+      const point=CircuitRotation.point(board,pin,def);
+      node('circle',{cx:point.x,cy:point.y,r:13,fill:'none',
+        stroke:'#f3a63d','stroke-width':4,'pointer-events':'none',
+        'data-ui':'focused-contact','data-contact':pin.id},selectionLayer);
+    }
+  }
   if(selected?.kind==='wire') {
     // Selection-only editable bend handles; neither circles nor UI identifiers
     // are included in SVG exports or in electrical net definitions.
@@ -619,6 +634,7 @@ function renderInspectorPaths(){
     button.onclick=()=>locatePart(id);
     return button;
   };
+  const pinJump=(number,boardId)=>boardSignalJump(boardId,'D'+number,'path-link');
   const row=kind=>{
     const el=document.createElement('div');
     el.className='inspector-path';el.dataset.inspectorPathKind=kind;
@@ -630,12 +646,12 @@ function renderInspectorPaths(){
   if(proven){
     for(const branch of inspected.outputs){
       const el=row('LED OUTPUT · D'+branch.pin);
-      el.append(text('D'+branch.pin+' → '),jump(branch.resistor),
+      el.append(pinJump(branch.pin,inspected.board.id),text(' → '),jump(branch.resistor),
         text(' → '),jump(branch.component),text(' → GND'));
     }
     for(const branch of inspected.inputs){
       const el=row('BUTTON INPUT · D'+branch.pin);
-      el.append(text('D'+branch.pin+' → '),jump(branch.component),
+      el.append(pinJump(branch.pin,inspected.board.id),text(' → '),jump(branch.component),
         text(' → GND · INPUT_PULLUP firmware required'));
     }
   }else{
@@ -1671,18 +1687,19 @@ function refreshOverviewWiring(){
     return button;
   };
   const text=(value)=>document.createTextNode(value);
+  const pinJump=number=>boardSignalJump(inspected.board.id,'D'+number,'overview-jump');
   if(proven){
     for(const branch of inspected.outputs){
       const row=document.createElement('div');
       row.className='overview-row';row.dataset.pathKind='LED';
-      row.append(text('D'+branch.pin+' → '),jump(branch.resistor),
+      row.append(pinJump(branch.pin),text(' → '),jump(branch.resistor),
         text(' → '),jump(branch.component),text(' → GND'));
       rows.append(row);
     }
     for(const branch of inspected.inputs){
       const row=document.createElement('div');
       row.className='overview-row';row.dataset.pathKind='button';
-      row.append(text('D'+branch.pin+' → '),jump(branch.component),text(' → GND'));
+      row.append(pinJump(branch.pin),text(' → '),jump(branch.component),text(' → GND'));
       rows.append(row);
     }
   }else{
@@ -1909,7 +1926,46 @@ function autoArrange() {
 // artwork nor changes terminals, electrical topology, or SVG export.
 // A data-derived, readable overview complements the manufacturer-accurate
 // board. It never moves connectors or substitutes enlarged artwork in SVG.
+// Show the *exact registered terminal* at a readable size, not merely the
+// center of its large board. Return literal text if an imported/legacy board
+// lacks a verified pad. No topology, pin identity or vector art is modified.
+function boardSignalJump(boardId,signal,style){
+  const board=diagram.components.find(part=>part.id===boardId);
+  const pin=board&&registry.components[board.type]?.pins.find(p=>
+    String(p.signal||'').toUpperCase().split(/[^A-Z0-9]+/).includes(signal.toUpperCase()));
+  if(!pin)return document.createTextNode(signal);
+  const button=document.createElement('button');
+  button.type='button';button.className=style+' contact-jump';
+  button.dataset.contactTarget=pin.id;
+  button.textContent=signal;
+  button.setAttribute('aria-label','Find the actual '+signal+' header contact on '+definition(board).name);
+  button.onclick=()=>locateBoardContact(boardId,pin.id);
+  return button;
+}
+function locateBoardContact(boardId,pinId){
+  const board=diagram.components.find(part=>part.id===boardId);
+  const def=board&&registry.components[board.type];
+  const pin=def?.pins.find(p=>p.id===pinId);
+  if(!pin)return;
+  togglePartLocator(false);
+  if(wireMode)setWireMode(false);
+  selected=null;selectedBus=null;selectedNet=null;
+  focusedContact={component:board.id,pin:pin.id};
+  if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
+    setMobileCanvasFocus(true,false);
+  if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
+  render();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    setZoom(2.5);
+    const p=CircuitRotation.point(board,pin,def);
+    const viewport=$('#viewport'),rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
+    viewport.scrollLeft+=rect.left+(p.x-camera.x)*zoom-(frame.left+frame.width/2);
+    viewport.scrollTop+=rect.top+(p.y-camera.y)*zoom-(frame.top+frame.height/2);
+    markStatus('Actual '+(pin.signal||pin.id)+' board contact highlighted at 250%. Drag to inspect adjacent header pins; Fit restores the overview. This is not a jumper placement plan.');
+  }));
+}
 function locatePart(partId){
+  focusedContact=null;
   const part=diagram.components.find(item=>item.id===partId);
   if(!part)return;
   togglePartLocator(false);

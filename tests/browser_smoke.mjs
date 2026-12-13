@@ -246,6 +246,41 @@ try{
   assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReadTouch,'Opening the inspector wiring guide must not mutate the original circuit');
   await phoneWelcome.screenshot({path:join(output,'mobile-inspector-readable-paths.png'),fullPage:true});
+  // A visible D3 button must navigate to the *specific verified header pad*,
+  // not to the Uno's center or an invented connector dot.
+  const beforePad=JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument()));
+  const d3Button=await phoneWelcome.$eval('#inspector-paths .contact-jump',el=>({
+    label:el.textContent,pin:el.dataset.contactTarget,height:el.getBoundingClientRect().height
+  }));
+  assert.equal(d3Button.label,'D3');
+  assert.equal(d3Button.pin,'connector64');
+  assert(d3Button.height>=44,'Actual board-pad navigation needs a finger-sized action');
+  await phoneWelcome.click('#inspector-paths .contact-jump');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#zoom-label').textContent==='250%'&&
+    !!document.querySelector('[data-ui="focused-contact"]'),{timeout:5000});
+  const d3Focus=await phoneWelcome.evaluate(()=>{
+    const d=window.CircuitAtlas.getDocument(),registry=window.CircuitAtlas.getRegistry();
+    const board=d.components.find(c=>c.id==='board');
+    const pin=registry.components[board.type].pins.find(p=>p.id==='connector64');
+    const ring=document.querySelector('[data-ui="focused-contact"]');
+    const bounds=ring.getBoundingClientRect(),frame=document.querySelector('#viewport').getBoundingClientRect();
+    return {x:Number(ring.getAttribute('cx')),y:Number(ring.getAttribute('cy')),
+      expectedX:board.x+pin.x,expectedY:board.y+pin.y,
+      ringCentered:bounds.left+bounds.width/2>=frame.left&&bounds.right-bounds.width/2<=frame.right&&
+        bounds.top+bounds.height/2>=frame.top&&bounds.bottom-bounds.height/2<=frame.bottom,
+      exportHasMarker:window.CircuitAtlas.exportSVG().includes('focused-contact'),
+      doc:JSON.stringify(d),status:document.querySelector('#status').textContent};
+  });
+  assert(Math.abs(d3Focus.x-d3Focus.expectedX)<.01&&Math.abs(d3Focus.y-d3Focus.expectedY)<.01,
+    'Contact highlight must use actual verified pad geometry');
+  assert(d3Focus.ringCentered,'Navigating to D3 must bring its physical pad on screen');
+  assert.equal(d3Focus.exportHasMarker,false,'Reading highlights cannot enter exported SVG');
+  assert.equal(d3Focus.doc,beforePad,'Reading the physical contact must not change the circuit');
+  assert.match(d3Focus.status,/Actual D3.*contact highlighted/);
+  await phoneWelcome.screenshot({path:join(output,'mobile-375-actual-d3-header-pad.png'),fullPage:true});
+  await phoneWelcome.click('#zoom-focus'); // return to Inspector before checking resistor
+  await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   await phoneWelcome.click('#inspector-paths [data-inspector-target="r1"]');
   await phoneWelcome.waitForFunction(()=>
     document.querySelector('main').classList.contains('canvas-focused')&&

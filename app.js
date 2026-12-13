@@ -375,6 +375,7 @@ function render() {
         'pointer-events':'none','data-ui':'diagnostic-switch'},selectionLayer);
     }
   }
+  refreshOverviewWiring();
   if(!$('#part-locator-panel').hidden)togglePartLocator(true);
   inspector(routes,visuals);
   showDiagnostics(routes,visuals,issues);
@@ -1379,6 +1380,7 @@ function setZoom(value) {
   svg.style.height=(camera.h*zoom)+'px';
   $('#zoom-label').textContent=Math.round(zoom*100)+'%';
   updateCompactHandle();
+  updateOverviewWiringVisibility();
 }
 function fit() {
   camera=documentBounds();
@@ -1413,6 +1415,59 @@ let mobileReadingActive=false;
 // On a focused phone canvas, the same toolbar slot switches between a legible
 // close-up and the whole circuit. The separate Pins button always returns to
 // the electrical inspector, so an overview must not become a dead end.
+// A compact, persistent, *electrical* companion to the physical Uno at phone Fit.
+// At 28% the original populated hardware is recognizable but discrete devices
+// cannot be read. These paths are derived from checked wiring, never inferred
+// from visual proximity or substituted into the physical SVG.
+function updateOverviewWiringVisibility(){
+  const panel=$('#overview-wiring');
+  if(!panel)return;
+  panel.hidden=!(mobileCanvasFocus&&!mobileReadingActive&&zoom<=.55&&
+    $('#viewport').clientHeight>=470&&panel.querySelector('.overview-row'));
+}
+function refreshOverviewWiring(){
+  const panel=$('#overview-wiring');
+  if(!panel)return;
+  panel.replaceChildren();
+  let inspected;
+  try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
+  if(!inspected||inspected.errors.length||
+     !(inspected.outputs.length||inspected.inputs.length)){
+    updateOverviewWiringVisibility();
+    return;
+  }
+  const heading=document.createElement('div');
+  heading.className='overview-heading';
+  heading.textContent='Connected paths · not a jumper plan';
+  panel.append(heading);
+  const rows=document.createElement('div');rows.className='overview-rows';
+  panel.append(rows);
+  const jump=(id)=>{
+    const part=diagram.components.find(item=>item.id===id);
+    const button=document.createElement('button');
+    button.type='button';button.className='overview-jump';
+    button.dataset.overviewTarget=id;
+    button.textContent=part?.label||definition(part).name;
+    button.setAttribute('aria-label','Magnify '+button.textContent);
+    button.onclick=()=>locatePart(id);
+    return button;
+  };
+  const text=(value)=>document.createTextNode(value);
+  for(const branch of inspected.outputs){
+    const row=document.createElement('div');
+    row.className='overview-row';row.dataset.pathKind='LED';
+    row.append(text('D'+branch.pin+' → '),jump(branch.resistor),
+      text(' → '),jump(branch.component),text(' → GND'));
+    rows.append(row);
+  }
+  for(const branch of inspected.inputs){
+    const row=document.createElement('div');
+    row.className='overview-row';row.dataset.pathKind='button';
+    row.append(text('D'+branch.pin+' → '),jump(branch.component),text(' → GND'));
+    rows.append(row);
+  }
+  updateOverviewWiringVisibility();
+}
 function updateMobileReadFitButton(){
   const button=$('#zoom-fit');
   const canRead=mobileCanvasFocus&&!mobileReadingActive;
@@ -1421,6 +1476,7 @@ function updateMobileReadFitButton(){
     ?'Magnify actual connected pins again'
     :'Fit the complete circuit in the canvas');
   button.title=canRead?'Return to the connected-pad close-up':'See the whole circuit';
+  updateOverviewWiringVisibility();
 }
 // Focus is deliberately transient: returning to Details restores the exact
 // inspector split, while a newly opened session starts with both workspaces.
@@ -1604,6 +1660,9 @@ function locatePart(partId){
   // Focus grows the mobile canvas before a local camera is calculated.
   if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
     setMobileCanvasFocus(true);
+  // A chosen device is already magnified: the next command must be Fit,
+  // not another invitation to Read while the other components are cropped.
+  if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
   requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
 }
 function togglePartLocator(open) {

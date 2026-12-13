@@ -67,6 +67,12 @@ try{
   assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
   await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
   await page.setViewport({width:375,height:667});
+  // The status moves between DOM parents on the same orientation change.
+  // Let that grid layout settle before sending a real pointer click; otherwise
+  // Puppeteer can target the pre-resize button coordinates and miss Fit.
+  await page.waitForFunction(()=>document.querySelector('#status')?.parentElement
+    ===document.querySelector('.panel-right'));
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   // Resizing deliberately preserves user magnification. Explicit Fit should
   // then fit this same diagram to the narrow canvas without altering pins.
   await page.click('#zoom-fit');

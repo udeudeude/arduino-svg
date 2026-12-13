@@ -1986,7 +1986,15 @@ function bindControls() {
         ?'Example firmware (not compiled): the LED is on only while the button is pressed.'
         :result.requestedBehavior==='blink-led'
           ?'Example firmware (not compiled): the LED alternates on/off every 500 ms.'
-          :'Sketch can generate a demonstration program from the verified connections.';
+          : (()=>{
+              // A generic phrase such as "two red LEDs and a button" has no
+              // requested behavior. Spell out the demo's actual pairing and
+              // blinking rather than implying it implements an unspecified idea.
+              const sketch=CircuitSketch.generate(result.diagram,registry);
+              return sketch.code
+                ? 'Uncompiled demonstration only: '+sketch.behavior
+                : 'No supported demonstration sketch for this wiring.';
+            })();
       $('#compose-errors').textContent='';
       $('#compose-preview').dataset.error='false';
       $('#compose-preview').textContent=(assignment?assignment+' · ':'')+estimate+' '+behavior;

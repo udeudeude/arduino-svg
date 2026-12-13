@@ -702,7 +702,7 @@ try{
   assert(composedUno.vectorCount>50,'The Uno must render many vector shapes, not an empty placeholder');
   assert.equal(composedUno.artwork.license,'CC-BY-SA-4.0');
   assert(composedUno.connectors.includes('connector64'),'Physical Uno D3 contact must be wired');
-  const visibleRoutes=await page.$eval('#wires [data-route-status]',groups=>
+  const visibleRoutes=await page.$$eval('#wires [data-route-status]',groups=>
     groups.map(group=>group.getAttribute('data-route-status')));
   assert(visibleRoutes.length===5&&visibleRoutes.every(status=>status==='clear'),
     'The default phone composition must contain no red-dashed blocked wires');

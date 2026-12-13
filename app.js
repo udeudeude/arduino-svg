@@ -1151,6 +1151,10 @@ function rotateSelection(){
   if(selected?.kind!=='component')return;
   const part=diagram.components.find(p=>p.id===selected.id);
   if(!part)return;
+  // Rotation is a local edit, not a request to abandon the view. In particular,
+  // the old unconditional Fit collapsed a zoomed iPhone board from 160% to
+  // roughly 28%, making its pins illegible again after every tap of Rotate.
+  const retainedZoom=zoom;
   commit(()=>{
     const before=CircuitRotation.size(part,definition(part));
     part.rotation=(CircuitRotation.angle(part)+90)%360;
@@ -1158,8 +1162,18 @@ function rotateSelection(){
     part.x+=(before.w-after.w)/2;
     part.y+=(before.h-after.h)/2;
   });
+  // Refresh drawing bounds so rotated artwork and wire routes cannot clip,
+  // then restore the user's magnification and center the selected component.
   fit();
-  markStatus('Rotated '+definition(part).name+' to '+part.rotation+'°. Connected wires follow original pads.');
+  setZoom(retainedZoom);
+  const viewport=$('#viewport');
+  const size=CircuitRotation.size(part,definition(part));
+  const rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
+  const centerX=rect.left+(part.x+size.w/2-camera.x)*zoom;
+  const centerY=rect.top+(part.y+size.h/2-camera.y)*zoom;
+  viewport.scrollLeft+=centerX-(frame.left+frame.width/2);
+  viewport.scrollTop+=centerY-(frame.top+frame.height/2);
+  markStatus('Rotated '+definition(part).name+' to '+part.rotation+'° at '+Math.round(zoom*100)+'% zoom. Connected wires follow original pads.');
 }
 function removeSelection() {
   if(!selected)return;
@@ -1680,9 +1694,14 @@ function bindControls() {
         : (result.assignments.buttons.length
           ? 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.'
           : 'Unwired board only. Connect parts using the editor.');
+      $('#compose-preview').dataset.error='false';
       $('#compose-preview').textContent=(assignment?assignment+' · ':'')+estimate;
-    } catch {
-      $('#compose-preview').textContent='Enter a supported description to see calculated resistor and current estimates.';
+    } catch(error) {
+      const hasPrompt=Boolean($('#compose-prompt').value.trim());
+      $('#compose-preview').dataset.error=String(hasPrompt);
+      $('#compose-preview').textContent=hasPrompt
+        ? 'Cannot create yet: '+error.message
+        : 'Try “Arduino Uno with 2 LEDs on D3 and D5 and a button on D2”. Only Uno/Nano, LEDs and pushbuttons are supported.';
     }
   };
   $('#compose-example').onclick=()=>{

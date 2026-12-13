@@ -1569,6 +1569,10 @@ function refreshOverviewWiring(){
   updateOverviewWiringVisibility();
 }
 function updateMobileReadFitButton(){
+  // During magnified reading, let the physical vector occupy the viewport.
+  // The live status stays accessible *after* the drawing instead of hovering
+  // over the USB, real pads or wires at the bottom of the phone.
+  $('main').classList.toggle('canvas-reading',mobileCanvasFocus&&mobileReadingActive);
   const button=$('#zoom-fit');
   const canRead=mobileCanvasFocus&&!mobileReadingActive;
   button.textContent=canRead?'Read':'Fit';

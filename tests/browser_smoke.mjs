@@ -793,6 +793,20 @@ try{
   assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReading,'Switching back to Fit must preserve exact diagram data');
   await page.screenshot({path:join(output,'mobile-real-connected-pads-fit.png'),fullPage:true});
+  assert.equal(await page.$eval('#zoom-fit',el=>el.textContent),'Read',
+    'The focused Fit overview must offer a visible one-tap return to physical pins');
+  await page.click('#zoom-fit');
+  await page.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)>=60);
+  assert.equal(await page.$eval('#zoom-fit',el=>el.textContent),'Fit',
+    'The close-up must offer a visible one-tap return to the overview');
+  assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
+    beforeReading,'Switching Read and Fit must never alter physical pads or wiring');
+  await page.screenshot({path:join(output,'mobile-read-after-fit.png'),fullPage:true});
+  await page.click('#zoom-fit');
+  assert.equal(await page.$eval('#zoom-fit',el=>el.textContent),'Read',
+    'The whole-circuit view must remain discoverable and reversibly readable');
+  assert.equal(Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10))),restoredFit,
+    'Repeated Read/Fit should restore the same overview scale');
 
   // A user should be able to locate a 3%-screen-width LED without pixel-perfect
   // tapping or opening Details, even with the real board in the same drawing.

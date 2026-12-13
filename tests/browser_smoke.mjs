@@ -788,6 +788,8 @@ try{
   await page.click('#zoom-fit');
   const restoredFit=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));
   assert(restoredFit<=diagramFitZoom+1,'Fit must restore the complete full-circuit view after Read');
+  assert.match(await page.$eval('#status',el=>el.textContent),
+    /^Whole circuit at \d+%\./,'Fit must not keep claiming the 62% reading close-up is still shown');
   assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReading,'Switching back to Fit must preserve exact diagram data');
   await page.screenshot({path:join(output,'mobile-real-connected-pads-fit.png'),fullPage:true});

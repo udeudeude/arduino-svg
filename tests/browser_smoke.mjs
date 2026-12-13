@@ -230,6 +230,10 @@ try{
   await widePhone.screenshot({path:join(output,'mobile-wide-circuit-true-fit.png'),fullPage:true});
   await widePhone.click('#part-locator-toggle');
   await widePhone.click('[data-part-ref="remote-led"]');
+  // Component navigation waits for two animation frames while the phone's
+  // scroll container settles. Assert after the real zoom, not on the old label.
+  await widePhone.waitForFunction(()=>Number.parseInt(
+    document.querySelector('#zoom-label').textContent,10)>=160,{timeout:5000});
   const remoteZoom=Number.parseInt(await widePhone.$eval('#zoom-label',el=>el.textContent),10);
   assert(remoteZoom>=160,'Find must recover legible hardware after a sub-20% overview');
   const remoteDock=await widePhone.evaluate(()=>{

@@ -1405,20 +1405,53 @@ let preferredMobileCanvasShare=58;
 let mobileCanvasFocus=false;
 // Focus is deliberately transient: returning to Details restores the exact
 // inspector split, while a newly opened session starts with both workspaces.
+// Reading mode is deliberately distinct from Fit: at 375px a genuine 1049-unit
+// Uno would otherwise be reduced to ~28%, with almost unreadable pad and wire
+// detail. Keep the real vector and electrical coordinates, but pan the canvas
+// to the actual connected board pads at a legible scale. Fit remains available
+// for the complete, unclipped circuit overview.
+function focusReadableCircuit(){
+  if(!mobileCanvasFocus||!window.matchMedia('(max-width:650px)').matches)return;
+  const active=selected?.kind==='component'
+    ?diagram.components.find(part=>part.id===selected.id):null;
+  const board=diagram.components.find(part=>
+    part.type==='uno-r3-populated'||part.type==='nano-populated');
+  if(active&&active!==board){zoomToComponent(active);return;}
+  if(!board){if(active)zoomToComponent(active);return;}
+  const endpoints=diagram.connections.flatMap(wire=>[wire.from,wire.to])
+    .filter(endpoint=>endpoint.component===board.id)
+    .map(endpoint=>xy(endpoint)).filter(Boolean);
+  const size=CircuitRotation.size(board,definition(board));
+  const point=endpoints.length?{
+    x:endpoints.reduce((sum,p)=>sum+p.x,0)/endpoints.length,
+    y:endpoints.reduce((sum,p)=>sum+p.y,0)/endpoints.length
+  }:{x:board.x+size.w/2,y:board.y+size.h/2};
+  const viewport=$('#viewport');
+  setZoom(Math.max(zoom,.62));
+  const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
+  viewport.scrollLeft+=rect.left+(point.x-camera.x)*zoom-(frame.left+frame.width/2);
+  viewport.scrollTop+=rect.top+(point.y-camera.y)*zoom-(frame.top+frame.height/2);
+  markStatus(endpoints.length
+    ?'Reading actual connected board pins at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows every connection.'
+    :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
+}
 function setMobileCanvasFocus(on){
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
   $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
   const button=$('#zoom-focus');
-  button.textContent=mobileCanvasFocus?'Pins':'Focus';
+  button.textContent=mobileCanvasFocus?'Pins':'Read';
   button.setAttribute('aria-pressed',String(mobileCanvasFocus));
   button.setAttribute('aria-label',mobileCanvasFocus
     ?'Show the inspector and electrical checks'
-    :'Give the drawing the entire phone screen');
-  button.title=mobileCanvasFocus?'Return to the inspector':'Use the full phone screen for the circuit';
+    :'Read the real board and connected pins at a larger scale');
+  button.title=mobileCanvasFocus?'Return to the inspector':'Magnify actual connected board pads; Fit shows all wires';
   if(!mobileCanvasFocus)$('.panel-right').scrollTop=0;
   // Re-fit after grid layout, not before: the drawing must use its actual
   // larger viewport rather than retaining the previous small-screen scale.
-  requestAnimationFrame(()=>{fit();updateToolbarNav();});
+  requestAnimationFrame(()=>{
+    fit();updateToolbarNav();
+    if(mobileCanvasFocus)requestAnimationFrame(focusReadableCircuit);
+  });
 }
 function setMobileSplit(share,save=false) {
   const main=$('main');

@@ -674,6 +674,23 @@ try{
   assert(dialogControls.create.bottom<=dialogControls.vh-2&&dialogControls.cancel.bottom<=dialogControls.vh-2,
     'Create and Cancel must both be on screen without scrolling');
   await page.screenshot({path:join(output,'mobile-compose-open-actions.png'),fullPage:true});
+  // Unsupported hardware should be explained while typing, not only after
+  // pressing Create and hunting for an error at the top of a scrolling modal.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with a potentiometer';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const liveComposerError=await page.$eval('#compose-preview',el=>({
+    text:el.textContent,invalid:el.dataset.error
+  }));
+  assert.equal(liveComposerError.invalid,'true');
+  assert.match(liveComposerError.text,/Unsupported request: potentiometer/);
+  await page.screenshot({path:join(output,'mobile-compose-live-guidance.png'),fullPage:true});
+  await page.$eval('#compose-prompt',el=>{
+    el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-preview',el=>el.textContent),
+    /Uno with 2 LEDs on D3 and D5/,'Empty prompt needs a useful example, not opaque feedback');
   await page.click('#compose-submit');
   assert.match(await page.$eval('#compose-errors',e=>e.textContent),/Describe a circuit first/);
   await page.$eval('#compose-prompt',el=>{el.value='Arquino uno r3';el.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -1055,9 +1072,22 @@ try{
   assert(canvasRotate.visible&&canvasRotate.reachable&&canvasRotate.focused&&
     canvasRotate.label.includes('Rotate')&&canvasRotate.right<=375&&canvasRotate.bottom<=667,
     'Rotate must remain visible and touchable above the canvas while phone Details is hidden');
+  const zoomBeforeRotation=await page.$eval('#zoom-label',el=>parseInt(el.textContent,10));
   await page.click('#canvas-rotate');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='board').rotation),90,
     'Canvas Rotate must rotate the selected Arduino even in full-screen Focus');
+  const afterRotating=await page.evaluate(()=>{
+    const rect=document.querySelector('[data-part-id="board"]').getBoundingClientRect();
+    const view=document.querySelector('#viewport').getBoundingClientRect();
+    return {zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      centerX:(rect.left+rect.right)/2,centerY:(rect.top+rect.bottom)/2,
+      viewX:(view.left+view.right)/2,viewY:(view.top+view.bottom)/2};
+  });
+  assert(Math.abs(afterRotating.zoom-zoomBeforeRotation)<=1,
+    'Rotating a magnified board must retain zoom instead of collapsing to Fit');
+  assert(Math.abs(afterRotating.centerX-afterRotating.viewX)<95 &&
+    Math.abs(afterRotating.centerY-afterRotating.viewY)<95,
+    'Rotated board must stay centered and visible at the retained magnification');
   await page.screenshot({path:join(output,'mobile-focus-rotated-board.png'),fullPage:true});
   await page.click('#zoom-focus');
   await page.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));

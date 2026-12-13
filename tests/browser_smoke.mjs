@@ -171,6 +171,14 @@ try{
   await phoneWelcome.click('#zoom-focus');
   await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement?.id==='viewport');
   await phoneWelcome.setViewport({width:800,height:667});
+  // Resizes can be coalesced by Chromium when fired in the same turn.
+  // Explicitly let the desktop breakpoint transition FINISH before the
+  // phone resize: status remaining in viewport alone is not proof that
+  // mobileCanvasFocus was actually cleared.
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#zoom-focus')
+    ?.getAttribute('aria-pressed')==='false');
+  await phoneWelcome.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.id),'viewport');
   await phoneWelcome.setViewport({width:375,height:667});
   // Desktop mode deliberately cancels mobile focus. Returning to 375px

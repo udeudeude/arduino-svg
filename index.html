@@ -239,6 +239,12 @@ a{color:#8bcfca}
  .panel-left.open{transform:translateX(0)}
  #viewport{grid-column:1;grid-row:1}
  .panel-right{grid-column:1;grid-row:3;max-height:none;height:100%;overflow:auto;display:block;padding:0 15px 18px}
+ /* The split inspector owns the live status. Never let a sticky toast hide
+    the physical USB connector, populated board, or tiny connected parts. */
+ .panel-right > #status{position:static;bottom:auto;left:auto;z-index:auto;
+   display:block;align-self:auto;width:auto;max-width:none;margin:8px 0 0;
+   padding:8px 10px;font-size:12px;line-height:1.4;overflow-wrap:anywhere;
+   box-shadow:none}
  .panel-right[data-mobile-tab="inspector"] #checks-panel{display:none}
  .panel-right[data-mobile-tab="checks"] #inspector-panel{display:none}
  .panel-right>section{width:100%;padding-top:15px}

@@ -263,7 +263,7 @@ function render() {
   for(const part of diagram.components) {
     const d=definition(part);
     const group=node('g',{transform:CircuitRotation.svgTransform(part,d),'data-part-id':part.id},partLayer);
-    for(const shape of d.art) {
+    for(const shape of CircuitResistorBands.artFor(part,diagram,d)) {
       if(!allowedTags.has(shape.tag))continue;
       node(shape.tag,artAttributes(part,d,shape),group,shape.tag==='text'?shape.text:null);
     }
@@ -758,7 +758,7 @@ function inspector(routes,visuals) {
     preserveAspectRatio:'xMidYMid meet',role:'img',
     'aria-label':d.name+' vector component preview'},previewFrame);
   const previewArt=node('g',{transform:CircuitRotation.localTransform(part,d)},previewSvg);
-  for(const shape of d.art) {
+  for(const shape of CircuitResistorBands.artFor(part,diagram,d)) {
     if(!allowedTags.has(shape.tag))continue;
     node(shape.tag,artAttributes(part,d,shape),previewArt,shape.tag==='text'?shape.text:null);
   }
@@ -768,7 +768,9 @@ function inspector(routes,visuals) {
     'data-preview-pin':'true'},previewArt);
   const previewCaption=document.createElement('div');
   previewCaption.className='inspector-preview-caption';
-  previewCaption.textContent='Original vector artwork · '+d.artwork.license;
+  previewCaption.textContent=(CircuitResistorBands.forPart(part,diagram)
+    ?'Modeled resistance · 4 bands, ±5% assumed; verify actual part · '
+    :'Original vector artwork · ')+d.artwork.license;
   previewFrame.append(previewCaption);
   // On dense boards, find the exact physical pad by number, signal alias
   // or role, without changing the registry or the document's pin identities.

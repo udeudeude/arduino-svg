@@ -195,3 +195,12 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.throws(()=>compose('A button toggles an LED',registry),/switching behavior/);
   assert.equal(compose('Arduino Uno, one red LED on D3 with 5V power',registry).assignments.leds[0],'D3');
 }
+
+{
+  const composed=compose('Arduino Uno with one red LED on D3',registry);
+  const resistor=composed.diagram.components.find(part=>part.type==='resistor');
+  assert(resistor,'Composition must provide a modeled physical resistor');
+  assert.equal(resistor.resistanceOhms,composed.design.led.seriesResistorOhms);
+  assert.equal(resistor.resistorTolerancePercent,5);
+  assert.equal(resistor.label.includes(String(resistor.resistanceOhms)+' Ω'),true);
+}

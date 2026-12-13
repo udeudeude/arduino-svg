@@ -6,7 +6,7 @@
 
 ## Move small parts on an iPhone
 
-Users on narrow phones can select a tiny LED, resistor or button from **Inspector → Choose a component**. When a small part is selected, a 44-pixel **MOVE** grab target appears beside it on the canvas: drag that target with one finger to move the real part without having to hit its tiny vector strokes. The handle scales with zoom and disappears for large components and in Wire mode; it is never exported. **Rotate** stays visible on the canvas, while **Zoom to this part** in the Inspector magnifies real pad geometry. Use **Fit** to return to the whole diagram.
+Use **Find part** beside the canvas zoom controls to select any board, light-emitting diode, resistor or button by name. On an iPhone it opens the full-height canvas and zooms to the *original editable vector* at a legible scale, without changing physical dimensions or circuit connections. Use **Fit** to see the full drawing again, or **Details** to return to the Inspector. Alternatively, select a part from **Inspector → Choose a component**. When a small part is selected, a 44-pixel **MOVE** grab target appears beside it on the canvas: drag that target with one finger to move the real part without having to hit its tiny vector strokes. The handle scales with zoom and disappears for large components and in Wire mode; it is never exported. **Rotate** stays visible on the canvas, while **Zoom to this part** in the Inspector magnifies real pad geometry. Use **Fit** to return to the whole diagram.
 
 ## Compose a circuit from a description
 

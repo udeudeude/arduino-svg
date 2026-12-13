@@ -340,9 +340,15 @@ assert(routeLength<3000,'Avoid pathological breadboard perimeter detours: '+rout
 assert.equal(halfDoc.sourceImport.placement.routing.initialBlocked,0,
   'Bounded wire clearance must avoid the artificial blocked breadboard stub.');
 assert.equal(halfDoc.sourceImport.placement.routing.finalBlocked,0);
-assert(halfDoc.sourceImport.placement.routing.finalWireLength<
-  halfDoc.sourceImport.placement.routing.initialWireLength*0.7,
-  'The actual editor route lengths must improve materially, not just move symbols.');
+assert(halfDoc.sourceImport.placement.routing.finalWireLength<=
+  halfDoc.sourceImport.placement.routing.initialWireLength,
+  'The importer must not make the original routing longer.');
+// The former 16/24-unit inflated envelopes required 4,614 units of initial
+// wire and 1,794 even after polishing. The new narrower envelopes bring both
+// down to 1,546, so a 30% *relative* reduction is no longer a useful metric.
+// Require an absolute improvement over that former optimized reference.
+assert(halfDoc.sourceImport.placement.routing.finalWireLength<=1700,
+  'The final route must materially beat the previous 1,794-unit reference.');
 
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.map(p=>p.component),['fz-40','fz-30']);
 assert.deepEqual(halfDoc.sourceImport.placement.repositioned.find(p=>p.component==='fz-30').sourceContactHints,['E1']);

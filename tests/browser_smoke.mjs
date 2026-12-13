@@ -184,6 +184,16 @@ try{
   await phoneWelcome.click('#zoom-focus');
   await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
     ===document.querySelector('.panel-right'));
+  // A previous published browser screenshot exposed a 1% SVG after returning
+  // from Read to Pins. Waiting for the live region alone missed the broken
+  // Fit calculation. Require the manufacturer art to be visibly usable.
+  await phoneWelcome.waitForFunction(()=>{
+    const zoom=parseInt(document.querySelector('#zoom-label').textContent,10);
+    const r=document.querySelector('#drawing').getBoundingClientRect();
+    const vp=document.querySelector('#viewport').getBoundingClientRect();
+    return zoom>=15&&r.width>=220&&r.left>=vp.left-2&&r.right<=vp.right+2&&
+      r.top>=vp.top-2&&r.bottom<=vp.bottom+2;
+  },{timeout:5000});
   const splitDock=await phoneWelcome.evaluate(()=>{
     const status=document.querySelector('#status');
     const svg=document.querySelector('#drawing');
@@ -284,9 +294,16 @@ try{
   // transitions were already verified above before this orientation change.
   await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
     ===document.querySelector('.panel-right'));
-  await phoneWelcome.evaluate(()=>new Promise(resolve=>
-    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await phoneWelcome.waitForFunction(()=>{
+    const d=document.querySelector('#drawing').getBoundingClientRect();
+    const v=document.querySelector('#viewport').getBoundingClientRect();
+    const zoom=parseInt(document.querySelector('#zoom-label').textContent,10);
+    return zoom>=15&&d.width>200&&d.right<=v.right+2&&d.left>=v.left-2&&
+      d.bottom<=v.bottom+2&&d.top>=v.top-2;
+  },{timeout:5000});
   assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.classList.contains('panel-right')),true);
+  assert((await phoneWelcome.evaluate(()=>document.documentElement.scrollWidth))<=375,
+    'Orientation changes must not leave a desktop-width canvas or horizontal page overflow');
   await phoneWelcome.screenshot({path:join(output,'mobile-return-from-desktop-status-docked.png'),fullPage:true});
   await phoneWelcome.close();
   // Even a sprawling hand-placed project must Fit *in full* on a phone.

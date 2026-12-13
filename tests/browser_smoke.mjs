@@ -304,6 +304,11 @@ try{
   assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.classList.contains('panel-right')),true);
   assert((await phoneWelcome.evaluate(()=>document.documentElement.scrollWidth))<=375,
     'Orientation changes must not leave a desktop-width canvas or horizontal page overflow');
+  // The library drawer has a 160ms mobile breakpoint transition. A screenshot
+  // during that transition misleadingly shows an unrequested partial drawer.
+  // Inspect the final settled layout instead of a midpoint animation frame.
+  await phoneWelcome.waitForFunction(()=>document.querySelector('.panel-left')
+    .getBoundingClientRect().right<=1,{timeout:3000});
   await phoneWelcome.screenshot({path:join(output,'mobile-return-from-desktop-status-docked.png'),fullPage:true});
   await phoneWelcome.close();
   // Even a sprawling hand-placed project must Fit *in full* on a phone.

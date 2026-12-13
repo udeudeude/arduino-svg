@@ -1919,8 +1919,13 @@ function bindControls() {
         : (result.assignments.buttons.length
           ? 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.'
           : 'Unwired board only. Connect parts using the editor.');
+      const behavior=result.requestedBehavior==='button-held-led'
+        ?'Verified example program: the LED is on only while the button is pressed.'
+        :result.requestedBehavior==='blink-led'
+          ?'Verified example program: the LED alternates on/off every 500 ms.'
+          :'Sketch can generate a demonstration program from the verified connections.';
       $('#compose-preview').dataset.error='false';
-      $('#compose-preview').textContent=(assignment?assignment+' · ':'')+estimate;
+      $('#compose-preview').textContent=(assignment?assignment+' · ':'')+estimate+' '+behavior;
     } catch(error) {
       const hasPrompt=Boolean($('#compose-prompt').value.trim());
       $('#compose-preview').dataset.error=String(hasPrompt);
@@ -1929,11 +1934,13 @@ function bindControls() {
         : 'Try “Arduino Uno with 2 LEDs on D3 and D5 and a button on D2”. Only Uno/Nano, LEDs and pushbuttons are supported.';
     }
   };
-  $('#compose-example').onclick=()=>{
-    $('#compose-prompt').value='Arduino Uno Rev3 with one red LED on D3 and a button on D2';
+  const fillComposeExample=prompt=>{
+    $('#compose-prompt').value=prompt;
     $('#compose-errors').textContent='';
     previewDesign();
   };
+  $('#compose-example').onclick=()=>fillComposeExample('Button controls an LED on an Arduino Uno Rev3; LED on D3, button on D2');
+  $('#compose-blink-example').onclick=()=>fillComposeExample('Make a blinking red LED on D3 with Arduino Uno Rev3');
   $('#compose-prompt').addEventListener('input',()=>{
     $('#compose-errors').textContent='';
     previewDesign();
@@ -1959,7 +1966,7 @@ function bindControls() {
       setDocument(result.diagram);
       $('#composer').close();
       const load=result.design.led?result.design.led.seriesResistorOhms+' Ω / ≤'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per LED; ':'';
-      markStatus(result.summary+' · '+load+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify physical component specifications.');
+      markStatus(result.summary+' · '+load+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify physical component specifications. Use Sketch to inspect generated demonstration code.');
     }catch(error){
       $('#compose-errors').textContent=error.message;
       $('#composer').scrollTop=0;

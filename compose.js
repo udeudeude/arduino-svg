@@ -185,6 +185,8 @@
         // leaving 63 vector units for labels, independently routed wires
         // and the router's bounded 24-unit clearance.
         components.push({id:rid,type:'resistor',x:rx,y:compactUno?153:realUno?170:p.y+12,
+          resistanceOhms:design.led.seriesResistorOhms,
+          resistorTolerancePercent:design.led.resistorTolerancePercent,
           ...(realUno&&!compactUno?{rotation:90}:{}),
           label:'R'+(item.index+1)+' · '+design.led.seriesResistorOhms+' Ω'});
         components.push({id:lid,type:'led',x:lx,y:compactUno?140:realUno?15:p.y,

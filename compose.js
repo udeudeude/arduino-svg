@@ -72,14 +72,14 @@
     // understand arbitrary prose. A button-controlled LED needs one of each.
     // An explicit count or pin assignment always takes precedence.
     const wantsBlink=/\bblink(?:ing)?\b/i.test(input);
-    const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b|\b(?:button|switch)\s+(?:controls?|operates?|turns?\s+on)\s+(?:an?\s+)?(?:led|light)\b/i.test(input);
+    const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b|\b(?:button|switch)\s+(?:controls?|operates?|turns?\s+on)\s+(?:(?:an?|one|two|three|four|five|six|seven|eight|\d+)\s+)?(?:leds?|lights?)\b/i.test(input);
     if(wantsBlink&&!leds.count)leds.count=1;
     if(wantsButtonLed){if(!leds.count)leds.count=1;if(!buttons.count)buttons.count=1;}
     if(wantsBlink&&buttons.count)
       throw new ComposeError('Blinking with a button needs an explicit behavior design. The current demo would make the first LED follow the button, not blink. No circuit was created.');
     if(wantsButtonLed&&(leds.count!==1||buttons.count!==1))
       throw new ComposeError('Button-controlled templates currently support exactly one LED and one button. A larger circuit would receive unrequested blinking behavior; no circuit was created.');
-    if(/\b(?:toggle|latch(?:ing)?|until|normally[- ]on|when\s+released|on\s+release)\b/i.test(input))
+    if(/\b(?:toggle|latch(?:ing)?|until|normally[- ]on|when\s+released|on\s+release)\b|\b(?:off|dark)\s+(?:while|when)\b/i.test(input))
       throw new ComposeError('The requested switching behavior is not implemented by the firmware templates. No circuit was created.');
 
     if(/\b(?:fade|dimm(?:ing|able)?|pulse|pwm|servo|temperature|humidity|distance|motion|alarm|timer|clock|wireless)\b/i.test(input))

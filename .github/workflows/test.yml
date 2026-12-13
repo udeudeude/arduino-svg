@@ -40,6 +40,8 @@ jobs:
           node --check pin-search.js
           node --check design.js
           node tests/design.mjs
+          node --check resistor-bands.js
+          node tests/resistor-bands.mjs
           node --check compose.js
           node --check legacy-upgrade.js
           node --check tools/upgrade-legacy-uno.mjs

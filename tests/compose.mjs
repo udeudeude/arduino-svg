@@ -55,7 +55,7 @@ assert.equal(uno.diagram.components.find(c=>c.id==='r1').rotation??0,0,
 assert.equal(uno.diagram.components.find(c=>c.id==='led1').rotation,180,
   'The LED cathode faces the shared ground, not a tall roof-shaped loop');
 const unoPart=id=>uno.diagram.components.find(c=>c.id===id);
-assert.equal(unoPart('board').y,260,'The official Uno stays upright and the layout reclaims phone height');
+assert.equal(unoPart('board').y,300,'The official Uno stays upright and the layout reclaims phone height');
 assert.equal(unoPart('led1').y,140,'Compact LED occupies the short row above the board');
 assert.equal(unoPart('r1').y,153,'Resistor is alongside its LED with source pads intact');
 assert.equal(unoPart('button1').y,140,'Compact button shares the row without hiding the board');

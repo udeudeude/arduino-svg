@@ -18,6 +18,8 @@ let firstPin = null;
 const issueKey=issue=>JSON.stringify([issue.code,issue.message]);
 let wireMode = false;
 let drag = null;
+// A reading finger explores the drawing; it must never reposition live hardware.
+let readTap = null;
 let zoom = 1;
 let undoStack = [];
 let redoStack = [];
@@ -1031,7 +1033,7 @@ svg.addEventListener('pointerdown',event=>{
   if(isTouch) {
     activeTouches.set(event.pointerId,{x:event.clientX,y:event.clientY});
     svg.setPointerCapture(event.pointerId);
-    if(activeTouches.size>=2){beginPinch();event.preventDefault();return;}
+    if(activeTouches.size>=2){readTap=null;beginPinch();event.preventDefault();return;}
   }else if(event.button===1){
     canvasPan={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
     svg.setPointerCapture(event.pointerId);
@@ -1039,6 +1041,19 @@ svg.addEventListener('pointerdown',event=>{
     return;
   }
   if(event.button!==0)return;
+  // Read is an inspection workspace. Until now a finger on the official
+  // Arduino artwork moved the *electrical component*, even though the status
+  // said "Drag to explore". Pan from any physical surface, including a wire,
+  // socket, board body or selected part. Taps still select a component.
+  // Explicit moving remains available in the editable Pins workspace.
+  if(isTouch&&mobileCanvasFocus&&mobileReadingActive&&!wireMode){
+    const group=event.target.closest('[data-part-id]');
+    readTap={pointerId:event.pointerId,x:event.clientX,y:event.clientY,
+      moved:false,componentId:group?.dataset.partId||null};
+    canvasPan={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
+    event.preventDefault();
+    return;
+  }
   const bend=event.target.closest('[data-wire-waypoint]');
   if(bend&&selected?.kind==='wire'){
     drag={kind:'waypoint',index:selected.index,pointIndex:Number(bend.dataset.wireWaypoint),
@@ -1111,6 +1126,9 @@ svg.addEventListener('pointermove',event=>{
     }
   }
   if(canvasPan&&canvasPan.pointerId===event.pointerId){
+    if(readTap?.pointerId===event.pointerId&&
+       Math.hypot(event.clientX-readTap.x,event.clientY-readTap.y)>9)
+      readTap.moved=true;
     const viewport=$('#viewport');
     viewport.scrollLeft-=event.clientX-canvasPan.x;
     viewport.scrollTop-=event.clientY-canvasPan.y;
@@ -1150,6 +1168,22 @@ function stopDrag() {
   drag=null;render();
 }
 function finishPointer(event) {
+  if(readTap?.pointerId===event.pointerId){
+    const tapped=!readTap.moved&&
+      Math.hypot(event.clientX-readTap.x,event.clientY-readTap.y)<=9;
+    const id=tapped?readTap.componentId:null;
+    readTap=null;
+    if(id&&mobileCanvasFocus&&mobileReadingActive){
+      const component=diagram.components.find(part=>part.id===id);
+      if(component){
+        selected={kind:'component',id};
+        selectedBus=null;selectedNet=null;
+        render();
+        markStatus('Selected '+definition(component).name+
+          '. Drag to pan without moving parts; open Pins to edit, or Find to magnify.');
+      }
+    }
+  }
   if(event.pointerType==='touch'&&activeTouches.has(event.pointerId)){
     activeTouches.delete(event.pointerId);
     if(pinch&&activeTouches.size<2){
@@ -1612,7 +1646,9 @@ function focusReadableCircuit(){
     y:endpoints.reduce((sum,p)=>sum+p.y,0)/endpoints.length
   }:{x:board.x+size.w/2,y:board.y+size.h/2};
   const viewport=$('#viewport');
-  setZoom(Math.max(zoom,.62));
+  // At 62% the manufacturer pin lettering is still nearly unreadable.
+  // Give Read a genuine 115% inspection scale; Fit remains the full overview.
+  setZoom(Math.max(zoom,1.15));
   const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
   viewport.scrollLeft+=rect.left+(point.x-camera.x)*zoom-(frame.left+frame.width/2);
   viewport.scrollTop+=rect.top+(point.y-camera.y)*zoom-(frame.top+frame.height/2);
@@ -1623,6 +1659,7 @@ function focusReadableCircuit(){
 function setMobileCanvasFocus(on,readImmediately=true){
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
   mobileReadingActive=false;
+  readTap=null;
   updateMobileReadFitButton();
   $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
   dockStatusForLayout();

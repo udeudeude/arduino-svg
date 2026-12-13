@@ -68,6 +68,22 @@ assert.equal(uno.design.led.seriesResistorOhms,820);
 assert.equal(uno.diagram.generatedDesign.led.seriesResistorOhms,820);
 assert(uno.design.led.estimatedPerPinMilliAmps.maximum<=5);
 assertDiagram(uno,2,1);
+// The most visible phone example previously had TWO red-dashed blocked wires.
+// Every digital-pin pair should produce actual clear paths, not plausible-looking
+// broken circuit geometry. Test both arbitrary pin assignment and label spacing.
+const digitalPins=['D2','D3','D4','D5','D6','D7','D8','D9','D10','D11','D12','D13'];
+for(const ledPin of digitalPins)for(const buttonPin of digitalPins){
+  if(ledPin===buttonPin)continue;
+  const prompt='Uno with one LED on '+ledPin+' and a button on '+buttonPin;
+  const result=compose(prompt,registry);
+  assert.deepEqual(result.assignments,{leds:[ledPin],buttons:[buttonPin]});
+  const routed=Routing.routeAll(result.diagram.connections,result.diagram.components,registry);
+  assert(routed.every(path=>path.routed),'Blocked wire in '+prompt);
+}
+const counted=compose('Uno with 2 LEDs on D3 and D5 and 2 buttons on D2 and D4',registry);
+assert.deepEqual(counted.assignments,{leds:['D3','D5'],buttons:['D2','D4']},
+  'The next device count must never be mistaken for a numbered pin');
+assertDiagram(counted,2,2);
 const bare=compose('Arquino uno r3',registry);
 assert.equal(bare.diagram.components.length,1,'Bare board description should create a standalone board');
 assert.equal(bare.diagram.components[0].type,'uno-r3-populated');

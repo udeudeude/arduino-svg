@@ -2,12 +2,12 @@
 
 Keep CLEARANCE, BEND_COST and path heuristics aligned with routing.js.
 The first/last wire stubs can cross the endpoints' own component artwork;
-intermediate sections avoid the 16-unit inflated component rectangles.
+intermediate sections avoid the 8-unit inflated component rectangles.
 """
 import heapq
 from rotation import size as rotated_size, point as rotated_point
 
-CLEARANCE = 16
+CLEARANCE = 8
 BEND_COST = 22
 EPS = 1e-7
 
@@ -205,7 +205,7 @@ def route_wire(wire, components, registry, lane=0, previous_routes=()):
     # Match the JavaScript router: avoid treating each extra wire as a need
     # for a progressively larger exclusion zone around *every* component.
     # Parallel channel separation is handled by the prior-route optimizer.
-    clearance=CLEARANCE+8*max(0,min(1,int(lane)))
+    clearance=CLEARANCE+4*max(0,min(1,int(lane)))
     by_id={c["id"]:c for c in components}
     f=_geometry(wire["from"],by_id,registry)
     t=_geometry(wire["to"],by_id,registry)

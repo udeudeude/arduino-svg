@@ -7,7 +7,10 @@
  */
 (function(root) {
   const Rotation=typeof module!=='undefined'&&module.exports?require('./rotation.js'):root.CircuitRotation;
-  const CLEARANCE = 16;
+  // Eight vector units clear component ink at normal line widths. The previous
+  // 16/24-unit envelopes overlapped in simple Uno circuits, falsely marking
+  // valid LED and board links as blocked red dashes.
+  const CLEARANCE = 8;
   const BEND_COST = 22;
   const EPS = 1e-7;
   const coord = (v) => Math.round(v * 1000) / 1000;
@@ -183,9 +186,9 @@
     // A wire's index is not a physical spacing requirement. Growing obstacle
     // clearance by 8 units for every successive wire forced distant detours,
     // especially the ground returns in composed Uno circuits. One extra
-    // 8-unit lane is sufficient; parallel spacing is handled separately by
+    // 4-unit lane is sufficient; parallel spacing is handled separately by
     // prior-route overlap penalties and the 14-unit channel candidates.
-    const clearance=CLEARANCE+8*Math.min(1,Math.max(0,Math.trunc(lane)));
+    const clearance=CLEARANCE+4*Math.min(1,Math.max(0,Math.trunc(lane)));
     const from=geometry(wire.from,components,registry),
           to=geometry(wire.to,components,registry);
     if(!from||!to)return {points:[],routed:false};

@@ -685,6 +685,8 @@ try{
   await page.click('#compose');
   await page.click('#compose-example');
   assert.match(await page.$eval('#compose-prompt',e=>e.value),/Arduino Uno Rev3/);
+  assert.match(await page.$eval('#compose-preview',e=>e.textContent),/LEDs on D3.*Buttons on D2/,
+    'Show actual assigned pins before replacing the current diagram');
   await page.click('#compose-submit');
   const composedUno=await page.evaluate(()=>{
     const doc=window.CircuitAtlas.getDocument(),registry=window.CircuitAtlas.getRegistry();
@@ -700,6 +702,10 @@ try{
   assert(composedUno.vectorCount>50,'The Uno must render many vector shapes, not an empty placeholder');
   assert.equal(composedUno.artwork.license,'CC-BY-SA-4.0');
   assert(composedUno.connectors.includes('connector64'),'Physical Uno D3 contact must be wired');
+  const visibleRoutes=await page.$$eval('#wires [data-route-status]',groups=>
+    groups.map(group=>group.getAttribute('data-route-status')));
+  assert(visibleRoutes.length===5&&visibleRoutes.every(status=>status==='clear'),
+    'The default phone composition must contain no red-dashed blocked wires');
   await page.screenshot({path:join(output,'mobile-composed-official-uno.png'),fullPage:true});
   // A user should be able to locate a 3%-screen-width LED without pixel-perfect
   // tapping or opening Details, even with the real board in the same drawing.

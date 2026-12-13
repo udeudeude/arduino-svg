@@ -1094,7 +1094,7 @@ try{
     el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));
   });
   assert.match(await page.$eval('#compose-preview',el=>el.textContent),
-    /Uno with 2 LEDs on D3 and D5/,'Empty prompt needs a useful example, not opaque feedback');
+    /Uno with 2 red LEDs on D3 and D5/,'Empty prompt needs a useful example, not opaque feedback');
   await page.click('#compose-submit');
   assert.match(await page.$eval('#compose-errors',e=>e.textContent),/Describe a circuit first/);
   await page.$eval('#compose-prompt',el=>{el.value='Arquino uno r3';el.dispatchEvent(new Event('input',{bubbles:true}));});

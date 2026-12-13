@@ -569,8 +569,79 @@ function showDiagnostics(routes,visuals,issues=diagnostics(routes)) {
   const issueCount=issues.length+overlaps;
   $('#show-checks').textContent=issueCount?'Electrical checks ('+issueCount+')':'Electrical checks';
 }
+// The physical board is an accurate full-size vector. At phone Fit its 5 mm
+// parts cannot be read by sight or tapped reliably. Reuse *proven electrical
+// connectivity* in the Inspector so the first step is not an empty selector.
+// This is explicitly not a breadboard placement or jumper assembly drawing.
+function renderInspectorPaths(){
+  const panel=$('#inspector-paths');
+  if(!panel)return;
+  panel.replaceChildren();
+  panel.hidden=!!selected;
+  if(selected)return;
+  let inspected;
+  try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
+  const proven=!!inspected&&!inspected.errors.length&&
+    !!(inspected.outputs.length||inspected.inputs.length);
+  if(!proven&&!diagram.connections.length){panel.hidden=true;return;}
+  const header=document.createElement('h3');
+  header.textContent=proven?'Follow the connected circuit':'Direct wire connections';
+  panel.append(header);
+  const text=value=>document.createTextNode(value);
+  const jump=id=>{
+    const part=diagram.components.find(c=>c.id===id);
+    const button=document.createElement('button');
+    button.type='button';button.className='path-link';
+    button.dataset.inspectorTarget=id;
+    button.textContent=part?.label|| (part?definition(part).name:id);
+    button.setAttribute('aria-label','Zoom to '+button.textContent);
+    button.onclick=()=>locatePart(id);
+    return button;
+  };
+  const row=kind=>{
+    const el=document.createElement('div');
+    el.className='inspector-path';el.dataset.inspectorPathKind=kind;
+    const caption=document.createElement('small');caption.className='path-kind';
+    caption.textContent=kind;el.append(caption);
+    panel.append(el);
+    return el;
+  };
+  if(proven){
+    for(const branch of inspected.outputs){
+      const el=row('LED OUTPUT · D'+branch.pin);
+      el.append(text('D'+branch.pin+' → '),jump(branch.resistor),
+        text(' → '),jump(branch.component),text(' → GND'));
+    }
+    for(const branch of inspected.inputs){
+      const el=row('BUTTON INPUT · D'+branch.pin);
+      el.append(text('D'+branch.pin+' → '),jump(branch.component),
+        text(' → GND · INPUT_PULLUP firmware required'));
+    }
+  }else{
+    const pinName=endpoint=>{
+      const part=diagram.components.find(c=>c.id===endpoint.component);
+      const pin=part&&registry.components[part.type]?.pins.find(p=>p.id===endpoint.pin);
+      return pin?.signal||endpoint.pin;
+    };
+    for(const wire of diagram.connections.slice(0,6)){
+      const el=row('EXPLICIT WIRE');
+      el.append(jump(wire.from.component),text(' '+pinName(wire.from)+' ↔ '),
+        jump(wire.to.component),text(' '+pinName(wire.to)));
+    }
+    if(diagram.connections.length>6){
+      const extra=document.createElement('p');extra.className='path-note';
+      extra.textContent='Showing 6 of '+diagram.connections.length+' wires; open Electrical checks to examine all nets.';
+      panel.append(extra);
+    }
+  }
+  const disclaimer=document.createElement('p');disclaimer.className='path-note';
+  disclaimer.textContent=proven
+    ?'These are verified connected paths, not physical jumper instructions. Tap a component to magnify its original vector artwork.'
+    :'Only literal wire endpoints are shown. No electrical behavior or physical assembly is inferred.';
+  panel.append(disclaimer);
+}
 function inspector(routes,visuals) {
-  const target=$('#details');target.replaceChildren();
+  const target=$('#details');target.replaceChildren();renderInspectorPaths();
   // A phone fitted to a full-size Uno can make discrete parts only a few pixels
   // wide. Selection must not depend on hitting miniature SVG paths.
   if(diagram.components.length){
@@ -593,7 +664,7 @@ function inspector(routes,visuals) {
     };
     target.append(label,choose);
   }
-  if(!selected) {const p=document.createElement('p');p.textContent='Select a component or wire to inspect it.';target.append(p);return;}
+  if(!selected) {const p=document.createElement('p');p.textContent='Choose a part to see its full artwork and pins, or tap a connection below.';target.append(p);return;}
   if(selected.kind==='wire'){
     const w=diagram.connections[selected.index];if(!w)return;
     const t=document.createElement('div');t.className='info-title';t.textContent='Connection '+(selected.index+1);target.append(t);

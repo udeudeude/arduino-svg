@@ -168,3 +168,30 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert(button.assumptions.some(x=>x.includes('Firmware must explicitly')));
   assert.throws(()=>compose('Make a dimming LED',registry),ComposeError);
 }
+
+
+{
+  // A natural-language intention must survive into the diagram and the code.
+  const {generate}=require('../arduino-code.js');
+  const controlled=compose('Arduino Uno Rev3: Button controls an LED on D3',registry);
+  assert.equal(controlled.requestedBehavior,'button-held-led');
+  assert.deepEqual(controlled.assignments,{leds:['D3'],buttons:['D2']});
+  assertDiagram(controlled,1,1);
+  const controlledSketch=generate(controlled.diagram,registry);
+  assert.deepEqual(controlledSketch.errors,[]);
+  assert.match(controlledSketch.behavior,/Button 1 lights LED 1 while held/);
+  const flashing=compose('Make a blinking red LED on D3 with Arduino Uno Rev3',registry);
+  assert.equal(flashing.requestedBehavior,'blink-led');
+  assert.deepEqual(flashing.assignments,{leds:['D3'],buttons:[]});
+  assertDiagram(flashing,1,0);
+  assert.match(generate(flashing.diagram,registry).behavior,/blink every half-second/);
+  // Never quietly substitute a red 5 V model for an explicit different part.
+  assert.throws(()=>compose('Arduino Uno and one blue LED on D3',registry),/red-LED voltage model/);
+  assert.throws(()=>compose('Arduino Uno with one green LED on D3',registry),/red-LED voltage model/);
+  assert.throws(()=>compose('Arduino Uno, LED on D3 using 3.3 V',registry),/5 V Arduino output only/);
+  assert.throws(()=>compose('Arduino Uno with an LED powered at 12V',registry),/5 V Arduino output only/);
+  assert.throws(()=>compose('Blink LED and a button',registry),/explicit behavior design/);
+  assert.throws(()=>compose('Button controls two LEDs',registry),/exactly one LED and one button/);
+  assert.throws(()=>compose('A button toggles an LED',registry),/switching behavior/);
+  assert.equal(compose('Arduino Uno, one red LED on D3 with 5V power',registry).assignments.leds[0],'D3');
+}

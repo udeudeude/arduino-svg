@@ -163,7 +163,8 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #composer h2{font-size:17px;letter-spacing:0;text-transform:none;color:#eaf5f6;margin:0 0 4px}
 #composer .compose-actions .btn{min-height:42px;flex:1}
 #compose-errors:not(:empty){border:1px solid #a45c55;border-radius:8px;background:#512a2d;padding:10px;margin:8px 0;line-height:1.5}
-#compose-example{min-height:38px;margin:8px 0}
+#composer .compose-presets{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
+#composer .compose-presets .btn{flex:1 1 150px;min-height:43px;white-space:normal;text-align:center}
 #composer details{margin:10px 0;color:#bed2d6;font-size:12px;line-height:1.5}
 #composer details summary{cursor:pointer;touch-action:manipulation;padding:8px 0;color:#d8e5e7}
 /* Native dialogs are centered in the layout viewport; iPhone keyboards shrink
@@ -186,6 +187,9 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
   color:#f0f9f9;border:1px solid #63818b;border-radius:8px;padding:11px;font:inherit}
 #composer label{display:block;margin:16px 0 6px;font-weight:650}
 #compose-errors{color:#ffd0b9;min-height:20px;margin:9px 0;font-size:13px}
+#compose-errors:empty{display:none}
+#composer #compose-preview{font-size:13px;line-height:1.5;color:#d9e9ea}
+#composer #compose-preview[data-error="true"]{color:#ffcfb9}
 .compose-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
 #compose-preview[data-error="true"]{color:#ffcfb9;border-left:3px solid #b97863;padding-left:10px}
 #composer .muted,#sketch-dialog .muted{font-size:12px}
@@ -329,13 +333,17 @@ a{color:#8bcfca}
   <div id="compose-errors" role="alert" aria-live="assertive"></div>
   <label for="compose-prompt">Circuit description</label>
   <textarea id="compose-prompt" maxlength="1500" spellcheck="false" placeholder="Arduino Uno with 2 LEDs on D3 and D5 and a button on D2"></textarea>
-  <button id="compose-example" type="button" class="btn">Fill example: Uno, LED and button</button>
+  <div class="compose-presets" aria-label="Verified circuit examples">
+    <button id="compose-example" type="button" class="btn">Try: Button lights LED</button>
+    <button id="compose-blink-example" type="button" class="btn">Try: Blinking LED</button>
+  </div>
   <label for="compose-current">Red LED maximum design current (mA)</label>
   <input id="compose-current" class="field" type="number" min="1" max="10" step="0.5" value="5">
   <p id="compose-preview" class="muted" role="status" aria-live="polite">Enter a supported description to see calculated resistor and current estimates.</p>
   <details>
     <summary>Supported circuits and electrical assumptions</summary>
-    <p>Creates an editable diagram for Arduino Uno Rev3 or classic Nano with red LEDs and pushbuttons. Other components are rejected rather than guessed.</p>
+    <p>Try “Make a blinking LED with an Arduino Uno” or “Button controls an LED on an Arduino Uno”. These produce verified LED and button wiring; use Sketch to inspect the matching example program.</p>
+    <p>Creates an editable diagram for Arduino Uno Rev3 or classic Nano with red LEDs and pushbuttons. Blue/green LEDs and non-5 V supplies are not calculated by this template and are rejected rather than silently treated as red/5 V.</p>
     <p>Assumes 4.75–5.25 V source and red LED forward voltage 1.8–2.2 V. Resistors are calculated from these assumptions, not measured specifications. Buttons require INPUT_PULLUP firmware.</p>
     <p>Verify the physical LED, resistor, board and supply ratings before assembly.</p>
   </details>

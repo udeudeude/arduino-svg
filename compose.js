@@ -52,6 +52,14 @@
     if(forbidden)throw new ComposeError('Unsupported request: '+forbidden[0]+'. No circuit was created. Use the editor or a verified component specification.');
     if(/\b(?:without|no|remove|skip)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input))
       throw new ComposeError('Refusing to wire LEDs without current-limiting resistors.');
+    // The resistor calculator assumes a *red* 1.8–2.2 V LED and a 5 V
+    // Arduino output. Silently substituting these for a requested color or
+    // supply is an electrical-design error, not graceful language handling.
+    const otherColor=/\b(?:blue|green|white|yellow|amber|orange|purple|violet|pink|uv|ultraviolet|infrared|rgb)\b/i.exec(input);
+    if(otherColor)throw new ComposeError('A '+otherColor[0]+' LED or part is not covered by the verified red-LED voltage model. No circuit was created; use a measured forward voltage in a reviewed design.');
+    const supply=/\b(\d+(?:\.\d+)?)\s*v(?:olts?)?\b/i.exec(input);
+    if((supply&&Number(supply[1])!==5)||/\b3v3\b/i.test(input))
+      throw new ComposeError('The current templates model a 5 V Arduino output only. Explicit other supply voltages require a new electrical calculation; no circuit was created.');
     const resistorValue=/\b\d+(?:\.\d+)?\s*(?:k\s*)?(?:ohms?\b|Ω)/i.exec(input);
     if(resistorValue)throw new ComposeError('Explicit resistor values are not yet electrically validated. Omit the explicit value and review the calculated resistor and current estimates.');
     const boardName=/\bnano\b/i.test(input)?'nano-populated':/\buno\b/i.test(input)?'uno-r3-populated':null;
@@ -64,9 +72,16 @@
     // understand arbitrary prose. A button-controlled LED needs one of each.
     // An explicit count or pin assignment always takes precedence.
     const wantsBlink=/\bblink(?:ing)?\b/i.test(input);
-    const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b/i.test(input);
+    const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b|\b(?:button|switch)\s+(?:controls?|operates?|turns?\s+on)\s+(?:(?:an?|one|two|three|four|five|six|seven|eight|\d+)\s+)?(?:leds?|lights?)\b/i.test(input);
     if(wantsBlink&&!leds.count)leds.count=1;
     if(wantsButtonLed){if(!leds.count)leds.count=1;if(!buttons.count)buttons.count=1;}
+    if(wantsBlink&&buttons.count)
+      throw new ComposeError('Blinking with a button needs an explicit behavior design. The current demo would make the first LED follow the button, not blink. No circuit was created.');
+    if(wantsButtonLed&&(leds.count!==1||buttons.count!==1))
+      throw new ComposeError('Button-controlled templates currently support exactly one LED and one button. A larger circuit would receive unrequested blinking behavior; no circuit was created.');
+    if(/\b(?:toggl(?:e|es|ing|ed)|latch(?:ing)?|until|normally[- ]on|when\s+released|on\s+release)\b|\b(?:off|dark)\s+(?:while|when)\b/i.test(input))
+      throw new ComposeError('The requested switching behavior is not implemented by the firmware templates. No circuit was created.');
+
     if(/\b(?:fade|dimm(?:ing|able)?|pulse|pwm|servo|temperature|humidity|distance|motion|alarm|timer|clock|wireless)\b/i.test(input))
       throw new ComposeError('This behavior is not supported by the verified circuit templates. No circuit was created.');
 
@@ -218,7 +233,7 @@
         ? (nano?'Arduino Nano':'Arduino Uno Rev3')+' — unwired board'
         : (nano?'Arduino Nano':'Arduino Uno Rev3')+' with '+ledPins.length+' LED'+(ledPins.length===1?'':'s')+
           ' and '+buttonPins.length+' button'+(buttonPins.length===1?'':'s'),
-      assignments:{leds:ledPins,buttons:buttonPins},assumptions,design,
+      assignments:{leds:ledPins,buttons:buttonPins},requestedBehavior:wantsButtonLed?'button-held-led':wantsBlink?'blink-led':null,assumptions,design,
       diagram:{version:1,components,connections,generatedDesign:design}};
   }
   const api={compose,ComposeError};

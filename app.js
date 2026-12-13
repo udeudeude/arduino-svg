@@ -1391,6 +1391,12 @@ function fit() {
   }))grid.setAttribute(attr,String(value));
   const viewport=$('#viewport');
   setZoom(Math.min(1.5,(viewport.clientWidth-42)/camera.w,(viewport.clientHeight-95)/camera.h));
+  // Any programmatic fit (new document, opening another example, rotation,
+  // etc.) is an overview too. Keep the focused toolbar truthful.
+  if(mobileCanvasFocus){
+    mobileReadingActive=false;
+    updateMobileReadFitButton();
+  }
 }
 function closeLibrary(restoreFocus=false){
   $('#library-panel').classList.remove('open');

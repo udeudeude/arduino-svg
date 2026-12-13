@@ -929,7 +929,7 @@ function updateCompactHandle(){
   const part=diagram.components.find(p=>p.id===selected.id);
   if(!part)return;
   const size=CircuitRotation.size(part,definition(part));
-  const compact=Math.max(size.w,size.h)*zoom<130;
+  const compact=!wireMode&&Math.max(size.w,size.h)*zoom<130;
   handle.style.display=compact?'':'none';
   if(!compact)return;
   const centerX=part.x+size.w/2,centerY=part.y+size.h/2;
@@ -1063,7 +1063,13 @@ svg.addEventListener('pointerdown',event=>{
     const component=diagram.components.find(c=>c.id===group.dataset.partId);
     if(!component)return;
     selected={kind:'component',id:component.id};
-    if(isTouch&&mobileCanvasFocus)markStatus('Selected '+definition(component).name+'. Tap Details to inspect pins and controls.');
+    if(isTouch){
+      const size=CircuitRotation.size(component,definition(component));
+      const tiny=Math.max(size.w,size.h)*zoom<130;
+      markStatus('Selected '+definition(component).name+'. '+
+        (tiny?'Drag the MOVE handle to reposition it.':'Drag the board to reposition it.')+
+        ' Tap Rotate to turn it or Details to inspect pins.');
+    }
     const p=position(event);
     drag={id:component.id,dx:p.x-component.x,dy:p.y-component.y,before:JSON.stringify(diagram)};
     svg.setPointerCapture(event.pointerId);

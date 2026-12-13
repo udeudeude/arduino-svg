@@ -25,6 +25,10 @@ const allowedTags = new Set(['rect','circle','path','line','ellipse','polygon','
 const DRAW_WIDTH = 1000;
 const DRAW_HEIGHT = 700;
 let camera = {x:0,y:0,w:DRAW_WIDTH,h:DRAW_HEIGHT};
+// Give a first-time visitor a genuine, connected circuit rather than a blank
+// stage or the deprecated rectangular Uno. Existing drafts (including
+// intentionally blank ones) always take precedence over this demonstration.
+const STARTER_DESCRIPTION='Arduino Uno Rev3 with one red LED on D3 and a button on D2';
 
 function node(tag, attrs={}, parent=null, body=null) {
   const n = document.createElementNS(NS,tag);
@@ -1542,7 +1546,7 @@ function focusReadableCircuit(){
     ?'Reading actual connected board pins at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows every connection.'
     :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
 }
-function setMobileCanvasFocus(on){
+function setMobileCanvasFocus(on,readImmediately=true){
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
   mobileReadingActive=false;
   updateMobileReadFitButton();
@@ -1563,7 +1567,7 @@ function setMobileCanvasFocus(on){
   // larger viewport rather than retaining the previous small-screen scale.
   requestAnimationFrame(()=>{
     fit();updateToolbarNav();
-    if(mobileCanvasFocus)requestAnimationFrame(focusReadableCircuit);
+    if(mobileCanvasFocus&&readImmediately)requestAnimationFrame(focusReadableCircuit);
   });
 }
 function setMobileSplit(share,save=false) {
@@ -2189,17 +2193,33 @@ async function initialize() {
     if(registry.schemaVersion!==1||!registry.components)throw Error('Unsupported registry');
     bindControls();
     renderLibrary();
+    let hasStoredDraft=false,firstVisit=false;
     try {
-      const saved=JSON.parse(localStorage.getItem('circuit-atlas'));
+      const stored=localStorage.getItem('circuit-atlas');
+      hasStoredDraft=stored!==null;
+      const saved=stored===null?null:JSON.parse(stored);
       if(saved?.components?.some(part=>part?.type&&!registry.components[part.type]))
         await loadOptionalFootprints();
       if(saved&&!validateDiagram(saved).length)diagram=saved;
     }catch{}
+    // Do not overwrite, delete or silently reinterpret existing local files.
+    // An intentionally empty saved diagram is not a first visit.
+    if(!hasStoredDraft){
+      diagram=CircuitCompose.compose(STARTER_DESCRIPTION,registry).diagram;
+      firstVisit=true;
+    }
     fit();
     render();
-    markStatus(diagram.components.some(part=>part.type==='uno')
-      ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
-      : (Object.keys(registry.components).length-1)+' new components available. Choose Parts, Example, or Compose.');
+    markStatus(firstVisit
+      ? 'Starter: official Arduino Uno Rev3 · LED D3 · pull-up button D2. Choose Compose or New.'
+      : diagram.components.some(part=>part.type==='uno')
+        ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
+        : (Object.keys(registry.components).length-1)+' new components available. Choose Parts, Example, or Compose.');
+    // On a first mobile visit, show the *whole* correctly oriented board and
+    // the proven electrical-path ribbon. Existing Read remains a deliberate
+    // zoom command, not a forced crop of the very first view.
+    if(firstVisit&&window.matchMedia('(max-width:650px)').matches)
+      setMobileCanvasFocus(true,false);
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
       importKiCad:(source,filename)=>CircuitExternalImport.fromKiCadBoard(source,registry,{filename}),

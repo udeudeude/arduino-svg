@@ -109,10 +109,10 @@
     // sequence D pin -> resistor -> LED -> ground (or button -> ground).
     // Larger projects retain the proven multi-column upright arrangement.
     const compactUno=realUno&&items.length>0&&items.length<=3;
-    const boardY=realUno?(compactUno?260:330):100;
+    const boardY=realUno?(compactUno?300:330):100;
     const compactSlots=[];
     if(compactUno){
-      const width=item=>item.kind==='led'?235:125;
+      const width=item=>item.kind==='led'?255:125;
       const total=items.reduce((sum,item)=>sum+width(item),0)+20*(items.length-1);
       let cursor=boardX+Math.min(580,parts[board].size.w-75-total);
       for(const item of items){
@@ -150,7 +150,7 @@
       const {kind,signal}=item,p=slot(index);
       if(kind==='led'){
         const rid='r'+(item.index+1),lid='led'+(item.index+1);
-        const rx=compactUno?p.x+115:realUno?p.x-28:nano?p.x+220:p.x;
+        const rx=compactUno?p.x+132:realUno?p.x-28:nano?p.x+220:p.x;
         const lx=compactUno?p.x:realUno?p.x-40:nano?p.x:p.x+220;
         // Keep the real board geometry untouched, but group miniature parts
         // near its top header. The former 230–290 unit LED/resistor separation

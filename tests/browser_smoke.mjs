@@ -922,6 +922,12 @@ try{
   assert(lampAfterGrab>lampBeforeGrab+10,
     'Dragging the on-canvas MOVE handle must move the small part, not pan the board');
   await page.screenshot({path:join(output,'mobile-part-move-handle.png'),fullPage:true});
+  // Reset the LED for the independent near-outline touch regression. The
+  // 30px grab-handle movement can push it beyond the fitted SVG viewport.
+  await page.evaluate(()=>document.querySelector('#undo').click());
+  assert.equal(await page.evaluate(()=>
+    window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x),
+    lampBeforeGrab,'MOVE-handle dragging must be Undo-able');
   // Tapping near, rather than directly on, miniature vector strokes must
   // select and drag a compact component. Exercise compositor touch events.
   const lampTouch=await page.evaluate(()=>{

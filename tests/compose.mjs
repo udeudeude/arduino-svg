@@ -155,3 +155,16 @@ const plain=JSON.parse(readFileSync(path,'utf8'));
 assert.equal(plain.components[0].type,'nano-populated');
 assertDiagram({diagram:plain},2,0);
 console.log('Prompt composer passed: pin resolution, registry contract, safe resistor topology, pull-up semantics, CLI, and unsupported-request rejection.');
+
+
+{
+  const blink=compose('Make an Arduino Uno blink',registry);
+  assert.equal(blink.assignments.leds.length,1);
+  assert.equal(blink.assignments.buttons.length,0);
+  assert(blink.assumptions.some(x=>x.includes('timing and firmware')));
+  const button=compose('Make a button-controlled LED with an Arduino Uno',registry);
+  assert.equal(button.assignments.leds.length,1);
+  assert.equal(button.assignments.buttons.length,1);
+  assert(button.assumptions.some(x=>x.includes('Firmware must explicitly')));
+  assert.throws(()=>compose('Make a dimming LED',registry),ComposeError);
+}

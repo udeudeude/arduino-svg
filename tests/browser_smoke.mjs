@@ -894,6 +894,25 @@ try{
   assert(dialogControls.create.bottom<=dialogControls.vh-2&&dialogControls.cancel.bottom<=dialogControls.vh-2,
     'Create and Cancel must both be on screen without scrolling');
   await page.screenshot({path:join(output,'mobile-compose-open-actions.png'),fullPage:true});
+
+  // High-level intent presets must be tappable at 375px, with previewed
+  // behavior and no silent substitution of blue LEDs for the red model.
+  await page.click('#compose-blink-example');
+  assert.match(await page.$eval('#compose-preview',e=>e.textContent),
+    /LED alternates on\/off every 500 ms/);
+  assert.match(await page.$eval('#compose-prompt',e=>e.value),/blinking red LED/);
+  await page.click('#compose-example');
+  assert.match(await page.$eval('#compose-preview',e=>e.textContent),
+    /LED is on only while the button is pressed/);
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno and a blue LED on D3';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-preview',e=>e.textContent),
+    /red-LED voltage model/,'Never silently apply red LED electrical assumptions to a blue LED');
+  await page.click('#compose-example');
+  await page.$eval('#composer',e=>e.scrollTop=0);
+  await page.screenshot({path:join(output,'mobile-compose-intent-and-actions.png'),fullPage:true});
   // Simulate Safari's virtual keyboard: the visible viewport shrinks and can
   // shift even though CSS layout viewport and innerHeight remain unchanged.
   // This is a browser geometry regression, not a substitute for iPhone Safari.

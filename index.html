@@ -60,8 +60,9 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 /* Hide optional package-download marketing until explicitly requested so
    hardware and its authentic board artwork appear first, even on phones. */
 .optional-library-pack{margin:8px 0 4px;border-bottom:1px solid #3b5660}
-.optional-library-pack summary{min-height:41px;display:flex;align-items:center;
-  cursor:pointer;color:#acc8cd;font-size:12px;font-weight:650;list-style:revert}
+.optional-library-pack summary{display:list-item;min-height:41px;box-sizing:border-box;
+  padding:12px 2px 10px 4px;cursor:pointer;color:#acc8cd;font-size:12px;font-weight:650}
+.optional-library-pack summary::marker{color:#89bdb5}
 .optional-library-pack summary:focus-visible{outline:2px solid #b6ebe2;outline-offset:-2px}
 .optional-library-pack #load-optional-footprints{display:block;width:100%;
   text-align:left;margin:3px 0 5px;min-height:40px}

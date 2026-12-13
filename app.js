@@ -21,6 +21,11 @@ let drag = null;
 // A reading finger explores the drawing; it must never reposition live hardware.
 let readTap = null;
 let zoom = 1;
+// Distinguish an intentional whole-circuit Fit from a manual close-up.
+// Otherwise rotating a phone can preserve a desktop-sized canvas offscreen,
+// or a transient zero-height resize can permanently reduce it to 1%.
+let fitRequested = true;
+let responsiveFitScheduled = false;
 let undoStack = [];
 let redoStack = [];
 const allowedTags = new Set(['rect','circle','path','line','ellipse','polygon','polyline','text']);
@@ -569,8 +574,79 @@ function showDiagnostics(routes,visuals,issues=diagnostics(routes)) {
   const issueCount=issues.length+overlaps;
   $('#show-checks').textContent=issueCount?'Electrical checks ('+issueCount+')':'Electrical checks';
 }
+// The physical board is an accurate full-size vector. At phone Fit its 5 mm
+// parts cannot be read by sight or tapped reliably. Reuse *proven electrical
+// connectivity* in the Inspector so the first step is not an empty selector.
+// This is explicitly not a breadboard placement or jumper assembly drawing.
+function renderInspectorPaths(){
+  const panel=$('#inspector-paths');
+  if(!panel)return;
+  panel.replaceChildren();
+  panel.hidden=!!selected;
+  if(selected)return;
+  let inspected;
+  try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
+  const proven=!!inspected&&!inspected.errors.length&&
+    !!(inspected.outputs.length||inspected.inputs.length);
+  if(!proven&&!diagram.connections.length){panel.hidden=true;return;}
+  const header=document.createElement('h3');
+  header.textContent=proven?'Follow the connected circuit':'Direct wire connections';
+  panel.append(header);
+  const text=value=>document.createTextNode(value);
+  const jump=id=>{
+    const part=diagram.components.find(c=>c.id===id);
+    const button=document.createElement('button');
+    button.type='button';button.className='path-link';
+    button.dataset.inspectorTarget=id;
+    button.textContent=part?.label|| (part?definition(part).name:id);
+    button.setAttribute('aria-label','Zoom to '+button.textContent);
+    button.onclick=()=>locatePart(id);
+    return button;
+  };
+  const row=kind=>{
+    const el=document.createElement('div');
+    el.className='inspector-path';el.dataset.inspectorPathKind=kind;
+    const caption=document.createElement('small');caption.className='path-kind';
+    caption.textContent=kind;el.append(caption);
+    panel.append(el);
+    return el;
+  };
+  if(proven){
+    for(const branch of inspected.outputs){
+      const el=row('LED OUTPUT · D'+branch.pin);
+      el.append(text('D'+branch.pin+' → '),jump(branch.resistor),
+        text(' → '),jump(branch.component),text(' → GND'));
+    }
+    for(const branch of inspected.inputs){
+      const el=row('BUTTON INPUT · D'+branch.pin);
+      el.append(text('D'+branch.pin+' → '),jump(branch.component),
+        text(' → GND · INPUT_PULLUP firmware required'));
+    }
+  }else{
+    const pinName=endpoint=>{
+      const part=diagram.components.find(c=>c.id===endpoint.component);
+      const pin=part&&registry.components[part.type]?.pins.find(p=>p.id===endpoint.pin);
+      return pin?.signal||endpoint.pin;
+    };
+    for(const wire of diagram.connections.slice(0,6)){
+      const el=row('EXPLICIT WIRE');
+      el.append(jump(wire.from.component),text(' '+pinName(wire.from)+' ↔ '),
+        jump(wire.to.component),text(' '+pinName(wire.to)));
+    }
+    if(diagram.connections.length>6){
+      const extra=document.createElement('p');extra.className='path-note';
+      extra.textContent='Showing 6 of '+diagram.connections.length+' wires; open Electrical checks to examine all nets.';
+      panel.append(extra);
+    }
+  }
+  const disclaimer=document.createElement('p');disclaimer.className='path-note';
+  disclaimer.textContent=proven
+    ?'These are verified connected paths, not physical jumper instructions. Tap a component to magnify its original vector artwork.'
+    :'Only literal wire endpoints are shown. No electrical behavior or physical assembly is inferred.';
+  panel.append(disclaimer);
+}
 function inspector(routes,visuals) {
-  const target=$('#details');target.replaceChildren();
+  const target=$('#details');target.replaceChildren();renderInspectorPaths();
   // A phone fitted to a full-size Uno can make discrete parts only a few pixels
   // wide. Selection must not depend on hitting miniature SVG paths.
   if(diagram.components.length){
@@ -593,7 +669,7 @@ function inspector(routes,visuals) {
     };
     target.append(label,choose);
   }
-  if(!selected) {const p=document.createElement('p');p.textContent='Select a component or wire to inspect it.';target.append(p);return;}
+  if(!selected) {const p=document.createElement('p');p.textContent=diagram.components.length?'Choose any component to inspect its original artwork and physical pins.':'Start with Compose or Parts to add hardware.';target.append(p);return;}
   if(selected.kind==='wire'){
     const w=diagram.connections[selected.index];if(!w)return;
     const t=document.createElement('div');t.className='info-title';t.textContent='Connection '+(selected.index+1);target.append(t);
@@ -1429,6 +1505,7 @@ function documentBounds() {
 function setZoom(value,minimum=.2) {
   // A whole-circuit overview may need less than 20% on a narrow phone.
   // The normal zoom controls retain a 20% floor for interactive inspection.
+  fitRequested=false;
   zoom=Math.max(minimum,Math.min(2.5,value));
   svg.style.width=(camera.w*zoom)+'px';
   svg.style.height=(camera.h*zoom)+'px';
@@ -1446,6 +1523,11 @@ function fit() {
     x:camera.x,y:camera.y,width:camera.w,height:camera.h
   }))grid.setAttribute(attr,String(value));
   const viewport=$('#viewport');
+  fitRequested=true;
+  // A CSS breakpoint or keyboard may temporarily report a 0px-height canvas.
+  // Do not turn that incomplete measurement into a destructive 1% camera.
+  // The ResizeObserver below retries after the actual layout is established.
+  if(viewport.clientWidth<160||viewport.clientHeight<145)return;
   // Fit must mean *all* connected parts are visible, even with eight outputs,
   // several controls, or imported artwork far apart. The former hard 20%
   // zoom floor silently cropped large circuits while calling the result Fit.
@@ -1456,6 +1538,7 @@ function fit() {
     (viewport.clientWidth-horizontalGutter)/camera.w,
     (viewport.clientHeight-95)/camera.h);
   setZoom(overviewScale,.01);
+  fitRequested=true;
   // Read and component magnification pan the scroll container. Fit is a full
   // overview, so clear stale pan BEFORE measuring the map. Otherwise an old
   // scroll offset can make its safety-clearance test hide the map permanently.
@@ -1470,6 +1553,16 @@ function fit() {
     // after that layout; a premature overlap rejection must not stick.
     requestAnimationFrame(()=>requestAnimationFrame(updateOverviewWiringVisibility));
   }
+}
+function scheduleResponsiveFit(){
+  if(responsiveFitScheduled||!fitRequested)return;
+  responsiveFitScheduled=true;
+  // Run after the breakpoint, flex rows and status docking have all settled.
+  // A fresh viewport ResizeObserver notification can request another pass.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    responsiveFitScheduled=false;
+    if(fitRequested)fit();
+  }));
 }
 function closeLibrary(restoreFocus=false){
   $('#library-panel').classList.remove('open');
@@ -1744,11 +1837,18 @@ function setupMobileSplit(){
       setMobileSplit(preferredMobileCanvasShare);
     else if(mobileCanvasFocus)setMobileCanvasFocus(false);
     dockStatusForLayout();
-    // Deliberately preserve the user's zoom on viewport resizes. Full-page
-    // screenshots and transient browser resize measurements can otherwise
-    // collapse a fitted drawing to the 20% minimum. The Fit command remains
-    // available after an orientation change or window resize.
+    // Re-fit only users already viewing the *entire* circuit. Preserve
+    // intentional Read, Find, and pinch magnification on orientation changes.
+    scheduleResponsiveFit();
   });
+  // CSS breakpoints and the mobile Inspector splitter can change the drawing
+  // viewport after the window resize event, particularly on iPhone Safari.
+  // Observe the usable drawing box rather than assuming its dimensions are
+  // final when the resize event fires.
+  if(typeof ResizeObserver!=='undefined'){
+    const canvasSizeObserver=new ResizeObserver(()=>scheduleResponsiveFit());
+    canvasSizeObserver.observe($('#viewport'));
+  }
 }
 function setMobileTab(tab) {
   const active=tab==='checks'?'checks':'inspector';

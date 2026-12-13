@@ -1427,6 +1427,22 @@ let mobileCanvasShare=58;
 let preferredMobileCanvasShare=58;
 let mobileCanvasFocus=false;
 let mobileReadingActive=false;
+// The live status belongs to the inspector when it is visible beside the
+// mobile canvas. A sticky status inside the small split canvas covered the
+// official Uno's real USB/header art. Move the ONE accessible status node,
+// never duplicate aria-live announcements or obscure the physical vector.
+function dockStatusForLayout(){
+  const status=$('#status');
+  const mobileSplit=window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus;
+  if(mobileSplit){
+    const tabs=$('.mobile-panel-tabs');
+    if(status.previousElementSibling!==tabs||status.parentElement!==tabs.parentElement)
+      tabs.insertAdjacentElement('afterend',status);
+  }else if(status.parentElement!==$('#viewport')){
+    $('#viewport').append(status);
+  }
+  updateOverviewWiringVisibility();
+}
 // On a focused phone canvas, the same toolbar slot switches between a legible
 // close-up and the whole circuit. The separate Pins button always returns to
 // the electrical inspector, so an overview must not become a dead end.
@@ -1551,6 +1567,7 @@ function setMobileCanvasFocus(on,readImmediately=true){
   mobileReadingActive=false;
   updateMobileReadFitButton();
   $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
+  dockStatusForLayout();
   const button=$('#zoom-focus');
   button.textContent=mobileCanvasFocus?'Pins':'Read';
   button.setAttribute('aria-pressed',String(mobileCanvasFocus));
@@ -1595,6 +1612,7 @@ function setupMobileSplit(){
     if(Number.isFinite(stored)&&stored>0)preferredMobileCanvasShare=stored;
   }catch{}
   setMobileSplit(preferredMobileCanvasShare);
+  dockStatusForLayout();
   let resizing=false;
   handle.addEventListener('pointerdown',event=>{
     if(event.button!==0)return;
@@ -1630,6 +1648,7 @@ function setupMobileSplit(){
     if(window.matchMedia('(max-width:650px)').matches)
       setMobileSplit(preferredMobileCanvasShare);
     else if(mobileCanvasFocus)setMobileCanvasFocus(false);
+    dockStatusForLayout();
     // Deliberately preserve the user's zoom on viewport resizes. Full-page
     // screenshots and transient browser resize measurements can otherwise
     // collapse a fitted drawing to the 20% minimum. The Fit command remains

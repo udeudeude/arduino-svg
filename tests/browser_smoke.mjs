@@ -196,7 +196,10 @@ try{
   // A circuit whose behavior Sketch cannot prove still needs truthful, usable
   // navigation at 375px. Describe exact physical wire endpoints instead of
   // hallucinating an LED chain or leaving the lower overview completely blank.
-  const directPhone=await browser.newPage();
+  // Isolation is essential: loadDocument persists drafts to localStorage, and
+  // later editor tests deliberately reload their own existing saved project.
+  const directContext=await browser.createBrowserContext();
+  const directPhone=await directContext.newPage();
   await directPhone.setViewport({width:375,height:667});
   await directPhone.goto(base,{waitUntil:'networkidle0'});
   await directPhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
@@ -245,7 +248,7 @@ try{
   assert.equal(JSON.stringify(await directPhone.evaluate(()=>window.CircuitAtlas.getDocument())),
     directBefore,'Navigating an arbitrary actual wire must preserve its original pins and components');
   await directPhone.screenshot({path:join(output,'mobile-generic-wire-resistor-detail.png'),fullPage:true});
-  await directPhone.close();
+  await directContext.close();
   // A user who intentionally chose New must never get the sample put back on
   // refresh. The persisted empty draft is distinguishable from missing storage.
   await page.evaluate(()=>localStorage.setItem('circuit-atlas',JSON.stringify({

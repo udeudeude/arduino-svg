@@ -125,13 +125,3 @@ jobs:
           name: circuit-atlas-browser-screenshots
           path: browser-artifacts/
           if-no-files-found: ignore
-      - name: Bundle source for independent visual layout audit
-        if: always()
-        run: tar -czf /tmp/circuit-atlas-source.tar.gz --exclude='.git' --exclude='node_modules' --exclude='browser-artifacts' .
-      - name: Preserve source bundle temporarily
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: circuit-atlas-temporary-source
-          path: /tmp/circuit-atlas-source.tar.gz
-          if-no-files-found: error

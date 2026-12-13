@@ -375,6 +375,7 @@ function render() {
         'pointer-events':'none','data-ui':'diagnostic-switch'},selectionLayer);
     }
   }
+  if(!$('#part-locator-panel').hidden)togglePartLocator(true);
   inspector(routes,visuals);
   showDiagnostics(routes,visuals,issues);
   renderConnectivity(connectivity);
@@ -1509,8 +1510,53 @@ function autoArrange() {
     return null;
   }
 }
+// A fitted physical Uno makes miniature parts almost impossible to hit on a
+// phone. The locator navigates the *existing* circuit; it neither scales part
+// artwork nor changes terminals, electrical topology, or SVG export.
+function togglePartLocator(open) {
+  const panel=$('#part-locator-panel'),toggle=$('#part-locator-toggle');
+  panel.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+  if(!open)return;
+  const list=$('#part-locator-list');list.replaceChildren();
+  for(const [index,part] of diagram.components.entries()){
+    const btn=document.createElement('button');btn.type='button';
+    btn.className='btn';btn.dataset.partRef=part.id;
+    const title=document.createElement('span');
+    title.textContent=(index+1)+'. '+(part.label||definition(part).name);
+    const detail=document.createElement('small');
+    detail.textContent=definition(part).name;
+    btn.append(title,detail);
+    if(selected?.kind==='component'&&selected.id===part.id)
+      btn.setAttribute('aria-current','true');
+    btn.onclick=()=>{
+      togglePartLocator(false);
+      if(wireMode)setWireMode(false);
+      selected={kind:'component',id:part.id};
+      selectedBus=null;selectedNet=null;
+      render();
+      // Focus grows the mobile canvas *before* we calculate a local camera.
+      // The two frames place the camera after the layout's pending Fit.
+      if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
+        setMobileCanvasFocus(true);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
+    };
+    list.append(btn);
+  }
+  if(!diagram.components.length){
+    const empty=document.createElement('p');empty.className='muted';
+    empty.textContent='No components yet. Use Parts or Compose.';
+    list.append(empty);
+  }
+}
 function bindControls() {
   setupMobileSplit();
+  $('#part-locator-toggle').onclick=()=>togglePartLocator($('#part-locator-panel').hidden);
+  $('#part-locator-fit').onclick=()=>{togglePartLocator(false);fit();};
+  document.addEventListener('pointerdown',event=>{
+    if(!$('#part-locator-panel').hidden&&!event.target.closest('.workspace-controls'))
+      togglePartLocator(false);
+  });
   $('#load-optional-footprints').onclick=()=>loadOptionalFootprints().catch(()=>{});
 
   // Sketches are derived from the current electrical graph. Edits must be

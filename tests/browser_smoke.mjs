@@ -701,6 +701,31 @@ try{
   assert.equal(composedUno.artwork.license,'CC-BY-SA-4.0');
   assert(composedUno.connectors.includes('connector64'),'Physical Uno D3 contact must be wired');
   await page.screenshot({path:join(output,'mobile-composed-official-uno.png'),fullPage:true});
+  // A user should be able to locate a 3%-screen-width LED without pixel-perfect
+  // tapping or opening Details, even with the real board in the same drawing.
+  const beforePartFind=await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument()));
+  await page.click('#part-locator-toggle');
+  const findMenu=await page.evaluate(()=>{
+    const panel=document.querySelector('#part-locator-panel');
+    const rect=panel.getBoundingClientRect();
+    return {open:!panel.hidden,choices:panel.querySelectorAll('[data-part-ref]').length,
+      left:rect.left,right:rect.right,windowWidth:innerWidth};
+  });
+  assert(findMenu.open&&findMenu.choices>=4,'Find part should enumerate editable board and devices');
+  assert(findMenu.left>=0&&findMenu.right<=findMenu.windowWidth,
+    'Part navigator must fit a 375-pixel phone without horizontal clipping');
+  await page.click('#part-locator-list [data-part-ref="led1"]');
+  await page.waitForFunction(()=>Number(document.querySelector('#zoom-label').textContent.replace('%',''))>=160);
+  assert.equal(await page.$eval('#inspect-component',el=>el.value),'led1',
+    'Find part must select the requested component, not merely move the camera');
+  assert.equal(await page.$eval('#part-locator-panel',el=>el.hidden),true);
+  assert.equal(await page.$eval('#zoom-focus',el=>el.getAttribute('aria-pressed')),'true');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),beforePartFind,
+    'Magnifying a component must not mutate its pins, wires or source vector artwork');
+  assert(!(await page.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('Find a component'),
+    'Editor-only navigation must never appear in editable SVG exports');
+  await page.screenshot({path:join(output,'mobile-located-real-led.png'),fullPage:true});
+  await page.click('#zoom-fit');
   await page.click('#compose');
   await page.click('#compose-cancel');
   assert.equal(await page.$eval('#composer',el=>el.open),false,'Cancel must close the dialog');

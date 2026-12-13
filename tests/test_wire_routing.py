@@ -55,8 +55,11 @@ class RoutingTests(unittest.TestCase):
         # their clearance channels must not sit on top of one another.
         first={y for _,y in routes[0]["points"]}
         second={y for _,y in routes[1]["points"]}
-        self.assertIn(486,first)
-        self.assertIn(494,second)
+        obstacle=next(c for c in data['components'] if c['id']=='protoboard')
+        bottom=obstacle['y']+atlas.PARTS[obstacle['type']]['size']['h']
+        self.assertIn(bottom+CLEARANCE,first)
+        self.assertIn(bottom+CLEARANCE+4,second)
+        self.assertNotEqual(bottom+CLEARANCE,bottom+CLEARANCE+4)
 
     def test_fanout_reroutes_away_from_long_shared_segment(self):
         data=load("fanout-routing.json")

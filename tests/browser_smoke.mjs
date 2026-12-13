@@ -1008,6 +1008,21 @@ try{
   await page.click('#compose-example');
   assert.match(await page.$eval('#compose-preview',e=>e.textContent),
     /LED is on only while the button is pressed/);
+  // A realistic description with quantity before color must not silently
+  // degrade to one LED. Preview the physical digital pad assignments on phone.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with two red LEDs on D3 and D5 and one push button on D2';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-preview',e=>e.textContent),
+    /LEDs on D3, D5.*Buttons on D2/);
+  assert.equal(await page.$eval('#compose-errors',e=>e.textContent),'');
+  await page.screenshot({path:join(output,'mobile-compose-two-red-leds.png'),fullPage:true});
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Flash red LED on D3 every 2 seconds';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-errors',e=>e.textContent),/custom blink rate or timing/);
   await page.$eval('#compose-prompt',el=>{
     el.value='Arduino Uno and a blue LED on D3';
     el.dispatchEvent(new Event('input',{bubbles:true}));

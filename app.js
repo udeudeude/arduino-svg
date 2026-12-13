@@ -1939,7 +1939,7 @@ function bindControls() {
     $('#compose-errors').textContent='';
     previewDesign();
   };
-  $('#compose-example').onclick=()=>fillComposeExample('Button controls an LED on an Arduino Uno Rev3; LED on D3, button on D2');
+  $('#compose-example').onclick=()=>fillComposeExample('Arduino Uno Rev3: Button controls an LED on D3');
   $('#compose-blink-example').onclick=()=>fillComposeExample('Make a blinking red LED on D3 with Arduino Uno Rev3');
   $('#compose-prompt').addEventListener('input',()=>{
     $('#compose-errors').textContent='';

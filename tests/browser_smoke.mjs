@@ -173,15 +173,15 @@ try{
   await phoneWelcome.setViewport({width:800,height:667});
   assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.id),'viewport');
   await phoneWelcome.setViewport({width:375,height:667});
-  // Desktop mode intentionally cancels mobile focus. Returning to 375px
-  // therefore starts in split Pins (status docked); Read moves it back.
+  // Desktop mode deliberately cancels mobile focus. Returning to 375px
+  // automatically restores the split and its docked live status. The Read/Pins
+  // transitions were already verified above before this orientation change.
   await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
     ===document.querySelector('.panel-right'));
-  await phoneWelcome.click('#zoom-focus');
-  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement?.id==='viewport');
-  await phoneWelcome.click('#zoom-focus');
-  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
-    ===document.querySelector('.panel-right'));
+  await phoneWelcome.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.classList.contains('panel-right')),true);
+  await phoneWelcome.screenshot({path:join(output,'mobile-return-from-desktop-status-docked.png'),fullPage:true});
   await phoneWelcome.close();
   // A user who intentionally chose New must never get the sample put back on
   // refresh. The persisted empty draft is distinguishable from missing storage.

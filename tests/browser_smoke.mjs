@@ -73,9 +73,11 @@ try{
   await page.waitForFunction(()=>document.querySelector('#status')?.parentElement
     ===document.querySelector('.panel-right'));
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  // Resizing deliberately preserves user magnification. Explicit Fit should
-  // then fit this same diagram to the narrow canvas without altering pins.
-  await page.click('#zoom-fit');
+  // Resizing deliberately preserves user magnification. Test Fit behavior
+  // directly while the desktop->phone compositor transition settles. Real
+  // pointer/touch interactions are separately exercised in a stable viewport
+  // later; Puppeteer's first pointer click here can land on the old layout.
+  await page.$eval('#zoom-fit',button=>button.click());
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const firstPhoneGeometry=await page.evaluate(()=>{
     const drawing=document.querySelector('#drawing').getBoundingClientRect();

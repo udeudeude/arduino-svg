@@ -335,8 +335,10 @@ assert(halfRouting.every(r=>r.routed),
 const routeLength=halfRouting.reduce((sum,r)=>sum+r.points.slice(1).reduce((s,p,i)=>
   s+Math.abs(p.x-r.points[i].x)+Math.abs(p.y-r.points[i].y),0),0);
 assert(routeLength<3000,'Avoid pathological breadboard perimeter detours: '+routeLength);
-assert(halfDoc.sourceImport.placement.routing.initialBlocked>0,
-  'Fixture must reproduce the blocked stub from the unrefined layout.');
+// Capping automatic lane clearance eliminates this formerly blocked
+// imported-wire stub *before* layout polishing. Guard that improvement:
+assert.equal(halfDoc.sourceImport.placement.routing.initialBlocked,0,
+  'Bounded wire clearance must avoid the artificial blocked breadboard stub.');
 assert.equal(halfDoc.sourceImport.placement.routing.finalBlocked,0);
 assert(halfDoc.sourceImport.placement.routing.finalWireLength<
   halfDoc.sourceImport.placement.routing.initialWireLength*0.7,

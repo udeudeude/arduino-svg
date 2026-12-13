@@ -108,6 +108,22 @@ const counted=compose('Uno with 2 LEDs on D3 and D5 and 2 buttons on D2 and D4',
 assert.deepEqual(counted.assignments,{leds:['D3','D5'],buttons:['D2','D4']},
   'The next device count must never be mistaken for a numbered pin');
 assertDiagram(counted,2,2);
+// Ordinary prose places the count before its color or behavior adjective.
+const colored=compose('Arduino Uno with two red LEDs on D3 and D5 and one push button on D2',registry);
+assert.deepEqual(colored.assignments,{leds:['D3','D5'],buttons:['D2']});
+assertDiagram(colored,2,1);
+const describedBlink=compose('Make one flashing red LED on D3 with an Arduino Uno',registry);
+assert.equal(describedBlink.requestedBehavior,'blink-led');
+assertDiagram(describedBlink,1,0);
+const buttonAndColor=compose('A button controls one red LED on an Arduino Uno',registry);
+assert.equal(buttonAndColor.requestedBehavior,'button-held-led');
+assertDiagram(buttonAndColor,1,1);
+for(const prompt of [
+  'Make a red LED blink every 2 seconds on Arduino Uno',
+  'Flash a red LED on D3 at 2 Hz',
+  'Make a steady LED on Arduino Uno',
+  'Arduino Uno with one LED that should never blink'
+])assert.throws(()=>compose(prompt,registry),ComposeError,'Must not ignore behavior requirement: '+prompt);
 const bare=compose('Arquino uno r3',registry);
 assert.equal(bare.diagram.components.length,1,'Bare board description should create a standalone board');
 assert.equal(bare.diagram.components[0].type,'uno-r3-populated');

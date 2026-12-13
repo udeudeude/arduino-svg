@@ -66,15 +66,21 @@
     if(/\bnano\b/i.test(input)&&/\buno\b/i.test(input))
       throw new ComposeError('Choose exactly one board: Arduino Uno or Nano.');
     const board=boardName||'uno-r3-populated';
-    const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(LEDs?)\b/i,'LEDs');
+    const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(?:(?:blinking|flashing|red)\s+){0,3}(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
     // Support a narrowly defined functional request without pretending to
     // understand arbitrary prose. A button-controlled LED needs one of each.
     // An explicit count or pin assignment always takes precedence.
-    const wantsBlink=/\bblink(?:ing)?\b/i.test(input);
-    const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b|\b(?:button|switch)\s+(?:controls?|operates?|turns?\s+on)\s+(?:(?:an?|one|two|three|four|five|six|seven|eight|\d+)\s+)?(?:leds?|lights?)\b/i.test(input);
+    const wantsBlink=/\b(?:blink(?:s|ing)?|flash(?:es|ing)?)\b/i.test(input);
+    const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b|\b(?:button|switch)\s+(?:controls?|operates?|turns?\s+on)\s+(?:(?:an?|one|two|three|four|five|six|seven|eight|\d+)\s+)?(?:red\s+)?(?:leds?|lights?)\b/i.test(input);
     if(wantsBlink&&!leds.count)leds.count=1;
     if(wantsButtonLed){if(!leds.count)leds.count=1;if(!buttons.count)buttons.count=1;}
+    // Timing and steady-state requests cannot silently turn into the fixed
+    // 500-ms demonstration sketch. Their behavior needs an explicit design.
+    if(/\b(?:every|each|once\s+(?:a|per)|twice\s+(?:a|per))\s+(?:\d+(?:\.\d+)?\s*)?(?:milliseconds?|ms|seconds?|secs?|minutes?|hours?)\b|\b\d+(?:\.\d+)?\s*(?:hz|hertz|milliseconds?|ms|seconds?|secs?|minutes?|hours?)\b/i.test(input))
+      throw new ComposeError('A custom blink rate or timing requirement was requested. The current sketch only alternates every 500 ms; no circuit was created.');
+    if(/\b(?:steady|steadily|constantly|continuously|always[- ]on|always[- ]off|never[- ]blink|without\s+blink(?:ing)?|don.t\s+blink)\b/i.test(input))
+      throw new ComposeError('Constant-on/off or no-blink behavior is not implemented in this template. No circuit was created.');
     if(wantsBlink&&buttons.count)
       throw new ComposeError('Blinking with a button needs an explicit behavior design. The current demo would make the first LED follow the button, not blink. No circuit was created.');
     if(wantsButtonLed&&(leds.count!==1||buttons.count!==1))

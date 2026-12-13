@@ -20,9 +20,13 @@
     const count=COUNT_WORDS[raw]||Number(raw)||null;
     const plural=/s\b/i.test(match[2]);
     const suffix=prompt.slice(match.index+match[0].length);
+    // A numbered *next device* is not another pin. In "2 LEDs on D3 and
+    // D5 and 2 buttons on D2", the final 2 is the button count, not D2.
+    const nextDevice=/\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight)\s+(?:LEDs?|(?:push\s*)?buttons?|switch(?:es)?)\b|\b(?:LEDs?|(?:push\s*)?buttons?|switch(?:es)?)\b/i.exec(suffix);
+    const scopedSuffix=nextDevice?suffix.slice(0,nextDevice.index):suffix;
     // A pin list can be separated by commas, spaces, &, or 'and'. Stop
     // as soon as the next phrase cannot possibly be part of a pin number.
-    const detail=/^\s*(?:on|at|using|connected\s+to)\s+(?:digital\s+)?(?:pins?\s+)?((?:D?\d{1,2}\s*(?:(?:,|&|\band\b)\s*)?)+)/i.exec(suffix);
+    const detail=/^\s*(?:on|at|using|connected\s+to)\s+(?:digital\s+)?(?:pins?\s+)?((?:D?\d{1,2}\s*(?:(?:,|&|\band\b)\s*)?)+)/i.exec(scopedSuffix);
     const pins=detail ? [...detail[1].matchAll(/D?(\d{1,2})\b/gi)].map(m=>'D'+Number(m[1])) : [];
     const n=count===null?(pins.length||(!plural?1:null)):count;
     if(n===null)throw new ComposeError('Specify how many '+name+' you want, or list their digital pins.');

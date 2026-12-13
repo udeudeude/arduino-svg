@@ -109,8 +109,8 @@ try{
     'First phone view should show the verified D3/button ground paths');
   await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-focused-uno.png'),fullPage:true});
   // Switching to Pins previously put the sticky status over the official
-  // board's USB/header art in the short split viewport. Keep the SAME live
-  // region, but dock it just after the Inspector/Checks tabs instead.
+  // board's USB/header art. Keep the SAME live region after the Inspector
+  // content so Rotate and Move stay tappable above the fold at 375px.
   await phoneWelcome.click('#zoom-focus');
   await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
     ===document.querySelector('.panel-right'));
@@ -123,15 +123,15 @@ try{
     const frameRect=frame.getBoundingClientRect();
     const drawingRect=svg.getBoundingClientRect();
     return {statusParent:status.parentElement.className,
-      statusAfterTabs:status.previousElementSibling?.classList.contains('mobile-panel-tabs'),
+      statusAfterContent:status.previousElementSibling?.id==='checks-panel',
       statusRole:status.getAttribute('role'),statusLive:status.getAttribute('aria-live'),
       statusWithinInspector:statusRect.top>=dock.getBoundingClientRect().top,
       statusOutsideCanvas:statusRect.top>=frameRect.bottom,
       drawingLeft:drawingRect.left,drawingRight:drawingRect.right,
       pageWidth:document.documentElement.scrollWidth};
   });
-  assert(splitDock.statusParent.includes('panel-right')&&splitDock.statusAfterTabs,
-    'Pins view must place the single status region at the top of the inspector');
+  assert(splitDock.statusParent.includes('panel-right')&&splitDock.statusAfterContent,
+    'Pins view must place the single status region after inspector actions');
   assert(splitDock.statusRole==='status'&&splitDock.statusLive==='polite',
     'Status docking must retain the one accessible live region');
   assert(splitDock.statusWithinInspector&&splitDock.statusOutsideCanvas,
@@ -139,6 +139,16 @@ try{
   assert(splitDock.pageWidth<=375&&splitDock.drawingRight<=376,
     'Docking cannot enlarge or clip the physical board at 375 pixels');
   await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-inspector-unobscured.png'),fullPage:true});
+  // The full status remains reachable via inspector scrolling, including
+  // long Compose results, without covering the board or pushing actions down.
+  await phoneWelcome.$eval('#status',el=>el.scrollIntoView({block:'end',behavior:'instant'}));
+  const statusScrolled=await phoneWelcome.evaluate(()=>{
+    const status=document.querySelector('#status').getBoundingClientRect();
+    const panel=document.querySelector('.panel-right').getBoundingClientRect();
+    return status.top>=panel.top&&status.bottom<=panel.bottom+1;
+  });
+  assert(statusScrolled,'Long status remains readable by scrolling the inspector');
+  await phoneWelcome.screenshot({path:join(output,'mobile-split-status-inspector-scroll.png'),fullPage:true});
   // The same status node must return to the canvas in full-height Read and
   // desktop modes, then dock again after phone orientation changes.
   await phoneWelcome.click('#zoom-focus');

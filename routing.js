@@ -180,7 +180,12 @@
     return compact(path.reverse());
   }
   function route(wire, components, registry, lane=0, previousRoutes=[]) {
-    const clearance=CLEARANCE+8*Math.min(6,Math.max(0,Math.trunc(lane)));
+    // A wire's index is not a physical spacing requirement. Growing obstacle
+    // clearance by 8 units for every successive wire forced distant detours,
+    // especially the ground returns in composed Uno circuits. One extra
+    // 8-unit lane is sufficient; parallel spacing is handled separately by
+    // prior-route overlap penalties and the 14-unit channel candidates.
+    const clearance=CLEARANCE+8*Math.min(1,Math.max(0,Math.trunc(lane)));
     const from=geometry(wire.from,components,registry),
           to=geometry(wire.to,components,registry);
     if(!from||!to)return {points:[],routed:false};

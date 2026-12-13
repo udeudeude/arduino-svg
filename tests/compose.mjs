@@ -53,6 +53,11 @@ assert.equal(uno.diagram.components[0].rotation??0,0,
 assert.equal(uno.diagram.components.find(c=>c.id==='r1').rotation,90,
   'Orient the resistor between the physical D header and LED');
 assert.equal(uno.diagram.components.find(c=>c.id==='led1').rotation,270);
+const unoPart=id=>uno.diagram.components.find(c=>c.id===id);
+assert.equal(unoPart('board').y,330,'Real Uno artwork stays in the established physical frame');
+assert.equal(unoPart('led1').y,15,'LEDs should sit near the resistor, not far above the board');
+assert.equal(unoPart('r1').y,170,'Shorter LED-resistor and resistor-board spans reclaim mobile space');
+assert.equal(unoPart('button1').y,170,'Buttons line up with resistor loads above the board');
 assert(uno.diagram.connections.some(w=>w.from.component==='board'&&w.from.pin==='connector64'),
   'Uno digital D3 must resolve to its source-verified physical shield connector');
 assert(uno.diagram.connections.some(w=>w.to.component==='board'&&w.to.pin==='connector57'),

@@ -202,7 +202,10 @@ def route_wire(wire, components, registry, lane=0, previous_routes=()):
     routed=False means colliding/overlapping obstacles prevented an unblocked
     route. Return a visible dashed fallback rather than dropping the wire.
     """
-    clearance=CLEARANCE+8*max(0,min(6,int(lane)))
+    # Match the JavaScript router: avoid treating each extra wire as a need
+    # for a progressively larger exclusion zone around *every* component.
+    # Parallel channel separation is handled by the prior-route optimizer.
+    clearance=CLEARANCE+8*max(0,min(1,int(lane)))
     by_id={c["id"]:c for c in components}
     f=_geometry(wire["from"],by_id,registry)
     t=_geometry(wire["to"],by_id,registry)

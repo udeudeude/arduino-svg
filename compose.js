@@ -134,12 +134,13 @@
         // Keep the real board geometry untouched, but group miniature parts
         // near its top header. The former 230–290 unit LED/resistor separation
         // forced long exposed ground loops and made Fit waste phone pixels.
-        // A rotated LED ends at y=132; the resistor begins at y=170,
-        // leaving 38 vector units for labels and separate wire segments.
+        // A rotated LED ends at y=107; the resistor begins at y=170,
+        // leaving 63 vector units for labels, independently routed wires
+        // and the router's bounded 24-unit clearance.
         components.push({id:rid,type:'resistor',x:rx,y:realUno?170:p.y+12,
           ...(realUno?{rotation:90}:{}),
           label:'R'+(item.index+1)+' · '+design.led.seriesResistorOhms+' Ω'});
-        components.push({id:lid,type:'led',x:lx,y:realUno?40:p.y,
+        components.push({id:lid,type:'led',x:lx,y:realUno?15:p.y,
           ...(realUno?{rotation:270}:nano?{rotation:180}:{}),
           label:'LED '+(item.index+1)+' · '+signal});
         // On the real Uno, current goes upward from its top D header to the

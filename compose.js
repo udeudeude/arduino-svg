@@ -8,6 +8,7 @@
   const PIN_ORDER=['D3','D5','D6','D9','D10','D11','D12','D13','D4','D7','D8','D2'];
   const colors={output:'#d97732',return:'#394c59',input:'#247b9b'};
   const Design=(typeof module!=='undefined'&&module.exports)?require('./design.js'):root.CircuitDesign;
+  const Routing=(typeof module!=='undefined'&&module.exports)?require('./routing.js'):root.CircuitRouting;
   class ComposeError extends Error {
     constructor(message){super(message);this.name='ComposeError';}
   }
@@ -108,11 +109,11 @@
     // into the towering roof-shaped ground loop. Keep the horizontal signal
     // sequence D pin -> resistor -> LED -> ground (or button -> ground).
     // Larger projects retain the proven multi-column upright arrangement.
-    const compactUno=realUno&&items.length>0&&items.length<=3;
-    const boardY=realUno?(compactUno?300:330):100;
+    const compactUno=realUno&&items.length>0&&items.length<=3&&options.compactUno!==false;
+    const boardY=realUno?(compactUno?260:330):100;
     const compactSlots=[];
     if(compactUno){
-      const width=item=>item.kind==='led'?255:125;
+      const width=item=>item.kind==='led'?235:125;
       const total=items.reduce((sum,item)=>sum+width(item),0)+20*(items.length-1);
       let cursor=boardX+Math.min(580,parts[board].size.w-75-total);
       for(const item of items){
@@ -150,7 +151,7 @@
       const {kind,signal}=item,p=slot(index);
       if(kind==='led'){
         const rid='r'+(item.index+1),lid='led'+(item.index+1);
-        const rx=compactUno?p.x+132:realUno?p.x-28:nano?p.x+220:p.x;
+        const rx=compactUno?p.x+115:realUno?p.x-28:nano?p.x+220:p.x;
         const lx=compactUno?p.x:realUno?p.x-40:nano?p.x:p.x+220;
         // Keep the real board geometry untouched, but group miniature parts
         // near its top header. The former 230–290 unit LED/resistor separation
@@ -185,6 +186,12 @@
       connect(endpoint.component,endpoint.pin,
         destination.component,destination.pin,colors.return);
     });
+    // Close-spaced vector footprints can leave a visually tempting but
+    // electrically *unroutable* corridor. Never publish dashed red false
+    // connections as an automatic composition merely for a smaller canvas.
+    // Fall back to the established upright placement for that exact prompt.
+    if(compactUno&&Routing.routeAll(connections,components,registry).some(r=>!r.routed))
+      return compose(input,registry,{...options,compactUno:false});
     const assumptions=[];
     if(!boardName)assumptions.push('Assumed Arduino Uno because no board was named.');
     if(ledPins.length)assumptions.push('Assumed red LED forward voltage 1.8–2.2 V and modeled supply 4.75–5.25 V. Selected '+design.led.seriesResistorOhms+' Ω E12 resistors to keep modeled worst-case current at or below '+design.led.targetCeilingMilliAmps+' mA per LED (upper estimate '+design.led.estimatedPerPinMilliAmps.maximum+' mA). These estimates depend on assumptions, not specific LED measurements.');

@@ -981,12 +981,12 @@ try{
   await page.screenshot({path:join(output,'mobile-focused-part.png'),fullPage:true});
   const canvasRotate=await page.evaluate(()=>{
     const b=document.querySelector('#canvas-rotate'),r=b.getBoundingClientRect();
-    return {visible:!b.hidden,right:r.right,bottom:r.bottom,
+    return {visible:!b.hidden,right:r.right,bottom:r.bottom,label:b.textContent.trim(),
       reachable:document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)===b,
       focused:document.querySelector('main').classList.contains('canvas-focused')};
   });
   assert(canvasRotate.visible&&canvasRotate.reachable&&canvasRotate.focused&&
-    canvasRotate.right<=375&&canvasRotate.bottom<=667,
+    canvasRotate.label.includes('Rotate')&&canvasRotate.right<=375&&canvasRotate.bottom<=667,
     'Rotate must remain visible and touchable above the canvas while phone Details is hidden');
   await page.click('#canvas-rotate');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='board').rotation),90,

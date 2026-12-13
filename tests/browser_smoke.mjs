@@ -934,6 +934,26 @@ try{
   assert(keyboardCompose.cancel.top>=53&&keyboardCompose.create.bottom<=339,
     'Create and Cancel must remain reachable with virtual keyboard displayed');
   await page.screenshot({path:join(output,'mobile-compose-keyboard.png'),fullPage:true});
+
+  // A virtual keyboard can hide the long preview below the textarea.
+  // Invalid requests must still be explained *above* the text field, while
+  // keeping enough of that field visible to correct the error.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with a blue LED on D3';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const keyboardError=await page.evaluate(()=>{
+    const bounds=id=>document.querySelector(id).getBoundingClientRect();
+    return {message:document.querySelector('#compose-errors').textContent,
+      error:bounds('#compose-errors').toJSON(),
+      field:bounds('#compose-prompt').toJSON()};
+  });
+  assert.match(keyboardError.message,/red LEDs have a checked voltage model/);
+  assert(keyboardError.error.top>=53&&keyboardError.error.bottom<339,
+    'Live validation must remain readable above the virtual keyboard');
+  assert(keyboardError.field.top<280&&keyboardError.field.bottom>280,
+    'Prompt remains editable while its inline error is visible');
+  await page.screenshot({path:join(output,'mobile-compose-keyboard-inline-error.png'),fullPage:true});
   await page.evaluate(()=>{
     const view=window.visualViewport;
     for(const name of ['height','width','offsetTop'])delete view[name];

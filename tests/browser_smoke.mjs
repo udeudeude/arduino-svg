@@ -1600,6 +1600,26 @@ try{
   assert.equal(created.open,false,'Composer closes on successful creation');
   assert.equal(created.diagram.components.length,6,'Composer creates board, LEDs, resistors and button');
   assert.equal(created.diagram.generatedDesign.led.seriesResistorOhms,1000);
+  // The physical resistor illustration must agree with the modeled E12 value,
+  // not display a generic (and potentially incorrect) fixed stripe pattern.
+  const bandInk=await page.$eval('[data-part-id="r1"] [data-resistor-band]',
+    nodes=>nodes.map(node=>node.getAttribute('fill')));
+  assert.deepEqual(bandInk,['#67432f','#161d21','#ba352c','#c6a046'],
+    '1 kΩ ±5% four-band axial illustration must be brown/black/red/gold');
+  const exportedBandInk=await page.evaluate(()=>{
+    const parsed=new DOMParser().parseFromString(window.CircuitAtlas.exportSVG(),'image/svg+xml');
+    return [...parsed.querySelectorAll('[data-part-id="r1"] [data-resistor-band]')]
+      .map(node=>node.getAttribute('fill'));
+  });
+  assert.deepEqual(exportedBandInk,bandInk,'Portable SVG must retain modeled resistor colors');
+  await page.select('#inspect-component','r1');
+  assert.deepEqual(await page.$eval('.inspector-preview [data-resistor-band]',
+    nodes=>nodes.map(node=>node.getAttribute('fill'))),bandInk,
+    'Inspector must show the same electrical value as the circuit and export');
+  assert.match(await page.$eval('.inspector-preview-caption',node=>node.textContent),
+    /4 bands, ±5% assumed; verify actual part/,
+    'Inspected bands must disclose their modeled tolerance and physical verification requirement');
+  await page.screenshot({path:join(output,'desktop-modeled-resistor-bands.png'),fullPage:true});
   const visibleBudget=await page.$eval('.design-card',el=>el.textContent);
   assert.match(visibleBudget,/1000 Ω E12/,'Electrical inspector must display designed resistor');
   assert.match(visibleBudget,/±5% resistor tolerance/,'Electrical inspector must disclose uncertainty');

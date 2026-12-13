@@ -116,6 +116,15 @@ function validateDiagram(candidate) {
     if(!Number.isFinite(c.x)||!Number.isFinite(c.y)) errors.push('Component '+i+' has invalid coordinates');
     if(c.label!==undefined && typeof c.label!=='string')errors.push('Component '+i+' has an invalid label');
     if(c.rotation!==undefined&&!CircuitRotation.valid(c.rotation))errors.push('Component '+i+' has an invalid rotation');
+    const nominalPresent=c.resistanceOhms!==undefined;
+    const tolerancePresent=c.resistorTolerancePercent!==undefined;
+    if(nominalPresent!==tolerancePresent)
+      errors.push('Component '+i+' must specify both resistor value and tolerance.');
+    if(nominalPresent&&(c.type!=='resistor'||!Number.isFinite(c.resistanceOhms)||
+        c.resistanceOhms<=0||c.resistanceOhms>1e12||
+        !Number.isFinite(c.resistorTolerancePercent)||
+        c.resistorTolerancePercent<=0||c.resistorTolerancePercent>20))
+      errors.push('Component '+i+' has invalid resistor specifications.');
     if(typeof c.id==='string' && c.id && registry.components[c.type])ids.set(c.id,c);
   }
   const edges=new Set();

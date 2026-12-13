@@ -808,6 +808,45 @@ try{
   assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReading,'Switching back to Fit must preserve exact diagram data');
   await page.screenshot({path:join(output,'mobile-real-connected-pads-fit.png'),fullPage:true});
+  // The 28% physical Fit is not legible as an electrical drawing by itself.
+  // Verify a compact, directly navigable *derived* electrical companion that
+  // does not distort, replace, or enter the source-authentic vector export.
+  const overview=await page.evaluate(()=>{
+    const panel=document.querySelector('#overview-wiring');
+    const status=document.querySelector('#status').getBoundingClientRect();
+    const frame=panel.getBoundingClientRect();
+    return {visible:!panel.hidden,rows:[...panel.querySelectorAll('.overview-row')]
+      .map(node=>({kind:node.dataset.pathKind,text:node.textContent})),
+      left:frame.left,right:frame.right,top:frame.top,bottom:frame.bottom,
+      boardBottom:document.querySelector('#drawing').getBoundingClientRect().bottom,
+      statusTop:status.top};
+  });
+  assert(overview.visible&&overview.rows.length===2,
+    'Phone Fit must expose readable verified paths without opening Find');
+  assert(overview.rows.some(row=>row.kind==='LED'&&
+    /D3.*R1.*LED 1.*GND/.test(row.text)),
+    'The Fit companion must name the actual D3 series path');
+  assert(overview.rows.some(row=>row.kind==='button'&&
+    /D2.*Button.*GND/.test(row.text)),
+    'The Fit companion must name the actual pull-up switch path');
+  assert(overview.left>=0&&overview.right<=375&&overview.bottom<=overview.statusTop+2,
+    'The readable companion must fit the phone without covering the status');
+  assert(overview.top>=overview.boardBottom+2,
+    'The connection ribbon must not obscure any of the physical board drawing');
+  assert(!(await page.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('overview-wiring'),
+    'Responsive wiring companion must never be embedded into a portable vector');
+  await page.screenshot({path:join(output,'mobile-fit-readable-connections.png'),fullPage:true});
+  await page.click('#overview-wiring [data-overview-target="r1"]');
+  await page.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)>=160);
+  assert.equal(await page.$eval('#zoom-fit',el=>el.textContent),'Fit',
+    'Magnifying a component from Fit must offer Fit, not an incorrect Read label');
+  assert.equal(await page.$eval('#overview-wiring',el=>el.hidden),true,
+    'The compact Fit companion must disappear while examining actual hardware');
+  assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
+    beforeReading,'Navigating a verified electrical path must not change source hardware or nets');
+  await page.click('#zoom-fit');
+  assert.equal(await page.$eval('#overview-wiring',el=>el.hidden),false,
+    'Returning to Fit must restore the readable circuit-wide electrical map');
   assert.equal(await page.$eval('#zoom-fit',el=>el.textContent),'Read',
     'The focused Fit overview must offer a visible one-tap return to physical pins');
   await page.click('#zoom-fit');

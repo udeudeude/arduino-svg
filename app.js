@@ -1546,7 +1546,7 @@ function focusReadableCircuit(){
     ?'Reading actual connected board pins at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows every connection.'
     :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
 }
-function setMobileCanvasFocus(on){
+function setMobileCanvasFocus(on,readImmediately=true){
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
   mobileReadingActive=false;
   updateMobileReadFitButton();
@@ -1567,7 +1567,7 @@ function setMobileCanvasFocus(on){
   // larger viewport rather than retaining the previous small-screen scale.
   requestAnimationFrame(()=>{
     fit();updateToolbarNav();
-    if(mobileCanvasFocus)requestAnimationFrame(focusReadableCircuit);
+    if(mobileCanvasFocus&&readImmediately)requestAnimationFrame(focusReadableCircuit);
   });
 }
 function setMobileSplit(share,save=false) {
@@ -2215,6 +2215,11 @@ async function initialize() {
       : diagram.components.some(part=>part.type==='uno')
         ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
         : (Object.keys(registry.components).length-1)+' new components available. Choose Parts, Example, or Compose.');
+    // On a first mobile visit, show the *whole* correctly oriented board and
+    // the proven electrical-path ribbon. Existing Read remains a deliberate
+    // zoom command, not a forced crop of the very first view.
+    if(firstVisit&&window.matchMedia('(max-width:650px)').matches)
+      setMobileCanvasFocus(true,false);
     window.CircuitAtlas={
       compose:(prompt,options={})=>CircuitCompose.compose(prompt,registry,options),
       importKiCad:(source,filename)=>CircuitExternalImport.fromKiCadBoard(source,registry,{filename}),

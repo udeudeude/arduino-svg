@@ -209,6 +209,34 @@ try{
   assert(splitDock.pageWidth<=375&&splitDock.drawingRight<=376,
     'Docking cannot enlarge or clip the physical board at 375 pixels');
   await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-inspector-unobscured.png'),fullPage:true});
+  // Without a selection the split Inspector should explain actual connections,
+  // rather than presenting only an empty selector beneath miniature hardware.
+  await phoneWelcome.$eval('#inspect-component',el=>{
+    el.value='';el.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  const inspectorPaths=await phoneWelcome.evaluate(()=>{
+    const panel=document.querySelector('#inspector-paths');
+    return {shown:!panel.hidden,rows:[...panel.querySelectorAll('.inspector-path')]
+      .map(el=>({kind:el.dataset.inspectorPathKind,text:el.textContent})),
+      targets:[...panel.querySelectorAll('[data-inspector-target]')]
+        .map(el=>({target:el.dataset.inspectorTarget,height:el.getBoundingClientRect().height})),
+      width:document.documentElement.scrollWidth,
+      disclaimer:panel.querySelector('.path-note')?.textContent};
+  });
+  assert(inspectorPaths.shown&&inspectorPaths.rows.length===2,
+    'Split Inspector should show verified default circuit paths without an extra Find action');
+  assert(inspectorPaths.rows.some(x=>/D3.*R1.*LED 1.*GND/.test(x.text)),
+    'The readable output path must match the actual D3 resistor and LED');
+  assert(inspectorPaths.rows.some(x=>/D2.*Button.*GND/.test(x.text)),
+    'The readable input path must match the actual D2 button');
+  assert(inspectorPaths.targets.some(x=>x.target==='r1'&&x.height>=44),
+    'The resistor should have a finger-sized independent magnification action');
+  assert(inspectorPaths.width<=375&&/not physical jumper/.test(inspectorPaths.disclaimer),
+    'Inspector paths must fit and must not pretend to be a physical assembly plan');
+  assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),
+    beforeReadTouch,'Opening the inspector wiring guide must not mutate the original circuit');
+  await phoneWelcome.screenshot({path:join(output,'mobile-inspector-readable-paths.png'),fullPage:true});
+
   // The full status remains reachable via inspector scrolling, including
   // long Compose results, without covering the board or pushing actions down.
   await phoneWelcome.$eval('#status',el=>el.scrollIntoView({block:'end',behavior:'instant'}));

@@ -756,6 +756,9 @@ try{
   const beforeReading=JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument()));
   await page.click('#zoom-focus'); // leave the prior full-screen session
   await page.waitForFunction(()=>document.querySelector('#zoom-focus').getAttribute('aria-pressed')==='false');
+  // Focus switches the mobile grid asynchronously; wait for the actual split
+  // viewport's Fit rather than sampling an old full-height zoom label.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const diagramFitZoom=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));
   await page.click('#zoom-focus');
   await page.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)>=60);
@@ -787,7 +790,19 @@ try{
   await page.screenshot({path:join(output,'mobile-real-connected-pads-read.png'),fullPage:true});
   await page.click('#zoom-fit');
   const restoredFit=Number(await page.$eval('#zoom-label',el=>parseInt(el.textContent,10)));
-  assert(restoredFit<=diagramFitZoom+1,'Fit must restore the complete full-circuit view after Read');
+  // A focused Fit viewport is taller than the split inspector viewport.
+  // Comparing those zoom values was a flaky false failure: a correctly
+  // fitted full-height overview can be larger than split-view Fit.
+  assert(restoredFit<boardReading.zoom/1.5,
+    'Fit must reduce the reading close-up to a complete-circuit overview');
+  const fittedBounds=await page.evaluate(()=>{
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    const diagram=document.querySelector('#drawing').getBoundingClientRect();
+    return {viewport:viewport.toJSON(),diagram:diagram.toJSON()};
+  });
+  assert(fittedBounds.diagram.width<=fittedBounds.viewport.width+2&&
+    fittedBounds.diagram.height<=fittedBounds.viewport.height+2,
+    'The fitted diagram must be entirely contained in the focused phone viewport');
   assert.match(await page.$eval('#status',el=>el.textContent),
     /^Whole circuit at \d+%\./,'Fit must not keep claiming the 62% reading close-up is still shown');
   assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),

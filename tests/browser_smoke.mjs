@@ -1602,7 +1602,7 @@ try{
   assert.equal(created.diagram.generatedDesign.led.seriesResistorOhms,1000);
   // The physical resistor illustration must agree with the modeled E12 value,
   // not display a generic (and potentially incorrect) fixed stripe pattern.
-  const bandInk=await page.$eval('[data-part-id="r1"] [data-resistor-band]',
+  const bandInk=await page.$$eval('[data-part-id="r1"] [data-resistor-band]',
     nodes=>nodes.map(node=>node.getAttribute('fill')));
   assert.deepEqual(bandInk,['#67432f','#161d21','#ba352c','#c6a046'],
     '1 kΩ ±5% four-band axial illustration must be brown/black/red/gold');
@@ -1613,7 +1613,7 @@ try{
   });
   assert.deepEqual(exportedBandInk,bandInk,'Portable SVG must retain modeled resistor colors');
   await page.select('#inspect-component','r1');
-  assert.deepEqual(await page.$eval('.inspector-preview [data-resistor-band]',
+  assert.deepEqual(await page.$$eval('.inspector-preview [data-resistor-band]',
     nodes=>nodes.map(node=>node.getAttribute('fill'))),bandInk,
     'Inspector must show the same electrical value as the circuit and export');
   assert.match(await page.$eval('.inspector-preview-caption',node=>node.textContent),

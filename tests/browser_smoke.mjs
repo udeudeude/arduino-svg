@@ -67,9 +67,26 @@ try{
   assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
   await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
   await page.setViewport({width:375,height:667});
+  // The status moves between DOM parents on the same orientation change.
+  // Let that grid layout settle before sending a real pointer click; otherwise
+  // Puppeteer can target the pre-resize button coordinates and miss Fit.
+  await page.waitForFunction(()=>document.querySelector('#status')?.parentElement
+    ===document.querySelector('.panel-right'));
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   // Resizing deliberately preserves user magnification. Explicit Fit should
   // then fit this same diagram to the narrow canvas without altering pins.
   await page.click('#zoom-fit');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const firstPhoneGeometry=await page.evaluate(()=>{
+    const drawing=document.querySelector('#drawing').getBoundingClientRect();
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    return {drawing:drawing.toJSON(),viewport:viewport.toJSON(),
+      statusParent:document.querySelector('#status').parentElement.className,
+      zoom:document.querySelector('#zoom-label').textContent,
+      documentWidth:document.documentElement.scrollWidth};
+  });
+  console.log('First phone fit after desktop resize:',JSON.stringify(firstPhoneGeometry));
+  await page.screenshot({path:join(output,'mobile-first-visit-resize-fit-debug.png'),fullPage:true});
   await page.waitForFunction(()=>{
     const drawing=document.querySelector('#drawing').getBoundingClientRect();
     return drawing.width>0&&drawing.left>=-1&&drawing.right<=376;
@@ -108,6 +125,63 @@ try{
   assert(mobileWelcome.wiringVisible,
     'First phone view should show the verified D3/button ground paths');
   await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-focused-uno.png'),fullPage:true});
+  // Switching to Pins previously put the sticky status over the official
+  // board's USB/header art. Keep the SAME live region after the Inspector
+  // content so Rotate and Move stay tappable above the fold at 375px.
+  await phoneWelcome.click('#zoom-focus');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
+    ===document.querySelector('.panel-right'));
+  const splitDock=await phoneWelcome.evaluate(()=>{
+    const status=document.querySelector('#status');
+    const svg=document.querySelector('#drawing');
+    const frame=document.querySelector('#viewport');
+    const dock=document.querySelector('.panel-right');
+    const statusRect=status.getBoundingClientRect();
+    const frameRect=frame.getBoundingClientRect();
+    const drawingRect=svg.getBoundingClientRect();
+    return {statusParent:status.parentElement.className,
+      statusAfterContent:status.previousElementSibling?.id==='checks-panel',
+      statusRole:status.getAttribute('role'),statusLive:status.getAttribute('aria-live'),
+      statusWithinInspector:statusRect.top>=dock.getBoundingClientRect().top,
+      statusOutsideCanvas:statusRect.top>=frameRect.bottom,
+      drawingLeft:drawingRect.left,drawingRight:drawingRect.right,
+      pageWidth:document.documentElement.scrollWidth};
+  });
+  assert(splitDock.statusParent.includes('panel-right')&&splitDock.statusAfterContent,
+    'Pins view must place the single status region after inspector actions');
+  assert(splitDock.statusRole==='status'&&splitDock.statusLive==='polite',
+    'Status docking must retain the one accessible live region');
+  assert(splitDock.statusWithinInspector&&splitDock.statusOutsideCanvas,
+    'Status must be visible below the split, not superimposed on the physical Uno');
+  assert(splitDock.pageWidth<=375&&splitDock.drawingRight<=376,
+    'Docking cannot enlarge or clip the physical board at 375 pixels');
+  await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-inspector-unobscured.png'),fullPage:true});
+  // The full status remains reachable via inspector scrolling, including
+  // long Compose results, without covering the board or pushing actions down.
+  await phoneWelcome.$eval('#status',el=>el.scrollIntoView({block:'end',behavior:'instant'}));
+  const statusScrolled=await phoneWelcome.evaluate(()=>{
+    const status=document.querySelector('#status').getBoundingClientRect();
+    const panel=document.querySelector('.panel-right').getBoundingClientRect();
+    return status.top>=panel.top&&status.bottom<=panel.bottom+1;
+  });
+  assert(statusScrolled,'Long status remains readable by scrolling the inspector');
+  await phoneWelcome.screenshot({path:join(output,'mobile-split-status-inspector-scroll.png'),fullPage:true});
+  // The same status node must return to the canvas in full-height Read and
+  // desktop modes, then dock again after phone orientation changes.
+  await phoneWelcome.click('#zoom-focus');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement?.id==='viewport');
+  await phoneWelcome.setViewport({width:800,height:667});
+  assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.id),'viewport');
+  await phoneWelcome.setViewport({width:375,height:667});
+  // Desktop mode deliberately cancels mobile focus. Returning to 375px
+  // automatically restores the split and its docked live status. The Read/Pins
+  // transitions were already verified above before this orientation change.
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#status')?.parentElement
+    ===document.querySelector('.panel-right'));
+  await phoneWelcome.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await phoneWelcome.$eval('#status',el=>el.parentElement.classList.contains('panel-right')),true);
+  await phoneWelcome.screenshot({path:join(output,'mobile-return-from-desktop-status-docked.png'),fullPage:true});
   await phoneWelcome.close();
   // A user who intentionally chose New must never get the sample put back on
   // refresh. The persisted empty draft is distinguishable from missing storage.

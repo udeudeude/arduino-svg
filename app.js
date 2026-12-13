@@ -1445,7 +1445,11 @@ function setMobileCanvasFocus(on){
     ?'Show the inspector and electrical checks'
     :'Read the real board and connected pins at a larger scale');
   button.title=mobileCanvasFocus?'Return to the inspector':'Magnify actual connected board pads; Fit shows all wires';
-  if(!mobileCanvasFocus)$('.panel-right').scrollTop=0;
+  if(!mobileCanvasFocus){
+    $('.panel-right').scrollTop=0;
+    if(/^(Reading actual connected board pins|Reading the official board|Whole circuit at)/.test($('#status').textContent))
+      markStatus('Pins and electrical checks restored. Tap Read for a close-up of the real board.');
+  }
   // Re-fit after grid layout, not before: the drawing must use its actual
   // larger viewport rather than retaining the previous small-screen scale.
   requestAnimationFrame(()=>{
@@ -1824,7 +1828,11 @@ function bindControls() {
   };
   $('#zoom-in').onclick=()=>zoomCentered(zoom*1.2);
   $('#zoom-out').onclick=()=>zoomCentered(zoom/1.2);
-  $('#zoom-fit').onclick=fit;
+  $('#zoom-fit').onclick=()=>{
+    fit();
+    if(mobileCanvasFocus)
+      markStatus('Whole circuit at '+Math.round(zoom*100)+'%. Use Find to magnify a part, or Pins for electrical details.');
+  };
   $('#zoom-focus').onclick=()=>setMobileCanvasFocus(!mobileCanvasFocus);
   $('#wire').onclick=()=>setWireMode(!wireMode);
   $('#undo').onclick=undo;$('#redo').onclick=redo;

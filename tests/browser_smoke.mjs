@@ -1214,8 +1214,8 @@ try{
     el.value='Arduino Uno and a blue LED on D3';
     el.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  assert.match(await page.$eval('#compose-preview',e=>e.textContent),
-    /red-LED voltage model/,'Never silently apply red LED electrical assumptions to a blue LED');
+  assert.match(await page.$eval('#compose-errors',e=>e.textContent),
+    /Only red LEDs have a checked voltage model/,'Never silently apply red LED electrical assumptions to a blue LED');
   await page.click('#compose-example');
   await page.$eval('#composer',e=>e.scrollTop=0);
   await page.screenshot({path:join(output,'mobile-compose-intent-and-actions.png'),fullPage:true});
@@ -1271,11 +1271,14 @@ try{
     el.value='Arduino Uno with a potentiometer';
     el.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  const liveComposerError=await page.$eval('#compose-preview',el=>({
-    text:el.textContent,invalid:el.dataset.error
+  const liveComposerError=await page.evaluate(()=>({
+    help:document.querySelector('#compose-preview').textContent,
+    cause:document.querySelector('#compose-errors').textContent
   }));
-  assert.equal(liveComposerError.invalid,'true');
-  assert.match(liveComposerError.text,/Unsupported request: potentiometer/);
+  assert.match(liveComposerError.cause,/Unsupported request: potentiometer/);
+  assert.match(liveComposerError.help,/Supported syntax/);
+  assert(!liveComposerError.help.includes('Unsupported request'),
+    'Do not repeat the same error twice in a cramped phone dialog');
   await page.screenshot({path:join(output,'mobile-compose-live-guidance.png'),fullPage:true});
   await page.$eval('#compose-prompt',el=>{
     el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));

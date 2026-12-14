@@ -69,7 +69,7 @@
     const resistorValue=/\b(?:\d+(?:\.\d+)?\s*(?:[kKmM]\s*)?(?:ohms?\b|Ω)|\d+(?:\.\d+)?\s*[rR]\b|\d+(?:\.\d+)?\s*[kKmM]\s*(?=resistors?\b)|resistors?\s*(?:of|at|rated\s+at|value\s+of)?\s*\d+(?:\.\d+)?\s*[kKmM]\b)/i.exec(input);
     if(resistorValue)throw new ComposeError('A resistor value was specified ('+resistorValue[0].trim()+'), but this template calculates its own value. Remove the specified resistance and review the calculation; no circuit was created.');
     const specifiedCurrent=/\b\d+(?:\.\d+)?\s*(?:m\s*a|milliamps?|milliamperes?|microamps?|microamperes?|[µμ]a)\b/i.exec(input);
-    if(specifiedCurrent)throw new ComposeError('A current was specified ('+specifiedCurrent[0].trim()+'). This prompt cannot set LED current; use the Red LED maximum design current control (1–10 mA) and review the calculated range. No circuit was created.');
+    if(specifiedCurrent)throw new ComposeError('Requested '+specifiedCurrent[0].trim()+' cannot be applied. Set the 1–10 mA ceiling using the LED current control; no circuit was created.');
     const powerRating=/\b(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(?:w|watts?)\b/i.exec(input);
     if(powerRating)throw new ComposeError('A power rating was specified ('+powerRating[0].trim()+') but physical resistor ratings are not selected or verified here. No circuit was created.');
     const boardName=/\bnano\b/i.test(input)?'nano-populated':/\buno\b/i.test(input)?'uno-r3-populated':null;

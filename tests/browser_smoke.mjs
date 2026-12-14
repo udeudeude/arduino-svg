@@ -3018,19 +3018,35 @@ try{
   assert.match(await page.$eval('#details',el=>el.textContent),
     /Fritzing Uno R3 · module: arduino_Uno_Rev3/);
   await page.screenshot({path:join(output,'imported-fritzing-uno.png'),fullPage:true});
-  await page.setViewport({width:375,height:667});
-  await page.waitForFunction(()=>document.querySelector('#viewport').clientWidth>200);
-  await page.screenshot({path:join(output,'imported-fritzing-uno-phone.png'),fullPage:true});
-  const mobileImported=await page.evaluate(()=>{
+  // A clean phone visit is more representative than taking a screenshot
+  // during the desktop-to-mobile sidebar transform (which can leave the
+  // temporarily moving parts library covering the source board).
+  const importedPhone=await browser.newPage();
+  await importedPhone.setViewport({width:375,height:667});
+  await importedPhone.goto(base,{waitUntil:'networkidle0'});
+  await importedPhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  await (await importedPhone.$('#file')).uploadFile(fritzingUnoPath);
+  await importedPhone.waitForFunction(()=>
+    window.CircuitAtlas.getDocument().sourceImport?.parts?.[0]?.sourceModule==='arduino_Uno_Rev3(fix)');
+  await importedPhone.$eval('#zoom-fit',button=>button.click());
+  await importedPhone.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const mobileImported=await importedPhone.evaluate(()=>{
     const board=document.querySelector('#parts g[data-part-id="fz-10"]');
+    const library=document.querySelector('#library-panel').getBoundingClientRect();
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
     return {width:document.documentElement.scrollWidth,screen:innerWidth,
       board:!!board,source:window.CircuitAtlas.getDocument().components[0].type,
-      usb:window.CircuitAtlas.getDocument().sourceImport.parts[0].representation};
+      usb:window.CircuitAtlas.getDocument().sourceImport.parts[0].representation,
+      libraryRight:library.right,viewportWidth:viewport.width};
   });
   assert(mobileImported.board&&mobileImported.source==='uno-r3-populated');
   assert.equal(mobileImported.width,375,'Official imported artwork must not cause horizontal page overflow.');
+  assert(mobileImported.libraryRight<=1,'A fresh mobile import must not hide the populated Uno under the Parts drawer.');
+  assert(mobileImported.viewportWidth>=350,'The phone needs its own usable circuit canvas.');
   assert.match(mobileImported.usb,/USB left/);
-  await page.setViewport({width:1440,height:920});
+  await importedPhone.screenshot({path:join(output,'imported-fritzing-uno-phone.png'),fullPage:true});
+  await importedPhone.close();
   // Browser Open must preserve the source-proven four-leg switch contact
   // buses while representing both source switches as two-terminal Atlas parts.
   const buttonPath=join(root,'examples/fritzing-buttons.fz');
@@ -3134,8 +3150,8 @@ try{
     window.CircuitAtlas.inspectBus('fz-20','W1').internalPins.length),25);
   await page.select('#inspect-pin','W1');
   await page.click('#inspect-bus');
-  assert.equal(await page.$eval('[data-ui="bus-internal"]',n=>n.length),25);
-  assert.equal(await page.$eval('[data-ui="bus-external"]',n=>n.length),6,
+  assert.equal(await page.$$eval('[data-ui="bus-internal"]',n=>n.length),25);
+  assert.equal(await page.$$eval('[data-ui="bus-external"]',n=>n.length),6,
     'One wired GND socket exposes all five physical Uno ground holes on the same electrical net.');
   assert.match(await page.$eval('#bus-report',el=>el.textContent),
     /25 internally connected contacts.*Rails are not inherently powered/);

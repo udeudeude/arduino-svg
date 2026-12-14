@@ -280,6 +280,12 @@ function render() {
   const routes=CircuitRouting.routeAll(diagram.connections,diagram.components,registry);
   const visuals=CircuitCrossings.decorate(routes);
   const issues=diagnostics(routes);
+  // Trace is a read-only electrical inspector. Highlight only the *literal*
+  // diagram wires touching its current registered contact or device, never
+  // every nearby line or a presumed breadboard jumper. This overlay is not
+  // included in the portable SVG and does not affect hit testing.
+  const traceStop=traceIndex>=0&&mobileCanvasFocus&&!wireMode
+    ?verifiedTraceStops()[traceIndex]:null;
   if(selectedIssueKey&&!issues.some(issue=>issueKey(issue)===selectedIssueKey))selectedIssueKey=null;
   for(const [i,w] of diagram.connections.entries()) {
     const route=routes[i];
@@ -289,6 +295,13 @@ function render() {
     const visual=visuals[i];
     const d=visual.d;
     const g=node('g',{'data-wire-index':i,'data-route-status':route.routed?'clear':'blocked'},wireLayer);
+    const traceWire=traceStop&&[w.from,w.to].some(end=>traceStop.kind==='part'
+      ?end.component===traceStop.partId
+      :end.component===traceStop.boardId&&end.pin===traceStop.pinId);
+    if(traceWire)node('path',{d,fill:'none',stroke:'#ffcf78',
+      'stroke-width':12,'vector-effect':'non-scaling-stroke',opacity:.75,
+      'stroke-linecap':'round','stroke-linejoin':'round',
+      'pointer-events':'none','data-ui':'trace-wire-halo'},g);
     const highlighted=selected?.kind==='wire'&&selected.index===i;
     const netSelected=selectedNet===connectivity.membership[CircuitNetworks.endpointKey(w.from.component,w.from.pin)]&&!!selectedNet;
     // Only jumper arcs get an opaque backing, not every wire segment.
@@ -1866,9 +1879,15 @@ function traceNext(){
   if(stops.length<2)return;
   traceIndex=(traceIndex+1)%stops.length;
   const stop=stops[traceIndex];
-  if(stop.kind==='contact')locateBoardContact(stop.boardId,stop.pinId);
-  else locatePart(stop.partId);
+  if(stop.kind==='contact')locateBoardContact(stop.boardId,stop.pinId,true);
+  else locatePart(stop.partId,true);
   refreshTraceButton();
+  // Locate schedules its camera move and status for the next two frames.
+  // Follow that with the electrical meaning of the gold route outline.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    markStatus('Trace '+(traceIndex+1)+'/'+stops.length+': '+stop.label+
+      '. Gold outlines the directly attached diagram wires, not physical jumper placement. Fit returns to the full board.');
+  }));
 }
 function updateMobileReadFitButton(){
   // During magnified reading, let the physical vector occupy the viewport.
@@ -2102,7 +2121,8 @@ function boardSignalJump(boardId,signal,style){
   button.onclick=()=>locateBoardContact(boardId,pin.id);
   return button;
 }
-function locateBoardContact(boardId,pinId){
+function locateBoardContact(boardId,pinId,fromTrace=false){
+  if(!fromTrace)traceIndex=-1;
   $('#group-reading-context').hidden=true;
   const board=diagram.components.find(part=>part.id===boardId);
   const def=board&&registry.components[board.type];
@@ -2129,7 +2149,8 @@ function locateBoardContact(boardId,pinId){
     markStatus('Actual '+(pin.signal||pin.id)+' board contact highlighted at 250%. Drag to inspect adjacent header pins; Fit restores the overview. This is not a jumper placement plan.');
   }));
 }
-function locatePart(partId){
+function locatePart(partId,fromTrace=false){
+  if(!fromTrace)traceIndex=-1;
   $('#group-reading-context').hidden=true;
   focusedContact=null;
   const part=diagram.components.find(item=>item.id===partId);

@@ -1306,6 +1306,9 @@ function finishPointer(event) {
         if(magnify){
           // Tap the actual thumbnail to read the SAME source vector at 250%.
           // Neither the electrical graph nor the exported SVG is rewritten.
+          // A selected LED would otherwise reveal an extra Rotate action and
+          // push Find off the 375px screen. Editing remains available in Pins.
+          $('main').classList.add('touch-inspection');
           locatePart(id);
         }else{
           selected={kind:'component',id};
@@ -1870,6 +1873,7 @@ function focusReadableCircuit(){
 function setMobileCanvasFocus(on,readImmediately=true){
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
   mobileReadingActive=false;
+  $('main').classList.remove('touch-inspection');
   readTap=null;
   updateMobileReadFitButton();
   $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
@@ -1958,6 +1962,9 @@ function setupMobileSplit(){
     // Re-fit only users already viewing the *entire* circuit. Preserve
     // intentional Read, Find, and pinch magnification on orientation changes.
     scheduleResponsiveFit();
+    // The 375px-only Trace button must also update its DOM hidden/aria state
+    // when a 320px rotation occurs during manually magnified inspection.
+    refreshTraceButton();
   });
   // CSS breakpoints and the mobile Inspector splitter can change the drawing
   // viewport after the window resize event, particularly on iPhone Safari.
@@ -2405,6 +2412,7 @@ function bindControls() {
       return;
     }
     traceIndex=-1;
+    $('main').classList.remove('touch-inspection');
     fit();refreshTraceButton();
     if(mobileCanvasFocus){
       mobileReadingActive=false;

@@ -2184,9 +2184,11 @@ function bindControls() {
           ?'Only 5 V Arduino outputs are supported here.'
           :warning.length>95?warning.slice(0,92)+'…':warning;
       if($('#compose-errors').textContent!==brief)$('#compose-errors').textContent=brief;
-      $('#compose-preview').dataset.error=String(hasPrompt);
+      // Do not duplicate the same error below the field on a 375px phone.
+      // The actionable cause is next to Create; the lower area offers syntax.
+      $('#compose-preview').dataset.error='false';
       $('#compose-preview').textContent=hasPrompt
-        ? 'Cannot create yet: '+error.message
+        ? 'Supported syntax: “Arduino Uno with a red LED on D3 and a button on D2”.'
         : 'Try “Arduino Uno with 2 red LEDs on D3 and D5 and a button on D2”. Only Uno/Nano, red LEDs and pushbuttons are supported.';
     }
   };

@@ -238,6 +238,12 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
  #sketch-dialog .compose-actions .btn:last-child{margin-left:0}
  #sketch-code{height:min(32dvh,220px);min-height:94px}
  #sketch-results{max-height:68px;margin:6px 0;overflow:auto}
+ /* A visible 286px keyboard viewport cannot accommodate descriptive copy
+    between the action row and source editor. Keep the status and editor. */
+ #sketch-dialog.keyboard-compact #sketch-summary,
+ #sketch-dialog.keyboard-compact > .muted:last-child{display:none}
+ #sketch-dialog.keyboard-compact #sketch-results{max-height:42px}
+ #sketch-dialog.keyboard-compact #sketch-code{height:96px;min-height:86px}
 }
 
 #composer textarea{width:100%;min-height:105px;resize:vertical;background:#0e222d;

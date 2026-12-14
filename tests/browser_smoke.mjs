@@ -1188,6 +1188,23 @@ try{
     /Button 1 lights LED 1 while held.*Other LEDs blink every half-second/,
     'Unspecified firmware behavior must be disclosed before Create');
   await page.screenshot({path:join(output,'mobile-compose-two-red-leds.png'),fullPage:true});
+
+  // A common conversational wiring phrase must resolve to the requested
+  // *physical* D8 contact, never the composer's default D3.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with an LED to D8';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-preview',e=>e.textContent),/LEDs on D8/);
+  assert.equal(await page.$eval('#compose-errors',e=>e.textContent),'');
+  await page.screenshot({path:join(output,'mobile-compose-explicit-d8.png'),fullPage:true});
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Connect D8 to an LED on Arduino Uno';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-errors',e=>e.textContent),/D8.*not attached/);
+  await page.screenshot({path:join(output,'mobile-compose-unparsed-d8-guard.png'),fullPage:true});
+
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';
     el.dispatchEvent(new Event('input',{bubbles:true}));

@@ -703,6 +703,50 @@ try{
   await phoneWelcome.screenshot({
     path:join(output,'mobile-375-exact-resistor-terminal.png'),fullPage:true
   });
+  // After choosing one exact end, do not strand the reader in a 250%-zoomed
+  // patch of board with no indication of the other end of the same wire.
+  // Guide controls are read-only and refer to literal document endpoints.
+  const walked=await phoneWelcome.evaluate(()=>{
+    const note=document.querySelector('#group-reading-context');
+    const guide=note.querySelector('.wire-reading-guide');
+    const buttons=[...guide?.querySelectorAll('.wire-reading-end')||[]];
+    const ring=document.querySelector('[data-ui="focused-contact"]');
+    const guideRect=note.getBoundingClientRect(),canvas=document.querySelector('#viewport').getBoundingClientRect();
+    return {visible:!note.hidden,heading:guide?.textContent||'',
+      names:buttons.map(button=>button.textContent),
+      active:buttons.map(button=>button.getAttribute('aria-pressed')),
+      heights:buttons.map(button=>button.getBoundingClientRect().height),
+      right:guideRect.right,top:guideRect.top,bottom:guideRect.bottom,
+      canvasBottom:canvas.bottom,ringY:ring?.getBoundingClientRect().top,
+      docWidth:document.documentElement.scrollWidth};
+  });
+  assert(walked.visible&&walked.heading.includes('Direct wire 2 of 5')&&
+    walked.heading.includes('no jumper placement inferred'),
+    'Magnified terminal must retain an accurate, explicitly non-physical connection guide');
+  assert.deepEqual(walked.names,['R1 · 1','LED 1 · A']);
+  assert.deepEqual(walked.active,['true','false']);
+  assert(walked.heights.every(h=>h>=44)&&walked.right<=375&&walked.docWidth<=375&&
+    walked.top>=0&&walked.bottom<=walked.canvasBottom,
+    'Paired physical contacts must remain touchable and fully visible at 375px');
+  await phoneWelcome.screenshot({path:join(output,'mobile-375-wire-guide-resistor-end.png'),fullPage:true});
+  await phoneWelcome.click('#group-reading-context [data-wire-side="1"]');
+  await phoneWelcome.waitForFunction(()=>
+    document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='A'&&
+    document.querySelector('#group-reading-context [data-wire-side="1"]')
+      ?.getAttribute('aria-pressed')==='true');
+  await phoneWelcome.screenshot({path:join(output,'mobile-375-wire-guide-led-anode.png'),fullPage:true});
+  await phoneWelcome.click('#group-reading-context [data-wire-step="next"]');
+  const nextWire=await phoneWelcome.evaluate(()=>{
+    const wire=window.CircuitAtlas.getDocument().connections[2];
+    return {wire,guide:document.querySelector('.wire-reading-guide')?.textContent,
+      focus:document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')};
+  });
+  assert(nextWire.guide.includes('Direct wire 3 of 5')&&
+    nextWire.focus===nextWire.wire.from.pin,
+    'Next wire must visit the first *literal* terminal of the next document connection');
+  assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>
+    window.CircuitAtlas.getDocument())),beforeTerminalTap,
+    'Stepping wire pairs cannot move components, rewire pins or change the design');
   await phoneWelcome.click('#zoom-focus');
   await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   assert.equal(await phoneWelcome.$eval('#inspector-terminal-details',el=>el.open),true,
@@ -729,6 +773,7 @@ try{
     return document.querySelector('main').classList.contains('canvas-focused')&&
       document.querySelector('#zoom-label').textContent==='250%'&&
       ring.getAttribute('data-contact')==='connector64'&&
+      /^Actual D3.*board contact highlighted/.test(document.querySelector('#status')?.textContent||'')&&
       centerX>=frame.left&&centerX<=frame.right&&centerY>=frame.top&&centerY<=frame.bottom;
   },{timeout:5000});
   const d3Focus=await phoneWelcome.evaluate(()=>{

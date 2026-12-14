@@ -229,6 +229,8 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.deepEqual(ordinaryMultiple.assignments.leds,['D3','D5']);
   assert.match(require('../arduino-code.js').generate(ordinaryMultiple.diagram,registry).behavior,
     /All connected LEDs blink every half-second/);
+  assert(ordinaryMultiple.assumptions.some(s=>s.includes('All 2 requested LEDs blink together')),
+    'Do not tell a multi-LED user that the sketch only blinks one LED');
   assert.equal(compose('Arduino Uno, one red LED on D3 with 5V power',registry).assignments.leds[0],'D3');
 }
 

@@ -1188,13 +1188,21 @@ svg.addEventListener('pointerdown',event=>{
     return;
   }
   if(event.button!==0)return;
-  // Focus is a touch inspection surface at BOTH Fit and Read zooms.
-  // Previously only the magnified Read state was protected: a finger
-  // dragging the manufacturer Uno at focused Fit silently moved the entire
-  // electrically wired board. Pan instead of editing any component body.
-  // Deliberate moves still use the visible MOVE handle or the Pins workspace.
+  // BOTH phone workspaces are touch inspection surfaces. In the split Pins
+  // workspace, a swipe across the populated Uno used to reposition the whole
+  // wired board, even though the user's intent was to scroll the small canvas.
+  // Pan on the physical artwork at Fit/Read in either phone layout. Preserve
+  // explicit MOVE handles, custom wire bends, wire selection, wiring mode,
+  // and probing real breadboard bus contacts as deliberate editing actions.
   const moveHandle=event.target.closest('[data-drag-part]');
-  if(isTouch&&mobileCanvasFocus&&!wireMode&&!moveHandle){
+  const waypointHandle=event.target.closest('[data-wire-waypoint]');
+  const hitGroup=event.target.closest('[data-part-id]');
+  const hitPin=event.target.closest('[data-pin]');
+  const busProbe=hitPin&&hitGroup&&registry.components[
+    diagram.components.find(part=>part.id===hitGroup.dataset.partId)?.type]?.nets?.length;
+  const wireHit=!hitGroup&&event.target.closest('[data-wire-index]');
+  if(isTouch&&window.matchMedia('(max-width:650px)').matches&&!wireMode&&
+     !moveHandle&&!waypointHandle&&!busProbe&&!wireHit){
     const group=event.target.closest('[data-part-id]');
     const directlyHit=group&&diagram.components.find(part=>part.id===group.dataset.partId);
     // At 31% Fit a 5 mm LED is about 25px wide. Let a finger select
@@ -1208,7 +1216,7 @@ svg.addEventListener('pointerdown',event=>{
       ...Object.values(CircuitRotation.size(chosen,definition(chosen))))*zoom<130;
     readTap={pointerId:event.pointerId,x:event.clientX,y:event.clientY,
       moved:false,componentId:chosen?.id||null,
-      magnifyOnTap:Boolean(compact&&!mobileReadingActive)};
+      magnifyOnTap:Boolean(mobileCanvasFocus&&compact&&!mobileReadingActive)};
     canvasPan={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
     event.preventDefault();
     return;
@@ -1333,10 +1341,10 @@ function finishPointer(event) {
     const id=tapped?readTap.componentId:null;
     const magnify=tapped&&readTap.magnifyOnTap;
     readTap=null;
-    if(id&&mobileCanvasFocus){
+    if(id&&window.matchMedia('(max-width:650px)').matches){
       const component=diagram.components.find(part=>part.id===id);
       if(component){
-        if(magnify){
+        if(magnify&&mobileCanvasFocus){
           // Tap the actual thumbnail to read the SAME source vector at 250%.
           // Neither the electrical graph nor the exported SVG is rewritten.
           // A selected LED would otherwise reveal an extra Rotate action and
@@ -1348,7 +1356,7 @@ function finishPointer(event) {
           selectedBus=null;selectedNet=null;
           render();
           markStatus('Selected '+definition(component).name+
-            '. Drag to pan without moving parts; use MOVE to reposition or Pins to edit.');
+            '. Swipe the canvas to pan without moving parts; use MOVE or the Inspector arrows to reposition.');
         }
       }
     }

@@ -611,6 +611,30 @@ function showDiagnostics(routes,visuals,issues=diagnostics(routes)) {
   const issueCount=issues.length+overlaps;
   $('#show-checks').textContent=issueCount?'Electrical checks ('+issueCount+')':'Electrical checks';
 }
+// Only navigate to GND when a physical, source-registered ground pad is
+// explicitly wired in the document. Never invent a connection to another
+// electrically common but unwired header contact.
+function connectedBoardGround(boardId){
+  const board=diagram.components.find(part=>part.id===boardId);
+  if(!board)return null;
+  const pins=registry.components[board.type]?.pins||[];
+  const wired=new Set(diagram.connections.flatMap(wire=>[wire.from,wire.to])
+    .filter(ep=>ep.component===boardId).map(ep=>ep.pin));
+  return pins.find(pin=>wired.has(pin.id)&&
+    (pin.role==='ground'||/^(?:GND|GROUND)(?:\W|$)/i.test(pin.signal||pin.id)))||null;
+}
+function boardGroundJump(boardId,style){
+  const pin=connectedBoardGround(boardId);
+  if(!pin)return document.createTextNode('GND');
+  const button=document.createElement('button');
+  button.type='button';
+  button.className=style+' contact-jump';
+  button.dataset.contactTarget=pin.id;
+  button.textContent='GND';
+  button.setAttribute('aria-label','Locate the wired GND header contact');
+  button.onclick=()=>locateBoardContact(boardId,pin.id);
+  return button;
+}
 // The physical board is an accurate full-size vector. At phone Fit its 5 mm
 // parts cannot be read by sight or tapped reliably. Reuse *proven electrical
 // connectivity* in the Inspector so the first step is not an empty selector.
@@ -653,12 +677,14 @@ function renderInspectorPaths(){
     for(const branch of inspected.outputs){
       const el=row('LED OUTPUT · D'+branch.pin);
       el.append(pinJump(branch.pin,inspected.board.id),text(' → '),jump(branch.resistor),
-        text(' → '),jump(branch.component),text(' → GND'));
+        text(' → '),jump(branch.component),text(' → '),
+        boardGroundJump(inspected.board.id,'path-link'));
     }
     for(const branch of inspected.inputs){
       const el=row('BUTTON INPUT · D'+branch.pin);
       el.append(pinJump(branch.pin,inspected.board.id),text(' → '),jump(branch.component),
-        text(' → GND · INPUT_PULLUP firmware required'));
+        text(' → '),boardGroundJump(inspected.board.id,'path-link'),
+        text(' · INPUT_PULLUP firmware required'));
     }
   }else{
     const pinName=endpoint=>{
@@ -1775,12 +1801,18 @@ function verifiedTraceStops(){
     const part=diagram.components.find(c=>c.id===id);
     return part?{kind:'part',partId:id,label:part.label||definition(part).name}:null;
   };
+  const ground=connectedBoardGround(board.id);
+  const groundStop=ground?{
+    kind:'contact',boardId:board.id,pinId:ground.id,label:'GND contact'
+  }:null;
   const stops=[];
   for(const output of inspected.outputs){
     stops.push(pinStop(output.pin),partStop(output.resistor),partStop(output.component));
+    if(groundStop)stops.push(groundStop);
   }
   for(const input of inspected.inputs){
     stops.push(pinStop(input.pin),partStop(input.component));
+    if(groundStop)stops.push(groundStop);
   }
   return stops.every(Boolean)?stops:[];
 }

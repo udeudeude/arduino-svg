@@ -1187,6 +1187,22 @@ try{
   assert.match(await page.$eval('#compose-preview',e=>e.textContent),
     /Button 1 lights LED 1 while held.*Other LEDs blink every half-second/,
     'Unspecified firmware behavior must be disclosed before Create');
+  const preflight=await page.evaluate(()=>{
+    const review=document.querySelector('#compose-preview');
+    const rows=[...review.querySelectorAll('.compose-review-row')];
+    const bounds=review.getBoundingClientRect();
+    return {label:review.getAttribute('aria-label'),
+      headings:rows.map(row=>row.querySelector('strong')?.textContent),
+      descriptions:rows.map(row=>row.querySelector('p')?.textContent),
+      left:bounds.left,right:bounds.right,viewportWidth:innerWidth,
+      createVisible:document.querySelector('#compose-submit').getBoundingClientRect().bottom<innerHeight};
+  });
+  assert.deepEqual(preflight.headings,['PIN ASSIGNMENTS','ELECTRICAL ESTIMATE','EXAMPLE PROGRAM'],
+    'The preflight must separate connections, electrical estimates and program behavior');
+  assert(preflight.descriptions.every(x=>x.length>15)&&
+    preflight.left>=0&&preflight.right<=preflight.viewportWidth&&preflight.createVisible,
+    'Every preview section must remain readable without phone-width overflow or hidden Create action');
+  assert.equal(preflight.label,'Circuit preflight review');
   await page.screenshot({path:join(output,'mobile-compose-two-red-leds.png'),fullPage:true});
 
   // A common conversational wiring phrase must resolve to the requested
@@ -1277,6 +1293,9 @@ try{
   }));
   assert.match(liveComposerError.cause,/Unsupported request: potentiometer/);
   assert.match(liveComposerError.help,/Supported syntax/);
+  assert.deepEqual(await page.$eval('#compose-preview .compose-review-row strong',
+    rows=>rows.map(row=>row.textContent)),['SUPPORTED SYNTAX'],
+    'Invalid descriptions should show one concise example, not a misleading calculated circuit');
   assert(!liveComposerError.help.includes('Unsupported request'),
     'Do not repeat the same error twice in a cramped phone dialog');
   await page.screenshot({path:join(output,'mobile-compose-live-guidance.png'),fullPage:true});

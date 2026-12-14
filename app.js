@@ -2177,9 +2177,17 @@ function togglePartLocator(open) {
       const button=document.createElement('button');
       button.type='button';button.className='locator-target';
       button.dataset.routeTarget=id;
-      button.textContent=caption;
+      // Show short hardware identities in the narrow path, not the long
+      // generated value/signal suffix. Full names remain accessible.
+      // The former "R1 · 820 Ω" / "LED 1 · D3" labels orphaned GND
+      // on a second line at 375px and broke the visual circuit sequence.
+      button.textContent=caption.split(' · ')[0];
       button.title='Zoom to '+caption;
-      button.onclick=()=>locatePart(id);
+      button.setAttribute('aria-label','Magnify '+caption);
+      button.onclick=()=>{
+        $('main').classList.add('touch-inspection');
+        locatePart(id);
+      };
       return button;
     };
     for(const branch of recognized.outputs){

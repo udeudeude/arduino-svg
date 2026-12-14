@@ -3229,6 +3229,54 @@ try{
   assert.match(beforeAtypical.heading,/Direct wires/);
   assert(beforeAtypical.visible,'Unsupported circuit still needs a readable Fit wiring ribbon');
   await atypicalPhone.screenshot({path:join(output,'mobile-unsupported-wired-parts-before.png'),fullPage:true});
+  // Sketch cannot verify this imported/incomplete circuit. Trace should
+  // STILL visit the exact two registered contacts of each existing wire,
+  // not fabricate a complete LED path or strand the user at 19% Fit.
+  const literalStops=atypical.connections.flatMap(wire=>[wire.from,wire.to]);
+  assert(literalStops.length>=2);
+  const originalLiteralSvg=beforeAtypical.svg;
+  const originalLiteralDocument=beforeAtypical.document;
+  const initialTrace=await atypicalPhone.evaluate(()=>{
+    const button=document.querySelector('#trace-next');
+    return {hidden:button.hidden,text:button.textContent,title:button.title};
+  });
+  assert(!initialTrace.hidden&&initialTrace.text==='Trace');
+  assert.match(initialTrace.title,/Direct documented wire, not verified circuit behavior/);
+  for(let i=0;i<2;i++){
+    await atypicalPhone.click('#trace-next');
+    await atypicalPhone.waitForFunction(({pin,wireNumber})=>{
+      const contact=document.querySelector('[data-ui="focused-contact"]');
+      const guide=document.querySelector('#group-reading-context .wire-reading-guide');
+      return contact?.getAttribute('data-contact')===pin &&
+        guide?.textContent.includes('Direct wire '+wireNumber+' of ');
+    },{}, {pin:literalStops[i].pin,wireNumber:1});
+    await atypicalPhone.evaluate(()=>new Promise(resolve=>
+      requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const directStep=await atypicalPhone.evaluate(()=>({
+      actualContact:document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact'),
+      selected:document.querySelector('.wire-reading-end[aria-pressed="true"]')?.dataset.wireSide,
+      firstHeight:document.querySelector('.wire-reading-end')?.getBoundingClientRect().height,
+      status:document.querySelector('#status').textContent,
+      zoom:document.querySelector('#zoom-label').textContent,
+      screenWidth:document.documentElement.scrollWidth,
+      document:window.CircuitAtlas.getDocument(),
+      svg:window.CircuitAtlas.exportSVG()
+    }));
+    assert.equal(directStep.actualContact,literalStops[i].pin);
+    assert.equal(directStep.selected,String(i));
+    assert(directStep.firstHeight>=44,'Direct wire pair must have reachable 44px touch actions');
+    assert.equal(directStep.zoom,'250%','Unknown topologies still magnify original registered pads');
+    assert.match(directStep.status,/Direct wire 1 of /);
+    assert.equal(directStep.screenWidth,375,'Trace cannot push Find off the iPhone');
+    assert.deepEqual(directStep.document,originalLiteralDocument);
+    assert.equal(directStep.svg,originalLiteralSvg,'Trace must never alter imported vector artwork');
+    await atypicalPhone.screenshot({path:join(output,'mobile-375-incomplete-direct-wire-'+(i+1)+'.png'),fullPage:true});
+  }
+  await atypicalPhone.click('#zoom-fit');
+  await atypicalPhone.waitForFunction(()=>document.querySelector('#zoom-label').textContent!=='250%');
+  assert.equal(await atypicalPhone.evaluate(()=>window.CircuitAtlas.exportSVG()),originalLiteralSvg);
+  // Return to the tiny overview to verify the independent View parts path.
+
   await atypicalPhone.click('#overview-view-parts');
   await atypicalPhone.waitForFunction(()=>!document.querySelector('#group-reading-context').hidden);
   const afterAtypical=await atypicalPhone.evaluate(()=>({

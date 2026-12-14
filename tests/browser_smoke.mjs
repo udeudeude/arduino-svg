@@ -634,6 +634,77 @@ try{
   assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReadTouch,'Opening the inspector wiring guide must not mutate the original circuit');
   await phoneWelcome.screenshot({path:join(output,'mobile-inspector-readable-paths.png'),fullPage:true});
+  // The high-level D3 -> resistor -> LED -> GND map omits real terminals.
+  // Expose every literal wire pair, without conflating the two resistor leads
+  // or inventing physical breadboard sockets. Every target must be a registered
+  // contact actually referenced by the circuit document.
+  const terminalMap=await phoneWelcome.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument();
+    const registry=window.CircuitAtlas.getRegistry();
+    const guide=document.querySelector('#inspector-terminal-details');
+    const expected=doc.connections.slice(0,12).map(wire=>
+      [wire.from,wire.to].map(end=>end.component+':'+end.pin));
+    const shown=[...guide.querySelectorAll('.terminal-row')].map(row=>
+      [...row.querySelectorAll('button')].map(button=>button.dataset.terminalTarget));
+    const allValid=shown.flat().every(key=>{
+      const [id,pin]=key.split(':');
+      const part=doc.components.find(item=>item.id===id);
+      return !!part&&registry.components[part.type].pins.some(item=>item.id===pin);
+    });
+    return {count:doc.connections.length,expected,shown,allValid,
+      summary:guide.querySelector('summary').textContent,
+      closed:!guide.open,pageWidth:document.documentElement.scrollWidth};
+  });
+  assert(terminalMap.closed&&terminalMap.allValid,
+    'The literal contact disclosure must start compact and use real registered pins');
+  assert.equal(terminalMap.shown.length,Math.min(12,terminalMap.count));
+  assert.deepEqual(terminalMap.shown,terminalMap.expected,
+    'Terminal guide must exactly match the document wire endpoints, not inferred behavior');
+  assert(terminalMap.summary.includes(String(terminalMap.count))&&terminalMap.pageWidth<=375,
+    'The 375px Inspector must identify its connection count without page overflow');
+  await phoneWelcome.click('#inspector-terminal-details > summary');
+  const terminalGeometry=await phoneWelcome.evaluate(()=>{
+    const guide=document.querySelector('#inspector-terminal-details');
+    const frame=document.querySelector('.panel-right').getBoundingClientRect();
+    const ends=[...guide.querySelectorAll('.terminal-end')];
+    return {open:guide.open,heights:ends.map(el=>el.getBoundingClientRect().height),
+      width:document.documentElement.scrollWidth,
+      clipped:ends.some(el=>el.getBoundingClientRect().right>frame.right+1)};
+  });
+  assert(terminalGeometry.open&&terminalGeometry.heights.every(h=>h>=44)&&
+    !terminalGeometry.clipped&&terminalGeometry.width<=375,
+    'All exact-contact buttons must remain usable and unclipped at 375px');
+  await phoneWelcome.screenshot({
+    path:join(output,'mobile-375-exact-wire-terminals.png'),fullPage:true
+  });
+  const beforeTerminalTap=JSON.stringify(await phoneWelcome.evaluate(()=>
+    window.CircuitAtlas.getDocument()));
+  await phoneWelcome.click('#inspector-terminal-details [data-terminal-target="r1:1"]');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#zoom-label').textContent==='250%'&&
+    document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='1',
+    {timeout:5000});
+  const terminalReading=await phoneWelcome.evaluate(()=>{
+    const ring=document.querySelector('[data-ui="focused-contact"]');
+    const resistor=window.CircuitAtlas.getDocument().components.find(c=>c.id==='r1');
+    const pin=window.CircuitAtlas.getRegistry().components[resistor.type].pins.find(p=>p.id==='1');
+    return {x:Number(ring.getAttribute('cx')),y:Number(ring.getAttribute('cy')),
+      expectedX:resistor.x+pin.x,expectedY:resistor.y+pin.y,
+      exportHasRing:window.CircuitAtlas.exportSVG().includes('focused-contact'),
+      status:document.querySelector('#status').textContent};
+  });
+  assert(Math.abs(terminalReading.x-terminalReading.expectedX)<.01&&
+    Math.abs(terminalReading.y-terminalReading.expectedY)<.01,
+    'Tapping resistor terminal 1 must highlight its actual registered contact');
+  assert.equal(terminalReading.exportHasRing,false,'Pin reading cannot pollute exported SVG');
+  assert.match(terminalReading.status,/Registered.*component terminal highlighted/);
+  assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>
+    window.CircuitAtlas.getDocument())),beforeTerminalTap,
+    'Terminal-level navigation cannot move or rewire the circuit');
+  await phoneWelcome.screenshot({
+    path:join(output,'mobile-375-exact-resistor-terminal.png'),fullPage:true
+  });
+  await phoneWelcome.click('#zoom-focus');
+  await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   // A visible D3 button must navigate to the *specific verified header pad*,
   // not to the Uno's center or an invented connector dot.
   const beforePad=JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument()));

@@ -372,6 +372,14 @@ try{
   assert.equal(groundLinks.length,2,'Both paths must link to the actual wired GND pad');
   assert(groundLinks.every(link=>link.label==='GND'&&link.height>=44),
     'The physical GND contact must have a finger-sized inspection action');
+  const ledPathGeometry=await phoneWelcome.$eval('#inspector-paths [data-inspector-path-kind="LED OUTPUT · D3"]',row=>{
+    const first=row.querySelector('[data-contact-target="connector64"]').getBoundingClientRect();
+    const ground=row.querySelector('[data-contact-target="connector57"]').getBoundingClientRect();
+    return {firstTop:first.top,groundTop:ground.top,groundRight:ground.right};
+  });
+  assert(Math.abs(ledPathGeometry.firstTop-ledPathGeometry.groundTop)<4&&
+    ledPathGeometry.groundRight<=375,
+    'At 375px D3 through actual GND must be one readable, uncropped path, not an orphaned button');
   assert(inspectorPaths.width<=375&&/not physical jumper/.test(inspectorPaths.disclaimer),
     'Inspector paths must fit and must not pretend to be a physical assembly plan');
   assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),

@@ -2076,8 +2076,61 @@ try{
     'The Arduino code dialog must remain in the phone viewport');
   assert(mobileSketch.editorWidth>270&&mobileSketch.checkPresent&&mobileSketch.downloadPresent,
     'Arduino source and actions must remain usable on mobile');
+  const sketchActions=await page.evaluate(()=>{
+    const b=id=>document.querySelector(id).getBoundingClientRect();
+    return {check:b('#sketch-check').toJSON(),save:b('#sketch-download').toJSON(),
+      close:b('#sketch-close').toJSON(),code:b('#sketch-code').toJSON()};
+  });
+  assert(sketchActions.check.top>=mobileSketch.top&&
+    sketchActions.close.bottom<=mobileSketch.bottom+1&&
+    sketchActions.save.bottom<sketchActions.code.top,
+    'Check, Save and Close must appear before the phone code editor, not below a long scroll');
   await page.screenshot({path:join(output,'mobile-arduino-sketch.png'),fullPage:true});
+  // Simulate an iPhone keyboard reducing its VISUAL viewport without changing
+  // layout height. Check the real controls, not just dialog existence.
+  await page.evaluate(()=>{
+    const view=window.visualViewport;
+    Object.defineProperty(view,'height',{configurable:true,value:286});
+    Object.defineProperty(view,'width',{configurable:true,value:375});
+    Object.defineProperty(view,'offsetTop',{configurable:true,value:53});
+    view.dispatchEvent(new Event('resize'));
+  });
+  const keyboardSketch=await page.evaluate(()=>{
+    const b=id=>document.querySelector(id).getBoundingClientRect().toJSON();
+    return {dialog:b('#sketch-dialog'),check:b('#sketch-check'),
+      save:b('#sketch-download'),close:b('#sketch-close'),
+      status:b('#sketch-results'),code:b('#sketch-code'),
+      compact:document.querySelector('#sketch-dialog').classList.contains('keyboard-compact')};
+  });
+  assert(keyboardSketch.compact&&keyboardSketch.dialog.top>=52&&
+    keyboardSketch.dialog.bottom<=340,
+    'Sketch must follow the 286px visual viewport, not the obscured 667px layout viewport');
+  assert(keyboardSketch.check.top>=53&&keyboardSketch.save.bottom<=339&&
+    keyboardSketch.close.bottom<=339&&keyboardSketch.code.top<=290&&
+    Math.min(keyboardSketch.code.bottom,339)-keyboardSketch.code.top>=45,
+    'Check, Save, Close and at least 45px of editable source must be visible above keyboard');
+  await page.screenshot({path:join(output,'mobile-sketch-keyboard-actions.png'),fullPage:true});
+  await page.$eval('#sketch-code',el=>{
+    el.value+='\\n// edited on phone';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.equal(await page.$eval('#sketch-download',el=>el.disabled),true,
+    'Saving modified sketch must require another wiring/code check');
+  assert.match(await page.$eval('#sketch-results',el=>el.textContent),/Source changed/);
+  await page.$eval('#sketch-dialog',el=>el.scrollTop=el.scrollHeight);
+  const scrolledActions=await page.evaluate(()=>{
+    const bounds=id=>document.querySelector(id).getBoundingClientRect();
+    return {check:bounds('#sketch-check').top,close:bounds('#sketch-close').bottom};
+  });
+  assert(scrolledActions.check>=53&&scrolledActions.close<=339,
+    'Sketch actions must remain visible while scrolling or editing long code');
+  await page.screenshot({path:join(output,'mobile-sketch-keyboard-edited.png'),fullPage:true});
   await page.click('#sketch-close');
+  await page.evaluate(()=>{
+    const view=window.visualViewport;
+    for(const key of ['height','width','offsetTop'])delete view[key];
+    view.dispatchEvent(new Event('resize'));
+  });
   await page.click('#zoom-focus');
   assert.equal(await page.$eval('#zoom-focus',el=>el.getAttribute('aria-pressed')),'false');
   // At 375 x 667 the minimum inspector height temporarily clamps the

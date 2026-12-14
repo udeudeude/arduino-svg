@@ -242,3 +242,23 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.equal(compose('Arduino Uno',registry).diagram.components.length,1,
     'Users can still ask for an unwired source-verified board');
 }
+
+{
+  // A source-verified Uno is not a valid answer to a request for a *different*
+  // physical load. Omission would look deceptively like a successful design.
+  for(const prompt of [
+    'Arduino Uno with a fan',
+    'Arduino Uno with a breadboard',
+    'Arduino Uno with one LED on D3 and a lamp',
+    'Arduino Nano and a light bulb'
+  ])assert.throws(()=>compose(prompt,registry),/Unsupported component:/,
+    'An unsupported accessory must never disappear silently: '+prompt);
+  for(const prompt of [
+    'Arduino Uno with a resistor',
+    'Arduino Uno and two jumpers',
+    'Arduino Uno with a 5V power source'
+  ])assert.throws(()=>compose(prompt,registry),/additional parts or connections/,
+    'Only an explicitly bare board request may create an unwired board: '+prompt);
+  assert.equal(compose('Arduino Uno Rev3',registry).diagram.components.length,1);
+  assert.equal(compose('Arduino Uno with a red LED on D3',registry).assignments.leds[0],'D3');
+}

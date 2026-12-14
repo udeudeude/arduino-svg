@@ -705,6 +705,8 @@ try{
   });
   await phoneWelcome.click('#zoom-focus');
   await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
+  assert.equal(await phoneWelcome.$eval('#inspector-terminal-details',el=>el.open),true,
+    'Returning from a registered terminal must retain the user's expanded wire list');
   // A visible D3 button must navigate to the *specific verified header pad*,
   // not to the Uno's center or an invented connector dot.
   const beforePad=JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument()));

@@ -100,13 +100,16 @@
     'f75fce820d6290130b78084babcfe946':{type:'button',pins:{
       connector0:'1',connector1:'2'
     }},
-    // Verified against fritzing-parts core/arduino_Uno_Rev3(fix).fzp at
-    // 27535f2fd02097be9bed229b75aa8e9be282a4a0. Analog, digital,
-    // regulated 5V and ground terminals ONLY; reset/VIN/3V3/ICSP/etc
-    // are intentionally unsupported until matching Atlas pins exist.
-    'arduino_Uno_Rev3(fix)':{type:'uno',pins:{
-      connector0:'A0',connector1:'A1',connector2:'A2',connector3:'A3',connector4:'A4',connector5:'A5',connector51:'D8',connector52:'D9',connector53:'D10',connector54:'D11',connector55:'D12',connector56:'D13',connector61:'D0',connector62:'D1',connector63:'D2',connector64:'D3',connector65:'D4',connector66:'D5',connector67:'D6',connector68:'D7',connector40:'5V',connector46:'5V',connector87:'5V',connector44:'GND',connector50:'GND',connector57:'GND',connector88:'GND',connector89:'GND',connector59:'A4',connector60:'A5'
-    }},
+    // Fritzing arduino_Uno_Rev3(fix).fzp, pinned at
+    // 27535f2fd02097be9bed229b75aa8e9be282a4a0, uses the SAME
+    // connector numbers as the source-verified populated Uno vector.
+    // Preserve each physical socket, including distinct 5V/GND headers.
+    // The registry's internal nets join common conductors without drawing
+    // fictitious external jumpers. Reject unverified source contacts.
+    'arduino_Uno_Rev3(fix)':{type:'uno-r3-populated',pins:Object.fromEntries(
+      [0,1,2,3,4,5,40,44,46,50,51,52,53,54,55,56,57,59,60,
+        61,62,63,64,65,66,67,68,87,88,89].map(n=>['connector'+n,'connector'+n])
+    )},
     // Source: fritzing/fritzing-parts core/Arduino Nano3(fix).fzp at
     // 27535f2fd02097be9bed229b75aa8e9be282a4a0 (2013 Nano Rev3).
     // Map 30 external physical header connectors to the independently
@@ -194,7 +197,7 @@
     const candidate=components.map(c=>({...c}));
     const byCandidate=new Map(candidate.map(c=>[c.id,c]));
     const b=byCandidate.get(board.id);
-    const controllers=candidate.filter(c=>['uno','nano-populated'].includes(c.type));
+    const controllers=candidate.filter(c=>['uno-r3-populated','nano-populated'].includes(c.type));
     const controllerRight=Math.max(0,...controllers.map(c=>c.x+registry.components[c.type].size.w));
     b.x=round(Math.max(b.x,controllers.length?controllerRight+180:230));
     b.y=round(Math.max(b.y,180));
@@ -329,6 +332,25 @@
       caveat:'Router clearance is diagrammatic. It does not validate jumper routing or physical assembly.'
     };
   }
+  // Fritzing's historical screen coordinates are not the physical scale of
+  // Arduino's independently licensed 1049-unit populated Uno. Without a
+  // side gutter the large, real board would cover resistors and switches.
+  // Move only the diagram symbols, retaining their relative arrangement and
+  // their unmodified source positions in sourceImport.parts.
+  function separateImportedUno(components,registry){
+    const boards=components.filter(c=>c.type==='uno-r3-populated');
+    if(boards.length!==1||components.some(c=>c.type==='breadboard-half'||
+      (registry.components[c.type]?.category==='Boards'&&c!==boards[0])))return null;
+    const board=boards[0],parts=components.filter(c=>c!==board);
+    if(!parts.length)return null;
+    const left=Math.min(...parts.map(c=>c.x));
+    const required=board.x+registry.components[board.type].size.w+108;
+    const dx=round(Math.max(0,required-left));
+    if(!dx)return null;
+    for(const part of parts)part.x=round(part.x+dx);
+    return {mode:'diagrammatic-uno-side-gutter',board:board.id,shiftX:dx,
+      caveat:'Original Fritzing positions and jumper bends are NOT physical placement. Independent official Uno artwork occupies its full real outline.'};
+  }
   const round=n=>Math.round(n*1000)/1000;
   function fromFritzingSketch(source,registry,options={}){
     const tree=xmlTree(source);
@@ -455,6 +477,7 @@
       id:'fz-'+p.model,type:p.type,x:round(90+(p.x-minX)*1.8),
       y:round(90+(p.y-minY)*1.8),label:p.label
     }));
+    const unoPlacement=separateImportedUno(components,registry);
     const grouped=new Map();
     for(const p of parts)for(const [from,to] of Object.entries(MAPPINGS[p.module].pins)){
       const k=key(p.model,from);
@@ -471,7 +494,7 @@
       pins.sort((a,b)=>a.component.localeCompare(b.component)||a.pin.localeCompare(b.pin)))
       .filter(pins=>pins.length>0)
       .sort((a,b)=>a[0].component.localeCompare(b[0].component)||a[0].pin.localeCompare(b[0].pin));
-    const placement=positionBreadboardGutters(components,nets,registry,records);
+    const placement=positionBreadboardGutters(components,nets,registry,records)||unoPlacement;
     const connections=[],sourceNets=[];
     for(let i=0;i<nets.length;i++){
       const pins=nets[i],index=i+1;
@@ -583,8 +606,10 @@
         filename,importer:'Circuit Atlas Fritzing import v1',
         sourceArt:'Only existing Circuit Atlas licensed artwork; no Fritzing drawings copied',
         wiring:'Breadboard connector graph, verified internal breadboard buses and all wire segments; original jumper bends not preserved',
-        scale:placement?'Recomposed electrical diagram with non-overlapping external gutters; NOT physical placement':
-          'Fritzing breadboard sketch positions adapted to Atlas canvas; not physical coordinates',
+        scale:placement?.mode==='diagrammatic-uno-side-gutter'
+          ?'Source positions preserved in metadata; parts shifted beside full-sized official Uno vector; NOT physical placement'
+          :placement?'Recomposed electrical diagram with non-overlapping external gutters; NOT physical placement':
+            'Fritzing breadboard sketch positions adapted to Atlas canvas; not physical coordinates',
         ...(placement?{placement}:{}),
         parts:parts.map(p=>({id:'fz-'+p.model,reference:p.label,sourceModule:p.module,
           registryType:p.type,properties:p.properties,
@@ -599,6 +624,10 @@
             representation:'Original Atlas vector with 420 historical Fritzing half-board contacts; source hole identities and internal metal buses are preserved, not exact part placement or source jumper paths. Four rail buses W/X/Y/Z remain independent.',
             sourceConnectorToAtlasPin:'identity (all 420 historical hole labels unchanged)',
             connectivity:'68 independent pinned internal buses; no fictitious external jumpers'
+          }:{}),
+          ...(p.type==='uno-r3-populated'?{
+            sourceConnectorToAtlasPin:{...MAPPINGS[p.module].pins},
+            representation:'Source-verified populated Uno Rev3 vector, USB left, asymmetric outline, physical shield-header contacts and internal power/ground buses. Original Fritzing artwork and physical jumper bends are NOT reproduced'
           }:{}),
           ...(p.type==='nano-populated'?{
             sourceConnectorToAtlasPin:{...MAPPINGS[p.module].pins},

@@ -93,37 +93,46 @@ const recovered=JSON.parse(execFileSync('python3',
   [join(root,'tools/circuit_atlas.py'),'extract',svg],{encoding:'utf8'}));
 assert.deepEqual(recovered,doc,'SVG must preserve source part mappings and all connections.');
 // Uno Rev3 is a real multi-pin import, not a guessed two-terminal symbol.
-// The 2013 source part has duplicate header connectors for the same GND/5V
-// rails, which must collapse to one Atlas endpoint without losing fanout.
+// Fritzing's distinct physical GND/5V headers must stay distinct on the
+// original source-derived vector, joined electrically by registered nets.
 const unoInput=join(root,'examples/fritzing-uno-leds.fz');
 const unoSource=readFileSync(unoInput,'utf8');
 const unoDoc=fromFritzingSketch(unoSource,registry,{filename:'fritzing-uno-leds.fz'});
 assert.deepEqual(unoDoc.components.map(c=>c.type),
-  ['uno','resistor','resistor','led','led']);
+  ['uno-r3-populated','resistor','resistor','led','led']);
 assert.equal(unoDoc.connections.length,6);
 assert.deepEqual(unoDoc.sourceImport.parts[0].sourceModule,'arduino_Uno_Rev3(fix)');
+assert.equal(unoDoc.sourceImport.parts[0].registryType,'uno-r3-populated');
+assert.match(unoDoc.sourceImport.parts[0].representation,/USB left/);
+assert.equal(unoDoc.sourceImport.parts[0].sourceConnectorToAtlasPin.connector64,'connector64');
+assert.equal(registry.components[unoDoc.components[0].type].render,'arduino-official-vector');
+assert.equal(unoDoc.sourceImport.placement.mode,'diagrammatic-uno-side-gutter');
+const populated=unoDoc.components[0];
+const boardWidth=registry.components[populated.type].size.w;
+assert(unoDoc.components.slice(1).every(p=>p.x>populated.x+boardWidth+70),
+  'The full-sized official Uno must not obscure imported resistors and LEDs.');
 const unoPairs=unoDoc.connections.map(c=>[c.from,c.to].map(e=>e.component+'.'+e.pin).sort().join(' <-> '));
-for(const [a,b] of [['fz-10.D3','fz-20.1'],['fz-10.D5','fz-30.1'],
+for(const [a,b] of [['fz-10.connector64','fz-20.1'],['fz-10.connector66','fz-30.1'],
   ['fz-20.2','fz-40.A'],['fz-30.2','fz-50.A']])
   assert(unoPairs.includes([a,b].sort().join(' <-> ')),'Source ID miswired: '+a+' and '+b);
 const gnd=unoDoc.sourceImport.nets.find(n=>
-  n.pins.some(p=>p.component==='fz-10'&&p.pin==='GND'));
+  n.pins.some(p=>p.component==='fz-10'&&p.pin==='connector88'));
 assert.deepEqual(gnd.pins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.GND','fz-40.K','fz-50.K']);
+  ['fz-10.connector88','fz-10.connector89','fz-40.K','fz-50.K']);
 const groundEdges=unoDoc.connections.filter(c=>[c.from,c.to].some(e=>
-  e.component==='fz-10'&&e.pin==='GND'||e.pin==='K'));
+  e.component==='fz-10'&&/^connector8[89]$/.test(e.pin)||e.pin==='K'));
 assert(groundEdges.some(c=>[c.from,c.to].map(e=>e.component+'.'+e.pin)
   .sort().join(' <-> ')==='fz-40.K <-> fz-50.K'),
   'Shared ground should reach neighboring LEDs locally, not return twice across the board.');
-assert.equal(gnd.pins.filter(p=>p.component==='fz-10').length,1,
-  'Multiple source board GND holes represent one exported Atlas GND pin.');
+assert.equal(gnd.pins.filter(p=>p.component==='fz-10').length,2,
+  'Keep both distinct physical ground sockets, with one internal net.');
 const powered=unoSource.replaceAll('connector64','connector40')
   .replaceAll('connector66','connector87');
 const vccDoc=fromFritzingSketch(powered,registry);
 const vcc=vccDoc.sourceImport.nets.find(n=>
-  n.pins.some(p=>p.component==='fz-10'&&p.pin==='5V'));
+  n.pins.some(p=>p.component==='fz-10'&&p.pin==='connector40'));
 assert.deepEqual(vcc.pins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.5V','fz-20.1','fz-30.1']);
+  ['fz-10.connector40','fz-10.connector87','fz-20.1','fz-30.1']);
 assert.equal(vccDoc.connections.length,6);
 const unoFromCli=JSON.parse(execFileSync(process.execPath,
   [join(root,'tools/import_fritzing.mjs'),unoInput],{encoding:'utf8'}));
@@ -137,14 +146,14 @@ assert.deepEqual(JSON.parse(execFileSync('python3',
 assert.throws(()=>fromFritzingSketch(unoSource.replace(
   'connectorId="connector64"','connectorId="connector90"'),registry),
   /Unknown Fritzing connector/,'VIN has no matching Atlas connector.');
-// The source defines D13 as connector56. Regression-test the part table,
+// The source defines D13 as connector56. Regression-test physical pads,
 // particularly the visually adjacent but differently numbered D8-D13 header.
 for(const [sourceId,digital] of [[51,8],[52,9],[53,10],[54,11],[55,12],[56,13],
   [61,0],[62,1],[63,2],[64,3],[65,4],[66,5],[67,6],[68,7]]){
   const input=unoSource.replaceAll('connector64','connector'+sourceId);
   const checked=fromFritzingSketch(input,registry);
   assert(checked.connections.some(c=>[c.from,c.to].some(e=>
-    e.component==='fz-10'&&e.pin==='D'+digital)),
+    e.component==='fz-10'&&e.pin==='connector'+sourceId)),
     'Incorrect Uno connector'+sourceId+' mapping to D'+digital);
 }
 // Two source-verified buttons, one with a *four physical leg* internal bus.
@@ -153,7 +162,7 @@ for(const [sourceId,digital] of [[51,8],[52,9],[53,10],[54,11],[55,12],[56,13],
 const buttonsInput=join(root,'examples/fritzing-buttons.fz');
 const buttonsSource=readFileSync(buttonsInput,'utf8');
 const buttonsDoc=fromFritzingSketch(buttonsSource,registry,{filename:'fritzing-buttons.fz'});
-assert.deepEqual(buttonsDoc.components.map(c=>c.type),['uno','button','button']);
+assert.deepEqual(buttonsDoc.components.map(c=>c.type),['uno-r3-populated','button','button']);
 assert.equal(buttonsDoc.connections.length,4);
 assert.deepEqual(buttonsDoc.sourceImport.parts[1].sourceConnectorToAtlasPin,
   {connector0:'1',connector1:'1',connector2:'2',connector3:'2'});
@@ -162,8 +171,8 @@ assert.deepEqual(buttonsDoc.sourceImport.parts[2].sourceConnectorToAtlasPin,
 assert.match(buttonsDoc.sourceImport.parts[1].representation,/four physical legs/);
 const buttonNets=buttonsDoc.sourceImport.nets.filter(n=>n.pins.length>1)
   .map(n=>n.pins.map(p=>p.component+'.'+p.pin).sort().join(' '));
-for(const expected of ['fz-10.D2 fz-20.1','fz-10.D4 fz-30.1',
-  'fz-10.GND fz-20.2 fz-30.2'])
+for(const expected of ['fz-10.connector63 fz-20.1','fz-10.connector65 fz-30.1',
+  'fz-10.connector88 fz-10.connector89 fz-20.2 fz-30.2'])
   assert(buttonNets.includes(expected),'Misinterpreted switch internal contact buses: '+expected);
 const firmware=Sketch.generate(buttonsDoc,registry);
 assert.deepEqual(firmware.errors,[],firmware.errors.join('; '));
@@ -298,15 +307,18 @@ const terminalStrip=inspectBus(halfDoc,registry,'fz-20','A1');
 assert.deepEqual(terminalStrip.internalPins,['A1','B1','C1','D1','E1']);
 assert.equal(terminalStrip.externalPins.length,2);
 assert.deepEqual(terminalStrip.externalPins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.D3','fz-30.1']);
+  ['fz-10.connector64','fz-30.1']);
 assert(!terminalStrip.internalPins.includes('F1'),'Center trench is not conducting.');
 assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','F1').internalPins,
   ['F1','G1','H1','I1','J1']);
 const poweredRail=inspectBus(halfDoc,registry,'fz-20','W1');
 assert.equal(poweredRail.internalPins.length,25);
+// The source wire lands on connector44, but all five real grounded Uno
+// holes are part of this electrical net. Bus inspection must expose them.
 assert(poweredRail.internalPins.includes('W25'));
 assert.deepEqual(poweredRail.externalPins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.GND','fz-40.K']);
+  ['fz-10.connector44','fz-10.connector50','fz-10.connector57',
+    'fz-10.connector88','fz-10.connector89','fz-40.K']);
 assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','X1').externalPins,[],
   'An unconnected colored rail must not be assumed powered.');
 assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','W25').internalPins,
@@ -314,7 +326,7 @@ assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','W25').internalPins,
 assert.throws(()=>inspectBus(halfDoc,registry,'fz-20','W6'),/Unknown connector/);
 assert.throws(()=>inspectBus(halfDoc,registry,'fz-99','W1'),/Unknown component/);
 
-assert.deepEqual(halfDoc.components.map(c=>c.type),['uno','breadboard-half','resistor','led']);
+assert.deepEqual(halfDoc.components.map(c=>c.type),['uno-r3-populated','breadboard-half','resistor','led']);
 assert.equal(halfDoc.connections.length,5);
 assert.equal(halfDoc.sourceImport.parts[1].sourceModule,'HalfBreadboardModuleID');
 assert.deepEqual(halfDoc.sourceImport.parts[1].sourceBreadboardPosition,{x:170,y:40},
@@ -323,10 +335,10 @@ assert.deepEqual(halfDoc.sourceImport.parts[2].sourceBreadboardPosition,{x:480,y
 assert.match(halfDoc.sourceImport.parts[1].representation,/420 historical/);
 const centralNet=halfDoc.sourceImport.nets.find(n=>n.pins.some(p=>p.pin==='A1'));
 assert.deepEqual(centralNet.pins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.D3','fz-20.A1','fz-20.E1','fz-30.1']);
+  ['fz-10.connector64','fz-20.A1','fz-20.E1','fz-30.1']);
 const railNet=halfDoc.sourceImport.nets.find(n=>n.pins.some(p=>p.pin==='W1'));
 assert.deepEqual(railNet.pins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.GND','fz-20.W1','fz-20.W25','fz-40.K']);
+  ['fz-10.connector44','fz-20.W1','fz-20.W25','fz-40.K']);
 
 assert.equal(halfDoc.sourceImport.placement?.mode,'diagrammatic-external-gutters');
 const halfRouting=require('../routing.js').routeAll(halfDoc.connections,halfDoc.components,registry);
@@ -376,17 +388,11 @@ for(let i=0;i<halfDoc.components.length;i++)for(let j=0;j<i;j++){
   assert(!(a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t),
     'Imported breadboard diagram should not have overlapping component art or captions.');
 }
-const overallWidth=parts=>{
-  const left=Math.min(...parts.map(p=>p.x)),right=Math.max(...parts.map(p=>
-    p.x+registry.components[p.type].size.w));
-  return right-left;
-};
-const sourceScaled=[{id:'fz-10',type:'uno',x:90,y:90},
-  {id:'fz-20',type:'breadboard-half',x:396,y:90},
-  {id:'fz-30',type:'resistor',x:954,y:162},
-  {id:'fz-40',type:'led',x:1170,y:234}];
-assert(overallWidth(halfDoc.components)<overallWidth(sourceScaled)*0.9,
-  'Board-relative gutter arrangement should materially reduce needless width.');
+const sourceUno=halfDoc.components.find(p=>p.id==='fz-10');
+assert(bb.x>=sourceUno.x+registry.components[sourceUno.type].size.w+160,
+  'The entire physical Uno outline must finish before the breadboard starts.');
+assert(halfDoc.components.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),
+  'Moving a physically larger board must not create invalid diagram coordinates.');
 // A Fritzing WireModuleID can interrupt the direct component-to-hole edge.
 // Only net proximity, not an invented original contact, may then guide layout.
 const routedHalf=halfSource

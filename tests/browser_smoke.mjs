@@ -1571,6 +1571,25 @@ try{
   }
   await page.screenshot({path:join(output,'mobile-compose-analog-power-guard.png'),fullPage:true});
 
+  // Real resistor/current specifications must never disappear behind a
+  // persuasive but different 820-ohm default circuit on a narrow iPhone.
+  for (const [description,message] of [
+    ['Uno with LED on D3 and a 1k resistor',/resistor value was specified/],
+    ['Uno with LED on D3 drawing 20mA',/current was specified/],
+    ['Uno with LED on D3 and a piezo',/Unsupported component: piezo/]
+  ]) {
+    await page.$eval('#compose-prompt',(el,value)=>{
+      el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+    },description);
+    assert.match(await page.$eval('#compose-errors',el=>el.textContent),message);
+    assert.deepEqual(await page.evaluate(()=>
+      [...document.querySelectorAll('#compose-preview .compose-review-row strong')].map(e=>e.textContent)),
+      ['SUPPORTED SYNTAX']);
+    assert(await page.$eval('#compose-submit',el=>el.getBoundingClientRect().bottom<=innerHeight-2),
+      'A specific rejected electrical value must not hide the Create and Cancel actions');
+  }
+  await page.screenshot({path:join(output,'mobile-compose-specified-current-rejected.png'),fullPage:true});
+
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';
     el.dispatchEvent(new Event('input',{bubbles:true}));

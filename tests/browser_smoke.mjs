@@ -1723,6 +1723,14 @@ try{
   });
   assert.match(await page.$eval('#compose-errors',e=>e.textContent),
     /Only red LEDs have a checked voltage model/,'Never silently apply red LED electrical assumptions to a blue LED');
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with two blinking red LEDs on D3 and D5';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.equal(await page.$eval('#compose-errors',el=>el.textContent),'');
+  assert.match(await page.$eval('#compose-preview',el=>el.textContent),
+    /all 2 LEDs blink together, on\/off every 500 ms.*do not alternate/);
+  await page.screenshot({path:join(output,'mobile-compose-two-leds-in-phase.png'),fullPage:true});
   await page.click('#compose-example');
   await page.$eval('#composer',e=>e.scrollTop=0);
   await page.screenshot({path:join(output,'mobile-compose-intent-and-actions.png'),fullPage:true});

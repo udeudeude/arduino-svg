@@ -1771,8 +1771,9 @@ try{
   assert(!(await page.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('overview-wiring'),
     'Responsive wiring companion must never be embedded into a portable vector');
   // The Fit ribbon formerly ended in noninteractive GND text.
-  const overviewGrounds=await page.$eval('#overview-wiring [data-contact-target="connector57"]',
-    links=>Array.from(links,b=>({label:b.textContent,height:b.getBoundingClientRect().height})));
+  const overviewGrounds=await page.evaluate(()=>[...document.querySelectorAll(
+    '#overview-wiring [data-contact-target="connector57"]')].map(b=>({
+      label:b.textContent,height:b.getBoundingClientRect().height})));
   assert.equal(overviewGrounds.length,2,'Both paths must link to the physically wired Uno ground pad');
   assert(overviewGrounds.every(b=>b.label==='GND'&&b.height>=30),
     'GND must be a usable touch target, not an unclickable summary');
@@ -1843,8 +1844,9 @@ try{
     'Button row must show its actual pull-up input and ground');
   assert(wiringMap.rect.left>=0&&wiringMap.rect.right<=375,
     'Readable wiring map must not overflow a 375px phone');
-  const mapContacts=await page.$eval('#locator-wire-map [data-contact-target]',
-    nodes=>nodes.map(n=>({label:n.textContent,pin:n.dataset.contactTarget,
+  const mapContacts=await page.evaluate(()=>[...document.querySelectorAll(
+    '#locator-wire-map [data-contact-target]')].map(n=>({
+      label:n.textContent,pin:n.dataset.contactTarget,
       height:n.getBoundingClientRect().height,right:n.getBoundingClientRect().right})));
   assert.deepEqual(mapContacts.map(n=>n.pin),
     ['connector64','connector57','connector63','connector57'],

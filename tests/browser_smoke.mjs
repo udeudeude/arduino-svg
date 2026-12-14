@@ -226,6 +226,14 @@ try{
     focusFitDocument,'Magnifying by tapping must preserve the entire electrical graph');
   assert.equal(await tracePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),focusFitSvg,
     'Magnification must not change the exported vector');
+  const tapControls=await tracePhone.evaluate(()=>({
+    findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
+    rotateDisplay:getComputedStyle(document.querySelector('#canvas-rotate')).display,
+    documentWidth:document.documentElement.scrollWidth
+  }));
+  assert(tapControls.findRight<=375&&tapControls.documentWidth<=375&&
+    tapControls.rotateDisplay==='none',
+    'Tap-magnification must not resurrect Rotate and push Find outside the 375px screen');
   await tracePhone.screenshot({path:join(output,'mobile-focus-tap-led-magnified.png'),fullPage:true});
   await focusTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await tracePhone.setViewport({width:320,height:667});

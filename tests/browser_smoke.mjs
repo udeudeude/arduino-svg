@@ -66,11 +66,6 @@ try{
   assert.equal(firstVisit.blocked,0,'Do not launch with red dashed broken wires');
   assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
   await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
-  // Temporary internal visual review transport. Remove before merge.
-  if(process.env.CI){
-    const reviewImage=await page.screenshot({type:'jpeg',quality:62});
-    console.log('ATLAS_VISUAL_DESKTOP='+Buffer.from(reviewImage).toString('base64'));
-  }
   await page.setViewport({width:375,height:667});
   // The status moves between DOM parents on the same orientation change.
   // Let that grid layout settle before sending a real pointer click; otherwise
@@ -1802,11 +1797,6 @@ try{
     alternateKeyboard.field.top<339,
     'Alternating-LED refusal, editable prompt and both actions must remain reachable above mobile keyboard');
   await page.screenshot({path:join(output,'mobile-compose-alternating-refusal-keyboard.png'),fullPage:true});
-  // Temporary internal visual review transport. Remove before merge.
-  if(process.env.CI){
-    const reviewImage=await page.screenshot({type:'jpeg',quality:62});
-    console.log('ATLAS_VISUAL_MOBILE='+Buffer.from(reviewImage).toString('base64'));
-  }
 
   // New physical-contact refusals must remain legible with an offset 286px
   // iPhone keyboard, not merely in a full-height screenshot.

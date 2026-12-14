@@ -21,7 +21,7 @@
     }
     throw RangeError('No supported E12 resistor within planning range.');
   }
-  function plan(board,ledCount=0,maxLedMilliAmps=5) {
+  function plan(board,ledCount=0,maxLedMilliAmps=5,specifiedResistorOhms=null) {
     const profile=profiles[board];
     if(!profile)throw RangeError('Current planning supports only classic Uno Rev3 and Nano boards.');
     if(!Number.isInteger(ledCount)||ledCount<0||ledCount>8)
@@ -46,8 +46,18 @@
     // ceiling at its LOW tolerance endpoint, not only at nominal resistance.
     const tolerance=0.05;
     const requiredOhms=(rail.maximumVolts-forward.minimumVolts)/((maxLedMilliAmps/1000)*(1-tolerance));
-    const resistorOhms=selectE12(requiredOhms);
+    // A user-requested nominal resistance may be used only when it respects
+    // the same worst-case modeled current ceiling as the automatically
+    // selected E12 part. This is not a claim about a measured physical resistor.
+    if(specifiedResistorOhms!==null&&
+       (!Number.isFinite(specifiedResistorOhms)||specifiedResistorOhms<10||specifiedResistorOhms>100000))
+      throw RangeError('Specify a nominal resistance between 10 Ω and 100 kΩ.');
+    const resistorOhms=specifiedResistorOhms===null?selectE12(requiredOhms):specifiedResistorOhms;
     const maxPerPinMilliAmps=upper(1000*(rail.maximumVolts-forward.minimumVolts)/(resistorOhms*(1-tolerance)));
+    if(maxPerPinMilliAmps>maxLedMilliAmps)
+      throw RangeError('Requested '+resistorOhms+' Ω exceeds the '+maxLedMilliAmps+
+        ' mA design ceiling (modeled upper '+maxPerPinMilliAmps+
+        ' mA). Use at least '+selectE12(requiredOhms)+' Ω, or revise the current ceiling with care.');
     const nominalPerPinMilliAmps=round(1000*(rail.nominalVolts-forward.nominalVolts)/resistorOhms);
     const minPerPinMilliAmps=lower(Math.max(0,1000*(rail.minimumVolts-forward.maximumVolts)/(resistorOhms*(1+tolerance))));
     const resistorPeakMilliwatts=upper(1000*(rail.maximumVolts-forward.minimumVolts)**2/(resistorOhms*(1-tolerance)));
@@ -57,7 +67,7 @@
       led:{count:ledCount,forwardVoltageVolts:forward,targetCeilingMilliAmps:maxLedMilliAmps,
         minRequiredOhms:round(requiredOhms),seriesResistorOhms:resistorOhms,
         resistorTolerancePercent:5,
-        selectedSeries:'E12',minimumResistorRatedWatts:0.125,
+        selectedSeries:specifiedResistorOhms===null?'E12':'user-specified',minimumResistorRatedWatts:0.125,
         estimatedPerPinMilliAmps:{minimum:minPerPinMilliAmps,
           nominal:nominalPerPinMilliAmps,maximum:maxPerPinMilliAmps},
         maximumAllOnMilliAmps:round(maxPerPinMilliAmps*ledCount),

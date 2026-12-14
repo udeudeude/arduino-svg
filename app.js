@@ -2458,7 +2458,7 @@ function bindControls() {
         ? routes.join('; ')+'. LED A = anode (+), K = cathode (−). Shared ground; not a jumper-placement plan.'
         : null;
       const estimate=result.design.led
-        ? result.design.led.seriesResistorOhms+' Ω E12 resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
+        ? result.design.led.seriesResistorOhms+' Ω '+(result.design.led.selectedSeries==='E12'?'E12':'requested nominal')+' resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
         : (result.assignments.buttons.length
           ? 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.'
           : 'Unwired board only. Connect parts using the editor.');
@@ -2491,6 +2491,7 @@ function bindControls() {
       const unsupportedDevice=/^(Unsupported (?:request|component): [^.]+)\./.exec(warning);
       const analog=/^Analog contact (A\d+)/.exec(warning);
       const power=/^Explicit wiring to ([^.]+) cannot/.exec(warning);
+      const unsafeResistor=/^Requested ([\d.]+ Ω) exceeds the ([\d.]+ mA) design ceiling \(modeled upper ([\d.]+ mA)\)\. Use at least ([\d.]+ Ω)/.exec(warning);
       const brief=missedPin
         ? missedPin[1]+' was not wired. Try “LED on '+missedPin[1]+'” or “button on '+missedPin[1]+'”.'
         :analog
@@ -2499,6 +2500,8 @@ function bindControls() {
           ? 'Explicit '+power[1]+' wiring is unsupported. Specify “LED on D3” or “button on D2”.'
         :unsupportedDevice
           ?unsupportedDevice[1]+'. Only Uno/Nano, red LEDs and pushbuttons are supported.'
+        :unsafeResistor
+          ?unsafeResistor[1]+' is too low for '+unsafeResistor[2]+': modeled maximum '+unsafeResistor[3]+'. Use at least '+unsafeResistor[4]+'.'
         :/red-LED voltage model/.test(warning)
           ?'Only red LEDs have a checked voltage model.'
         :/5 V Arduino output/.test(warning)

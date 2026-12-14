@@ -1574,7 +1574,7 @@ try{
   // Real resistor/current specifications must never disappear behind a
   // persuasive but different 820-ohm default circuit on a narrow iPhone.
   for (const [description,message] of [
-    ['Uno with LED on D3 and a 1k resistor',/resistor value was specified/],
+    ['Uno with LED on D3 and a 220 ohm resistor',/220 Ω is too low.*Use at least 820 Ω/],
     ['Uno with LED on D3 drawing 20mA',/Requested .* cannot be applied/],
     ['Uno with LED on D3 and a piezo',/Unsupported component: piezo/]
   ]) {
@@ -1589,6 +1589,30 @@ try{
       'A specific rejected electrical value must not hide the Create and Cancel actions');
   }
   await page.screenshot({path:join(output,'mobile-compose-specified-current-rejected.png'),fullPage:true});
+  // The opposite case matters just as much: a safe requested 1 kΩ part must
+  // appear in the visible 375px preflight and in the actual created model.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with one red LED on D3 and a 1k resistor';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.equal(await page.$eval('#compose-errors',el=>el.textContent),'');
+  assert.match(await page.$eval('#compose-preview',el=>el.textContent),
+    /1000 Ω requested nominal resistor per LED/);
+  await page.screenshot({path:join(output,'mobile-compose-requested-1k-preview.png'),fullPage:true});
+  const beforeRequestedDiagram=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  await page.click('#compose-submit');
+  const createdRequested=await page.evaluate(()=>({
+    diagram:window.CircuitAtlas.getDocument(),svg:window.CircuitAtlas.exportSVG(),
+    dialogOpen:document.querySelector('#composer').open
+  }));
+  assert.equal(createdRequested.dialogOpen,false);
+  assert.equal(createdRequested.diagram.generatedDesign.led.seriesResistorOhms,1000);
+  assert.equal(createdRequested.diagram.components.find(c=>c.id==='r1').resistanceOhms,1000);
+  assert(createdRequested.svg.includes('1000 Ω'),
+    'Exported vector must not revert the requested 1k resistor to default 820Ω');
+  await page.screenshot({path:join(output,'mobile-requested-1k-circuit.png'),fullPage:true});
+  await page.evaluate(doc=>window.CircuitAtlas.loadDocument(doc),beforeRequestedDiagram);
+  await page.click('#compose');
 
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';
@@ -1680,6 +1704,22 @@ try{
     currentKeyboard.error.bottom<339&&currentKeyboard.field.top<339,
     'Current refusal and editable prompt must remain accessible with 286px virtual keyboard');
   await page.screenshot({path:join(output,'mobile-compose-specified-current-keyboard.png'),fullPage:true});
+  // The unsafe-resistor explanation must also fit above the virtual keyboard.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with one red LED on D3 and a 220 ohm resistor';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const resistorKeyboard=await page.evaluate(()=>{
+    const bounds=id=>document.querySelector(id).getBoundingClientRect();
+    return {warning:document.querySelector('#compose-errors').textContent,
+      error:bounds('#compose-errors').toJSON(),action:bounds('#compose-submit').toJSON(),
+      field:bounds('#compose-prompt').toJSON()};
+  });
+  assert.match(resistorKeyboard.warning,/220 Ω is too low.*Use at least 820 Ω/);
+  assert(resistorKeyboard.action.bottom<=339&&resistorKeyboard.error.top>=53&&
+    resistorKeyboard.error.bottom<339&&resistorKeyboard.field.top<339,
+    'Unsafe nominal resistor warning and prompt must remain accessible with the iPhone keyboard');
+  await page.screenshot({path:join(output,'mobile-compose-unsafe-resistor-keyboard.png'),fullPage:true});
   await page.evaluate(()=>{
     const view=window.visualViewport;
     for(const name of ['height','width','offsetTop'])delete view[name];

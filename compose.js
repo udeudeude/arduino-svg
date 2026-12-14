@@ -66,8 +66,19 @@
     // resistor or current with its different default calculated values.
     // Electronics descriptions commonly say "330R", "1k resistor", or
     // "resistor 4.7k" without ever spelling out "ohms".
-    const resistorValue=/\b(?:\d+(?:\.\d+)?\s*(?:[kKmM]\s*)?(?:ohms?\b|Ω)|\d+(?:\.\d+)?\s*[rR]\b|\d+(?:\.\d+)?\s*[kKmM]\s*(?=resistors?\b)|resistors?\s*(?:of|at|rated\s+at|value\s+of)?\s*\d+(?:\.\d+)?\s*[kKmM]\b)/i.exec(input);
-    if(resistorValue)throw new ComposeError('A resistor value was specified ('+resistorValue[0].trim()+'), but this template calculates its own value. Remove the specified resistance and review the calculation; no circuit was created.');
+    const resistorPattern=/\b(?:\d+(?:\.\d+)?\s*(?:[kKmM]\s*)?(?:ohms?\b|Ω)|\d+(?:\.\d+)?\s*[rR]\b|\d+(?:\.\d+)?\s*[kKmM]\s*(?=resistors?\b)|resistors?\s*(?:of|at|rated\s+at|value\s+of)?\s*\d+(?:\.\d+)?\s*[kKmM]\b)/gi;
+    const resistorValues=[...input.matchAll(resistorPattern)];
+    if(resistorValues.length>1)
+      throw new ComposeError('Only one shared nominal resistor value is supported. Specify one value for all red LEDs.');
+    let requestedOhms=null;
+    if(resistorValues.length){
+      const value=/\d+(?:\.\d+)?\s*[kKmMrR]?/.exec(resistorValues[0][0]);
+      const number=/\d+(?:\.\d+)?/.exec(value?.[0]||'');
+      const unit=/[kKmMrR]/.exec((value?.[0]||'').slice((number?.[0]||'').length));
+      requestedOhms=Number(number?.[0])*(unit?.[0].toLowerCase()==='k'?1000:unit?.[0].toLowerCase()==='m'?1000000:1);
+      if(!Number.isFinite(requestedOhms)||requestedOhms<10||requestedOhms>100000)
+        throw new ComposeError('Specify a nominal resistor value between 10 Ω and 100 kΩ. No diagram was created.');
+    }
     const specifiedCurrent=/\b\d+(?:\.\d+)?\s*(?:m\s*a|milliamps?|milliamperes?|microamps?|microamperes?|[µμ]a)\b/i.exec(input);
     if(specifiedCurrent)throw new ComposeError('Requested '+specifiedCurrent[0].trim()+' cannot be applied. Set the 1–10 mA ceiling using the LED current control; no circuit was created.');
     const powerRating=/\b(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(?:w|watts?)\b/i.exec(input);
@@ -90,7 +101,9 @@
       .map(match=>'D'+Number(match[1]||match[2]||match[3]));
     // The analog and power headers are not aliases for the digital connector.
     // "LED on A0" previously became the visually plausible default D3 circuit.
-    const analogContact=/\bA\s*(\d{1,2})\b|\banalog\s+(?:pin\s+)?(\d{1,2})\b/i.exec(input);
+    // A space after lowercase "a" is an article, not an analog-pin prefix.
+    // Formerly "a 2.2kΩ resistor" was misread as analog contact A2.
+    const analogContact=/\bA(\d{1,2})\b|\banalog\s+(?:pin\s+)?(\d{1,2})\b/i.exec(input);
     if(analogContact)throw new ComposeError('Analog contact A'+Number(analogContact[1]||analogContact[2])+' is not supported by this D2–D13 digital template. No circuit was created.');
     // Explicit 5V/GND/VIN pad wiring cannot be substituted with a digital
     // output. A bare "with 5V power" assumption is still allowed.
@@ -154,7 +167,15 @@
     }
     const ledPins=allocate(leds,'LEDs',PIN_ORDER);
     const buttonPins=allocate(buttons,'buttons',['D2','D4','D7','D8',...PIN_ORDER]);
-    const design=Design.plan(board,ledPins.length,options.maxLedMilliAmps===undefined?5:options.maxLedMilliAmps);
+    if(requestedOhms!==null&&!ledPins.length)
+      throw new ComposeError('A resistor value was supplied without an LED. Specify a red LED on a digital pin; no diagram was created.');
+    let design;
+    try {
+      design=Design.plan(board,ledPins.length,options.maxLedMilliAmps===undefined?5:options.maxLedMilliAmps,requestedOhms);
+    } catch(error){
+      if(requestedOhms!==null&&error instanceof RangeError)throw new ComposeError(error.message);
+      throw error;
+    }
     // Prefer the physical GND contact adjacent to the Uno digital header, rather than the
     // ICSP ground near the middle of the PCB. Every chosen contact is a verified pad.
     const ground=(board==='uno-r3-populated'&&parts[board].pins.find(pin=>pin.id==='connector57')) ||
@@ -270,7 +291,7 @@
       return compose(input,registry,{...options,compactUno:false});
     const assumptions=[];
     if(!boardName)assumptions.push('Assumed Arduino Uno because no board was named.');
-    if(ledPins.length)assumptions.push('Assumed red LED forward voltage 1.8–2.2 V and modeled supply 4.75–5.25 V. Selected '+design.led.seriesResistorOhms+' Ω E12 resistors to keep modeled worst-case current at or below '+design.led.targetCeilingMilliAmps+' mA per LED (upper estimate '+design.led.estimatedPerPinMilliAmps.maximum+' mA). These estimates depend on assumptions, not specific LED measurements.');
+    if(ledPins.length)assumptions.push('Assumed red LED forward voltage 1.8–2.2 V and modeled supply 4.75–5.25 V. '+(requestedOhms===null?'Selected '+design.led.seriesResistorOhms+' Ω E12 resistors':'Used your requested '+design.led.seriesResistorOhms+' Ω nominal resistance for every LED, assuming ±5% tolerance')+'; modeled worst-case current is '+design.led.estimatedPerPinMilliAmps.maximum+' mA, at or below the '+design.led.targetCeilingMilliAmps+' mA ceiling. Actual part tolerances, ratings and LED forward voltages must be checked.');
     if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
     if(wantsBlink)assumptions.push('Interpreted “blink” as one LED output circuit; timing and firmware behavior must be implemented and checked separately.');
     if(wantsButtonLed)assumptions.push('Interpreted “button-controlled LED” as an LED output and a separate INPUT_PULLUP button input. Firmware must explicitly implement their relationship.');

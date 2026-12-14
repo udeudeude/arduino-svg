@@ -479,7 +479,7 @@ a{color:#8bcfca}
     <summary>Supported circuits and electrical assumptions</summary>
     <p>Try “Make one flashing red LED with an Arduino Uno” or “Button controls one red LED on an Arduino Uno”. These produce modeled LED and button wiring; use Sketch to inspect the uncompiled demonstration program. Exact timing and unsupported behavior requirements are rejected.</p>
     <p>Creates an editable diagram for Arduino Uno Rev3 or classic Nano with red LEDs and pushbuttons. Blue/green LEDs and non-5 V supplies are not calculated by this template and are rejected rather than silently treated as red/5 V.</p>
-    <p>Assumes 4.75–5.25 V source and red LED forward voltage 1.8–2.2 V. Resistors are calculated from these assumptions, not measured specifications. Buttons require INPUT_PULLUP firmware.</p>
+    <p>Assumes 4.75–5.25 V source and red LED forward voltage 1.8–2.2 V. Resistors are calculated from these assumptions unless you specify one nominal value, such as “1k resistor”, for every red LED. Unsafe values are refused. Physical tolerance and rating remain unverified. Buttons require INPUT_PULLUP firmware.</p>
     <p>Verify the physical LED, resistor, board and supply ratings before assembly.</p>
   </details>
 </dialog>

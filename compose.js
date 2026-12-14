@@ -18,7 +18,9 @@
     if([...prompt.matchAll(new RegExp(pattern.source,'gi'))].length>1)
       throw new ComposeError('Describe '+name+' in one group, not several separate clauses, to avoid dropping requested devices.');
     const raw=(match[1]||'').toLowerCase();
-    // Numeric zero is an explicit request for no device, not a missing count.\n    // Falling back from 0 to the singular default would add unwanted wiring.\n    const count=raw ? (Object.hasOwn(COUNT_WORDS,raw)?COUNT_WORDS[raw]:Number(raw)) : null;
+    // Numeric zero is an explicit request for no device, not a missing count.
+    // Falling back from 0 to the singular default would add unwanted wiring.
+    const count=raw ? (Object.hasOwn(COUNT_WORDS,raw)?COUNT_WORDS[raw]:Number(raw)) : null;
     const plural=/s\b/i.test(match[2]);
     const suffix=prompt.slice(match.index+match[0].length);
     // A numbered *next device* is not another pin. In "2 LEDs on D3 and

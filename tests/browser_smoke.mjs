@@ -1747,9 +1747,11 @@ try{
   const keyboardCompose=await page.evaluate(()=>{
     const bounds=id=>document.querySelector(id).getBoundingClientRect();
     return {innerHeight,dialog:bounds('#composer').toJSON(),
-      cancel:bounds('#compose-cancel').toJSON(),create:bounds('#compose-submit').toJSON()};
+      cancel:bounds('#compose-cancel').toJSON(),create:bounds('#compose-submit').toJSON(),
+      compact:document.querySelector('#composer').classList.contains('keyboard-compact')};
   });
   assert.equal(keyboardCompose.innerHeight,667,'Keyboard simulation must preserve layout viewport');
+  assert(keyboardCompose.compact,'Compose must use its compact editing layout with a short visual viewport');
   assert(keyboardCompose.dialog.top>=52&&keyboardCompose.dialog.bottom<=340,
     'Compose must fit inside a 286px visual viewport offset 53px from layout top');
   assert(keyboardCompose.cancel.top>=53&&keyboardCompose.create.bottom<=339,
@@ -1772,8 +1774,8 @@ try{
   assert.match(keyboardError.message,/red LEDs have a checked voltage model/);
   assert(keyboardError.error.top>=53&&keyboardError.error.bottom<339,
     'Live validation must remain readable above the virtual keyboard');
-  assert(keyboardError.field.top<280&&keyboardError.field.bottom>280,
-    'Prompt remains editable while its inline error is visible');
+  assert(Math.min(keyboardError.field.bottom,339)-Math.max(keyboardError.field.top,53)>=74,
+    'At least 74px of the Compose prompt must remain genuinely visible above the keyboard alongside its error');
   await page.screenshot({path:join(output,'mobile-compose-keyboard-inline-error.png'),fullPage:true});
   // An explicit alternating-flash request must not produce the familiar
   // (but electrically/behaviorally wrong) in-phase demo. Verify the refusal

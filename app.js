@@ -2347,6 +2347,10 @@ function bindControls() {
     $('#sketch-download').disabled=!result.code;
     $('#sketch-copy').disabled=!result.code;
     $('#sketch-dialog').showModal();
+    syncDialogViewport();
+    // Do not summon a phone keyboard before the user chooses to edit code.
+    if(window.matchMedia('(max-width:650px)').matches)
+      $('#sketch-check').focus({preventScroll:true});
   };
   $('#sketch-close').onclick=()=>$('#sketch-dialog').close();
   $('#sketch-code').addEventListener('input',()=>{
@@ -2383,9 +2387,7 @@ function bindControls() {
   // An iPhone virtual keyboard can shrink and offset visualViewport without
   // changing innerHeight or 100dvh. Keep the modal and sticky action row in
   // the actually visible region. Do not scroll the prompt on resize.
-  const syncComposerViewport=()=>{
-    const modal=$('#composer');
-    if(!modal.open)return;
+  const syncDialogViewport=()=>{
     const view=window.visualViewport;
     const numbers={
       '--compose-viewport-top':view?.offsetTop??0,
@@ -2393,14 +2395,17 @@ function bindControls() {
       '--compose-viewport-height':view?.height??window.innerHeight,
       '--compose-viewport-width':view?.width??window.innerWidth
     };
-    for(const [name,value] of Object.entries(numbers))
-      modal.style.setProperty(name,Math.max(0,value)+'px');
+    for(const modal of [$('#composer'),$('#sketch-dialog')]){
+      if(!modal.open)continue;
+      for(const [name,value] of Object.entries(numbers))
+        modal.style.setProperty(name,Math.max(0,value)+'px');
+    }
   };
   if(window.visualViewport){
-    window.visualViewport.addEventListener('resize',syncComposerViewport,{passive:true});
-    window.visualViewport.addEventListener('scroll',syncComposerViewport,{passive:true});
+    window.visualViewport.addEventListener('resize',syncDialogViewport,{passive:true});
+    window.visualViewport.addEventListener('scroll',syncDialogViewport,{passive:true});
   }
-  window.addEventListener('resize',syncComposerViewport);
+  window.addEventListener('resize',syncDialogViewport);
   const composeOptions=()=>({maxLedMilliAmps:Number($('#compose-current').value)});
   // A review is a short build specification, not one long paragraph of
   // unrelated numbers. Keep it text-only and readable at phone width.
@@ -2521,7 +2526,7 @@ function bindControls() {
     $('#compose-errors').textContent='';
     previewDesign();
     $('#composer').showModal();
-    syncComposerViewport();
+    syncDialogViewport();
     // On iPhone, opening the keyboard immediately can hide the drawing and
     // the dialog controls. Keep the action visible until typing is requested.
     if(window.matchMedia('(max-width:650px)').matches)

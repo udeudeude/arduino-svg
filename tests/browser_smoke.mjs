@@ -1300,6 +1300,16 @@ try{
     'Do not repeat the same error twice in a cramped phone dialog');
   await page.screenshot({path:join(output,'mobile-compose-live-guidance.png'),fullPage:true});
   await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with a fan';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-errors',el=>el.textContent),/Unsupported component: fan/,
+    'A requested fan must not disappear from a plausible-looking bare-board preview');
+  await page.click('#compose-submit');
+  assert.equal(await page.$eval('#composer',el=>el.open),true,
+    'Invalid hardware request must not replace the current project');
+  await page.screenshot({path:join(output,'mobile-compose-unrecognized-load.png'),fullPage:true});
+  await page.$eval('#compose-prompt',el=>{
     el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));
   });
   assert.match(await page.$eval('#compose-preview',el=>el.textContent),

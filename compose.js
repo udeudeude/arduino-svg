@@ -306,7 +306,9 @@
     if(!boardName)assumptions.push('Assumed Arduino Uno because no board was named.');
     if(ledPins.length)assumptions.push('Assumed red LED forward voltage 1.8–2.2 V and modeled supply 4.75–5.25 V. '+(requestedOhms===null?'Selected '+design.led.seriesResistorOhms+' Ω E12 resistors':'Used your requested '+design.led.seriesResistorOhms+' Ω nominal resistance for every LED, assuming ±5% tolerance')+'; modeled worst-case current is '+design.led.estimatedPerPinMilliAmps.maximum+' mA, at or below the '+design.led.targetCeilingMilliAmps+' mA ceiling. Actual part tolerances, ratings and LED forward voltages must be checked.');
     if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
-    if(wantsBlink)assumptions.push('Interpreted “blink” as one LED output circuit; timing and firmware behavior must be implemented and checked separately.');
+    if(wantsBlink)assumptions.push(ledPins.length===1
+      ? 'Interpreted “blink” as one LED output circuit; fixed 500 ms example firmware must be checked separately.'
+      : 'All '+ledPins.length+' requested LEDs blink together every 500 ms in the example firmware, not alternately. The program is uncompiled and must be checked separately.');
     if(wantsButtonLed)assumptions.push('Interpreted “button-controlled LED” as an LED output and a separate INPUT_PULLUP button input. Firmware must explicitly implement their relationship.');
     assumptions.push('Board power, other loads, resistor tolerances, firmware and physical assembly require independent validation. Generated design data is an advisory snapshot, invalidated by subsequent editing.');
     return {format:'circuit-atlas/composition-result',version:1,

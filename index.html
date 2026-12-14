@@ -291,13 +291,8 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
    margin:3px 0 2px;font-size:12px;line-height:1.2
  }
  #composer.keyboard-compact #compose-prompt{height:98px;min-height:84px}
- /* Editing is the keyboard task; preset choices, current settings, preview
-    and long assumptions return when the keyboard is dismissed. */
- #composer.keyboard-compact .compose-presets,
- #composer.keyboard-compact label[for="compose-current"],
- #composer.keyboard-compact #compose-current,
- #composer.keyboard-compact #compose-preview,
- #composer.keyboard-compact details{display:none}
+ /* Preserve all options and guidance below the edit field: some short
+    landscape viewports have no keyboard, so hiding controls would strand them. */
 }
 #compose-errors{color:#ffd0b9;min-height:20px;margin:9px 0;font-size:13px}
 #compose-errors:empty{display:none}

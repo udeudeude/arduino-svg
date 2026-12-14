@@ -2011,13 +2011,40 @@ function refreshOverviewWiring(){
   }
   updateOverviewWiringVisibility();
 }
-// Each stop is grounded in the same connectivity inspection as Sketch and
-// the pinned manufacturer artwork. No trace is advertised for imported
-// circuits whose physical pads or electrical topology cannot be proven.
+// A connected imported or unfinished circuit may not match a known Arduino
+// sketch. Trace its LITERAL registered wire ends instead of hiding navigation.
+// A half-built LED circuit is not certified by this fallback: no inferred
+// series chain, switch behavior or physical jumper location is introduced.
+function directWireTraceStops(){
+  const parts=new Map(diagram.components.map(part=>[part.id,part]));
+  const stops=[];
+  for(const [wireIndex,wire] of diagram.connections.entries()){
+    for(const [side,end] of [wire.from,wire.to].entries()){
+      const part=parts.get(end.component);
+      const def=part&&registry.components[part.type];
+      const pin=def?.pins.find(item=>item.id===end.pin);
+      const position=part&&pin&&CircuitRotation.point(part,pin,def);
+      // Never advertise a point when the original document/registry cannot
+      // substantiate BOTH ends of every represented wire.
+      if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.y))
+        return [];
+      const shortName=def.category==='Boards'
+        ?(part.type==='uno-r3-populated'?'Uno':part.type==='nano-populated'?'Nano':def.name)
+        :(part.label||def.name);
+      stops.push({kind:'contact',boardId:part.id,pinId:pin.id,
+        mode:'direct',wireIndex,side,
+        label:shortName+' · '+(pin.signal||pin.id)+' (direct wire '+(wireIndex+1)+')'});
+    }
+  }
+  return stops;
+}
+// Use Sketch's verified, readable route when possible. Fall back only to
+// document wires with registered pads, never to visual proximity.
 function verifiedTraceStops(){
   let inspected;
-  try{inspected=CircuitSketch.inspect(diagram,registry);}catch{return [];}
-  if(!inspected||inspected.errors.length||!inspected.board)return [];
+  try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
+  if(!inspected||inspected.errors.length||!inspected.board)
+    return directWireTraceStops();
   const board=diagram.components.find(c=>c.id===inspected.board.id);
   const pins=board&&registry.components[board.type]?.pins;
   if(!pins)return [];
@@ -2043,14 +2070,14 @@ function verifiedTraceStops(){
     stops.push(pinStop(input.pin),partStop(input.component));
     if(groundStop)stops.push(groundStop);
   }
-  return stops.every(Boolean)?stops:[];
+  return stops.length>1&&stops.every(Boolean)?stops:directWireTraceStops();
 }
 function refreshTraceButton(){
   const button=$('#trace-next');
   if(!button)return;
   const stops=verifiedTraceStops();
   const fingerprint=stops.map(stop=>stop.kind+':' + (stop.pinId||stop.partId)+':'+
-    (stop.boardId||'')).join('|');
+    (stop.boardId||'')+':'+(stop.mode||'proven')+':'+(stop.wireIndex??'')+':'+(stop.side??'')).join('|');
   if(fingerprint!==traceFingerprint){traceFingerprint=fingerprint;traceIndex=-1;}
   const shown=window.matchMedia('(min-width:375px) and (max-width:650px)').matches&&
     mobileCanvasFocus&&stops.length>1;
@@ -2065,21 +2092,29 @@ function refreshTraceButton(){
   button.setAttribute('aria-label',
     'Magnify '+stops[next].label+', inspection stop '+(next+1)+' of '+stops.length);
   button.title='Inspect '+stops[next].label+' ('+(next+1)+' of '+stops.length+
-    '). Electrical paths, not physical jumper placement.';
+    '). '+(stops[next].mode==='direct'?'Direct documented wire, not verified circuit behavior. ':
+      'Verified electrical path. ')+'Not physical jumper placement.';
 }
 function traceNext(){
   const stops=verifiedTraceStops();
   if(stops.length<2)return;
   traceIndex=(traceIndex+1)%stops.length;
   const stop=stops[traceIndex];
-  if(stop.kind==='contact')locateBoardContact(stop.boardId,stop.pinId,true);
+  if(stop.kind==='contact')locateBoardContact(stop.boardId,stop.pinId,true,
+    stop.mode==='direct'?{index:stop.wireIndex,side:stop.side}:null);
   else locatePart(stop.partId,true);
   refreshTraceButton();
-  // Locate schedules its camera move and status for the next two frames.
-  // Follow that with the electrical meaning of the gold route outline.
+  const navigation=contactNavigation,stopNumber=traceIndex+1;
+  // A rapid second tap or exit to Fit must not resurrect an obsolete status.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    markStatus('Trace '+(traceIndex+1)+'/'+stops.length+': '+stop.label+
-      '. Gold outlines the directly attached diagram wires, not physical jumper placement. Fit returns to the full board.');
+    if(navigation!==contactNavigation||traceIndex+1!==stopNumber)return;
+    const meaning=stop.mode==='direct'
+      ?'Direct wire '+(stop.wireIndex+1)+' of '+diagram.connections.length+
+        ', end '+(stop.side+1)+': '+stop.label+
+        '. These are literal contacts, not verified behavior or jumper placement.'
+      :'Trace '+stopNumber+'/'+stops.length+': '+stop.label+
+        '. Gold outlines directly attached diagram wires, not physical jumper placement.';
+    markStatus(meaning+' Fit returns to the full board.');
   }));
 }
 function updateMobileReadFitButton(){

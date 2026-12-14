@@ -1724,19 +1724,29 @@ function updateOverviewWiringVisibility(){
     $('#viewport').clientHeight>=470&&!!panel.querySelector('.overview-row');
   panel.hidden=!shouldShow;
   if(!shouldShow)return;
+  // A long Compose explanation can occupy the space otherwise used by the
+  // new one-tap button. Preserve the original verified connection map first:
+  // collapse only that shortcut before considering hiding the whole panel.
+  panel.classList.remove('overview-compact');
   const viewport=$('#viewport').getBoundingClientRect();
   const status=$('#status').getBoundingClientRect();
   // The status may wrap to three lines after Compose. A fixed 70px bottom
   // offset covered its first line even though the short Fit status passed tests.
   // Position the map above the ACTUAL status, not its assumed height.
   panel.style.bottom=Math.max(70,Math.ceil(viewport.bottom-status.top+9))+'px';
-  const bounds=panel.getBoundingClientRect();
   const controls=$('.workspace-controls').getBoundingClientRect();
-  // Never trade manufacturer artwork or a readable status for the helper map.
-  // Short phones and unusually tall status messages can use Find instead.
-  if(bounds.bottom>status.top-7 ||
-     bounds.top<svg.getBoundingClientRect().bottom+7 ||
-     bounds.top<controls.bottom+7)panel.hidden=true;
+  const crowded=()=>{
+    const bounds=panel.getBoundingClientRect();
+    return bounds.bottom>status.top-7 ||
+      bounds.top<svg.getBoundingClientRect().bottom+7 ||
+      bounds.top<controls.bottom+7;
+  };
+  // Do not let the shortcut erase existing electrical guidance on a phone.
+  if(crowded()&&panel.querySelector('#overview-view-parts'))
+    panel.classList.add('overview-compact');
+  // Never trade manufacturer artwork or a readable status for a helper map.
+  // Very short screens can use Find instead.
+  if(crowded())panel.hidden=true;
 }
 function refreshOverviewWiring(){
   const panel=$('#overview-wiring');
@@ -1755,8 +1765,32 @@ function refreshOverviewWiring(){
   }
   const heading=document.createElement('div');
   heading.className='overview-heading';
-  heading.textContent=proven?'Connected paths · not a jumper plan':
+  const headingText=document.createElement('span');
+  headingText.className='overview-heading-text';
+  headingText.textContent=proven?'Connected paths · not a jumper plan':
     'Direct wires · no circuit behavior inferred';
+  heading.append(headingText);
+  // At 375px Fit, these same three devices occupy only a few pixels each.
+  // Offer a direct path to their real source-vector close-up, instead of
+  // requiring Find > View connected parts together. This is a camera-only
+  // operation; the actual Uno and its physical terminals are unchanged.
+  if(proven){
+    const deviceIds=new Set([
+      ...inspected.outputs.flatMap(path=>[path.resistor,path.component]),
+      ...inspected.inputs.map(path=>path.component)
+    ]);
+    if(deviceIds.size>=2){
+      const viewParts=document.createElement('button');
+      viewParts.type='button';
+      viewParts.id='overview-view-parts';
+      viewParts.className='overview-view-parts';
+      viewParts.textContent='View parts';
+      viewParts.title='Magnify the actual connected component artwork together';
+      viewParts.setAttribute('aria-label','Magnify all connected LED, resistor and button artwork together');
+      viewParts.onclick=zoomToConnectedParts;
+      heading.append(viewParts);
+    }
+  }
   panel.append(heading);
   const rows=document.createElement('div');rows.className='overview-rows';
   panel.append(rows);

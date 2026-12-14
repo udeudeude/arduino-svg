@@ -243,6 +243,41 @@ try{
   assert(parseInt(await groupPhone.$eval('#zoom-label',el=>el.textContent),10)<50,
     'Fit must return from grouped parts to the complete official Uno');
   await groupPhone.screenshot({path:join(output,'mobile-connected-parts-return-fit.png'),fullPage:true});
+  // A new user should not have to discover a second-level Find menu to read
+  // the tiny LED, resistor and button in the authentic Uno's Fit overview.
+  await groupPhone.waitForFunction(()=>{
+    const panel=document.querySelector('#overview-wiring');
+    return panel&&!panel.hidden&&!!document.querySelector('#overview-view-parts');
+  });
+  const oneTap=await groupPhone.evaluate(()=>{
+    const btn=document.querySelector('#overview-view-parts');
+    const r=btn.getBoundingClientRect();
+    const panel=document.querySelector('#overview-wiring').getBoundingClientRect();
+    const board=document.querySelector('[data-part-id="board"]').getBoundingClientRect();
+    const status=document.querySelector('#status').getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {button:r.toJSON(),panel:panel.toJSON(),board:board.toJSON(),
+      status:status.toJSON(),clickable:hit===btn||btn.contains(hit),
+      label:btn.textContent,pageWidth:document.documentElement.scrollWidth};
+  });
+  assert(oneTap.button.height>=42&&oneTap.clickable&&oneTap.button.right<=375&&
+    oneTap.pageWidth<=375&&oneTap.panel.top>=oneTap.board.bottom+7&&
+    oneTap.panel.bottom<=oneTap.status.top-7,
+    'First-visit parts action must be touchable, fully visible and clear of the real board/status: '+
+    JSON.stringify(oneTap));
+  await groupPhone.screenshot({path:join(output,'mobile-overview-one-tap-parts-action.png'),fullPage:true});
+  await groupPhone.click('#overview-view-parts');
+  await groupPhone.waitForFunction(()=>/Viewing 3 verified connected parts together/.test(
+    document.querySelector('#status').textContent)&&
+    document.querySelector('#zoom-fit').textContent==='Fit');
+  assert(parseInt(await groupPhone.$eval('#zoom-label',el=>el.textContent),10)>=60,
+    'The direct action must reach a readable grouped view');
+  assert.equal(JSON.stringify(await groupPhone.evaluate(()=>
+    window.CircuitAtlas.getDocument())),beforeGroup.diagram,
+    'One-tap magnification must not alter the circuit');
+  assert.equal(await groupPhone.evaluate(()=>window.CircuitAtlas.exportSVG()),beforeGroup.svg,
+    'One-tap magnification must not alter exported artwork');
+  await groupPhone.screenshot({path:join(output,'mobile-overview-one-tap-parts-closeup.png'),fullPage:true});
   await groupPhone.close();
   // The smaller split phone canvas is an especially dangerous place for a
   // touch to become an unintended component MOVE. A finger swiping across

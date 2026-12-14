@@ -2539,7 +2539,9 @@ function bindControls() {
       const behavior=result.requestedBehavior==='button-held-led'
         ?'Example firmware (not compiled): the LED is on only while the button is pressed.'
         :result.requestedBehavior==='blink-led'
-          ?'Example firmware (not compiled): the LED alternates on/off every 500 ms.'
+          ? (result.assignments.leds.length===1
+            ? 'Example firmware (not compiled): the LED alternates on/off every 500 ms.'
+            : 'Example firmware (not compiled): all '+result.assignments.leds.length+' LEDs blink together, on/off every 500 ms. They do not alternate with each other.')
           : (()=>{
               // A generic phrase such as "two red LEDs and a button" has no
               // requested behavior. Spell out the demo's actual pairing and

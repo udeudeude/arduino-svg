@@ -103,6 +103,62 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // The smaller split phone canvas is an especially dangerous place for a
+  // touch to become an unintended component MOVE. A finger swiping across
+  // the real Uno must pan without mutating its 44 real contacts, but tapping
+  // the board must still select it in the Inspector. Deliberate edits remain
+  // accessible through MOVE handles and the Inspector nudge actions.
+  const splitSwipe=await browser.newPage();
+  await splitSwipe.setViewport({width:375,height:667});
+  await splitSwipe.goto(base,{waitUntil:'networkidle0'});
+  await splitSwipe.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused'));
+  await splitSwipe.click('#zoom-focus');
+  await splitSwipe.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#status').parentElement===document.querySelector('.panel-right'));
+  await splitSwipe.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const splitBefore=await splitSwipe.evaluate(()=>({
+    document:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  }));
+  const splitBoardPoint=await splitSwipe.evaluate(()=>{
+    const view=document.querySelector('#viewport').getBoundingClientRect();
+    const controls=document.querySelector('.workspace-controls').getBoundingClientRect();
+    for(let y=Math.ceil(controls.bottom+24);y<view.bottom-20;y+=5)
+      for(let x=Math.ceil(view.left+35);x<view.right-30;x+=5)
+        if(document.elementFromPoint(x,y)?.closest?.('[data-part-id]')?.dataset.partId==='board')
+          return {x,y};
+    return null;
+  });
+  assert(splitBoardPoint,'The official Uno must be visible and touchable in split-phone Pins');
+  const splitTouch=await splitSwipe.createCDPSession();
+  await splitTouch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{...splitBoardPoint,id:81,radiusX:2,radiusY:2}]});
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchMove',
+    touchPoints:[{x:splitBoardPoint.x-34,y:splitBoardPoint.y,id:81,radiusX:2,radiusY:2}]});
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.deepEqual(await splitSwipe.evaluate(()=>({
+    document:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  })),splitBefore,'Swiping the real Uno in split-phone Pins must not move the board or change SVG');
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{...splitBoardPoint,id:82,radiusX:2,radiusY:2}]});
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.equal(await splitSwipe.$eval('#inspect-component',select=>select.value),'board',
+    'Tapping the split-phone board must still select genuine hardware in the Inspector');
+  assert.match(await splitSwipe.$eval('#status',el=>el.textContent),/Swipe the canvas to pan/);
+  const splitSelectedRail=await splitSwipe.evaluate(()=>({
+    rotateDisplay:getComputedStyle(document.querySelector('#canvas-rotate')).display,
+    findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
+    inspectorRotate:!document.querySelector('#mobile-rotate').hidden,
+    screenWidth:document.documentElement.scrollWidth
+  }));
+  assert(splitSelectedRail.rotateDisplay==='none'&&splitSelectedRail.findRight<=375&&
+    splitSelectedRail.inspectorRotate&&splitSelectedRail.screenWidth<=375,
+    'Split-phone selection must leave Find visible and use Inspector Rotate, not a third canvas Rotate');
+  await splitSwipe.screenshot({path:join(output,'mobile-375-split-safe-swipe-and-tap.png'),fullPage:true});
+  await splitTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await splitSwipe.close();
   // Check a genuinely fresh narrow browser, not a desktop tab resized to
   // 375px. It should open the whole physical board with the readable
   // electrical companion, without requiring an initial tap on Read.
@@ -2029,8 +2085,9 @@ try{
   assert.equal(await page.evaluate(()=>
     window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x),
     lampBeforeGrab,'MOVE-handle dragging must be Undo-able');
-  // Tapping near, rather than directly on, miniature vector strokes must
-  // select and drag a compact component. Exercise compositor touch events.
+  // A swipe near, rather than directly on, miniature vector strokes used
+  // to drag the entire component in the split Pins canvas. It must now pan
+  // without changing circuitry; the 44px explicit MOVE handle still edits.
   const lampTouch=await page.evaluate(()=>{
     const part=window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp');
     const g=document.querySelector('[data-part-id="lamp"]');
@@ -2041,7 +2098,8 @@ try{
       size:Math.max(rect.width,rect.height)};
   });
   assert(lampTouch.inside&&lampTouch.size<160,'Test LED must be tiny and touchable near its outline');
-  const ledXBeforeTouch=ledNudged.x;
+  const ledXBeforeTouch=await page.evaluate(()=>
+    window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x);
   const ledTouchSession=await page.createCDPSession();
   await ledTouchSession.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   await ledTouchSession.send('Input.dispatchTouchEvent',{type:'touchStart',
@@ -2051,8 +2109,8 @@ try{
   await ledTouchSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await ledTouchSession.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   const ledXAfterTouch=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x);
-  assert(ledXAfterTouch>ledXBeforeTouch+8,
-    'Touch near miniature part should drag it without hitting its tiny original strokes');
+  assert.equal(ledXAfterTouch,ledXBeforeTouch,
+    'Swiping near a miniature part in split phone view must not silently relocate it');
   await page.select('#inspect-component','board');
   await page.click('[data-part-id="board"] rect');
   const inspectorArtwork=await page.evaluate(()=>{

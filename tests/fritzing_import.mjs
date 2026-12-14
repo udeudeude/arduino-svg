@@ -116,11 +116,11 @@ for(const [a,b] of [['fz-10.connector64','fz-20.1'],['fz-10.connector66','fz-30.
   ['fz-20.2','fz-40.A'],['fz-30.2','fz-50.A']])
   assert(unoPairs.includes([a,b].sort().join(' <-> ')),'Source ID miswired: '+a+' and '+b);
 const gnd=unoDoc.sourceImport.nets.find(n=>
-  n.pins.some(p=>p.component==='fz-10'&&p.pin==='GND'));
+  n.pins.some(p=>p.component==='fz-10'&&p.pin==='connector88'));
 assert.deepEqual(gnd.pins.map(p=>p.component+'.'+p.pin).sort(),
   ['fz-10.connector88','fz-10.connector89','fz-40.K','fz-50.K']);
 const groundEdges=unoDoc.connections.filter(c=>[c.from,c.to].some(e=>
-  e.component==='fz-10'&&e.pin==='GND'||e.pin==='K'));
+  e.component==='fz-10'&&/^connector8[89]$/.test(e.pin)||e.pin==='K'));
 assert(groundEdges.some(c=>[c.from,c.to].map(e=>e.component+'.'+e.pin)
   .sort().join(' <-> ')==='fz-40.K <-> fz-50.K'),
   'Shared ground should reach neighboring LEDs locally, not return twice across the board.');
@@ -130,7 +130,7 @@ const powered=unoSource.replaceAll('connector64','connector40')
   .replaceAll('connector66','connector87');
 const vccDoc=fromFritzingSketch(powered,registry);
 const vcc=vccDoc.sourceImport.nets.find(n=>
-  n.pins.some(p=>p.component==='fz-10'&&p.pin==='5V'));
+  n.pins.some(p=>p.component==='fz-10'&&p.pin==='connector40'));
 assert.deepEqual(vcc.pins.map(p=>p.component+'.'+p.pin).sort(),
   ['fz-10.connector40','fz-10.connector87','fz-20.1','fz-30.1']);
 assert.equal(vccDoc.connections.length,6);
@@ -315,7 +315,7 @@ const poweredRail=inspectBus(halfDoc,registry,'fz-20','W1');
 assert.equal(poweredRail.internalPins.length,25);
 assert(poweredRail.internalPins.includes('W25'));
 assert.deepEqual(poweredRail.externalPins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.connector88','fz-40.K']);
+  ['fz-10.connector44','fz-40.K']);
 assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','X1').externalPins,[],
   'An unconnected colored rail must not be assumed powered.');
 assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','W25').internalPins,
@@ -335,7 +335,7 @@ assert.deepEqual(centralNet.pins.map(p=>p.component+'.'+p.pin).sort(),
   ['fz-10.connector64','fz-20.A1','fz-20.E1','fz-30.1']);
 const railNet=halfDoc.sourceImport.nets.find(n=>n.pins.some(p=>p.pin==='W1'));
 assert.deepEqual(railNet.pins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.connector88','fz-20.W1','fz-20.W25','fz-40.K']);
+  ['fz-10.connector44','fz-20.W1','fz-20.W25','fz-40.K']);
 
 assert.equal(halfDoc.sourceImport.placement?.mode,'diagrammatic-external-gutters');
 const halfRouting=require('../routing.js').routeAll(halfDoc.connections,halfDoc.components,registry);

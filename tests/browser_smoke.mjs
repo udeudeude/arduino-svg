@@ -1823,7 +1823,10 @@ try{
     return {open:!panel.hidden,choices:panel.querySelectorAll('[data-part-ref]').length,
       left:rect.left,right:rect.right,windowWidth:innerWidth};
   });
-  assert(findMenu.open&&findMenu.choices>=4,'Find part should enumerate editable board and devices');
+  console.log('Find menu after header contact navigation:',JSON.stringify(findMenu));
+  await page.screenshot({path:join(output,'mobile-find-after-contact-debug.png'),fullPage:true});
+  assert(findMenu.open&&findMenu.choices>=4,
+    'Find part should enumerate editable board and devices: '+JSON.stringify(findMenu));
   assert(findMenu.left>=0&&findMenu.right<=findMenu.windowWidth,
     'Part navigator must fit a 375-pixel phone without horizontal clipping');
   // The board's physical scale leaves resistor ink ~16 pixels wide at Fit.

@@ -715,9 +715,20 @@ try{
   assert.equal(d3Button.pin,'connector64');
   assert(d3Button.height>=44,'Actual board-pad navigation needs a finger-sized action');
   await phoneWelcome.click('#inspector-paths .contact-jump');
-  await phoneWelcome.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused')&&
-    document.querySelector('#zoom-label').textContent==='250%'&&
-    !!document.querySelector('[data-ui="focused-contact"]'),{timeout:5000});
+  // Returning from an earlier 250% resistor reading leaves the zoom label
+  // already at 250%. Wait for the ASYNCHRONOUS D3 camera move, not only a new
+  // orange ring being created before that move completes.
+  await phoneWelcome.waitForFunction(()=>{
+    const ring=document.querySelector('[data-ui="focused-contact"]');
+    const frame=document.querySelector('#viewport')?.getBoundingClientRect();
+    if(!ring||!frame)return false;
+    const bounds=ring.getBoundingClientRect();
+    const centerX=bounds.left+bounds.width/2,centerY=bounds.top+bounds.height/2;
+    return document.querySelector('main').classList.contains('canvas-focused')&&
+      document.querySelector('#zoom-label').textContent==='250%'&&
+      ring.getAttribute('data-contact')==='connector64'&&
+      centerX>=frame.left&&centerX<=frame.right&&centerY>=frame.top&&centerY<=frame.bottom;
+  },{timeout:5000});
   const d3Focus=await phoneWelcome.evaluate(()=>{
     const d=window.CircuitAtlas.getDocument(),registry=window.CircuitAtlas.getRegistry();
     const board=d.components.find(c=>c.id==='board');

@@ -288,7 +288,9 @@ try{
   assert((await tourButtons()).findRight<=375,'Trace must not clip the original Find action');
   await tracePhone.screenshot({path:join(output,'mobile-375-hardware-trace-overview.png'),fullPage:true});
   const expectedStops=['D3 contact','R1','LED 1','GND contact','D2 contact','Button 1','GND contact'];
-  const expectedTouchingWires=[1,2,2,1,1,2,1];
+  // LED K is the explicit shared GND branch: R1, board GND and button GND
+  // each attach directly; do not silently simplify away the third real wire.
+  const expectedTouchingWires=[1,2,3,1,1,2,1];
   assert.equal(await tracePhone.evaluate(()=>document.querySelectorAll('[data-ui="trace-wire-halo"]').length),0,
     'Whole-board Fit must not show a misleading highlighted wire before tracing');
   for(let index=0;index<expectedStops.length;index++){

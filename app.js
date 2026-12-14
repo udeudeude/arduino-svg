@@ -482,7 +482,7 @@ function render() {
       :diagram.connections.some(w=>w.waypoints?.length)?'Clear custom wire bends before conversion.'
       :null;
     $('#legacy-summary').textContent=oldFritzing
-      ?'This older Fritzing import lost individual Uno power/ground socket identities. Select your original .fz/.fzz to recover them. Saved electrical nets can be checked but cannot authenticate the original file. Undo restores your previous diagram.'
+      ?'Old Fritzing Uno: incorrect board art and lost physical header IDs. Reimport your original .fz/.fzz; Undo restores this diagram.'
       :reason||'Saved Uno artwork has the wrong outline and USB position.';
     $('#legacy-upgrade').disabled=!!reason;
     $('#legacy-upgrade').title=reason||'Replace the obsolete illustration with licensed official Uno Rev3 vector artwork; Undo restores it.';
@@ -3054,9 +3054,8 @@ function bindControls() {
   $('#legacy-reimport').onclick=()=>{
     sourceReimportRequested=true;$('#file').accept='.fz,.fzz';$('#file').click();
   };
-  $('#file').addEventListener('cancel',()=>{
-    sourceReimportRequested=false;$('#file').accept=importAccept;
-  });
+  // File pickers may emit cancel during automated uploads, before change.
+  // Retain intent until a real file change. Normal Open always resets it.
   $('#file').onchange=async event=>{
     const sourceRecovery=sourceReimportRequested;
     sourceReimportRequested=false;

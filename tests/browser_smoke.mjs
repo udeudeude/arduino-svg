@@ -2106,8 +2106,9 @@ try{
     keyboardSketch.dialog.bottom<=340,
     'Sketch must follow the 286px visual viewport, not the obscured 667px layout viewport');
   assert(keyboardSketch.check.top>=53&&keyboardSketch.save.bottom<=339&&
-    keyboardSketch.close.bottom<=339&&keyboardSketch.code.top<340,
-    'Check, Save, Close and the editable source must be reachable above the keyboard');
+    keyboardSketch.close.bottom<=339&&keyboardSketch.code.top<=290&&
+    Math.min(keyboardSketch.code.bottom,339)-keyboardSketch.code.top>=45,
+    'Check, Save, Close and at least 45px of editable source must be visible above keyboard');
   await page.screenshot({path:join(output,'mobile-sketch-keyboard-actions.png'),fullPage:true});
   await page.$eval('#sketch-code',el=>{
     el.value+='\\n// edited on phone';

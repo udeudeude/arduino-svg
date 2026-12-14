@@ -27,6 +27,8 @@ Use **Find part** beside the canvas zoom controls to select any board, light-emi
 
 **Readable electrical map on phones:** Open **Find part** to see a touch-sized D-pin → resistor → LED → ground or D-pin → button → ground map when the current *connected electrical graph* passes the Arduino Sketch topology check. Tap a component in the map to magnify its registered art. For unsupported circuits, Find part continues to list individual editable components without inventing a schematic. The map describes electrical connectivity, **not** physical jumper placement. On narrow displays, connection traces remain 2 screen pixels thick at fitted zoom; this editor-only treatment does not change saved SVG stroke sizes or actual connector geometry.
 
+**Inspect exact terminal connections:** In the split **Inspector**, expand **Exact connected terminals** below the D-pin → component → ground path. Each row is a literal connection from the editable diagram, showing both registered endpoints (for example, **Uno · D3 ↔ R1 · 2**, then **R1 · 1 ↔ LED 1 · A**). Tap either 44-pixel-high contact button for a 250% close-up and an orange ring on that *specific original terminal*, not merely its component. **Pins** returns to the Inspector with the list still expanded, and **Fit** restores the overview. The terminal list never invents jumper paths, breadboard holes, component orientation or switch continuity; the actual board and exported vector remain unchanged.
+
 ## Compose a circuit from a description
 
 Choose **Compose** in the browser, where Create and Cancel stay at the top of the

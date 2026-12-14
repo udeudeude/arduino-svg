@@ -1800,6 +1800,25 @@ function updateOverviewWiringVisibility(){
   // Very short screens can use Find instead.
   if(crowded())panel.hidden=true;
 }
+// Mobile group reading works for arbitrary connected diagrams too. A code
+// generator's topology check is NOT a prerequisite for viewing literal wires:
+// for unsupported/imported circuits we select only small components appearing
+// at explicit wire endpoints, never inventing an electrical chain. Boards and
+// large breadboards remain at their real physical scale in Fit/Read.
+function readableWiredParts(inspected){
+  const proven=!!inspected&&!inspected.errors?.length&&
+    !!(inspected.outputs?.length||inspected.inputs?.length);
+  const ids=proven
+    ?new Set([...inspected.outputs.flatMap(path=>[path.resistor,path.component]),
+      ...inspected.inputs.map(path=>path.component)])
+    :new Set(diagram.connections.flatMap(wire=>[wire.from.component,wire.to.component]));
+  const parts=diagram.components.filter(part=>{
+    if(!ids.has(part.id))return false;
+    const def=definition(part),size=CircuitRotation.size(part,def);
+    return def.category!=='Boards'&&size.w<=240&&size.h<=240;
+  });
+  return parts.length>=2&&parts.length<=12?parts:[];
+}
 function refreshOverviewWiring(){
   const panel=$('#overview-wiring');
   if(!panel)return;
@@ -1826,22 +1845,16 @@ function refreshOverviewWiring(){
   // Offer a direct path to their real source-vector close-up, instead of
   // requiring Find > View connected parts together. This is a camera-only
   // operation; the actual Uno and its physical terminals are unchanged.
-  if(proven){
-    const deviceIds=new Set([
-      ...inspected.outputs.flatMap(path=>[path.resistor,path.component]),
-      ...inspected.inputs.map(path=>path.component)
-    ]);
-    if(deviceIds.size>=2){
-      const viewParts=document.createElement('button');
-      viewParts.type='button';
-      viewParts.id='overview-view-parts';
-      viewParts.className='overview-view-parts';
-      viewParts.textContent='View parts';
-      viewParts.title='Magnify the actual connected component artwork together';
-      viewParts.setAttribute('aria-label','Magnify all connected LED, resistor and button artwork together');
-      viewParts.onclick=zoomToConnectedParts;
-      heading.append(viewParts);
-    }
+  if(readableWiredParts(proven?inspected:null).length>=2){
+    const viewParts=document.createElement('button');
+    viewParts.type='button';
+    viewParts.id='overview-view-parts';
+    viewParts.className='overview-view-parts';
+    viewParts.textContent='View parts';
+    viewParts.title='Magnify the original vector artwork of wired small parts together';
+    viewParts.setAttribute('aria-label','Magnify the physically registered artwork of wired small parts');
+    viewParts.onclick=zoomToConnectedParts;
+    heading.append(viewParts);
   }
   panel.append(heading);
   const rows=document.createElement('div');rows.className='overview-rows';
@@ -2306,17 +2319,11 @@ function locatePart(partId,fromTrace=false){
 function zoomToConnectedParts(){
   let inspected;
   try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
-  if(!inspected||inspected.errors.length){
-    markStatus('Connected-part view requires a verified Arduino LED/button circuit. Use Find to inspect individual components.',true);
-    return;
-  }
-  const ids=new Set([
-    ...inspected.outputs.flatMap(path=>[path.resistor,path.component]),
-    ...inspected.inputs.map(path=>path.component)
-  ]);
-  const parts=diagram.components.filter(part=>ids.has(part.id));
+  const proven=!!inspected&&!inspected.errors?.length&&
+    !!(inspected.outputs?.length||inspected.inputs?.length);
+  const parts=readableWiredParts(proven?inspected:null);
   if(parts.length<2){
-    markStatus('There are not enough verified connected parts for a group close-up.',true);
+    markStatus('Group view needs two or more small parts with literal wires. Use Find to inspect individual components.',true);
     return;
   }
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
@@ -2339,10 +2346,15 @@ function zoomToConnectedParts(){
     const vertical=Math.max(1,viewport.clientHeight-160);
     const target=Math.min(1.35,horizontal/Math.max(1,right-left+44),
       vertical/Math.max(1,bottom-top+50));
-    setZoom(Math.max(.2,target),.01);
+    // Do not claim every part fits if a wide imported diagram needs below
+    // 20% zoom. The camera is allowed to show the complete selected group.
+    setZoom(target,.01);
     const note=$('#group-reading-context');
-    note.textContent='Connected parts · '+Math.round(zoom*100)+
-      '% original vector. Wires continue to the Uno; Fit returns to the complete circuit.';
+    note.textContent=proven
+      ?'Connected parts · '+Math.round(zoom*100)+
+        '% original vector. Wires continue to the Uno; Fit returns to the complete circuit.'
+      :'Wired parts · '+Math.round(zoom*100)+
+        '% original vector. Fit returns to the complete diagram.';
     note.hidden=false;
     const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
     const x=(left+right)/2,y=(top+bottom)/2;
@@ -2350,8 +2362,11 @@ function zoomToConnectedParts(){
     viewport.scrollTop+=rect.top+(y-camera.y)*zoom-(frame.top+frame.height/2);
     if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
     $('main').classList.add('touch-inspection');
-    markStatus('Viewing '+parts.length+' verified connected parts together at '+
-      Math.round(zoom*100)+'%. This is the original circuit, not a jumper-placement guide. Fit restores the whole Uno; Find locates its physical pins.');
+    markStatus(proven
+      ?'Viewing '+parts.length+' verified connected parts together at '+
+        Math.round(zoom*100)+'%. This is the original circuit, not a jumper-placement guide. Fit restores the whole Uno; Find locates its physical pins.'
+      :'Viewing '+parts.length+' directly wired small parts together at '+
+        Math.round(zoom*100)+'%. Original editable vectors; no behavior or jumper placement inferred. Fit restores the complete circuit.');
   }));
 }
 
@@ -2430,6 +2445,17 @@ function togglePartLocator(open) {
     note.textContent='Derived from connected pins, not component placement. Tap a device to magnify its original vector artwork. Not a physical jumper plan.';
     map.append(note);
     list.before(map);
+  }
+  if(!recognized?.outputs?.length&&!recognized?.inputs?.length&&
+     readableWiredParts(null).length>=2){
+    const together=document.createElement('button');
+    together.type='button';
+    together.className='btn locator-all-loads';
+    together.id='locator-all-loads';
+    together.textContent='View wired parts together';
+    together.title='Magnify original vectors at actual wire endpoints; no behavior inferred';
+    together.onclick=zoomToConnectedParts;
+    list.append(together);
   }
   for(const [index,part] of diagram.components.entries()){
     const btn=document.createElement('button');btn.type='button';

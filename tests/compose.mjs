@@ -266,3 +266,18 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.equal(compose('Arduino Uno Rev3',registry).diagram.components.length,1);
   assert.equal(compose('Arduino Uno with a red LED on D3',registry).assignments.leds[0],'D3');
 }
+
+// An explicit alternate physical pad must never turn into a default D3 output.
+{
+  for(const prompt of [
+    'Arduino Uno with an LED on A0',
+    'Arduino Uno with a button on analog pin 2',
+    'Arduino Uno with a red LED to 5V',
+    'Arduino Uno with an LED between 5V and GND',
+    'Arduino Uno with one button connected to GND',
+    'Arduino Nano with an LED on VIN'
+  ])assert.throws(()=>compose(prompt,registry),/Analog contact|Explicit wiring/,
+    'Never substitute a different physical header: '+prompt);
+  assert.deepEqual(compose('Arduino Uno with one red LED on D3 with 5V power',registry).assignments.leds,
+    ['D3'],'A supply assumption is not a requested power-pad connection');
+}

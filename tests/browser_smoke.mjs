@@ -1241,6 +1241,23 @@ try{
   });
   assert.match(await page.$eval('#compose-errors',e=>e.textContent),/D8 was not wired.*LED on D8/);
   await page.screenshot({path:join(output,'mobile-compose-unparsed-d8-guard.png'),fullPage:true});
+  // At real phone width an analog or 5V endpoint must cause an inline refusal,
+  // not a persuasive but electrically different default D3 diagram.
+  for(const [prompt,message] of [
+    ['Arduino Uno with an LED on A0',/A0 is not supported.*D2–D13/],
+    ['Arduino Uno with an LED between 5V and GND',/Explicit 5V wiring is unsupported/]
+  ]) {
+    await page.$eval('#compose-prompt',(el,value)=>{
+      el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+    },prompt);
+    assert.match(await page.$eval('#compose-errors',el=>el.textContent),message);
+    assert.deepEqual(await page.evaluate(()=>
+      [...document.querySelectorAll('#compose-preview .compose-review-row strong')].map(e=>e.textContent)),
+      ['SUPPORTED SYNTAX']);
+    assert(await page.$eval('#compose-submit',el=>el.getBoundingClientRect().bottom<=innerHeight-2),
+      'Refusing a physical pin must keep Create visible at 375px');
+  }
+  await page.screenshot({path:join(output,'mobile-compose-analog-power-guard.png'),fullPage:true});
 
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';

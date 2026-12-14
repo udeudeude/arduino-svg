@@ -2222,8 +2222,14 @@ function bindControls() {
       const warning=hasPrompt?error.message:'';
       const missedPin=/You mentioned (D\d+) but it was not attached/.exec(warning);
       const unsupportedDevice=/^(Unsupported (?:request|component): [^.]+)\./.exec(warning);
+      const analog=/^Analog contact (A\d+)/.exec(warning);
+      const power=/^Explicit wiring to ([^.]+) cannot/.exec(warning);
       const brief=missedPin
         ? missedPin[1]+' was not wired. Try “LED on '+missedPin[1]+'” or “button on '+missedPin[1]+'”.'
+        :analog
+          ? analog[1]+' is not supported by this template. Use D2–D13.'
+        :power
+          ? 'Explicit '+power[1]+' wiring is unsupported. Specify “LED on D3” or “button on D2”.'
         :unsupportedDevice
           ?unsupportedDevice[1]+'. Only Uno/Nano, red LEDs and pushbuttons are supported.'
         :/red-LED voltage model/.test(warning)

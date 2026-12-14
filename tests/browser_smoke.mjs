@@ -773,6 +773,7 @@ try{
     return document.querySelector('main').classList.contains('canvas-focused')&&
       document.querySelector('#zoom-label').textContent==='250%'&&
       ring.getAttribute('data-contact')==='connector64'&&
+      document.querySelector('#status')?.textContent.startsWith('Actual D3 board contact highlighted')&&
       centerX>=frame.left&&centerX<=frame.right&&centerY>=frame.top&&centerY<=frame.bottom;
   },{timeout:5000});
   const d3Focus=await phoneWelcome.evaluate(()=>{

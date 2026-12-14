@@ -220,3 +220,26 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.equal(resistor.resistorTolerancePercent,5);
   assert.equal(resistor.label.includes(String(resistor.resistanceOhms)+' Ω'),true);
 }
+
+
+{
+  // Natural language that merely *mentions* a pin must not silently wire a
+  // different default pin. That is a wrong physical build, not a minor typo.
+  assert.deepEqual(compose('Uno with an LED to D8',registry).assignments.leds,['D8']);
+  assert.deepEqual(compose('Arduino Uno with a red LED wired to D8 and a button to D2',registry).assignments,
+    {leds:['D8'],buttons:['D2']});
+  assert.deepEqual(compose('Arduino Nano with one red LED connected to pin 9',registry).assignments.leds,['D9']);
+  for(const prompt of [
+    'Connect D8 to an LED on an Arduino Uno',
+    'Arduino Uno LED D8',
+    'Arduino Uno with one LED on D3 and pin D5',
+    'Arduino Uno without an LED',
+    'Arduino Uno with no buttons'
+  ])assert.throws(()=>compose(prompt,registry),ComposeError,
+    'Never silently create an electrically different circuit: '+prompt);
+  assert.match(
+    assert.throws(()=>compose('Uno with one LED on D3 plus pin D8',registry),ComposeError).message,
+    /D8.*not attached/);
+  assert.equal(compose('Arduino Uno',registry).diagram.components.length,1,
+    'Users can still ask for an unwired source-verified board');
+}

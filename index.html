@@ -275,6 +275,24 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
  #composer .compose-presets{margin:7px 0}
  #composer .compose-presets .btn{min-height:39px;padding:8px 7px}
  #composer #compose-preview .compose-review-row{padding:8px 10px}
+ /* The existing keyboard-compact class was only styled for Sketch. Compose
+    still spent most of a 286px iPhone visual viewport on heading, margins
+    and validation chrome, leaving barely one editable line under the error.
+    Prioritize the description, refusal and fixed-height touch actions. */
+ #composer.keyboard-compact{padding:7px 10px}
+ #composer.keyboard-compact h2{font-size:13px;line-height:1.2;margin:0 0 2px}
+ #composer.keyboard-compact .compose-actions{gap:6px;padding:3px 0;margin:0 0 4px}
+ #composer.keyboard-compact .compose-actions .btn{min-height:44px;padding:7px 5px}
+ #composer.keyboard-compact #compose-errors:not(:empty){
+   margin:3px 0 5px;padding:6px 8px;max-height:65px;overflow-y:auto;
+   font-size:12px;line-height:1.35;overscroll-behavior:contain
+ }
+ #composer.keyboard-compact label[for="compose-prompt"]{
+   margin:3px 0 2px;font-size:12px;line-height:1.2
+ }
+ #composer.keyboard-compact #compose-prompt{height:98px;min-height:84px}
+ /* Preserve all options and guidance below the edit field: some short
+    landscape viewports have no keyboard, so hiding controls would strand them. */
 }
 #compose-errors{color:#ffd0b9;min-height:20px;margin:9px 0;font-size:13px}
 #compose-errors:empty{display:none}

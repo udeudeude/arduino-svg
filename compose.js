@@ -110,8 +110,6 @@
     // output. A bare "with 5V power" assumption is still allowed.
     const powerEndpoint=/\b(?:on|at|to|between|from|via)\s+(?:the\s+)?\+?\s*(5\s*V|3\.?3\s*V|VIN|VCC|GND|GROUND|AREF|IOREF|RESET)\b/i.exec(input);
     if(powerEndpoint)throw new ComposeError('Explicit wiring to '+powerEndpoint[1]+' cannot be represented by this digital LED/button template. Describe an LED on D3 or a button on D2; no circuit was created.');
-    for(const signal of mentionedPins)if(!recognizedPins.has(signal))
-      throw new ComposeError('You mentioned '+signal+' but it was not attached to a component. Write “an LED on '+signal+'” or “a button on '+signal+'”; no circuit was created.');
     // "Uno without LEDs" must never create the very LED that was excluded.
     // A bare-board request is supported, but negation is not a device count.
     const negated=/\b(?:without|no|skip|omit|exclude|remove)\s+(?:(?:any|a|an|the|one|red|blinking|flashing|push)\s+){0,3}(?:LEDs?|(?:push\s*)?buttons?|switch(?:es)?)\b/i.exec(input);
@@ -151,6 +149,12 @@
 
     if(/\b(?:fade|dimm(?:ing|able)?|pulse|pwm|servo|temperature|humidity|distance|motion|alarm|timer|clock|wireless)\b/i.test(input))
       throw new ComposeError('This behavior is not supported by the verified circuit templates. No circuit was created.');
+
+    // An explicitly impossible behavior must be reported before the stricter
+    // pin grammar, so "LED blink slowly on D3" explains the unsupported rate
+    // rather than misleadingly implying only D3 is the problem.
+    for(const signal of mentionedPins)if(!recognizedPins.has(signal))
+      throw new ComposeError('You mentioned '+signal+' but it was not attached to a component. Write “an LED on '+signal+'” or “a button on '+signal+'”; no circuit was created.');
 
     if(!leds.count&&!buttons.count&&boardName&&
        (/\b(?:with|and|plus|including|connected\s+to)\b/i.test(input)||

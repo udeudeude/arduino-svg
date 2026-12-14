@@ -66,6 +66,10 @@
     if(/\bnano\b/i.test(input)&&/\buno\b/i.test(input))
       throw new ComposeError('Choose exactly one board: Arduino Uno or Nano.');
     const board=boardName||'uno-r3-populated';
+    // Household loads and assembly platforms are not interchangeable with
+    // two-terminal INPUT_PULLUP buttons or modeled 5 V red LEDs.
+    const unmodeledHardware=/\b(?:fans?|lamps?|light\s*bulbs?|bulbs?|breadboards?)\b/i.exec(input);
+    if(unmodeledHardware)throw new ComposeError('Unsupported component: '+unmodeledHardware[0]+'. Compose can currently place only an Arduino Uno/Nano, red LEDs with calculated series resistors, and pushbuttons. No partial circuit was created.');
     const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(?:(?:blinking|flashing|red)\s+){0,3}(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
     // Fail closed on *mentioned* digital pins we couldn't attach to a device.
@@ -104,6 +108,10 @@
     if(/\b(?:fade|dimm(?:ing|able)?|pulse|pwm|servo|temperature|humidity|distance|motion|alarm|timer|clock|wireless)\b/i.test(input))
       throw new ComposeError('This behavior is not supported by the verified circuit templates. No circuit was created.');
 
+    if(!leds.count&&!buttons.count&&boardName&&
+       (/\b(?:with|and|plus|including|connected\s+to)\b/i.test(input)||
+        /\bresistors?\b/i.test(input)))
+      throw new ComposeError('A bare board was recognized, but additional parts or connections were requested. Write “Arduino Uno” for an unwired board, or describe supported red LEDs and buttons with their pins. No partial circuit was created.');
     if(!leds.count&&!buttons.count&&!boardName)throw new ComposeError('Name an Arduino Uno or Nano board, or describe LEDs and buttons to add. Other hardware is not inferred.');
     const parts=registry.components;
     for(const type of [board,...(leds.count?['led','resistor']:[]),...(buttons.count?['button']:[])])

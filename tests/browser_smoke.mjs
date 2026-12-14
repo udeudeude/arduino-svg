@@ -142,12 +142,19 @@ try{
       })),
       findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
       pageWidth:document.documentElement.scrollWidth,
+      context:document.querySelector('#group-reading-context').getBoundingClientRect().toJSON(),
+      contextText:document.querySelector('#group-reading-context').textContent,
+      contextHidden:document.querySelector('#group-reading-context').hidden,
       export:window.CircuitAtlas.exportSVG(),
       diagram:JSON.stringify(window.CircuitAtlas.getDocument()),
       status:document.querySelector('#status').textContent
     };
   });
   assert(grouped.zoom>=60,'Group view should magnify original loads beyond unreadable 31% Fit');
+  assert(!grouped.contextHidden&&/Wires continue to the Uno/.test(grouped.contextText)&&
+    grouped.context.top>=grouped.rail.bottom-2 &&
+    grouped.parts.every(part=>part.rect.top>=grouped.context.bottom+4),
+    'Reading context must sit above the physical components, never over the artwork');
   assert(grouped.parts.every(part=>part.rect.left>=grouped.viewport.left-2&&
     part.rect.right<=grouped.viewport.right+2&&
     part.rect.top>=grouped.rail.bottom-5&&
@@ -161,6 +168,8 @@ try{
   assert.match(grouped.status,/not a jumper-placement guide/);
   await groupPhone.screenshot({path:join(output,'mobile-connected-parts-group-closeup.png'),fullPage:true});
   await groupPhone.click('#zoom-fit');
+  assert(await groupPhone.$eval('#group-reading-context',el=>el.hidden),
+    'The group reading context must disappear at whole-circuit Fit');
   assert(parseInt(await groupPhone.$eval('#zoom-label',el=>el.textContent),10)<50,
     'Fit must return from grouped parts to the complete official Uno');
   await groupPhone.screenshot({path:join(output,'mobile-connected-parts-return-fit.png'),fullPage:true});

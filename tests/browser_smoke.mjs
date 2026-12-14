@@ -637,8 +637,13 @@ try{
   await phoneWelcome.click('#zoom-focus'); // return to Inspector before checking ground
   await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   await phoneWelcome.click('#inspector-paths [data-contact-target="connector57"]');
+  // Pins now preserves the previous 250% D3 camera. Merely observing 250%
+  // no longer proves the GND navigation has completed its asynchronous Fit/
+  // focus transition. Wait for both the NEW source pad and working Fit action.
   await phoneWelcome.waitForFunction(()=>document.querySelector('#zoom-label').textContent==='250%'&&
-    !!document.querySelector('[data-ui="focused-contact"]'),{timeout:5000});
+    document.querySelector('#zoom-fit').textContent==='Fit'&&
+    document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='connector57',
+    {timeout:5000});
   assert.equal(await phoneWelcome.$eval('[data-ui="focused-contact"]',
     node=>node.getAttribute('data-contact')),'connector57',
     'Tapping GND must magnify the explicitly wired manufacturer pad');

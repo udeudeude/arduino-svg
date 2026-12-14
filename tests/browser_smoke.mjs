@@ -1857,6 +1857,16 @@ try{
     'Find must link the registered D3, GND, D2, GND in electrical order');
   assert(mapContacts.every(n=>n.height>=44&&n.right<=375),
     'Contact controls must be finger-sized and visible at 375px');
+  const ledMapLayout=await page.evaluate(()=>[...document.querySelectorAll(
+    '#locator-wire-map .locator-route[data-route-kind="LED"] button')].map(button=>({
+      text:button.textContent,top:button.getBoundingClientRect().top,
+      right:button.getBoundingClientRect().right})));
+  assert.deepEqual(ledMapLayout.map(item=>item.text),['D3','R1','LED 1','GND'],
+    'The 375px Find map should name the complete physical circuit without oversized labels');
+  assert(Math.max(...ledMapLayout.map(item=>item.top))-
+    Math.min(...ledMapLayout.map(item=>item.top))<3&&
+    ledMapLayout.every(item=>item.right<=375),
+    'The complete D3→R1→LED 1→GND path must stay on one visible row');
   const ink=await page.$eval('#wires .wire-ink',el=>({
     vectorEffect:getComputedStyle(el).vectorEffect,
     width:getComputedStyle(el).strokeWidth}));
@@ -1877,6 +1887,12 @@ try{
   await page.click('#part-locator-toggle');
   await page.click('#locator-wire-map [data-route-target="r1"]');
   await page.waitForFunction(()=>Number(document.querySelector('#zoom-label').textContent.replace('%',''))>=160);
+  const mapReadControls=await page.evaluate(()=>({
+    findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
+    rotateDisplay:getComputedStyle(document.querySelector('#canvas-rotate')).display
+  }));
+  assert(mapReadControls.findRight<=375&&mapReadControls.rotateDisplay==='none',
+    'Read-only part navigation must not push Find off the phone with a redundant Rotate');
   assert.equal(await page.$eval('#inspect-component',el=>el.value),'r1',
     'Tap on a series resistor in the map should magnify that actual resistor');
   assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),beforePartFind,

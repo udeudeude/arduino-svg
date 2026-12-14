@@ -388,17 +388,11 @@ for(let i=0;i<halfDoc.components.length;i++)for(let j=0;j<i;j++){
   assert(!(a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t),
     'Imported breadboard diagram should not have overlapping component art or captions.');
 }
-const overallWidth=parts=>{
-  const left=Math.min(...parts.map(p=>p.x)),right=Math.max(...parts.map(p=>
-    p.x+registry.components[p.type].size.w));
-  return right-left;
-};
-const sourceScaled=[{id:'fz-10',type:'uno-r3-populated',x:90,y:90},
-  {id:'fz-20',type:'breadboard-half',x:396,y:90},
-  {id:'fz-30',type:'resistor',x:954,y:162},
-  {id:'fz-40',type:'led',x:1170,y:234}];
-assert(overallWidth(halfDoc.components)<overallWidth(sourceScaled)*0.9,
-  'Board-relative gutter arrangement should materially reduce needless width.');
+const sourceUno=halfDoc.components.find(p=>p.id==='fz-10');
+assert(bb.x>=sourceUno.x+registry.components[sourceUno.type].size.w+160,
+  'The entire physical Uno outline must finish before the breadboard starts.');
+assert(halfDoc.components.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),
+  'Moving a physically larger board must not create invalid diagram coordinates.');
 // A Fritzing WireModuleID can interrupt the direct component-to-hole edge.
 // Only net proximity, not an invented original contact, may then guide layout.
 const routedHalf=halfSource

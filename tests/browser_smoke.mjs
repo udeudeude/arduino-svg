@@ -1574,7 +1574,7 @@ try{
   // Real resistor/current specifications must never disappear behind a
   // persuasive but different 820-ohm default circuit on a narrow iPhone.
   for (const [description,message] of [
-    ['Uno with LED on D3 and a 220 ohm resistor',/exceeds the 5 mA design ceiling/],
+    ['Uno with LED on D3 and a 220 ohm resistor',/220 Ω is too low.*Use at least 820 Ω/],
     ['Uno with LED on D3 drawing 20mA',/Requested .* cannot be applied/],
     ['Uno with LED on D3 and a piezo',/Unsupported component: piezo/]
   ]) {

@@ -2014,7 +2014,11 @@ function setMobileCanvasFocus(on,readImmediately=true){
         updateToolbarNav();
       });
     }else{
-      fit();
+      // A direct physical-contact jump may have started a 250% read in the
+      // same event that expanded Focus. Its own camera owns the next frame;
+      // an obsolete deferred Fit would restore the misleading Read label
+      // while leaving the old 250% image onscreen.
+      if(!(mobileCanvasFocus&&!readImmediately&&mobileReadingActive))fit();
       updateToolbarNav();
     }
     if(mobileCanvasFocus&&readImmediately)requestAnimationFrame(focusReadableCircuit);

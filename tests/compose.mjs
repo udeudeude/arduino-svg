@@ -297,7 +297,7 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
     'Arduino Uno with LED on D3 at 20mA',
     'Arduino Uno with a red LED drawing 5 milliamps',
     'Arduino Uno with an LED using 500µA'
-  ]) assert.throws(()=>compose(description,registry),/current was specified/,
+  ]) assert.throws(()=>compose(description,registry),/Requested .* cannot be applied/,
     'Never silently replace explicit current: '+description);
   assert.throws(()=>compose('Uno with a 1/4W resistor and an LED',registry),
     /power rating was specified/);

@@ -217,7 +217,7 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 /* Native dialogs are centered in the layout viewport; iPhone keyboards shrink
    the visual viewport instead. JavaScript tracks that real visible region. */
 @media(max-width:650px){
- #composer{
+ #composer,#sketch-dialog{
   position:fixed;inset:auto auto auto auto;margin:0;
   left:calc(var(--compose-viewport-left,0px) + var(--compose-viewport-width,100vw)/2);
   top:calc(var(--compose-viewport-top,0px) + var(--compose-viewport-height,100dvh)/2);
@@ -228,6 +228,16 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
  }
  #composer textarea{min-height:84px}
  #composer .compose-actions{top:0;padding:6px 0}
+ /* Sketch has the same iPhone keyboard geometry problem Compose had.
+    Keep its checks, save and escape route visible above the editable code. */
+ #sketch-dialog .compose-actions{position:sticky;top:0;z-index:3;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 8px;
+  padding:6px 0;background:#172c37;border-bottom:1px solid #54737f}
+ #sketch-dialog .compose-actions .btn{min-width:0;min-height:44px;
+  padding:8px 5px;white-space:normal;line-height:1.25}
+ #sketch-dialog .compose-actions .btn:last-child{margin-left:0}
+ #sketch-code{height:min(32dvh,220px);min-height:94px}
+ #sketch-results{max-height:68px;margin:6px 0;overflow:auto}
 }
 
 #composer textarea{width:100%;min-height:105px;resize:vertical;background:#0e222d;
@@ -462,16 +472,16 @@ a{color:#8bcfca}
 </dialog>
 <dialog id="sketch-dialog" aria-labelledby="sketch-heading">
   <h2 id="sketch-heading">Circuit ↔ Arduino sketch</h2>
-  <p class="muted" id="sketch-summary">Derive a demonstration sketch from the wires, not part labels. Unsupported wiring is rejected.</p>
-  <label for="sketch-code" class="muted">Editable Arduino source</label>
-  <textarea id="sketch-code" spellcheck="false" aria-label="Editable Arduino sketch"></textarea>
-  <div id="sketch-results" role="status" aria-live="polite"></div>
-  <div class="compose-actions">
+  <div class="compose-actions" aria-label="Arduino source actions">
     <button type="button" class="btn" id="sketch-check">Check wiring ↔ code</button>
     <button type="button" class="btn" id="sketch-copy">Copy code</button>
     <button type="button" class="btn primary" id="sketch-download">Save checked .ino</button>
     <button type="button" class="btn" id="sketch-close">Close</button>
   </div>
+  <div id="sketch-results" role="status" aria-live="polite"></div>
+  <p class="muted" id="sketch-summary">Derive a demonstration sketch from the wires, not part labels. Unsupported wiring is rejected.</p>
+  <label for="sketch-code" class="muted">Editable Arduino source</label>
+  <textarea id="sketch-code" spellcheck="false" aria-label="Editable Arduino sketch"></textarea>
   <p class="muted">Only classic Uno/Nano LEDs with individual series resistors and ground-connected buttons are supported. Static checks recognize simple pin constants, pinMode, digitalRead and digitalWrite; they do not compile or simulate Arduino code.</p>
 </dialog>
 <main>

@@ -1164,6 +1164,8 @@ try{
     'Compose dialog must fit narrow iPhone screen');
   assert(dialogControls.create.bottom<=dialogControls.vh-2&&dialogControls.cancel.bottom<=dialogControls.vh-2,
     'Create and Cancel must both be on screen without scrolling');
+  assert(await page.$eval('#compose-prompt',el=>el.getBoundingClientRect().height)<=96,
+    'Narrow-screen textarea should obey its mobile height rather than the later desktop minimum');
   await page.screenshot({path:join(output,'mobile-compose-open-actions.png'),fullPage:true});
 
   // High-level intent presets must be tappable at 375px, with previewed
@@ -1187,6 +1189,22 @@ try{
   assert.match(await page.$eval('#compose-preview',e=>e.textContent),
     /Button 1 lights LED 1 while held.*Other LEDs blink every half-second/,
     'Unspecified firmware behavior must be disclosed before Create');
+  const preflight=await page.evaluate(()=>{
+    const review=document.querySelector('#compose-preview');
+    const rows=[...review.querySelectorAll('.compose-review-row')];
+    const bounds=review.getBoundingClientRect();
+    return {label:review.getAttribute('aria-label'),
+      headings:rows.map(row=>row.querySelector('strong')?.textContent),
+      descriptions:rows.map(row=>row.querySelector('p')?.textContent),
+      left:bounds.left,right:bounds.right,viewportWidth:innerWidth,
+      createVisible:document.querySelector('#compose-submit').getBoundingClientRect().bottom<innerHeight};
+  });
+  assert.deepEqual(preflight.headings,['PIN ASSIGNMENTS','ELECTRICAL ESTIMATE','EXAMPLE PROGRAM'],
+    'The preflight must separate connections, electrical estimates and program behavior');
+  assert(preflight.descriptions.every(x=>x.length>15)&&
+    preflight.left>=0&&preflight.right<=preflight.viewportWidth&&preflight.createVisible,
+    'Every preview section must remain readable without phone-width overflow or hidden Create action');
+  assert.equal(preflight.label,'Circuit preflight review');
   await page.screenshot({path:join(output,'mobile-compose-two-red-leds.png'),fullPage:true});
 
   // A common conversational wiring phrase must resolve to the requested
@@ -1277,9 +1295,25 @@ try{
   }));
   assert.match(liveComposerError.cause,/Unsupported request: potentiometer/);
   assert.match(liveComposerError.help,/Supported syntax/);
+  assert.deepEqual(await page.evaluate(()=>
+    [...document.querySelectorAll('#compose-preview .compose-review-row strong')].map(row=>row.textContent)),
+    ['SUPPORTED SYNTAX'],
+    'Invalid descriptions should show one concise example, not a misleading calculated circuit');
   assert(!liveComposerError.help.includes('Unsupported request'),
     'Do not repeat the same error twice in a cramped phone dialog');
   await page.screenshot({path:join(output,'mobile-compose-live-guidance.png'),fullPage:true});
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with a fan';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-errors',el=>el.textContent),/Unsupported component: fan/,
+    'A requested fan must not disappear from a plausible-looking bare-board preview');
+  assert(!await page.$eval('#compose-errors',el=>el.textContent.includes('…')),
+    'The inline error must be a complete actionable sentence, not a sliced fragment');
+  await page.click('#compose-submit');
+  assert.equal(await page.$eval('#composer',el=>el.open),true,
+    'Invalid hardware request must not replace the current project');
+  await page.screenshot({path:join(output,'mobile-compose-unrecognized-load.png'),fullPage:true});
   await page.$eval('#compose-prompt',el=>{
     el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));
   });

@@ -2142,6 +2142,22 @@ function bindControls() {
   }
   window.addEventListener('resize',syncComposerViewport);
   const composeOptions=()=>({maxLedMilliAmps:Number($('#compose-current').value)});
+  // A review is a short build specification, not one long paragraph of
+  // unrelated numbers. Keep it text-only and readable at phone width.
+  const showComposeReview=rows=>{
+    const preview=$('#compose-preview');
+    preview.replaceChildren();
+    for(const [label,description] of rows){
+      const row=document.createElement('div');
+      row.className='compose-review-row';
+      const title=document.createElement('strong');
+      title.textContent=label;
+      const detail=document.createElement('p');
+      detail.textContent=description;
+      row.append(title,detail);
+      preview.append(row);
+    }
+  };
   const previewDesign=()=>{
     try {
       const result=CircuitCompose.compose($('#compose-prompt').value,registry,composeOptions());
@@ -2169,27 +2185,34 @@ function bindControls() {
             })();
       $('#compose-errors').textContent='';
       $('#compose-preview').dataset.error='false';
-      $('#compose-preview').textContent=(assignment?assignment+' · ':'')+estimate+' '+behavior;
+      showComposeReview([
+        ['PIN ASSIGNMENTS',assignment||result.summary+' · no connections yet'],
+        ['ELECTRICAL ESTIMATE',estimate],
+        ['EXAMPLE PROGRAM',behavior]
+      ]);
     } catch(error) {
       const hasPrompt=Boolean($('#compose-prompt').value.trim());
       // Keep the actionable error next to the always-visible dialog actions,
       // even when an iPhone keyboard hides the long detailed preview below.
       const warning=hasPrompt?error.message:'';
       const missedPin=/You mentioned (D\d+) but it was not attached/.exec(warning);
+      const unsupportedDevice=/^(Unsupported (?:request|component): [^.]+)\./.exec(warning);
       const brief=missedPin
         ? missedPin[1]+' was not wired. Try “LED on '+missedPin[1]+'” or “button on '+missedPin[1]+'”.'
+        :unsupportedDevice
+          ?unsupportedDevice[1]+'. Only Uno/Nano, red LEDs and pushbuttons are supported.'
         :/red-LED voltage model/.test(warning)
-        ?'Only red LEDs have a checked voltage model.'
+          ?'Only red LEDs have a checked voltage model.'
         :/5 V Arduino output/.test(warning)
           ?'Only 5 V Arduino outputs are supported here.'
-          :warning.length>95?warning.slice(0,92)+'…':warning;
+          :warning;
       if($('#compose-errors').textContent!==brief)$('#compose-errors').textContent=brief;
       // Do not duplicate the same error below the field on a 375px phone.
       // The actionable cause is next to Create; the lower area offers syntax.
-      $('#compose-preview').dataset.error='false';
-      $('#compose-preview').textContent=hasPrompt
+      $('#compose-preview').dataset.error='true';
+      showComposeReview([['SUPPORTED SYNTAX',hasPrompt
         ? 'Supported syntax: “Arduino Uno with a red LED on D3 and a button on D2”.'
-        : 'Try “Arduino Uno with 2 red LEDs on D3 and D5 and a button on D2”. Only Uno/Nano, red LEDs and pushbuttons are supported.';
+        : 'Try “Arduino Uno with 2 red LEDs on D3 and D5 and a button on D2”. Only Uno/Nano, red LEDs and pushbuttons are supported.']]);
     }
   };
   const fillComposeExample=prompt=>{
@@ -2223,7 +2246,10 @@ function bindControls() {
       const load=result.design.led?result.design.led.seriesResistorOhms+' Ω / ≤'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per LED; ':'';
       markStatus(result.summary+' · '+load+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify physical component specifications. Use Sketch to inspect generated demonstration code.');
     }catch(error){
-      $('#compose-errors').textContent=error.message;
+      // Reuse the concise, live explanation beside sticky actions, rather
+      // than replacing it with a paragraph that hides the editable field.
+      previewDesign();
+      if(!$('#compose-errors').textContent)$('#compose-errors').textContent=error.message;
       $('#composer').scrollTop=0;
     }
   };

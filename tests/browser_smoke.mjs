@@ -175,6 +175,75 @@ try{
     'Tour loops back to the first verified header after all five stops');
   await tracePhone.click('#zoom-fit');
   assert.equal((await tourButtons()).text,'Trace','Fit resets the tour to the first physical pad');
+  const cleanFit=await tracePhone.evaluate(()=>({
+    findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
+    rotateHidden:document.querySelector('#canvas-rotate').hidden,
+    moveBadges:document.querySelectorAll('[data-ui="compact-move-handle"]').length
+  }));
+  assert(cleanFit.findRight<=375&&cleanFit.rotateHidden&&cleanFit.moveBadges===0,
+    'Fit must clear the inspected button handle and show Find, not leave an edit badge over the circuit');
+  // A second destructive touch bug lived at *focused Fit*, not magnified
+  // Read: dragging the tiny full-board view moved the whole wired Uno.
+  // The full-canvas workspace should pan until the deliberate MOVE handle is
+  // touched. The real small-part vector should also be directly magnifiable.
+  const focusFitDocument=await tracePhone.evaluate(()=>
+    JSON.stringify(window.CircuitAtlas.getDocument()));
+  const focusFitSvg=await tracePhone.evaluate(()=>window.CircuitAtlas.exportSVG());
+  const focusBoardPoint=await tracePhone.evaluate(()=>{
+    const view=document.querySelector('#viewport').getBoundingClientRect();
+    const rail=document.querySelector('.workspace-controls').getBoundingClientRect();
+    for(let y=Math.ceil(rail.bottom+25);y<view.bottom-30;y+=5)
+      for(let x=Math.ceil(view.left+45);x<view.right-35;x+=5){
+        const el=document.elementFromPoint(x,y);
+        if(el?.closest?.('[data-part-id]')?.dataset.partId==='board')
+          return {x,y};
+      }
+    return null;
+  });
+  assert(focusBoardPoint,'The source-backed Uno body must be visible at focused phone Fit');
+  const focusTouch=await tracePhone.createCDPSession();
+  await focusTouch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  await focusTouch.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{...focusBoardPoint,id:50,radiusX:2,radiusY:2}]});
+  await focusTouch.send('Input.dispatchTouchEvent',{type:'touchMove',
+    touchPoints:[{x:focusBoardPoint.x-36,y:focusBoardPoint.y,id:50,radiusX:2,radiusY:2}]});
+  await focusTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.equal(await tracePhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
+    focusFitDocument,'A finger swiping the real Uno at phone Fit must NOT move its pin positions');
+  assert.equal(await tracePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),focusFitSvg,
+    'Touch navigation in focused Fit must leave exported vector circuitry unchanged');
+  await tracePhone.screenshot({path:join(output,'mobile-focus-fit-safe-swipe.png'),fullPage:true});
+  const tinyLedPoint=await tracePhone.evaluate(()=>{
+    const bounds=document.querySelector('[data-part-id="led1"]').getBoundingClientRect();
+    for(let y=Math.ceil(bounds.top);y<bounds.bottom;y+=2)
+      for(let x=Math.ceil(bounds.left);x<bounds.right;x+=2)
+        if(document.elementFromPoint(x,y)?.closest?.('[data-part-id]')?.dataset.partId==='led1')
+          return {x,y};
+    return null;
+  });
+  assert(tinyLedPoint,'The actual miniature LED must be a touch-accessible physical vector');
+  await focusTouch.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{...tinyLedPoint,id:51,radiusX:2,radiusY:2}]});
+  await focusTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await tracePhone.waitForFunction(()=>document.querySelector('#zoom-label').textContent==='250%',
+    {timeout:5000});
+  assert.equal(await tracePhone.$eval('#inspect-component',el=>el.value),'led1',
+    'Tapping a tiny component at focused Fit should inspect that exact LED');
+  assert.equal(await tracePhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
+    focusFitDocument,'Magnifying by tapping must preserve the entire electrical graph');
+  assert.equal(await tracePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),focusFitSvg,
+    'Magnification must not change the exported vector');
+  const tapControls=await tracePhone.evaluate(()=>({
+    findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
+    rotateDisplay:getComputedStyle(document.querySelector('#canvas-rotate')).display,
+    moveDisplay:getComputedStyle(document.querySelector('[data-ui="compact-move-handle"]')).display,
+    documentWidth:document.documentElement.scrollWidth
+  }));
+  assert(tapControls.findRight<=375&&tapControls.documentWidth<=375&&
+    tapControls.rotateDisplay==='none'&&tapControls.moveDisplay==='none',
+    'Tap-magnification must not resurrect edit controls and push Find outside the 375px screen');
+  await tracePhone.screenshot({path:join(output,'mobile-focus-tap-led-magnified.png'),fullPage:true});
+  await focusTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await tracePhone.setViewport({width:320,height:667});
   await tracePhone.waitForFunction(()=>document.querySelector('#trace-next').hidden);
   assert((await tourButtons()).findRight<=320,'320px fallback must retain the Find command');

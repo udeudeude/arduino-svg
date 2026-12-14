@@ -92,6 +92,9 @@
     // two-terminal INPUT_PULLUP buttons or modeled 5 V red LEDs.
     const unmodeledHardware=/\b(?:fans?|lamps?|light\s*bulbs?|bulbs?|breadboards?|inductors?|diodes?|piezo(?:s|elements?|discs?)?|shields?|modules?|pumps?|solenoids?|transformers?|jumper\s*wires?|crystals?|oscillators?|op[- ]?amps?)\b/i.exec(input);
     if(unmodeledHardware)throw new ComposeError('Unsupported component: '+unmodeledHardware[0]+'. Compose can currently place only an Arduino Uno/Nano, red LEDs with calculated series resistors, and pushbuttons. No partial circuit was created.');
+    // Check inverse-button intent before parsing repeated button references in a clause.
+    if(/\b(?:when|while|if|unless)\s+(?:the\s+)?(?:button|switch)\s+(?:is\s+)?(?:not\s+pressed|unpressed|released|open)\b|\b(?:not\s+pressed|unpressed)\s+(?:button|switch)\b/i.test(input))
+      throw new ComposeError('Button-release or inverse behavior is unsupported. The sketch lights the LED only while held.');
     const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(?:(?:blinking|flashing|red)\s+){0,3}(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
     // Fail closed on *mentioned* digital pins we couldn't attach to a device.
@@ -131,8 +134,6 @@
       throw new ComposeError('Alternating or sequenced LED behavior is unsupported. The current sketch blinks all unpaired LEDs together.');
     if(wantsBlink&&/\b(?:slowly|quickly|rapidly|faster|slower|fast|slow)\b/i.test(input))
       throw new ComposeError('A fast or slow blink was requested. Only a fixed 500 ms interval is implemented; no circuit was created.');
-    if(buttons.count&&/\b(?:when|while|if|unless)\s+(?:the\s+)?(?:button|switch)\s+(?:is\s+)?(?:not\s+pressed|unpressed|released|open)\b|\b(?:not\s+pressed|unpressed)\s+(?:button|switch)\b/i.test(input))
-      throw new ComposeError('Button-release or inverse behavior is unsupported. The sketch lights the LED only while held.');
 
     // Timing and steady-state requests cannot silently turn into the fixed
     // 500-ms demonstration sketch. Their behavior needs an explicit design.

@@ -103,6 +103,64 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // Returning to Pins from a magnified physical contact must not silently
+  // reset the camera to a tiny Fit view. Read a real wired pad, then open the
+  // inspector while keeping the source vector legible in the split workspace.
+  const preservedPinsPhone=await browser.newPage();
+  await preservedPinsPhone.setViewport({width:375,height:667});
+  await preservedPinsPhone.goto(base,{waitUntil:'networkidle0'});
+  await preservedPinsPhone.waitForFunction(()=>window.CircuitAtlas&&
+    document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#zoom-fit').textContent==='Read');
+  const preservedDocument=JSON.stringify(await preservedPinsPhone.evaluate(()=>
+    window.CircuitAtlas.getDocument()));
+  const preservedSvg=await preservedPinsPhone.evaluate(()=>window.CircuitAtlas.exportSVG());
+  await preservedPinsPhone.click('#zoom-fit');
+  await preservedPinsPhone.waitForFunction(()=>
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=100&&
+    !!document.querySelector('[data-ui="focused-contact"]'));
+  await preservedPinsPhone.click('#zoom-focus');
+  await preservedPinsPhone.waitForFunction(()=>
+    !document.querySelector('main').classList.contains('canvas-focused')&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=100);
+  await preservedPinsPhone.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const preservedReading=await preservedPinsPhone.evaluate(()=>{
+    const frame=document.querySelector('#viewport').getBoundingClientRect();
+    const ring=document.querySelector('[data-ui="focused-contact"]');
+    const ringBounds=ring?.getBoundingClientRect();
+    return {
+      scale:parseInt(document.querySelector('#zoom-label').textContent,10),
+      fitLabel:document.querySelector('#zoom-fit').textContent,
+      inspectorVisible:document.querySelector('#inspector-paths')?.hidden===false,
+      contact:ring?.getAttribute('data-contact'),
+      ringBounds:ringBounds?.toJSON(),viewport:frame.toJSON(),
+      pageWidth:document.documentElement.scrollWidth
+    };
+  });
+  assert(preservedReading.scale>=100,'Pins must retain real-header reading magnification');
+  assert.equal(preservedReading.contact,'connector64','The source-verified D3 contact remains identified');
+  assert.equal(preservedReading.fitLabel,'Fit','A split close-up must retain an explicit Fit escape');
+  assert.equal(preservedReading.inspectorVisible,true,'The Inspector must actually open');
+  assert(preservedReading.ringBounds.right>preservedReading.viewport.left&&
+    preservedReading.ringBounds.left<preservedReading.viewport.right&&
+    preservedReading.ringBounds.bottom>preservedReading.viewport.top&&
+    preservedReading.ringBounds.top<preservedReading.viewport.bottom,
+    'Actual D3 contact should remain in the visible split reading viewport');
+  assert(preservedReading.pageWidth<=375,'Preserving reading must not create page-wide overflow');
+  assert.equal(JSON.stringify(await preservedPinsPhone.evaluate(()=>
+    window.CircuitAtlas.getDocument())),preservedDocument,
+    'Switching mobile workspaces cannot change the electrical document');
+  assert.equal(await preservedPinsPhone.evaluate(()=>window.CircuitAtlas.exportSVG()),preservedSvg,
+    'Reading-workspace camera changes cannot enter exported vectors');
+  await preservedPinsPhone.screenshot({
+    path:join(output,'mobile-read-preserved-when-opening-pins.png'),fullPage:true
+  });
+  await preservedPinsPhone.click('#zoom-fit');
+  await preservedPinsPhone.waitForFunction(()=>
+    parseInt(document.querySelector('#zoom-label').textContent,10)<40);
+  await preservedPinsPhone.close();
+
   // A fitted 375px Uno gives its real LED/resistor/button only a few
   // dozen screen pixels. The grouped Find close-up must make ALL three
   // existing source vectors readable together, not invent a second diagram.
@@ -579,8 +637,13 @@ try{
   await phoneWelcome.click('#zoom-focus'); // return to Inspector before checking ground
   await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   await phoneWelcome.click('#inspector-paths [data-contact-target="connector57"]');
+  // Pins now preserves the previous 250% D3 camera. Merely observing 250%
+  // no longer proves the GND navigation has completed its asynchronous Fit/
+  // focus transition. Wait for both the NEW source pad and working Fit action.
   await phoneWelcome.waitForFunction(()=>document.querySelector('#zoom-label').textContent==='250%'&&
-    !!document.querySelector('[data-ui="focused-contact"]'),{timeout:5000});
+    document.querySelector('#zoom-fit').textContent==='Fit'&&
+    document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='connector57',
+    {timeout:5000});
   assert.equal(await phoneWelcome.$eval('[data-ui="focused-contact"]',
     node=>node.getAttribute('data-contact')),'connector57',
     'Tapping GND must magnify the explicitly wired manufacturer pad');

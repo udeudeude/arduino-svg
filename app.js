@@ -1691,6 +1691,7 @@ let mobileCanvasShare=58;
 let preferredMobileCanvasShare=58;
 let mobileCanvasFocus=false;
 let mobileReadingActive=false;
+let mobileFocusTransition=0;
 // The live status belongs to the inspector when it is visible beside the
 // mobile canvas. A sticky status inside the small split canvas covered the
 // official Uno's real USB/header art. Move the ONE accessible status node,
@@ -1957,6 +1958,19 @@ function focusReadableCircuit(){
     :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
 }
 function setMobileCanvasFocus(on,readImmediately=true){
+  const transition=++mobileFocusTransition;
+  // Pins is a workspace switch, not a request to throw away the close-up.
+  // Preserve the exact source-vector camera point under the viewport centre.
+  // A user inspecting a physical D3/GND header at 250% must not be sent
+  // back to an unreadable 24% board merely to open the pin inspector.
+  const preserveView=mobileCanvasFocus&&!on&&mobileReadingActive;
+  const oldViewport=$('#viewport').getBoundingClientRect();
+  const oldDrawing=svg.getBoundingClientRect();
+  const readingCamera=preserveView?{
+    x:camera.x+(oldViewport.left+oldViewport.width/2-oldDrawing.left)/zoom,
+    y:camera.y+(oldViewport.top+oldViewport.height/2-oldDrawing.top)/zoom,
+    scale:zoom
+  }:null;
   $('#group-reading-context').hidden=true;
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
   mobileReadingActive=false;
@@ -1980,7 +1994,33 @@ function setMobileCanvasFocus(on,readImmediately=true){
   // Re-fit after grid layout, not before: the drawing must use its actual
   // larger viewport rather than retaining the previous small-screen scale.
   requestAnimationFrame(()=>{
-    fit();updateToolbarNav();
+    // A rapid Pins → contact tap can supersede an unfinished split-camera
+    // restoration. Never let that stale callback reset the new focused view.
+    if(transition!==mobileFocusTransition)return;
+    if(readingCamera){
+      // The split panel changes the drawing viewport's height. Wait for its
+      // real dimensions, then restore the same point with the same zoom.
+      // Keep exported geometry and electrical connections entirely intact.
+      requestAnimationFrame(()=>{
+        if(transition!==mobileFocusTransition||mobileCanvasFocus)return;
+        setZoom(readingCamera.scale,.01);
+        const frame=$('#viewport').getBoundingClientRect();
+        const drawing=svg.getBoundingClientRect();
+        const viewport=$('#viewport');
+        viewport.scrollLeft+=drawing.left+(readingCamera.x-camera.x)*zoom-
+          (frame.left+frame.width/2);
+        viewport.scrollTop+=drawing.top+(readingCamera.y-camera.y)*zoom-
+          (frame.top+frame.height/2);
+        updateToolbarNav();
+      });
+    }else{
+      // A direct physical-contact jump may have started a 250% read in the
+      // same event that expanded Focus. Its own camera owns the next frame;
+      // an obsolete deferred Fit would restore the misleading Read label
+      // while leaving the old 250% image onscreen.
+      if(!(mobileCanvasFocus&&!readImmediately&&mobileReadingActive))fit();
+      updateToolbarNav();
+    }
     if(mobileCanvasFocus&&readImmediately)requestAnimationFrame(focusReadableCircuit);
   });
 }

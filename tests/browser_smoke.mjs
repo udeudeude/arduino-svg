@@ -148,7 +148,7 @@ try{
   });
   assert((await tourButtons()).findRight<=375,'Trace must not clip the original Find action');
   await tracePhone.screenshot({path:join(output,'mobile-375-hardware-trace-overview.png'),fullPage:true});
-  const expectedStops=['D3 contact','R1','LED 1','D2 contact','Button 1'];
+  const expectedStops=['D3 contact','R1','LED 1','GND contact','D2 contact','Button 1','GND contact'];
   for(let index=0;index<expectedStops.length;index++){
     const before=await tourButtons();
     assert(before.next.includes(expectedStops[index]),'Trace follows proven electrical order');
@@ -168,11 +168,16 @@ try{
         node=>node.getAttribute('data-contact')),'connector64',
         'Trace must find the authentic Uno D3 connector, not a conceptual pad');
     }
-    if(index===1||index===2)
+    if(index===3||index===6){
+      assert.equal(await tracePhone.$eval('[data-ui="focused-contact"]',
+        node=>node.getAttribute('data-contact')),'connector57',
+        'Trace must highlight the actual WIRED Arduino GND contact, not an arbitrary common pad');
+    }
+    if(index===1||index===2||index===3)
       await tracePhone.screenshot({path:join(output,'mobile-375-hardware-trace-'+(index+1)+'.png'),fullPage:true});
   }
-  assert.match((await tourButtons()).next,/D3 contact.*1 of 5/,
-    'Tour loops back to the first verified header after all five stops');
+  assert.match((await tourButtons()).next,/D3 contact.*1 of 7/,
+    'Tour loops back to the first verified header after seven signal, component and ground stops');
   await tracePhone.click('#zoom-fit');
   assert.equal((await tourButtons()).text,'Trace','Fit resets the tour to the first physical pad');
   const cleanFit=await tracePhone.evaluate(()=>({
@@ -362,6 +367,19 @@ try{
     'The readable input path must match the actual D2 button');
   assert(inspectorPaths.targets.some(x=>x.target==='r1'&&x.height>=44),
     'The resistor should have a finger-sized independent magnification action');
+  const groundLinks=await phoneWelcome.$$eval('#inspector-paths [data-contact-target="connector57"]',
+    links=>links.map(el=>({label:el.textContent,height:el.getBoundingClientRect().height})));
+  assert.equal(groundLinks.length,2,'Both paths must link to the actual wired GND pad');
+  assert(groundLinks.every(link=>link.label==='GND'&&link.height>=44),
+    'The physical GND contact must have a finger-sized inspection action');
+  const ledPathGeometry=await phoneWelcome.$eval('#inspector-paths [data-inspector-path-kind="LED OUTPUT · D3"]',row=>{
+    const first=row.querySelector('[data-contact-target="connector64"]').getBoundingClientRect();
+    const ground=row.querySelector('[data-contact-target="connector57"]').getBoundingClientRect();
+    return {firstTop:first.top,groundTop:ground.top,groundRight:ground.right};
+  });
+  assert(Math.abs(ledPathGeometry.firstTop-ledPathGeometry.groundTop)<4&&
+    ledPathGeometry.groundRight<=375,
+    'At 375px D3 through actual GND must be one readable, uncropped path, not an orphaned button');
   assert(inspectorPaths.width<=375&&/not physical jumper/.test(inspectorPaths.disclaimer),
     'Inspector paths must fit and must not pretend to be a physical assembly plan');
   assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),
@@ -398,9 +416,26 @@ try{
   assert(d3Focus.ringCentered,'Navigating to D3 must bring its physical pad on screen');
   assert.equal(d3Focus.exportHasMarker,false,'Reading highlights cannot enter exported SVG');
   assert.equal(d3Focus.doc,beforePad,'Reading the physical contact must not change the circuit');
+  assert.equal(await phoneWelcome.$eval('#zoom-fit',el=>el.textContent),'Fit',
+    'A split-to-D3 close-up must provide Fit, not an ineffective second Read command');
   assert.match(d3Focus.status,/Actual D3.*contact highlighted/);
   await phoneWelcome.screenshot({path:join(output,'mobile-375-actual-d3-header-pad.png'),fullPage:true});
-  await phoneWelcome.click('#zoom-focus'); // return to Inspector before checking resistor
+  await phoneWelcome.click('#zoom-focus'); // return to Inspector before checking ground
+  await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
+  await phoneWelcome.click('#inspector-paths [data-contact-target="connector57"]');
+  await phoneWelcome.waitForFunction(()=>document.querySelector('#zoom-label').textContent==='250%'&&
+    !!document.querySelector('[data-ui="focused-contact"]'),{timeout:5000});
+  assert.equal(await phoneWelcome.$eval('[data-ui="focused-contact"]',
+    node=>node.getAttribute('data-contact')),'connector57',
+    'Tapping GND must magnify the explicitly wired manufacturer pad');
+  assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),
+    beforeReadTouch,'GND inspection cannot edit any wiring');
+  assert.equal(await phoneWelcome.$eval('#zoom-fit',el=>el.textContent),'Fit',
+    'At 250% the wired GND contact must offer Fit, not a misleading Read action');
+  await phoneWelcome.screenshot({path:join(output,'mobile-375-actual-wired-gnd-header-pad.png'),fullPage:true});
+  await phoneWelcome.click('#zoom-fit');
+  await phoneWelcome.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)<40);
+  await phoneWelcome.click('#zoom-focus');
   await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   await phoneWelcome.click('#inspector-paths [data-inspector-target="r1"]');
   await phoneWelcome.waitForFunction(()=>

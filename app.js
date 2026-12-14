@@ -611,6 +611,30 @@ function showDiagnostics(routes,visuals,issues=diagnostics(routes)) {
   const issueCount=issues.length+overlaps;
   $('#show-checks').textContent=issueCount?'Electrical checks ('+issueCount+')':'Electrical checks';
 }
+// Only navigate to GND when a physical, source-registered ground pad is
+// explicitly wired in the document. Never invent a connection to another
+// electrically common but unwired header contact.
+function connectedBoardGround(boardId){
+  const board=diagram.components.find(part=>part.id===boardId);
+  if(!board)return null;
+  const pins=registry.components[board.type]?.pins||[];
+  const wired=new Set(diagram.connections.flatMap(wire=>[wire.from,wire.to])
+    .filter(ep=>ep.component===boardId).map(ep=>ep.pin));
+  return pins.find(pin=>wired.has(pin.id)&&
+    (pin.role==='ground'||/^(?:GND|GROUND)(?:\W|$)/i.test(pin.signal||pin.id)))||null;
+}
+function boardGroundJump(boardId,style){
+  const pin=connectedBoardGround(boardId);
+  if(!pin)return document.createTextNode('GND');
+  const button=document.createElement('button');
+  button.type='button';
+  button.className=style+' contact-jump';
+  button.dataset.contactTarget=pin.id;
+  button.textContent='GND';
+  button.setAttribute('aria-label','Locate the wired GND header contact');
+  button.onclick=()=>locateBoardContact(boardId,pin.id);
+  return button;
+}
 // The physical board is an accurate full-size vector. At phone Fit its 5 mm
 // parts cannot be read by sight or tapped reliably. Reuse *proven electrical
 // connectivity* in the Inspector so the first step is not an empty selector.
@@ -641,6 +665,14 @@ function renderInspectorPaths(){
     return button;
   };
   const pinJump=(number,boardId)=>boardSignalJump(boardId,'D'+number,'path-link');
+  // Keep the arrow physically beside the pad it identifies when a very
+  // narrow phone wraps the path. Never leave an orphaned arrow on its own.
+  const groundEnd=boardId=>{
+    const span=document.createElement('span');
+    span.className='path-ground-end';
+    span.append(text(' → '),boardGroundJump(boardId,'path-link'));
+    return span;
+  };
   const row=kind=>{
     const el=document.createElement('div');
     el.className='inspector-path';el.dataset.inspectorPathKind=kind;
@@ -653,12 +685,13 @@ function renderInspectorPaths(){
     for(const branch of inspected.outputs){
       const el=row('LED OUTPUT · D'+branch.pin);
       el.append(pinJump(branch.pin,inspected.board.id),text(' → '),jump(branch.resistor),
-        text(' → '),jump(branch.component),text(' → GND'));
+        text(' → '),jump(branch.component),groundEnd(inspected.board.id));
     }
     for(const branch of inspected.inputs){
       const el=row('BUTTON INPUT · D'+branch.pin);
       el.append(pinJump(branch.pin,inspected.board.id),text(' → '),jump(branch.component),
-        text(' → GND · INPUT_PULLUP firmware required'));
+        groundEnd(inspected.board.id),
+        text(' · INPUT_PULLUP firmware required'));
     }
   }else{
     const pinName=endpoint=>{
@@ -1775,12 +1808,18 @@ function verifiedTraceStops(){
     const part=diagram.components.find(c=>c.id===id);
     return part?{kind:'part',partId:id,label:part.label||definition(part).name}:null;
   };
+  const ground=connectedBoardGround(board.id);
+  const groundStop=ground?{
+    kind:'contact',boardId:board.id,pinId:ground.id,label:'GND contact'
+  }:null;
   const stops=[];
   for(const output of inspected.outputs){
     stops.push(pinStop(output.pin),partStop(output.resistor),partStop(output.component));
+    if(groundStop)stops.push(groundStop);
   }
   for(const input of inspected.inputs){
     stops.push(pinStop(input.pin),partStop(input.component));
+    if(groundStop)stops.push(groundStop);
   }
   return stops.every(Boolean)?stops:[];
 }
@@ -2053,6 +2092,10 @@ function locateBoardContact(boardId,pinId){
     const viewport=$('#viewport'),rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
     viewport.scrollLeft+=rect.left+(p.x-camera.x)*zoom-(frame.left+frame.width/2);
     viewport.scrollTop+=rect.top+(p.y-camera.y)*zoom-(frame.top+frame.height/2);
+    // Focus's scheduled fit() resets mobileReadingActive. Set reading state
+    // AFTER its first-frame fit, or the user sees a misleading Read control at
+    // 250% and cannot use that control to return to the full circuit.
+    if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
     markStatus('Actual '+(pin.signal||pin.id)+' board contact highlighted at 250%. Drag to inspect adjacent header pins; Fit restores the overview. This is not a jumper placement plan.');
   }));
 }
@@ -2067,11 +2110,13 @@ function locatePart(partId){
   render();
   // Focus grows the mobile canvas before a local camera is calculated.
   if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
-    setMobileCanvasFocus(true);
-  // A chosen device is already magnified: the next command must be Fit,
-  // not another invitation to Read while the other components are cropped.
-  if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
-  requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
+    setMobileCanvasFocus(true,false);
+  // A chosen device is already magnified: the next command must be Fit.
+  // Update this after Focus's initial fit, not before it resets reading state.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    zoomToComponent(part);
+    if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
+  }));
 }
 function togglePartLocator(open) {
   const panel=$('#part-locator-panel'),toggle=$('#part-locator-toggle');

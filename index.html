@@ -187,7 +187,13 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 .inspector-path .path-link{border:1px solid #4c8287;background:#264d58;border-radius:6px;color:#d9f7f0;min-height:35px;padding:5px 8px;margin:2px 1px;font:inherit;cursor:pointer;touch-action:manipulation}
 .inspector-path .path-link:hover,.inspector-path .path-link:focus-visible{background:#326771;outline-color:#a9f2e4}
 #inspector-paths .path-note{margin:9px 0 0;color:#b7cbcf;font-size:11px;line-height:1.55}
-@media(max-width:650px){.inspector-path .path-link{min-height:44px;padding:8px 10px}.inspector-path{font-size:13px}}
+.inspector-path .path-ground-end{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle}
+@media(max-width:650px){
+  /* Four real, independently actionable contacts fit beside the series path at
+     375px without shrinking finger targets or making GND disappear below fold. */
+  .inspector-path{font-size:12px;padding:10px 8px;line-height:1.45}
+  .inspector-path .path-link{min-height:44px;min-width:44px;padding:8px 4px;margin:2px 0;white-space:nowrap}
+}
 #composer,#sketch-dialog{background:#172c37;color:#e7f2f4;border:1px solid #54737f;
   border-radius:14px;padding:22px;width:min(570px,calc(100vw - 26px));
   max-height:calc(100dvh - 26px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 20px 70px #0009}

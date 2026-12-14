@@ -665,6 +665,14 @@ function renderInspectorPaths(){
     return button;
   };
   const pinJump=(number,boardId)=>boardSignalJump(boardId,'D'+number,'path-link');
+  // Keep the arrow physically beside the pad it identifies when a very
+  // narrow phone wraps the path. Never leave an orphaned arrow on its own.
+  const groundEnd=boardId=>{
+    const span=document.createElement('span');
+    span.className='path-ground-end';
+    span.append(text(' → '),boardGroundJump(boardId,'path-link'));
+    return span;
+  };
   const row=kind=>{
     const el=document.createElement('div');
     el.className='inspector-path';el.dataset.inspectorPathKind=kind;
@@ -677,13 +685,12 @@ function renderInspectorPaths(){
     for(const branch of inspected.outputs){
       const el=row('LED OUTPUT · D'+branch.pin);
       el.append(pinJump(branch.pin,inspected.board.id),text(' → '),jump(branch.resistor),
-        text(' → '),jump(branch.component),text(' → '),
-        boardGroundJump(inspected.board.id,'path-link'));
+        text(' → '),jump(branch.component),groundEnd(inspected.board.id));
     }
     for(const branch of inspected.inputs){
       const el=row('BUTTON INPUT · D'+branch.pin);
       el.append(pinJump(branch.pin,inspected.board.id),text(' → '),jump(branch.component),
-        text(' → '),boardGroundJump(inspected.board.id,'path-link'),
+        groundEnd(inspected.board.id),
         text(' · INPUT_PULLUP firmware required'));
     }
   }else{

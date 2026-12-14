@@ -118,9 +118,15 @@ try{
   await groupPhone.click('#part-locator-toggle');
   await groupPhone.waitForSelector('#locator-all-loads');
   const groupButton=await groupPhone.$eval('#locator-all-loads',button=>({
-    height:button.getBoundingClientRect().height,label:button.textContent
+    height:button.getBoundingClientRect().height,label:button.textContent,
+    panelHidden:document.querySelector('#part-locator-panel').hidden,
+    computedDisplay:getComputedStyle(button).display,
+    panelDisplay:getComputedStyle(document.querySelector('#part-locator-panel')).display
   }));
-  assert(groupButton.height>=44&&/connected parts together/.test(groupButton.label));
+  console.log('Grouped Find action:',JSON.stringify(groupButton));
+  await groupPhone.screenshot({path:join(output,'mobile-find-group-action.png'),fullPage:true});
+  assert(groupButton.height>=44&&/connected parts together/.test(groupButton.label),
+    'Grouped action must be visible and touch-sized: '+JSON.stringify(groupButton));
   await groupPhone.click('#locator-all-loads');
   await groupPhone.waitForFunction(()=>/Viewing 3 verified connected parts together/.test(
     document.querySelector('#status').textContent)&&

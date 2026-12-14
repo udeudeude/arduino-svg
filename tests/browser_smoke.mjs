@@ -1779,7 +1779,8 @@ try{
     'GND must be a usable touch target, not an unclickable summary');
   await page.screenshot({path:join(output,'mobile-fit-readable-connections.png'),fullPage:true});
   await page.click('#overview-wiring [data-contact-target="connector57"]');
-  await page.waitForFunction(()=>document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='connector57');
+  await page.waitForFunction(()=>document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='connector57' &&
+    document.querySelector('#zoom-label').textContent==='250%');
   assert.equal(await page.$eval('#zoom-label',e=>e.textContent),'250%');
   assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
     beforeReading,'Ground inspection must not alter source geometry or topology');
@@ -1863,7 +1864,8 @@ try{
     'The editor-only readability aid must not change original wire widths in saved SVG');
   await page.screenshot({path:join(output,'mobile-readable-wiring-map.png'),fullPage:true});
   await page.click('#locator-wire-map [data-contact-target="connector63"]');
-  await page.waitForFunction(()=>document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='connector63');
+  await page.waitForFunction(()=>document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='connector63' &&
+    document.querySelector('#zoom-label').textContent==='250%');
   assert.equal(await page.$eval('#zoom-label',e=>e.textContent),'250%',
     'Find must zoom to the verified physical Uno D2 contact');
   assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),

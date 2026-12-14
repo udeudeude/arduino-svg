@@ -2458,7 +2458,7 @@ function bindControls() {
         ? routes.join('; ')+'. LED A = anode (+), K = cathode (−). Shared ground; not a jumper-placement plan.'
         : null;
       const estimate=result.design.led
-        ? result.design.led.seriesResistorOhms+' Ω E12 resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
+        ? result.design.led.seriesResistorOhms+' Ω '+(result.design.led.selectedSeries==='E12'?'E12':'requested nominal')+' resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
         : (result.assignments.buttons.length
           ? 'Ground-connected buttons use INPUT_PULLUP; no LED load calculated.'
           : 'Unwired board only. Connect parts using the editor.');

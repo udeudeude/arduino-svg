@@ -1574,7 +1574,7 @@ try{
   // Real resistor/current specifications must never disappear behind a
   // persuasive but different 820-ohm default circuit on a narrow iPhone.
   for (const [description,message] of [
-    ['Uno with LED on D3 and a 1k resistor',/resistor value was specified/],
+    ['Uno with LED on D3 and a 220 ohm resistor',/exceeds the 5 mA design ceiling/],
     ['Uno with LED on D3 drawing 20mA',/Requested .* cannot be applied/],
     ['Uno with LED on D3 and a piezo',/Unsupported component: piezo/]
   ]) {
@@ -1589,6 +1589,30 @@ try{
       'A specific rejected electrical value must not hide the Create and Cancel actions');
   }
   await page.screenshot({path:join(output,'mobile-compose-specified-current-rejected.png'),fullPage:true});
+  // The opposite case matters just as much: a safe requested 1 kΩ part must
+  // appear in the visible 375px preflight and in the actual created model.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with one red LED on D3 and a 1k resistor';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.equal(await page.$eval('#compose-errors',el=>el.textContent),'');
+  assert.match(await page.$eval('#compose-preview',el=>el.textContent),
+    /1000 Ω requested nominal resistor per LED/);
+  await page.screenshot({path:join(output,'mobile-compose-requested-1k-preview.png'),fullPage:true});
+  const beforeRequestedDiagram=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  await page.click('#compose-submit');
+  const createdRequested=await page.evaluate(()=>({
+    diagram:window.CircuitAtlas.getDocument(),svg:window.CircuitAtlas.exportSVG(),
+    dialogOpen:document.querySelector('#composer').open
+  }));
+  assert.equal(createdRequested.dialogOpen,false);
+  assert.equal(createdRequested.diagram.generatedDesign.led.seriesResistorOhms,1000);
+  assert.equal(createdRequested.diagram.components.find(c=>c.id==='r1').resistanceOhms,1000);
+  assert(createdRequested.svg.includes('1000 Ω'),
+    'Exported vector must not revert the requested 1k resistor to default 820Ω');
+  await page.screenshot({path:join(output,'mobile-requested-1k-circuit.png'),fullPage:true});
+  await page.evaluate(doc=>window.CircuitAtlas.loadDocument(doc),beforeRequestedDiagram);
+  await page.click('#compose');
 
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';

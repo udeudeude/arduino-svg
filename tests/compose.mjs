@@ -285,14 +285,33 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
 // Explicit resistor or current targets must not silently become the standard
 // 820-ohm, <=5 mA design, even with common workshop shorthand.
 {
-  for (const description of [
-    'Uno with an LED on D3 and a 1k resistor',
+  const requested=[
+    ['Uno with an LED on D3 and a 1k resistor',1000],
+    ['Arduino Uno with a resistor 4.7k and an LED',4700],
+    ['Arduino Uno with an LED on D3 and a 2.2kΩ resistor',2200],
+    ['Arduino Uno with an LED on D3 and a 1000 ohm resistor',1000],
+    ['Arduino Uno with 2 red LEDs on D3 and D5 and a 1k resistor',1000]
+  ];
+  for(const [description,ohms] of requested){
+    const result=compose(description,registry);
+    assert.equal(result.design.led.seriesResistorOhms,ohms,description);
+    assert.equal(result.design.led.selectedSeries,'user-specified',description);
+    assert(result.design.led.estimatedPerPinMilliAmps.maximum<=5,description);
+    assert(result.assumptions.some(s=>s.includes('requested '+ohms+' Ω')),description);
+    assert(result.diagram.components.filter(c=>c.type==='resistor')
+      .every(c=>c.resistanceOhms===ohms&&c.label.includes(ohms+' Ω')),description);
+    assertDiagram(result,result.assignments.leds.length,0);
+  }
+  for(const description of [
     'Arduino Uno with an LED on D3 and a 330R resistor',
-    'Arduino Uno with a resistor 4.7k and an LED',
-    'Arduino Uno with a 220 ohm resistor and an LED',
-    'Arduino Uno with an LED on D3 and a 2.2kΩ resistor'
-  ]) assert.throws(()=>compose(description,registry),/resistor value was specified/,
-    'Never override explicit resistance: '+description);
+    'Arduino Uno with a 220 ohm resistor and an LED'
+  ])assert.throws(()=>compose(description,registry),/exceeds the 5 mA design ceiling/,
+    'Unsafe requested resistor must fail closed: '+description);
+  assert.throws(()=>compose('Arduino Uno with an LED and a 1k resistor and a 2k resistor',registry),
+    /Only one shared nominal resistor value/);
+  assert.throws(()=>compose('Arduino Uno with a 1k resistor',registry),
+    /without an LED|additional parts or connections/);
+
   for (const description of [
     'Arduino Uno with LED on D3 at 20mA',
     'Arduino Uno with a red LED drawing 5 milliamps',

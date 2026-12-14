@@ -1185,6 +1185,14 @@ try{
   });
   assert.match(await page.$eval('#compose-preview',e=>e.textContent),
     /LEDs on D3, D5.*Buttons on D2/);
+  // This preview must show the actual series order and polarity, not merely
+  // list pins while the miniature LED symbols are unreadable on a phone.
+  const pathReview=await page.$eval('#compose-preview .compose-review-row p',e=>e.textContent);
+  assert.match(pathReview,/D3 → R1 → LED 1 \(A→K\) → GND/);
+  assert.match(pathReview,/D5 → R2 → LED 2 \(A→K\) → GND/);
+  assert.match(pathReview,/D2 → Button 1 → GND/);
+  assert.match(pathReview,/A = anode \(\+\), K = cathode/);
+  assert.match(pathReview,/not a jumper-placement plan/);
   assert.equal(await page.$eval('#compose-errors',e=>e.textContent),'');
   assert.match(await page.$eval('#compose-preview',e=>e.textContent),
     /Button 1 lights LED 1 while held.*Other LEDs blink every half-second/,

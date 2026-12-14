@@ -2092,6 +2092,10 @@ function locateBoardContact(boardId,pinId){
     const viewport=$('#viewport'),rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
     viewport.scrollLeft+=rect.left+(p.x-camera.x)*zoom-(frame.left+frame.width/2);
     viewport.scrollTop+=rect.top+(p.y-camera.y)*zoom-(frame.top+frame.height/2);
+    // Focus's scheduled fit() resets mobileReadingActive. Set reading state
+    // AFTER its first-frame fit, or the user sees a misleading Read control at
+    // 250% and cannot use that control to return to the full circuit.
+    if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
     markStatus('Actual '+(pin.signal||pin.id)+' board contact highlighted at 250%. Drag to inspect adjacent header pins; Fit restores the overview. This is not a jumper placement plan.');
   }));
 }
@@ -2106,11 +2110,13 @@ function locatePart(partId){
   render();
   // Focus grows the mobile canvas before a local camera is calculated.
   if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
-    setMobileCanvasFocus(true);
-  // A chosen device is already magnified: the next command must be Fit,
-  // not another invitation to Read while the other components are cropped.
-  if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
-  requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
+    setMobileCanvasFocus(true,false);
+  // A chosen device is already magnified: the next command must be Fit.
+  // Update this after Focus's initial fit, not before it resets reading state.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    zoomToComponent(part);
+    if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
+  }));
 }
 function togglePartLocator(open) {
   const panel=$('#part-locator-panel'),toggle=$('#part-locator-toggle');

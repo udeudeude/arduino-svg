@@ -416,6 +416,8 @@ try{
   assert(d3Focus.ringCentered,'Navigating to D3 must bring its physical pad on screen');
   assert.equal(d3Focus.exportHasMarker,false,'Reading highlights cannot enter exported SVG');
   assert.equal(d3Focus.doc,beforePad,'Reading the physical contact must not change the circuit');
+  assert.equal(await phoneWelcome.$eval('#zoom-fit',el=>el.textContent),'Fit',
+    'A split-to-D3 close-up must provide Fit, not an ineffective second Read command');
   assert.match(d3Focus.status,/Actual D3.*contact highlighted/);
   await phoneWelcome.screenshot({path:join(output,'mobile-375-actual-d3-header-pad.png'),fullPage:true});
   await phoneWelcome.click('#zoom-focus'); // return to Inspector before checking ground
@@ -428,7 +430,11 @@ try{
     'Tapping GND must magnify the explicitly wired manufacturer pad');
   assert.equal(JSON.stringify(await phoneWelcome.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReadTouch,'GND inspection cannot edit any wiring');
+  assert.equal(await phoneWelcome.$eval('#zoom-fit',el=>el.textContent),'Fit',
+    'At 250% the wired GND contact must offer Fit, not a misleading Read action');
   await phoneWelcome.screenshot({path:join(output,'mobile-375-actual-wired-gnd-header-pad.png'),fullPage:true});
+  await phoneWelcome.click('#zoom-fit');
+  await phoneWelcome.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)<40);
   await phoneWelcome.click('#zoom-focus');
   await phoneWelcome.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   await phoneWelcome.click('#inspector-paths [data-inspector-target="r1"]');

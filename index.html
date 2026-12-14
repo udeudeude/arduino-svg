@@ -349,10 +349,12 @@ a{color:#8bcfca}
   #drawing .wire-ink{vector-effect:non-scaling-stroke;stroke-width:2px}
   #drawing .wire-ink[data-emphasis="true"]{stroke-width:3.5px}
   #drawing{margin:auto}
- /* Grouped magnification has a small explanation IN THE FLOW above the
-    manufacturer's original vectors, never a floating plaque over terminals. */
+ /* Keep the inspection caption visible while panning the oversized SVG.
+    It occupies the reserved strip below the sticky zoom rail, rather than
+    scrolling away and leaving an unexplained gap above cropped hardware. */
  #group-reading-context:not([hidden]){
-   display:block;flex:none;margin:5px 9px 0;padding:8px 10px;
+   display:block;position:sticky;top:68px;z-index:2;flex:none;
+   margin:5px 9px 0;padding:8px 10px;
    background:#21414c;border:1px solid #5b9297;border-radius:7px;
    color:#ecf7f4;font-size:12px;line-height:1.4
  }

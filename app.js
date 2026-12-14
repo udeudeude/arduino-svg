@@ -739,7 +739,7 @@ function renderInspectorPaths(){
     const summary=document.createElement('summary');
     summary.textContent='Exact connected terminals ('+diagram.connections.length+' wires)';
     detail.append(summary);
-    const endpointButton=end=>{
+    const endpointButton=(end,wireIndex,side)=>{
       const part=diagram.components.find(item=>item.id===end.component);
       const def=part&&registry.components[part.type];
       const pin=def?.pins.find(item=>item.id===end.pin);
@@ -755,7 +755,7 @@ function renderInspectorPaths(){
       button.textContent=name+' · '+signal;
       button.title=(part.label||def.name)+' / '+(pin.signal||pin.id)+' ['+pin.id+']';
       button.setAttribute('aria-label','Magnify '+button.title+' registered terminal');
-      button.onclick=()=>locateBoardContact(part.id,pin.id);
+      button.onclick=()=>locateBoardContact(part.id,pin.id,false,{index:wireIndex,side});
       return button;
     };
     for(const [index,wire] of diagram.connections.slice(0,12).entries()){
@@ -764,7 +764,7 @@ function renderInspectorPaths(){
       const joiner=document.createElement('span');
       joiner.className='terminal-separator';joiner.textContent='↔';
       joiner.setAttribute('aria-hidden','true');
-      line.append(endpointButton(wire.from),joiner,endpointButton(wire.to));
+      line.append(endpointButton(wire.from,index,0),joiner,endpointButton(wire.to,index,1));
       detail.append(line);
     }
     const note=document.createElement('p');note.className='terminal-note';
@@ -2260,7 +2260,62 @@ function boardSignalJump(boardId,signal,style){
   button.onclick=()=>locateBoardContact(boardId,pin.id);
   return button;
 }
-function locateBoardContact(boardId,pinId,fromTrace=false){
+// When a reader taps one end of an explicit wire in Pins, retain the
+// other end and the next wire within reach while zooming the ORIGINAL
+// physical contact. These are document endpoints, not guessed breadboard
+// sockets or a schematic's electrically inferred chain.
+function showWireReading(index,side){
+  const connection=diagram.connections[index];
+  const note=$('#group-reading-context');
+  if(!connection||!note)return;
+  const ends=[connection.from,connection.to];
+  const label=end=>{
+    const part=diagram.components.find(item=>item.id===end.component);
+    const def=part&&registry.components[part.type];
+    const pin=def?.pins.find(item=>item.id===end.pin);
+    if(!part||!pin)return end.component+' · '+end.pin;
+    const shortName=def.category==='Boards'
+      ?(part.type==='uno-r3-populated'?'Uno':part.type==='nano-populated'?'Nano':def.name)
+      :(part.label||def.name).split(' · ')[0];
+    return shortName+' · '+(def.category==='Boards'?(pin.signal||pin.id).split(/[\\s/]+/)[0]:pin.id);
+  };
+  const go=(wireIndex,wireSide)=>{
+    const next=diagram.connections[wireIndex];
+    if(!next)return;
+    const end=wireSide===0?next.from:next.to;
+    locateBoardContact(end.component,end.pin,false,{index:wireIndex,side:wireSide});
+  };
+  const container=document.createElement('div');container.className='wire-reading-guide';
+  const heading=document.createElement('strong');heading.className='wire-reading-heading';
+  heading.textContent='Direct wire '+(index+1)+' of '+diagram.connections.length;
+  const qualifier=document.createElement('span');qualifier.className='wire-reading-caveat';
+  qualifier.textContent='Actual terminals · no jumper placement inferred';
+  container.append(heading,qualifier);
+  const endsRow=document.createElement('div');endsRow.className='wire-reading-ends';
+  ends.forEach((end,endSide)=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='wire-reading-end';
+    button.dataset.wireSide=String(endSide);
+    button.textContent=label(end);
+    button.setAttribute('aria-pressed',String(side===endSide));
+    button.setAttribute('aria-label','Magnify '+label(end)+
+      ', end '+(endSide+1)+' of direct wire '+(index+1));
+    button.onclick=()=>go(index,endSide);
+    endsRow.append(button);
+  });
+  const controls=document.createElement('div');controls.className='wire-reading-nav';
+  const previous=document.createElement('button');previous.type='button';
+  previous.dataset.wireStep='previous';previous.textContent='← Previous wire';
+  previous.disabled=index===0;previous.onclick=()=>go(index-1,0);
+  const next=document.createElement('button');next.type='button';
+  next.dataset.wireStep='next';next.textContent='Next wire →';
+  next.disabled=index===diagram.connections.length-1;next.onclick=()=>go(index+1,0);
+  controls.append(previous,next);
+  container.append(endsRow,controls);
+  note.replaceChildren(container);
+  note.hidden=false;
+}
+function locateBoardContact(boardId,pinId,fromTrace=false,wireReading=null){
   if(!fromTrace)traceIndex=-1;
   $('#group-reading-context').hidden=true;
   const board=diagram.components.find(part=>part.id===boardId);
@@ -2275,6 +2330,10 @@ function locateBoardContact(boardId,pinId,fromTrace=false){
     setMobileCanvasFocus(true,false);
   if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
   render();
+  // Focus's grid transition hides the old note. Mount the wire guide only
+  // after that transition, before measuring the camera's real layout.
+  if(wireReading&&window.matchMedia('(max-width:650px)').matches)
+    showWireReading(wireReading.index,wireReading.side);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     setZoom(2.5);
     const p=CircuitRotation.point(board,pin,def);

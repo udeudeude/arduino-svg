@@ -80,6 +80,14 @@
     const recognizedPins=new Set([...leds.pins,...buttons.pins]);
     const mentionedPins=[...input.matchAll(/\bD\s*(\d{1,2})\b|\b(?:digital\s+)?pins?\s*(?:D\s*)?(\d{1,2})\b|\bdigital\s+(\d{1,2})\b/gi)]
       .map(match=>'D'+Number(match[1]||match[2]||match[3]));
+    // The analog and power headers are not aliases for the digital connector.
+    // "LED on A0" previously became the visually plausible default D3 circuit.
+    const analogContact=/\bA\s*(\d{1,2})\b|\banalog\s+(?:pin\s+)?(\d{1,2})\b/i.exec(input);
+    if(analogContact)throw new ComposeError('Analog contact A'+Number(analogContact[1]||analogContact[2])+' is not supported by this D2–D13 digital template. No circuit was created.');
+    // Explicit 5V/GND/VIN pad wiring cannot be substituted with a digital
+    // output. A bare "with 5V power" assumption is still allowed.
+    const powerEndpoint=/\b(?:on|at|to|between|from|via)\s+(?:the\s+)?\+?\s*(5\s*V|3\.?3\s*V|VIN|VCC|GND|GROUND|AREF|IOREF|RESET)\b/i.exec(input);
+    if(powerEndpoint)throw new ComposeError('Explicit wiring to '+powerEndpoint[1]+' cannot be represented by this digital LED/button template. Describe an LED on D3 or a button on D2; no circuit was created.');
     for(const signal of mentionedPins)if(!recognizedPins.has(signal))
       throw new ComposeError('You mentioned '+signal+' but it was not attached to a component. Write “an LED on '+signal+'” or “a button on '+signal+'”; no circuit was created.');
     // "Uno without LEDs" must never create the very LED that was excluded.

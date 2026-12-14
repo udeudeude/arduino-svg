@@ -1241,6 +1241,23 @@ try{
   });
   assert.match(await page.$eval('#compose-errors',e=>e.textContent),/D8 was not wired.*LED on D8/);
   await page.screenshot({path:join(output,'mobile-compose-unparsed-d8-guard.png'),fullPage:true});
+  // At real phone width an analog or 5V endpoint must cause an inline refusal,
+  // not a persuasive but electrically different default D3 diagram.
+  for(const [prompt,message] of [
+    ['Arduino Uno with an LED on A0',/A0 is not supported.*D2–D13/],
+    ['Arduino Uno with an LED between 5V and GND',/Explicit 5V wiring is unsupported/]
+  ]) {
+    await page.$eval('#compose-prompt',(el,value)=>{
+      el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+    },prompt);
+    assert.match(await page.$eval('#compose-errors',el=>el.textContent),message);
+    assert.deepEqual(await page.evaluate(()=>
+      [...document.querySelectorAll('#compose-preview .compose-review-row strong')].map(e=>e.textContent)),
+      ['SUPPORTED SYNTAX']);
+    assert(await page.$eval('#compose-submit',el=>el.getBoundingClientRect().bottom<=innerHeight-2),
+      'Refusing a physical pin must keep Create visible at 375px');
+  }
+  await page.screenshot({path:join(output,'mobile-compose-analog-power-guard.png'),fullPage:true});
 
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';
@@ -1297,6 +1314,23 @@ try{
   assert(keyboardError.field.top<280&&keyboardError.field.bottom>280,
     'Prompt remains editable while its inline error is visible');
   await page.screenshot({path:join(output,'mobile-compose-keyboard-inline-error.png'),fullPage:true});
+  // New physical-contact refusals must remain legible with an offset 286px
+  // iPhone keyboard, not merely in a full-height screenshot.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with an LED between 5V and GND';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const guardedKeyboard=await page.evaluate(()=>{
+    const bounds=id=>document.querySelector(id).getBoundingClientRect();
+    return {warning:document.querySelector('#compose-errors').textContent,
+      error:bounds('#compose-errors').toJSON(),actions:bounds('#compose-submit').toJSON(),
+      field:bounds('#compose-prompt').toJSON()};
+  });
+  assert.match(guardedKeyboard.warning,/Explicit 5V wiring is unsupported/);
+  assert(guardedKeyboard.actions.bottom<=339&&guardedKeyboard.error.top>=53&&
+    guardedKeyboard.error.bottom<339&&guardedKeyboard.field.top<339,
+    'Physical-contact rejection, editing field, and action must remain reachable with keyboard');
+  await page.screenshot({path:join(output,'mobile-compose-physical-contact-keyboard.png'),fullPage:true});
   await page.evaluate(()=>{
     const view=window.visualViewport;
     for(const name of ['height','width','offsetTop'])delete view[name];

@@ -2397,6 +2397,8 @@ function bindControls() {
     };
     for(const modal of [$('#composer'),$('#sketch-dialog')]){
       if(!modal.open)continue;
+      modal.classList.toggle('keyboard-compact',
+        window.matchMedia('(max-width:650px)').matches&&numbers['--compose-viewport-height']<380);
       for(const [name,value] of Object.entries(numbers))
         modal.style.setProperty(name,Math.max(0,value)+'px');
     }

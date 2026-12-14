@@ -2996,10 +2996,20 @@ try{
     sourceModule==='arduino_Uno_Rev3(fix)',{timeout:15000});
   const openedUno=await page.evaluate(()=>window.CircuitAtlas.getDocument());
   assert.deepEqual(openedUno,expectedUno,'Uno source mapping must agree in browser.');
+  assert.equal(openedUno.components[0].type,'uno-r3-populated',
+    'Fritzing Open must not resurrect the inaccurate rectangular Uno.');
+  assert.equal(openedUno.sourceImport.parts[0].sourceConnectorToAtlasPin.connector64,'connector64');
+  assert.equal(openedUno.sourceImport.placement.mode,'diagrammatic-uno-side-gutter');
   assert.equal(openedUno.connections.length,6);
+  const artwork=await page.evaluate(()=>{
+    const board=document.querySelector('#parts g[data-part-id="fz-10"]');
+    return {parts:board?.querySelectorAll('path,polygon,line,rect,circle')?.length||0};
+  });
+  assert(artwork.parts>40,'Imported Uno must expose original populated vectors, not an icon.');
   const ground=openedUno.sourceImport.nets.find(n=>n.pins.some(p=>
-    p.component==='fz-10'&&p.pin==='GND'));
-  assert.equal(ground.pins.length,3,'Two LEDs share one original Uno ground.');
+    p.component==='fz-10'&&p.pin==='connector88'));
+  assert.equal(ground.pins.length,4,
+    'Two physical GND header holes and both LED cathodes share one internal conductor.');
   const svgUno=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert.deepEqual(await page.evaluate(s=>window.CircuitAtlas.recoverSVG(s),svgUno),openedUno);
   assert(!/<image\\b|<foreignObject\\b|<script\\b/i.test(svgUno),
@@ -3008,6 +3018,19 @@ try{
   assert.match(await page.$eval('#details',el=>el.textContent),
     /Fritzing Uno R3 · module: arduino_Uno_Rev3/);
   await page.screenshot({path:join(output,'imported-fritzing-uno.png'),fullPage:true});
+  await page.setViewport({width:375,height:667});
+  await page.waitForFunction(()=>document.querySelector('#viewport').clientWidth>200);
+  await page.screenshot({path:join(output,'imported-fritzing-uno-phone.png'),fullPage:true});
+  const mobileImported=await page.evaluate(()=>{
+    const board=document.querySelector('#parts g[data-part-id="fz-10"]');
+    return {width:document.documentElement.scrollWidth,screen:innerWidth,
+      board:!!board,source:window.CircuitAtlas.getDocument().components[0].type,
+      usb:window.CircuitAtlas.getDocument().sourceImport.parts[0].representation};
+  });
+  assert(mobileImported.board&&mobileImported.source==='uno-r3-populated');
+  assert.equal(mobileImported.width,375,'Official imported artwork must not cause horizontal page overflow.');
+  assert.match(mobileImported.usb,/USB left/);
+  await page.setViewport({width:1440,height:920});
   // Browser Open must preserve the source-proven four-leg switch contact
   // buses while representing both source switches as two-terminal Atlas parts.
   const buttonPath=join(root,'examples/fritzing-buttons.fz');
@@ -3015,7 +3038,7 @@ try{
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().sourceImport?.parts?.
     some(p=>p.sourceModule==='20A9BBEE34_ST'),{timeout:15000});
   const browserButtons=await page.evaluate(()=>window.CircuitAtlas.getDocument());
-  assert.deepEqual(browserButtons.components.map(c=>c.type),['uno','button','button']);
+  assert.deepEqual(browserButtons.components.map(c=>c.type),['uno-r3-populated','button','button']);
   assert.equal(browserButtons.connections.length,4);
   assert.deepEqual(browserButtons.sourceImport.parts[1].sourceConnectorToAtlasPin,
     {connector0:'1',connector1:'1',connector2:'2',connector3:'2'});
@@ -3063,7 +3086,7 @@ try{
     some(p=>p.sourceModule==='HalfBreadboardModuleID'),{timeout:15000});
   const browserHalf=await page.evaluate(()=>window.CircuitAtlas.getDocument());
   assert.deepEqual(browserHalf.components.map(c=>c.type),
-    ['uno','breadboard-half','resistor','led']);
+    ['uno-r3-populated','breadboard-half','resistor','led']);
   assert.equal(browserHalf.connections.length,5);
   assert.equal(browserHalf.sourceImport.placement?.mode,'diagrammatic-external-gutters',
     'The browser and command-line importer must agree on diagrammatic placement.');
@@ -3079,7 +3102,7 @@ try{
     'Imported diagram must include measured router clearance evidence.');
   assert(browserHalf.sourceImport.placement.routing.finalWireLength<3000,
     'Browser result must avoid unnecessarily long perimeter wire detours.');
-  assert(laidOut.boardX>=480,'Board must reserve a dedicated gutter outside the Uno.');
+  assert(laidOut.boardX>1000,'Breadboard must reserve a dedicated gutter outside the full-sized Uno.');
   assert.deepEqual(laidOut.rotations,[['fz-30',180]],
     'The physical hole remains fixed while the logical resistor symbol faces it.');
   const halfArt=await page.evaluate(()=>{

@@ -12,6 +12,9 @@ let diagram = blank();
 let selected = null;
 // A reading-only contact locator, never a synthetic pad or an electrical edit.
 let focusedContact = null;
+// Cancel superseded two-frame contact camera moves. Rapid wire-end taps or
+// returning to Pins must not let an old stop overwrite the new view/status.
+let contactNavigation=0;
 // Remember a reader's open terminal list across read-only contact navigation.
 let terminalGuideOpen = false;
 // An inspection-only sequence through the proven physical D-pin contacts and
@@ -2057,6 +2060,7 @@ function focusReadableCircuit(){
     :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
 }
 function setMobileCanvasFocus(on,readImmediately=true){
+  ++contactNavigation;
   const transition=++mobileFocusTransition;
   // Pins is a workspace switch, not a request to throw away the close-up.
   // Preserve the exact source-vector camera point under the viewport centre.
@@ -2328,6 +2332,7 @@ function locateBoardContact(boardId,pinId,fromTrace=false,wireReading=null){
   focusedContact={component:board.id,pin:pin.id};
   if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
     setMobileCanvasFocus(true,false);
+  const navigation=++contactNavigation;
   if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
   render();
   // Focus's grid transition hides the old note. Mount the wire guide only
@@ -2335,6 +2340,7 @@ function locateBoardContact(boardId,pinId,fromTrace=false,wireReading=null){
   if(wireReading&&window.matchMedia('(max-width:650px)').matches)
     showWireReading(wireReading.index,wireReading.side);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(navigation!==contactNavigation)return;
     setZoom(2.5);
     const p=CircuitRotation.point(board,pin,def);
     const viewport=$('#viewport'),rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
@@ -2350,6 +2356,7 @@ function locateBoardContact(boardId,pinId,fromTrace=false,wireReading=null){
   }));
 }
 function locatePart(partId,fromTrace=false){
+  ++contactNavigation;
   if(!fromTrace)traceIndex=-1;
   $('#group-reading-context').hidden=true;
   focusedContact=null;
@@ -2376,6 +2383,7 @@ function locatePart(partId,fromTrace=false){
  * in one readable cluster, rather than drawing a second invented schematic.
  * No electrical pads, routing, or exported artwork are modified. */
 function zoomToConnectedParts(){
+  ++contactNavigation;
   let inspected;
   try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
   const proven=!!inspected&&!inspected.errors?.length&&
@@ -2800,6 +2808,7 @@ function bindControls() {
   $('#zoom-in').onclick=()=>zoomCentered(zoom*1.2);
   $('#zoom-out').onclick=()=>zoomCentered(zoom/1.2);
   $('#zoom-fit').onclick=()=>{
+    ++contactNavigation;
     if(mobileCanvasFocus&&!mobileReadingActive){
       focusReadableCircuit();
       return;

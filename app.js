@@ -2144,6 +2144,59 @@ function locatePart(partId){
     if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
   }));
 }
+
+/* The phone's 31% full-board overview cannot resolve a resistor, LED and
+ * button together. This camera visits the SAME registered SVG footprints
+ * in one readable cluster, rather than drawing a second invented schematic.
+ * No electrical pads, routing, or exported artwork are modified. */
+function zoomToConnectedParts(){
+  let inspected;
+  try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
+  if(!inspected||inspected.errors.length){
+    markStatus('Connected-part view requires a verified Arduino LED/button circuit. Use Find to inspect individual components.',true);
+    return;
+  }
+  const ids=new Set([
+    ...inspected.outputs.flatMap(path=>[path.resistor,path.component]),
+    ...inspected.inputs.map(path=>path.component)
+  ]);
+  const parts=diagram.components.filter(part=>ids.has(part.id));
+  if(parts.length<2){
+    markStatus('There are not enough verified connected parts for a group close-up.',true);
+    return;
+  }
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const part of parts){
+    const size=CircuitRotation.size(part,definition(part));
+    left=Math.min(left,part.x);right=Math.max(right,part.x+size.w);
+    top=Math.min(top,part.y);bottom=Math.max(bottom,part.y+size.h);
+  }
+  togglePartLocator(false);
+  if(wireMode)setWireMode(false);
+  selected=null;selectedBus=null;selectedNet=null;focusedContact=null;
+  render();
+  if(window.matchMedia('(max-width:650px)').matches&&!mobileCanvasFocus)
+    setMobileCanvasFocus(true,false);
+  // setMobileCanvasFocus performs a deferred Fit after expanding the phone
+  // canvas. Measure that expanded viewport after Fit, not the split pane.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const viewport=$('#viewport');
+    const horizontal=Math.max(1,viewport.clientWidth-36);
+    const vertical=Math.max(1,viewport.clientHeight-160);
+    const target=Math.min(1.35,horizontal/Math.max(1,right-left+44),
+      vertical/Math.max(1,bottom-top+50));
+    setZoom(Math.max(.2,target),.01);
+    const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
+    const x=(left+right)/2,y=(top+bottom)/2;
+    viewport.scrollLeft+=rect.left+(x-camera.x)*zoom-(frame.left+frame.width/2);
+    viewport.scrollTop+=rect.top+(y-camera.y)*zoom-(frame.top+frame.height/2);
+    if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
+    $('main').classList.add('touch-inspection');
+    markStatus('Viewing '+parts.length+' verified connected parts together at '+
+      Math.round(zoom*100)+'%. This is the original circuit, not a jumper-placement guide. Fit restores the whole Uno; Find locates its physical pins.');
+  }));
+}
+
 function togglePartLocator(open) {
   const panel=$('#part-locator-panel'),toggle=$('#part-locator-toggle');
   panel.hidden=!open;
@@ -2207,6 +2260,14 @@ function togglePartLocator(open) {
         boardGroundJump(recognized.board.id,'locator-target'));
       map.append(row);
     }
+    const together=document.createElement('button');
+    together.id='locator-all-loads';
+    together.className='btn locator-all-loads';
+    together.type='button';
+    together.textContent='View connected parts together';
+    together.title='Magnify the original LED, resistor and button artwork as one group';
+    together.onclick=zoomToConnectedParts;
+    map.append(together);
     const note=document.createElement('p');note.className='mini';
     note.textContent='Derived from connected pins, not component placement. Tap a device to magnify its original vector artwork. Not a physical jumper plan.';
     map.append(note);

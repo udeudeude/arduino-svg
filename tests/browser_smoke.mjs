@@ -367,7 +367,7 @@ try{
     'The readable input path must match the actual D2 button');
   assert(inspectorPaths.targets.some(x=>x.target==='r1'&&x.height>=44),
     'The resistor should have a finger-sized independent magnification action');
-  const groundLinks=await phoneWelcome.$eval('#inspector-paths [data-contact-target="connector57"]',
+  const groundLinks=await phoneWelcome.$$eval('#inspector-paths [data-contact-target="connector57"]',
     links=>links.map(el=>({label:el.textContent,height:el.getBoundingClientRect().height})));
   assert.equal(groundLinks.length,2,'Both paths must link to the actual wired GND pad');
   assert(groundLinks.every(link=>link.label==='GND'&&link.height>=44),

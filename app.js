@@ -12,6 +12,8 @@ let diagram = blank();
 let selected = null;
 // A reading-only contact locator, never a synthetic pad or an electrical edit.
 let focusedContact = null;
+// Remember a reader's open terminal list across read-only contact navigation.
+let terminalGuideOpen = false;
 // An inspection-only sequence through the proven physical D-pin contacts and
 // the actual resistor/LED/button shapes. The document and exported SVG do not
 // contain these stops or any synthetic jumper geometry.
@@ -732,6 +734,8 @@ function renderInspectorPaths(){
     const detail=document.createElement('details');
     detail.id='inspector-terminal-details';
     detail.className='terminal-map';
+    detail.open=terminalGuideOpen;
+    detail.addEventListener('toggle',()=>{if(detail.isConnected)terminalGuideOpen=detail.open;});
     const summary=document.createElement('summary');
     summary.textContent='Exact connected terminals ('+diagram.connections.length+' wires)';
     detail.append(summary);

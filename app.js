@@ -2411,8 +2411,16 @@ function bindControls() {
       focusReadableCircuit();
       return;
     }
+    const leavingInspection=traceIndex>=0||
+      $('main').classList.contains('touch-inspection');
     traceIndex=-1;
     $('main').classList.remove('touch-inspection');
+    if(leavingInspection){
+      // Fit should restore an uncluttered overview, not leave the previous
+      // trace stop's MOVE handle over a tiny button and Rotate over Find.
+      selected=null;focusedContact=null;selectedBus=null;selectedNet=null;
+      render();
+    }
     fit();refreshTraceButton();
     if(mobileCanvasFocus){
       mobileReadingActive=false;

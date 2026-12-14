@@ -127,6 +127,58 @@ try{
   assert(mobileWelcome.wiringVisible,
     'First phone view should show the verified D3/button ground paths');
   await phoneWelcome.screenshot({path:join(output,'mobile-fresh-launch-focused-uno.png'),fullPage:true});
+  // Sequentially inspect the exact source vector hardware without forcing a
+  // return to 31% Fit between each tiny physical part. This tour is read-only,
+  // never a set of fabricated physical jumper placement steps.
+  const tracePhone=await browser.newPage();
+  await tracePhone.setViewport({width:375,height:667});
+  await tracePhone.goto(base,{waitUntil:'networkidle0'});
+  await tracePhone.waitForFunction(()=>window.CircuitAtlas&&
+    document.querySelector('main').classList.contains('canvas-focused')&&
+    !document.querySelector('#trace-next').hidden);
+  const originalTourDocument=await tracePhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument()));
+  const originalTourSvg=await tracePhone.evaluate(()=>window.CircuitAtlas.exportSVG());
+  const tourButtons=async()=>tracePhone.evaluate(()=>{
+    const trace=document.querySelector('#trace-next').getBoundingClientRect();
+    const find=document.querySelector('#part-locator-toggle').getBoundingClientRect();
+    return {traceRight:trace.right,findRight:find.right,
+      documentWidth:document.documentElement.scrollWidth,
+      text:document.querySelector('#trace-next').textContent,
+      next:document.querySelector('#trace-next').getAttribute('aria-label')};
+  });
+  assert((await tourButtons()).findRight<=375,'Trace must not clip the original Find action');
+  await tracePhone.screenshot({path:join(output,'mobile-375-hardware-trace-overview.png'),fullPage:true});
+  const expectedStops=['D3 contact','R1','LED 1','D2 contact','Button 1'];
+  for(let index=0;index<expectedStops.length;index++){
+    const before=await tourButtons();
+    assert(before.next.includes(expectedStops[index]),'Trace follows proven electrical order');
+    await tracePhone.click('#trace-next');
+    await tracePhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const after=await tourButtons();
+    assert(after.findRight<=375&&after.traceRight<=375&&after.documentWidth<=375,
+      'Trace, Pins and Find must all be reachable at every 375px tour stop');
+    assert.equal(await tracePhone.evaluate(()=>document.querySelector('#zoom-label').textContent),'250%',
+      'Every selected component or real contact must be readable at 250%');
+    assert.equal(await tracePhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
+      originalTourDocument,'Inspecting a circuit path must not move parts or change the electrical netlist');
+    assert.equal(await tracePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),originalTourSvg,
+      'Trace markers and inspected selection must never change exported source artwork');
+    if(index===0){
+      assert.equal(await tracePhone.$eval('[data-ui="focused-contact"]',
+        node=>node.getAttribute('data-contact')),'connector64',
+        'Trace must find the authentic Uno D3 connector, not a conceptual pad');
+    }
+    if(index===1||index===2)
+      await tracePhone.screenshot({path:join(output,'mobile-375-hardware-trace-'+(index+1)+'.png'),fullPage:true});
+  }
+  assert.match((await tourButtons()).next,/D3 contact.*1 of 5/,
+    'Tour loops back to the first verified header after all five stops');
+  await tracePhone.click('#zoom-fit');
+  assert.equal((await tourButtons()).text,'Trace','Fit resets the tour to the first physical pad');
+  await tracePhone.setViewport({width:320,height:667});
+  await tracePhone.waitForFunction(()=>document.querySelector('#trace-next').hidden);
+  assert((await tourButtons()).findRight<=320,'320px fallback must retain the Find command');
+  await tracePhone.close();
   // Read must be an inspection tool, NOT a disguised drag-to-move command.
   // A prior phone gesture on the genuine Uno silently displaced the entire
   // wired board, invalidating the generated electrical estimate. Test the

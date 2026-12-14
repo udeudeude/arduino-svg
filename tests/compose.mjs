@@ -177,7 +177,7 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   const blink=compose('Make an Arduino Uno blink',registry);
   assert.equal(blink.assignments.leds.length,1);
   assert.equal(blink.assignments.buttons.length,0);
-  assert(blink.assumptions.some(x=>x.includes('timing and firmware')));
+  assert(blink.assumptions.some(x=>x.includes('fixed 500 ms example firmware')));
   const button=compose('Make a button-controlled LED with an Arduino Uno',registry);
   assert.equal(button.assignments.leds.length,1);
   assert.equal(button.assignments.buttons.length,1);

@@ -2168,7 +2168,7 @@ function togglePartLocator(open) {
       return part?.label||fallback;
     };
     // Expose the exact registered shield contacts, not just the devices.
-    const pinJump=number=>boardSignalJump(inspected.board.id,'D'+number,'locator-target');
+    const pinJump=number=>boardSignalJump(recognized.board.id,'D'+number,'locator-target');
     const arrow=()=>{
       const span=document.createElement('span');span.className='locator-arrow';
       span.textContent='→';span.setAttribute('aria-hidden','true');return span;
@@ -2188,7 +2188,7 @@ function togglePartLocator(open) {
       row.append(pinJump(branch.pin),arrow(),
         target(branch.resistor,partLabel(branch.resistor,branch.resistor)),arrow(),
         target(branch.component,partLabel(branch.component,branch.component)),arrow(),
-        boardGroundJump(inspected.board.id,'locator-target'));
+        boardGroundJump(recognized.board.id,'locator-target'));
       map.append(row);
     }
     for(const branch of recognized.inputs){
@@ -2196,7 +2196,7 @@ function togglePartLocator(open) {
       row.className='locator-route';row.dataset.routeKind='button';
       row.append(pinJump(branch.pin),arrow(),
         target(branch.component,partLabel(branch.component,branch.component)),arrow(),
-        boardGroundJump(inspected.board.id,'locator-target'));
+        boardGroundJump(recognized.board.id,'locator-target'));
       map.append(row);
     }
     const note=document.createElement('p');note.className='mini';

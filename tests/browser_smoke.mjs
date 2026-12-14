@@ -147,6 +147,15 @@ try{
   assert.equal(await splitSwipe.$eval('#inspect-component',select=>select.value),'board',
     'Tapping the split-phone board must still select genuine hardware in the Inspector');
   assert.match(await splitSwipe.$eval('#status',el=>el.textContent),/Swipe the canvas to pan/);
+  const splitSelectedRail=await splitSwipe.evaluate(()=>({
+    rotateDisplay:getComputedStyle(document.querySelector('#canvas-rotate')).display,
+    findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
+    inspectorRotate:!document.querySelector('#mobile-rotate').hidden,
+    screenWidth:document.documentElement.scrollWidth
+  }));
+  assert(splitSelectedRail.rotateDisplay==='none'&&splitSelectedRail.findRight<=375&&
+    splitSelectedRail.inspectorRotate&&splitSelectedRail.screenWidth<=375,
+    'Split-phone selection must leave Find visible and use Inspector Rotate, not a third canvas Rotate');
   await splitSwipe.screenshot({path:join(output,'mobile-375-split-safe-swipe-and-tap.png'),fullPage:true});
   await splitTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await splitSwipe.close();

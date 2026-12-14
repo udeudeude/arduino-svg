@@ -3047,6 +3047,56 @@ try{
   assert.match(mobileImported.usb,/USB left/);
   await importedPhone.screenshot({path:join(output,'imported-fritzing-uno-phone.png'),fullPage:true});
   await importedPhone.close();
+  // An edited/imported diagram may have a real Uno and genuine wire endpoints,
+  // but fail the narrow Sketch topology check. That must not strand its small
+  // parts in an unreadable 22% whole-circuit phone thumbnail.
+  const atypicalPhone=await browser.newPage();
+  await atypicalPhone.setViewport({width:375,height:667});
+  await atypicalPhone.goto(base,{waitUntil:'networkidle0'});
+  await atypicalPhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  const breadSource=readFileSync(join(root,'examples/fritzing-half-breadboard.fz'),'utf8');
+  const atypical=await atypicalPhone.evaluate(src=>{
+    const draft=window.CircuitAtlas.importFritzing(src,'fritzing-half-breadboard.fz');
+    // A legitimately incomplete wiring edit is not a verified LED circuit.
+    draft.connections=draft.connections.filter(wire=>![wire.from,wire.to].some(
+      end=>end.component==='fz-10'&&end.pin==='connector64'));
+    delete draft.sourceImport; // do not falsely retain original import provenance
+    window.CircuitAtlas.loadDocument(draft);
+    return draft;
+  },breadSource);
+  assert.equal(atypical.components[0].type,'uno-r3-populated');
+  assert.equal(atypical.components.filter(part=>part.type==='led'||part.type==='resistor').length,2);
+  await atypicalPhone.waitForFunction(()=>document.querySelector('#zoom-focus').textContent==='Pins');
+  await atypicalPhone.waitForFunction(()=>Boolean(document.querySelector('#overview-view-parts')));
+  await atypicalPhone.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const beforeAtypical=await atypicalPhone.evaluate(()=>({
+    document:window.CircuitAtlas.getDocument(),svg:window.CircuitAtlas.exportSVG(),
+    zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+    heading:document.querySelector('#overview-wiring .overview-heading-text').textContent,
+    visible:!document.querySelector('#overview-wiring').hidden
+  }));
+  assert.match(beforeAtypical.heading,/Direct wires/);
+  assert(beforeAtypical.visible,'Unsupported circuit still needs a readable Fit wiring ribbon');
+  await atypicalPhone.screenshot({path:join(output,'mobile-unsupported-wired-parts-before.png'),fullPage:true});
+  await atypicalPhone.click('#overview-view-parts');
+  await atypicalPhone.waitForFunction(()=>!document.querySelector('#group-reading-context').hidden);
+  const afterAtypical=await atypicalPhone.evaluate(()=>({
+    document:window.CircuitAtlas.getDocument(),svg:window.CircuitAtlas.exportSVG(),
+    zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+    note:document.querySelector('#group-reading-context').textContent,
+    screenWidth:document.documentElement.scrollWidth
+  }));
+  assert(afterAtypical.zoom>beforeAtypical.zoom*1.3,
+    'View parts must actually improve scale over an unreadable full Uno+half-board Fit');
+  assert.match(afterAtypical.note,/Wired parts/);
+  assert.equal(afterAtypical.screenWidth,375);
+  assert.deepEqual(afterAtypical.document,beforeAtypical.document);
+  assert.equal(afterAtypical.svg,beforeAtypical.svg);
+  await atypicalPhone.screenshot({path:join(output,'mobile-unsupported-wired-parts-closeup.png'),fullPage:true});
+  await atypicalPhone.click('#zoom-fit');
+  await atypicalPhone.waitForFunction(()=>document.querySelector('#group-reading-context').hidden);
+  await atypicalPhone.close();
   // Browser Open must preserve the source-proven four-leg switch contact
   // buses while representing both source switches as two-terminal Atlas parts.
   const buttonPath=join(root,'examples/fritzing-buttons.fz');

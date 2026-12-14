@@ -145,6 +145,13 @@ try{
       context:document.querySelector('#group-reading-context').getBoundingClientRect().toJSON(),
       contextText:document.querySelector('#group-reading-context').textContent,
       contextHidden:document.querySelector('#group-reading-context').hidden,
+      contextPosition:getComputedStyle(document.querySelector('#group-reading-context')).position,
+      captionVisible:(()=>{
+        const note=document.querySelector('#group-reading-context');
+        const r=note.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+Math.min(25,r.width/2),r.top+Math.min(15,r.height/2));
+        return hit===note||note.contains(hit);
+      })(),
       export:window.CircuitAtlas.exportSVG(),
       diagram:JSON.stringify(window.CircuitAtlas.getDocument()),
       status:document.querySelector('#status').textContent
@@ -152,9 +159,11 @@ try{
   });
   assert(grouped.zoom>=60,'Group view should magnify original loads beyond unreadable 31% Fit');
   assert(!grouped.contextHidden&&/Wires continue to the Uno/.test(grouped.contextText)&&
+    grouped.contextPosition==='sticky'&&grouped.captionVisible&&
     grouped.context.top>=grouped.rail.bottom-2 &&
+    grouped.context.bottom<=grouped.viewport.bottom &&
     grouped.parts.every(part=>part.rect.top>=grouped.context.bottom+4),
-    'Reading context must sit above the physical components, never over the artwork');
+    'Reading context must be actually visible above the physical parts, not scrolled away');
   assert(grouped.parts.every(part=>part.rect.left>=grouped.viewport.left-2&&
     part.rect.right<=grouped.viewport.right+2&&
     part.rect.top>=grouped.rail.bottom-5&&

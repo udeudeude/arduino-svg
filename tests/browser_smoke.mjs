@@ -163,6 +163,8 @@ try{
     grouped.contextPosition==='sticky'&&grouped.captionVisible&&
     grouped.context.top>=grouped.rail.bottom-2 &&
     grouped.context.bottom<=grouped.viewport.bottom &&
+    grouped.context.left>=grouped.viewport.left+5 &&
+    grouped.context.right<=grouped.viewport.right-5 &&
     grouped.parts.every(part=>part.rect.top>=grouped.context.bottom+4),
     'Reading context must be actually visible above the physical parts, not scrolled away');
   assert(grouped.parts.every(part=>part.rect.left>=grouped.viewport.left-2&&

@@ -347,10 +347,16 @@ a{color:#8bcfca}
     drawing area without hiding the way back to pin inspection. */
  #zoom-focus{display:inline-block;min-width:55px}
  #canvas-rotate:not([hidden]){display:inline-block;min-width:42px;background:#275f62;border-color:#57b0a8;color:#e8f8f5}
+ /* Reading along an electrical path must not expose a misplaced Rotate action
+    or shove Find off the screen when a resistor becomes selected. */
+ main.trace-inspection #canvas-rotate{display:none!important}
  .workspace-controls .btn{min-width:38px;min-height:42px;padding:7px 6px;font-size:12px}
  #zoom-label{min-width:38px;align-self:center;padding-inline:2px}
  #zoom-focus{min-width:47px}
  #part-locator-toggle{min-width:48px}
+ #trace-next:not([hidden]){display:inline-block;min-width:62px;white-space:nowrap;
+   background:#275f62;border-color:#57b0a8;color:#e8f8f5}
+ #trace-next:focus-visible{outline:2px solid #edb660;outline-offset:2px}
  main.canvas-focused{grid-template-rows:minmax(0,1fr)}
  main.canvas-focused .mobile-resize,main.canvas-focused .panel-right{display:none}
  main.canvas-focused #viewport{grid-column:1;grid-row:1}
@@ -364,6 +370,11 @@ a{color:#8bcfca}
  main.canvas-reading #drawing{margin:16px auto 0}
  main.canvas-reading #status{position:static;bottom:auto;left:auto;z-index:auto;
    align-self:stretch;margin:12px 12px 18px;max-width:none}
+}
+@media(max-width:374px){
+ /* Retain all existing controls on compact iPhones. The inspector and Find
+    still offer per-part magnification; the extra tour never overflows. */
+ #trace-next{display:none!important}
 }
 @media(max-width:360px){
  /* Preserve useful command width on the smallest supported screens. */
@@ -447,7 +458,7 @@ a{color:#8bcfca}
  </aside>
  <div id="viewport" aria-label="Circuit drawing workspace">
   <div class="workspace-controls" aria-label="Canvas zoom">
-   <button class="btn" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button class="btn" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" id="zoom-fit">Fit</button><button class="btn" id="zoom-focus" type="button" aria-pressed="false" aria-label="Read the real board and connected pins at a larger scale" title="Magnify actual connected board pads; Fit shows all wires">Read</button><button class="btn" id="canvas-rotate" type="button" aria-label="Rotate selected component 90 degrees" title="Rotate selected component without leaving canvas Focus" hidden>↻</button><button class="btn" id="part-locator-toggle" type="button" aria-label="Find and magnify a component" aria-expanded="false" aria-controls="part-locator-panel" title="Select and zoom to any component"><span class="locator-long">Find part</span><span class="locator-short" aria-hidden="true">Find</span></button><div id="part-locator-panel" hidden role="group" aria-label="Find a component"><h3>Find a component</h3><div id="part-locator-list"></div><button class="btn" id="part-locator-fit" type="button">Show whole circuit</button></div>
+   <button class="btn" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button class="btn" id="zoom-in" aria-label="Zoom in">+</button><button class="btn" id="zoom-fit">Fit</button><button class="btn" id="zoom-focus" type="button" aria-pressed="false" aria-label="Read the real board and connected pins at a larger scale" title="Magnify actual connected board pads; Fit shows all wires">Read</button><button class="btn" id="canvas-rotate" type="button" aria-label="Rotate selected component 90 degrees" title="Rotate selected component without leaving canvas Focus" hidden>↻</button><button class="btn" id="trace-next" type="button" hidden aria-label="Trace connected hardware at readable scale" title="Inspect each electrically verified contact and part in order">Trace</button><button class="btn" id="part-locator-toggle" type="button" aria-label="Find and magnify a component" aria-expanded="false" aria-controls="part-locator-panel" title="Select and zoom to any component"><span class="locator-long">Find part</span><span class="locator-short" aria-hidden="true">Find</span></button><div id="part-locator-panel" hidden role="group" aria-label="Find a component"><h3>Find a component</h3><div id="part-locator-list"></div><button class="btn" id="part-locator-fit" type="button">Show whole circuit</button></div>
   </div>
   <svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-label="Vector circuit diagram"><title>Circuit Atlas diagram</title><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e4e8eb" stroke-width=".7"/></pattern></defs><rect data-ui="grid" width="1000" height="700" fill="url(#grid)"/><g id="wires"></g><g id="parts"></g><g id="selection"></g></svg>
   <section id="overview-wiring" hidden aria-label="Readable verified electrical paths, not a physical jumper plan"></section>

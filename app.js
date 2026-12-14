@@ -12,6 +12,11 @@ let diagram = blank();
 let selected = null;
 // A reading-only contact locator, never a synthetic pad or an electrical edit.
 let focusedContact = null;
+// An inspection-only sequence through the proven physical D-pin contacts and
+// the actual resistor/LED/button shapes. The document and exported SVG do not
+// contain these stops or any synthetic jumper geometry.
+let traceIndex=-1;
+let traceFingerprint='';
 let selectedNet = null;
 let selectedBus = null;
 let netListLimit = 30;
@@ -430,6 +435,7 @@ function render() {
     }
   }
   refreshOverviewWiring();
+  refreshTraceButton();
   if(!$('#part-locator-panel').hidden)togglePartLocator(true);
   inspector(routes,visuals);
   showDiagnostics(routes,visuals,issues);
@@ -1728,6 +1734,65 @@ function refreshOverviewWiring(){
   }
   updateOverviewWiringVisibility();
 }
+// Each stop is grounded in the same connectivity inspection as Sketch and
+// the pinned manufacturer artwork. No trace is advertised for imported
+// circuits whose physical pads or electrical topology cannot be proven.
+function verifiedTraceStops(){
+  let inspected;
+  try{inspected=CircuitSketch.inspect(diagram,registry);}catch{return [];}
+  if(!inspected||inspected.errors.length||!inspected.board)return [];
+  const board=diagram.components.find(c=>c.id===inspected.board.id);
+  const pins=board&&registry.components[board.type]?.pins;
+  if(!pins)return [];
+  const pinStop=number=>{
+    const name='D'+number;
+    const pin=pins.find(p=>String(p.signal||'').toUpperCase().split(/[^A-Z0-9]+/).includes(name));
+    return pin?{kind:'contact',boardId:board.id,pinId:pin.id,label:name+' contact'}:null;
+  };
+  const partStop=id=>{
+    const part=diagram.components.find(c=>c.id===id);
+    return part?{kind:'part',partId:id,label:part.label||definition(part).name}:null;
+  };
+  const stops=[];
+  for(const output of inspected.outputs){
+    stops.push(pinStop(output.pin),partStop(output.resistor),partStop(output.component));
+  }
+  for(const input of inspected.inputs){
+    stops.push(pinStop(input.pin),partStop(input.component));
+  }
+  return stops.every(Boolean)?stops:[];
+}
+function refreshTraceButton(){
+  const button=$('#trace-next');
+  if(!button)return;
+  const stops=verifiedTraceStops();
+  const fingerprint=stops.map(stop=>stop.kind+':' + (stop.pinId||stop.partId)+':'+
+    (stop.boardId||'')).join('|');
+  if(fingerprint!==traceFingerprint){traceFingerprint=fingerprint;traceIndex=-1;}
+  const shown=window.matchMedia('(min-width:375px) and (max-width:650px)').matches&&
+    mobileCanvasFocus&&stops.length>1;
+  button.hidden=!shown;
+  // The tour is a read-only surface. Selected resistors/LEDs otherwise
+  // reveal an extra Rotate button and push Find off a 375px screen. The
+  // ordinary Pins inspector retains the intentional editing command.
+  $('main').classList.toggle('trace-inspection',shown&&traceIndex>=0);
+  if(!shown)return;
+  const next=(traceIndex+1)%stops.length;
+  button.textContent=traceIndex<0?'Trace':'→ '+(next+1)+'/'+stops.length;
+  button.setAttribute('aria-label',
+    'Magnify '+stops[next].label+', inspection stop '+(next+1)+' of '+stops.length);
+  button.title='Inspect '+stops[next].label+' ('+(next+1)+' of '+stops.length+
+    '). Electrical paths, not physical jumper placement.';
+}
+function traceNext(){
+  const stops=verifiedTraceStops();
+  if(stops.length<2)return;
+  traceIndex=(traceIndex+1)%stops.length;
+  const stop=stops[traceIndex];
+  if(stop.kind==='contact')locateBoardContact(stop.boardId,stop.pinId);
+  else locatePart(stop.partId);
+  refreshTraceButton();
+}
 function updateMobileReadFitButton(){
   // During magnified reading, let the physical vector occupy the viewport.
   // The live status stays accessible *after* the drawing instead of hovering
@@ -1741,6 +1806,7 @@ function updateMobileReadFitButton(){
     :'Fit the complete circuit in the canvas');
   button.title=canRead?'Return to the connected-pad close-up':'See the whole circuit';
   updateOverviewWiringVisibility();
+  refreshTraceButton();
 }
 // Focus is deliberately transient: returning to Details restores the exact
 // inspector split, while a newly opened session starts with both workspaces.
@@ -2319,7 +2385,8 @@ function bindControls() {
       focusReadableCircuit();
       return;
     }
-    fit();
+    traceIndex=-1;
+    fit();refreshTraceButton();
     if(mobileCanvasFocus){
       mobileReadingActive=false;
       updateMobileReadFitButton();
@@ -2327,6 +2394,7 @@ function bindControls() {
     }
   };
   $('#zoom-focus').onclick=()=>setMobileCanvasFocus(!mobileCanvasFocus);
+  $('#trace-next').onclick=traceNext;
   $('#wire').onclick=()=>setWireMode(!wireMode);
   $('#undo').onclick=undo;$('#redo').onclick=redo;
   $('#delete').onclick=removeSelection;

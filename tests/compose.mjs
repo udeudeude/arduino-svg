@@ -288,7 +288,7 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   const requested=[
     ['Uno with an LED on D3 and a 1k resistor',1000],
     ['Arduino Uno with a resistor 4.7k and an LED',4700],
-    ['Arduino Uno with an LED on D3 and a 2.2kΩ resistor',2200],
+    ['Arduino Uno with an LED on D3 and a 2.2kΩ resistor',2200], // lowercase article before a number must not look like analog A2
     ['Arduino Uno with an LED on D3 and a 1000 ohm resistor',1000],
     ['Arduino Uno with 2 red LEDs on D3 and D5 and a 1k resistor',1000]
   ];

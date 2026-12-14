@@ -482,7 +482,7 @@ function render() {
       :diagram.connections.some(w=>w.waypoints?.length)?'Clear custom wire bends before conversion.'
       :null;
     $('#legacy-summary').textContent=oldFritzing
-      ?'This older Fritzing import lost individual Uno power/ground socket identities. Reimport its original .fz/.fzz to recover them. Your edits remain until you confirm, and Undo restores them.'
+      ?'This older Fritzing import lost individual Uno power/ground socket identities. Select your original .fz/.fzz to recover them. Saved electrical nets can be checked but cannot authenticate the original file. Undo restores your previous diagram.'
       :reason||'Saved Uno artwork has the wrong outline and USB position.';
     $('#legacy-upgrade').disabled=!!reason;
     $('#legacy-upgrade').title=reason||'Replace the obsolete illustration with licensed official Uno Rev3 vector artwork; Undo restores it.';
@@ -3116,7 +3116,7 @@ function bindControls() {
         if(sourceRecovery){
           if(!fromFritzing)throw Error('Choose the original Fritzing .fz or .fzz file.');
           verifyLegacyFritzingReimport(diagram,candidate);
-          if(!confirm('Rebuild this diagram from its matching original Fritzing source? Current changes will be replaced. Undo immediately restores your previous diagram.'))return;
+          if(!confirm('The supplied sketch matches recorded parts and electrical nets, but the OLD import cannot prove it is the same original file or which ground socket was used. Only proceed with the actual ORIGINAL Fritzing source. Replace current changes? Undo restores them.'))return;
         }
         setDocument(candidate);
         if(sourceRecovery)markStatus('Reimported the matching Fritzing source with Arduino’s actual USB-left Uno Rev3, individually verified physical header contacts and original source nets. Undo restores the prior diagram.');

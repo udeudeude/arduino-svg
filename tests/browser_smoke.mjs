@@ -1770,7 +1770,21 @@ try{
     'The connection ribbon must not obscure any of the physical board drawing');
   assert(!(await page.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('overview-wiring'),
     'Responsive wiring companion must never be embedded into a portable vector');
+  // The Fit ribbon formerly ended in noninteractive GND text.
+  const overviewGrounds=await page.$eval('#overview-wiring [data-contact-target="connector57"]',
+    links=>links.map(b=>({label:b.textContent,height:b.getBoundingClientRect().height})));
+  assert.equal(overviewGrounds.length,2,'Both paths must link to the physically wired Uno ground pad');
+  assert(overviewGrounds.every(b=>b.label==='GND'&&b.height>=36),
+    'GND must be a usable touch target, not an unclickable summary');
   await page.screenshot({path:join(output,'mobile-fit-readable-connections.png'),fullPage:true});
+  await page.click('#overview-wiring [data-contact-target="connector57"]');
+  await page.waitForFunction(()=>document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='connector57');
+  assert.equal(await page.$eval('#zoom-label',e=>e.textContent),'250%');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
+    beforeReading,'Ground inspection must not alter source geometry or topology');
+  await page.screenshot({path:join(output,'mobile-fit-to-wired-ground.png'),fullPage:true});
+  await page.click('#zoom-fit');
+  await page.waitForFunction(()=>!document.querySelector('#overview-wiring').hidden);
   await page.click('#overview-wiring [data-overview-target="r1"]');
   await page.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)>=160);
   assert.equal(await page.$eval('#zoom-fit',el=>el.textContent),'Fit',
@@ -1829,6 +1843,14 @@ try{
     'Button row must show its actual pull-up input and ground');
   assert(wiringMap.rect.left>=0&&wiringMap.rect.right<=375,
     'Readable wiring map must not overflow a 375px phone');
+  const mapContacts=await page.$eval('#locator-wire-map [data-contact-target]',
+    nodes=>nodes.map(n=>({label:n.textContent,pin:n.dataset.contactTarget,
+      height:n.getBoundingClientRect().height,right:n.getBoundingClientRect().right})));
+  assert.deepEqual(mapContacts.map(n=>n.pin),
+    ['connector64','connector57','connector63','connector57'],
+    'Find must link the registered D3, GND, D2, GND in electrical order');
+  assert(mapContacts.every(n=>n.height>=44&&n.right<=375),
+    'Contact controls must be finger-sized and visible at 375px');
   const ink=await page.$eval('#wires .wire-ink',el=>({
     vectorEffect:getComputedStyle(el).vectorEffect,
     width:getComputedStyle(el).strokeWidth}));
@@ -1838,6 +1860,14 @@ try{
   assert(!(await page.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('non-scaling-stroke'),
     'The editor-only readability aid must not change original wire widths in saved SVG');
   await page.screenshot({path:join(output,'mobile-readable-wiring-map.png'),fullPage:true});
+  await page.click('#locator-wire-map [data-contact-target="connector63"]');
+  await page.waitForFunction(()=>document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')==='connector63');
+  assert.equal(await page.$eval('#zoom-label',e=>e.textContent),'250%',
+    'Find must zoom to the verified physical Uno D2 contact');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
+    beforePartFind,'Contact navigation must not edit circuitry');
+  await page.click('#zoom-fit');
+  await page.click('#part-locator-toggle');
   await page.click('#locator-wire-map [data-route-target="r1"]');
   await page.waitForFunction(()=>Number(document.querySelector('#zoom-label').textContent.replace('%',''))>=160);
   assert.equal(await page.$eval('#inspect-component',el=>el.value),'r1',

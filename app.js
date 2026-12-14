@@ -2161,10 +2161,22 @@ function bindControls() {
   const previewDesign=()=>{
     try {
       const result=CircuitCompose.compose($('#compose-prompt').value,registry,composeOptions());
+      // State actual electrical paths before the user creates a diagram.
+      // This is deliberately a compact connectivity guide, not invented
+      // physical jumper placement. A/K preserve LED polarity at phone scale,
+      // where the real miniature LED art is otherwise difficult to decipher.
+      const routes=[
+        ...result.assignments.leds.map((pin,i)=>
+          pin+' → R'+(i+1)+' → LED '+(i+1)+' (A→K) → GND'),
+        ...result.assignments.buttons.map((pin,i)=>
+          pin+' → Button '+(i+1)+' → GND')
+      ];
       const assignment=[
         result.assignments.leds.length?'LEDs on '+result.assignments.leds.join(', '):'',
         result.assignments.buttons.length?'Buttons on '+result.assignments.buttons.join(', '):''
-      ].filter(Boolean).join(' · ');
+      ].filter(Boolean).join(' · ')+
+        (routes.length?'. Electrical paths: '+routes.join('; ')+
+          '. LED A = anode (+), K = cathode (−). Shared ground; not a jumper-placement plan.':'');
       const estimate=result.design.led
         ? result.design.led.seriesResistorOhms+' Ω E12 resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
         : (result.assignments.buttons.length

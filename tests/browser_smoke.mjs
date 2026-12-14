@@ -103,6 +103,89 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // A fitted 375px Uno gives its real LED/resistor/button only a few
+  // dozen screen pixels. The grouped Find close-up must make ALL three
+  // existing source vectors readable together, not invent a second diagram.
+  const groupPhone=await browser.newPage();
+  await groupPhone.setViewport({width:375,height:667});
+  await groupPhone.goto(base,{waitUntil:'networkidle0'});
+  await groupPhone.waitForFunction(()=>Boolean(window.CircuitAtlas)&&
+    document.querySelector('main').classList.contains('canvas-focused'));
+  const beforeGroup=await groupPhone.evaluate(()=>({
+    diagram:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  }));
+  await groupPhone.click('#part-locator-toggle');
+  await groupPhone.waitForSelector('#locator-all-loads');
+  const groupButton=await groupPhone.$eval('#locator-all-loads',button=>({
+    height:button.getBoundingClientRect().height,label:button.textContent,
+    panelHidden:document.querySelector('#part-locator-panel').hidden,
+    computedDisplay:getComputedStyle(button).display,
+    panelDisplay:getComputedStyle(document.querySelector('#part-locator-panel')).display
+  }));
+  console.log('Grouped Find action:',JSON.stringify(groupButton));
+  await groupPhone.screenshot({path:join(output,'mobile-find-group-action.png'),fullPage:true});
+  assert(groupButton.height>=44&&/connected parts together/.test(groupButton.label),
+    'Grouped action must be visible and touch-sized: '+JSON.stringify(groupButton));
+  await groupPhone.click('#locator-all-loads');
+  await groupPhone.waitForFunction(()=>/Viewing 3 verified connected parts together/.test(
+    document.querySelector('#status').textContent)&&
+    document.querySelector('#zoom-fit').textContent==='Fit');
+  const grouped=await groupPhone.evaluate(()=>{
+    const vp=document.querySelector('#viewport').getBoundingClientRect();
+    const rail=document.querySelector('.workspace-controls').getBoundingClientRect();
+    return {
+      zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      viewport:vp.toJSON(),rail:rail.toJSON(),
+      parts:['r1','led1','button1'].map(id=>({
+        id,rect:document.querySelector('[data-part-id="'+id+'"]').getBoundingClientRect().toJSON()
+      })),
+      findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
+      pageWidth:document.documentElement.scrollWidth,
+      context:document.querySelector('#group-reading-context').getBoundingClientRect().toJSON(),
+      contextText:document.querySelector('#group-reading-context').textContent,
+      contextHidden:document.querySelector('#group-reading-context').hidden,
+      contextPosition:getComputedStyle(document.querySelector('#group-reading-context')).position,
+      captionVisible:(()=>{
+        const note=document.querySelector('#group-reading-context');
+        const r=note.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+Math.min(25,r.width/2),r.top+Math.min(15,r.height/2));
+        return hit===note||note.contains(hit);
+      })(),
+      export:window.CircuitAtlas.exportSVG(),
+      diagram:JSON.stringify(window.CircuitAtlas.getDocument()),
+      status:document.querySelector('#status').textContent
+    };
+  });
+  console.log('Grouped mobile layout:',JSON.stringify({zoom:grouped.zoom,viewport:grouped.viewport,rail:grouped.rail,context:grouped.context,captionVisible:grouped.captionVisible,contextPosition:grouped.contextPosition,contextHidden:grouped.contextHidden,parts:grouped.parts}));
+  assert(grouped.zoom>=60,'Group view should magnify original loads beyond unreadable 31% Fit');
+  assert(!grouped.contextHidden&&/Wires continue to the Uno/.test(grouped.contextText)&&
+    grouped.contextPosition==='sticky'&&grouped.captionVisible&&
+    grouped.context.top>=grouped.rail.bottom-2 &&
+    grouped.context.bottom<=grouped.viewport.bottom &&
+    grouped.context.left>=grouped.viewport.left+5 &&
+    grouped.context.right<=grouped.viewport.right-5 &&
+    grouped.parts.every(part=>part.rect.top>=grouped.context.bottom+4),
+    'Reading context must be actually visible above the physical parts, not scrolled away');
+  assert(grouped.parts.every(part=>part.rect.left>=grouped.viewport.left-2&&
+    part.rect.right<=grouped.viewport.right+2&&
+    part.rect.top>=grouped.rail.bottom-5&&
+    part.rect.bottom<=grouped.viewport.bottom+2),
+    'All three actual components must remain inside the unclipped 375px working area: '+
+    JSON.stringify(grouped.parts));
+  assert(grouped.findRight<=375&&grouped.pageWidth<=375,
+    'Group view must not clip Find or make the document horizontally scroll');
+  assert.equal(grouped.diagram,beforeGroup.diagram,'The group camera must not move electrical parts');
+  assert.equal(grouped.export,beforeGroup.svg,'Group camera must not alter portable vector output');
+  assert.match(grouped.status,/not a jumper-placement guide/);
+  await groupPhone.screenshot({path:join(output,'mobile-connected-parts-group-closeup.png'),fullPage:true});
+  await groupPhone.click('#zoom-fit');
+  assert(await groupPhone.$eval('#group-reading-context',el=>el.hidden),
+    'The group reading context must disappear at whole-circuit Fit');
+  assert(parseInt(await groupPhone.$eval('#zoom-label',el=>el.textContent),10)<50,
+    'Fit must return from grouped parts to the complete official Uno');
+  await groupPhone.screenshot({path:join(output,'mobile-connected-parts-return-fit.png'),fullPage:true});
+  await groupPhone.close();
   // The smaller split phone canvas is an especially dangerous place for a
   // touch to become an unintended component MOVE. A finger swiping across
   // the real Uno must pan without mutating its 44 real contacts, but tapping

@@ -1890,14 +1890,23 @@ function focusReadableCircuit(){
   updateMobileReadFitButton();
   if(active&&active!==board){zoomToComponent(active);return;}
   if(!board){zoomToComponent(active);return;}
-  const endpoints=diagram.connections.flatMap(wire=>[wire.from,wire.to])
+  // The mean of all connected pads can fall in the middle of the board,
+  // or leave the first actual D-pin at the edge of a 375px reading viewport.
+  // Start on a *wired, registered* digital contact, never a synthetic point.
+  // A valid other connection is the fallback for arbitrary wiring.
+  const pins=registry.components[board.type].pins;
+  const connected=diagram.connections.flatMap(wire=>[wire.from,wire.to])
     .filter(endpoint=>endpoint.component===board.id)
-    .map(endpoint=>xy(endpoint)).filter(Boolean);
+    .map(endpoint=>{
+      const pin=pins.find(pin=>pin.id===endpoint.pin);
+      const point=pin&&xy(endpoint);
+      return pin&&point?{pin,point}:null;
+    }).filter(Boolean);
+  const readablePad=connected.find(item=>/^D\d+\b/i.test(item.pin.signal||''))||connected[0];
   const size=CircuitRotation.size(board,definition(board));
-  const point=endpoints.length?{
-    x:endpoints.reduce((sum,p)=>sum+p.x,0)/endpoints.length,
-    y:endpoints.reduce((sum,p)=>sum+p.y,0)/endpoints.length
-  }:{x:board.x+size.w/2,y:board.y+size.h/2};
+  const point=readablePad?.point||{x:board.x+size.w/2,y:board.y+size.h/2};
+  focusedContact=readablePad?{component:board.id,pin:readablePad.pin.id}:null;
+  render();
   const viewport=$('#viewport');
   // At 62% the manufacturer pin lettering is still nearly unreadable.
   // Give Read a genuine 115% inspection scale; Fit remains the full overview.
@@ -1905,8 +1914,10 @@ function focusReadableCircuit(){
   const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
   viewport.scrollLeft+=rect.left+(point.x-camera.x)*zoom-(frame.left+frame.width/2);
   viewport.scrollTop+=rect.top+(point.y-camera.y)*zoom-(frame.top+frame.height/2);
-  markStatus(endpoints.length
-    ?'Reading actual connected board pins at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows every connection.'
+  markStatus(readablePad
+    ?'Reading actual wired '+(readablePad.pin.signal||readablePad.pin.id)+
+      ' board contact at '+Math.round(zoom*100)+
+      '%. Orange ring marks the contact. Drag to explore; Fit shows every connection.'
     :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
 }
 function setMobileCanvasFocus(on,readImmediately=true){

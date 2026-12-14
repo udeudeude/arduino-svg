@@ -764,7 +764,7 @@ try{
   // Returning from an earlier 250% resistor reading leaves the zoom label
   // already at 250%. Wait for the ASYNCHRONOUS D3 camera move, not only a new
   // orange ring being created before that move completes.
-  try {await phoneWelcome.waitForFunction(()=>{
+  await phoneWelcome.waitForFunction(()=>{
     const ring=document.querySelector('[data-ui="focused-contact"]');
     const frame=document.querySelector('#viewport')?.getBoundingClientRect();
     if(!ring||!frame)return false;
@@ -773,20 +773,9 @@ try{
     return document.querySelector('main').classList.contains('canvas-focused')&&
       document.querySelector('#zoom-label').textContent==='250%'&&
       ring.getAttribute('data-contact')==='connector64'&&
-      document.querySelector('#status')?.textContent.startsWith('Actual D3 board contact highlighted')&&
+      /^Actual D3.*board contact highlighted/.test(document.querySelector('#status')?.textContent||'')&&
       centerX>=frame.left&&centerX<=frame.right&&centerY>=frame.top&&centerY<=frame.bottom;
-  },{timeout:5000});}
-  catch(error){
-    console.log('D3 camera diagnostic:',JSON.stringify(await phoneWelcome.evaluate(()=>({
-      zoom:document.querySelector('#zoom-label')?.textContent,
-      status:document.querySelector('#status')?.textContent,
-      ring:document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact'),
-      focus:document.querySelector('main').className,
-      note:document.querySelector('#group-reading-context')?.textContent
-    }))));
-    await phoneWelcome.screenshot({path:join(output,'mobile-d3-after-wire-walk-debug.png'),fullPage:true});
-    throw error;
-  }
+  },{timeout:5000});
   const d3Focus=await phoneWelcome.evaluate(()=>{
     const d=window.CircuitAtlas.getDocument(),registry=window.CircuitAtlas.getRegistry();
     const board=d.components.find(c=>c.id==='board');

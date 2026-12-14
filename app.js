@@ -1752,7 +1752,13 @@ function refreshOverviewWiring(){
     button.dataset.overviewTarget=id;
     button.textContent=part?.label||definition(part).name;
     button.setAttribute('aria-label','Magnify '+button.textContent);
-    button.onclick=()=>locatePart(id);
+    button.onclick=()=>{
+      // The Fit ribbon is an inspection tool, not an edit request.
+      // Otherwise selecting R1 reveals canvas Rotate, clips Find at 375px,
+      // and makes the next Read return to that resistor rather than Uno D3.
+      $('main').classList.add('touch-inspection');
+      locatePart(id);
+    };
     return button;
   };
   const text=(value)=>document.createTextNode(value);

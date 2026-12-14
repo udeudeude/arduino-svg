@@ -177,7 +177,7 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   const blink=compose('Make an Arduino Uno blink',registry);
   assert.equal(blink.assignments.leds.length,1);
   assert.equal(blink.assignments.buttons.length,0);
-  assert(blink.assumptions.some(x=>x.includes('timing and firmware')));
+  assert(blink.assumptions.some(x=>x.includes('fixed 500 ms example firmware')));
   const button=compose('Make a button-controlled LED with an Arduino Uno',registry);
   assert.equal(button.assignments.leds.length,1);
   assert.equal(button.assignments.buttons.length,1);
@@ -209,6 +209,28 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.throws(()=>compose('Blink LED and a button',registry),/explicit behavior design/);
   assert.throws(()=>compose('Button controls two LEDs',registry),/exactly one LED and one button/);
   assert.throws(()=>compose('A button toggles an LED',registry),/switching behavior/);
+  // A user specifying a different temporal or button behavior must not
+  // receive the fixed in-phase blink / held-button demo without consent.
+  for (const [description,reason] of [
+    ['Make two LEDs on D3 and D5 blink alternately on an Arduino Uno',/Alternating or sequenced/],
+    ['Arduino Uno with three red LEDs on D3 D5 D6 chasing in sequence',/Alternating or sequenced/],
+    ['Arduino Uno with two red LEDs on D3 and D5 flashing out-of-phase',/Alternating or sequenced/],
+    ['Make a red LED blink slowly on D3 with Arduino Uno',/fast or slow blink/],
+    ['Arduino Uno: blink a red LED on D3 faster',/fast or slow blink/],
+    ['Arduino Uno with a button that controls an LED when button is not pressed',/Button-release or inverse/]
+  ])assert.throws(()=>compose(description,registry),reason,
+    'Do not silently substitute demo firmware for user-intended behavior: '+description);
+  for(const description of [
+    "Arduino Uno with LED on D3, don't include a resistor",
+    'Arduino Uno with LED on D3, omit the series resistor'
+  ])assert.throws(()=>compose(description,registry),/Refusing to wire LEDs without current-limiting resistors/,
+    'Explicitly omitted resistors must never be added without telling the user');
+  const ordinaryMultiple=compose('Arduino Uno with two blinking red LEDs on D3 and D5',registry);
+  assert.deepEqual(ordinaryMultiple.assignments.leds,['D3','D5']);
+  assert.match(require('../arduino-code.js').generate(ordinaryMultiple.diagram,registry).behavior,
+    /All connected LEDs blink every half-second/);
+  assert(ordinaryMultiple.assumptions.some(s=>s.includes('All 2 requested LEDs blink together')),
+    'Do not tell a multi-LED user that the sketch only blinks one LED');
   assert.equal(compose('Arduino Uno, one red LED on D3 with 5V power',registry).assignments.leds[0],'D3');
 }
 

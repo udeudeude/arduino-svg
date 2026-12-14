@@ -52,7 +52,8 @@
     if(!registry||!registry.components)throw new ComposeError('Component registry is unavailable.');
     const forbidden=/\b(esp32|esp8266|raspberry\s*pi|pico|teensy|arduino\s+mega|arduino\s+r4|servos?|stepper|motors?|relays?|transistors?|mosfets?|sensors?|displays?|screens?|neopixels?|speakers?|microphones?|batter(?:y|ies)|mains|solenoids?|strips?|wifi|bluetooth|capacitors?|potentiometers?|buzzers?)\b/i.exec(input);
     if(forbidden)throw new ComposeError('Unsupported request: '+forbidden[0]+'. No circuit was created. Use the editor or a verified component specification.');
-    if(/\b(?:without|no|remove|skip)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input))
+    if(/\b(?:without|no|remove|skip|omit|exclude)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input)||
+       /\b(?:do\s+not|don't|dont|never)\s+(?:add|include|use|fit|place|put)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input))
       throw new ComposeError('Refusing to wire LEDs without current-limiting resistors.');
     // The resistor calculator assumes a *red* 1.8–2.2 V LED and a 5 V
     // Arduino output. Silently substituting these for a requested color or
@@ -91,6 +92,9 @@
     // two-terminal INPUT_PULLUP buttons or modeled 5 V red LEDs.
     const unmodeledHardware=/\b(?:fans?|lamps?|light\s*bulbs?|bulbs?|breadboards?|inductors?|diodes?|piezo(?:s|elements?|discs?)?|shields?|modules?|pumps?|solenoids?|transformers?|jumper\s*wires?|crystals?|oscillators?|op[- ]?amps?)\b/i.exec(input);
     if(unmodeledHardware)throw new ComposeError('Unsupported component: '+unmodeledHardware[0]+'. Compose can currently place only an Arduino Uno/Nano, red LEDs with calculated series resistors, and pushbuttons. No partial circuit was created.');
+    // Check inverse-button intent before parsing repeated button references in a clause.
+    if(/\b(?:when|while|if|unless)\s+(?:the\s+)?(?:button|switch)\s+(?:is\s+)?(?:not\s+pressed|unpressed|released|open)\b|\b(?:not\s+pressed|unpressed)\s+(?:button|switch)\b/i.test(input))
+      throw new ComposeError('Button-release or inverse behavior is unsupported. The sketch lights the LED only while held.');
     const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(?:(?:blinking|flashing|red)\s+){0,3}(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
     // Fail closed on *mentioned* digital pins we couldn't attach to a device.
@@ -109,8 +113,6 @@
     // output. A bare "with 5V power" assumption is still allowed.
     const powerEndpoint=/\b(?:on|at|to|between|from|via)\s+(?:the\s+)?\+?\s*(5\s*V|3\.?3\s*V|VIN|VCC|GND|GROUND|AREF|IOREF|RESET)\b/i.exec(input);
     if(powerEndpoint)throw new ComposeError('Explicit wiring to '+powerEndpoint[1]+' cannot be represented by this digital LED/button template. Describe an LED on D3 or a button on D2; no circuit was created.');
-    for(const signal of mentionedPins)if(!recognizedPins.has(signal))
-      throw new ComposeError('You mentioned '+signal+' but it was not attached to a component. Write “an LED on '+signal+'” or “a button on '+signal+'”; no circuit was created.');
     // "Uno without LEDs" must never create the very LED that was excluded.
     // A bare-board request is supported, but negation is not a device count.
     const negated=/\b(?:without|no|skip|omit|exclude|remove)\s+(?:(?:any|a|an|the|one|red|blinking|flashing|push)\s+){0,3}(?:LEDs?|(?:push\s*)?buttons?|switch(?:es)?)\b/i.exec(input);
@@ -123,6 +125,16 @@
     const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b|\b(?:button|switch)\s+(?:controls?|operates?|turns?\s+on)\s+(?:(?:an?|one|two|three|four|five|six|seven|eight|\d+)\s+)?(?:red\s+)?(?:leds?|lights?)\b/i.test(input);
     if(wantsBlink&&!leds.count)leds.count=1;
     if(wantsButtonLed){if(!leds.count)leds.count=1;if(!buttons.count)buttons.count=1;}
+    // Explicit behavioral distinctions are part of the requested circuit.
+    // The demonstration sketch drives every unpaired LED *in phase* at
+    // 500 ms and makes paired LEDs light only while a button is held. A
+    // visually plausible wiring diagram is not a license to silently replace
+    // alternating sequences, rates, or inverse button behavior with that demo.
+    if(/\b(?:alternat(?:e|es|ing|ely)|out[- ]of[- ]phase|sequential(?:ly)?|in\s+sequence|in\s+turns?|one\s+at\s+a\s+time|chasing?|stagger(?:ed|ing)?|random(?:ly)?|morse|sos)\b/i.test(input))
+      throw new ComposeError('Alternating or sequenced LED behavior is unsupported. The current sketch blinks all unpaired LEDs together.');
+    if(wantsBlink&&/\b(?:slowly|quickly|rapidly|faster|slower|fast|slow)\b/i.test(input))
+      throw new ComposeError('A fast or slow blink was requested. Only a fixed 500 ms interval is implemented; no circuit was created.');
+
     // Timing and steady-state requests cannot silently turn into the fixed
     // 500-ms demonstration sketch. Their behavior needs an explicit design.
     if(/\b(?:every|each|once\s+(?:a|per)|twice\s+(?:a|per))\s+(?:\d+(?:\.\d+)?\s*)?(?:milliseconds?|ms|seconds?|secs?|minutes?|hours?)\b|\b\d+(?:\.\d+)?\s*(?:hz|hertz|milliseconds?|ms|seconds?|secs?|minutes?|hours?)\b/i.test(input))
@@ -138,6 +150,12 @@
 
     if(/\b(?:fade|dimm(?:ing|able)?|pulse|pwm|servo|temperature|humidity|distance|motion|alarm|timer|clock|wireless)\b/i.test(input))
       throw new ComposeError('This behavior is not supported by the verified circuit templates. No circuit was created.');
+
+    // An explicitly impossible behavior must be reported before the stricter
+    // pin grammar, so "LED blink slowly on D3" explains the unsupported rate
+    // rather than misleadingly implying only D3 is the problem.
+    for(const signal of mentionedPins)if(!recognizedPins.has(signal))
+      throw new ComposeError('You mentioned '+signal+' but it was not attached to a component. Write “an LED on '+signal+'” or “a button on '+signal+'”; no circuit was created.');
 
     if(!leds.count&&!buttons.count&&boardName&&
        (/\b(?:with|and|plus|including|connected\s+to)\b/i.test(input)||
@@ -293,7 +311,9 @@
     if(!boardName)assumptions.push('Assumed Arduino Uno because no board was named.');
     if(ledPins.length)assumptions.push('Assumed red LED forward voltage 1.8–2.2 V and modeled supply 4.75–5.25 V. '+(requestedOhms===null?'Selected '+design.led.seriesResistorOhms+' Ω E12 resistors':'Used your requested '+design.led.seriesResistorOhms+' Ω nominal resistance for every LED, assuming ±5% tolerance')+'; modeled worst-case current is '+design.led.estimatedPerPinMilliAmps.maximum+' mA, at or below the '+design.led.targetCeilingMilliAmps+' mA ceiling. Actual part tolerances, ratings and LED forward voltages must be checked.');
     if(buttonPins.length)assumptions.push('Pushbuttons connect digital inputs to ground: firmware must use INPUT_PULLUP, with pressed = LOW.');
-    if(wantsBlink)assumptions.push('Interpreted “blink” as one LED output circuit; timing and firmware behavior must be implemented and checked separately.');
+    if(wantsBlink)assumptions.push(ledPins.length===1
+      ? 'Interpreted “blink” as one LED output circuit; fixed 500 ms example firmware must be checked separately.'
+      : 'All '+ledPins.length+' requested LEDs blink together every 500 ms in the example firmware, not alternately. The program is uncompiled and must be checked separately.');
     if(wantsButtonLed)assumptions.push('Interpreted “button-controlled LED” as an LED output and a separate INPUT_PULLUP button input. Firmware must explicitly implement their relationship.');
     assumptions.push('Board power, other loads, resistor tolerances, firmware and physical assembly require independent validation. Generated design data is an advisory snapshot, invalidated by subsequent editing.');
     return {format:'circuit-atlas/composition-result',version:1,

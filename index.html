@@ -201,6 +201,23 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 .inspector-path .path-link{border:1px solid #4c8287;background:#264d58;border-radius:6px;color:#d9f7f0;min-height:35px;padding:5px 8px;margin:2px 1px;font:inherit;cursor:pointer;touch-action:manipulation}
 .inspector-path .path-link:hover,.inspector-path .path-link:focus-visible{background:#326771;outline-color:#a9f2e4}
 #inspector-paths .path-note{margin:9px 0 0;color:#b7cbcf;font-size:11px;line-height:1.55}
+/* Details expose the real registered ends of each wire. Preserve full-size
+   touch targets even when the Inspector is only 258px wide on desktop. */
+.terminal-map{margin:11px 0 4px;border:1px solid #4b777a;border-radius:9px;background:#102c38;color:#e4f3ef}
+.terminal-map>summary{min-height:44px;padding:12px 10px;box-sizing:border-box;cursor:pointer;
+  font-size:12px;font-weight:700;line-height:1.4;touch-action:manipulation}
+.terminal-map>summary:focus-visible{outline:2px solid #a9eee0;outline-offset:-3px}
+.terminal-map[open]>summary{border-bottom:1px solid #3e5c65}
+.terminal-map .terminal-row{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);
+  gap:4px;align-items:center;padding:6px 7px;border-bottom:1px solid #294b57}
+.terminal-map .terminal-end{min-width:0;min-height:44px;box-sizing:border-box;
+  padding:7px 4px;border:1px solid #547f88;border-radius:6px;background:#254a55;
+  color:#e7f5f5;font:inherit;font-size:11px;line-height:1.35;text-align:center;
+  overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
+.terminal-map .terminal-end:focus-visible,.terminal-map .terminal-end:hover{
+  background:#326771;outline:2px solid #a9eee0;outline-offset:1px}
+.terminal-map .terminal-separator{text-align:center;font-size:14px;color:#9bcdcf}
+.terminal-map .terminal-note{margin:0;padding:9px 11px;color:#bed2d6;font-size:11px;line-height:1.5}
 .inspector-path .path-ground-end{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle}
 @media(max-width:650px){
   /* Four real, independently actionable contacts fit beside the series path at

@@ -237,8 +237,7 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
     'Arduino Uno with no buttons'
   ])assert.throws(()=>compose(prompt,registry),ComposeError,
     'Never silently create an electrically different circuit: '+prompt);
-  assert.match(
-    assert.throws(()=>compose('Uno with one LED on D3 plus pin D8',registry),ComposeError).message,
+  assert.throws(()=>compose('Uno with one LED on D3 plus pin D8',registry),
     /D8.*not attached/);
   assert.equal(compose('Arduino Uno',registry).diagram.components.length,1,
     'Users can still ask for an unwired source-verified board');

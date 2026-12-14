@@ -223,6 +223,16 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #composer textarea{width:100%;min-height:105px;resize:vertical;background:#0e222d;
   color:#f0f9f9;border:1px solid #63818b;border-radius:8px;padding:11px;font:inherit}
 #composer label{display:block;margin:16px 0 6px;font-weight:650}
+/* The original narrow-screen textarea override appeared before the desktop
+   rule and was cancelled by the cascade. Make the phone dialog genuinely
+   compact, while keeping the editor resizable and the actions fixed. */
+@media(max-width:650px){
+ #composer textarea{min-height:84px;height:88px}
+ #composer label{margin:10px 0 5px}
+ #composer .compose-presets{margin:7px 0}
+ #composer .compose-presets .btn{min-height:39px;padding:8px 7px}
+ #composer .compose-review-row{padding:8px 10px}
+}
 #compose-errors{color:#ffd0b9;min-height:20px;margin:9px 0;font-size:13px}
 #compose-errors:empty{display:none}
 /* The electrical preflight is a readable three-part specification.

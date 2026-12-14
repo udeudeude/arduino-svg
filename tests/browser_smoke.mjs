@@ -1202,7 +1202,7 @@ try{
     el.value='Connect D8 to an LED on Arduino Uno';
     el.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  assert.match(await page.$eval('#compose-errors',e=>e.textContent),/D8.*not attached/);
+  assert.match(await page.$eval('#compose-errors',e=>e.textContent),/D8 was not wired.*LED on D8/);
   await page.screenshot({path:join(output,'mobile-compose-unparsed-d8-guard.png'),fullPage:true});
 
   await page.$eval('#compose-prompt',el=>{

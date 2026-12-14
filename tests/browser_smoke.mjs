@@ -1205,14 +1205,14 @@ try{
     'Reimport source must be finger-sized and actually clickable');
   assert(recoveryAction.left>=0&&recoveryAction.right<=375&&recoveryAction.screenWidth<=375,
     'Legacy source recovery must fit a 375px phone');
-  assert.match(recoveryAction.explanation,/lost individual Uno.*socket identities/);
+  assert.match(recoveryAction.explanation,/lost physical header IDs/);
   await legacyFritzingPhone.screenshot({
     path:join(output,'mobile-375-old-fritzing-needs-source.png'),fullPage:true});
   await legacyFritzingPhone.click('#legacy-reimport');
   const wrongPath=join(root,'examples/fritzing-buttons.fz');
   await (await legacyFritzingPhone.$('#file')).uploadFile(wrongPath);
   await legacyFritzingPhone.waitForFunction(()=>
-    /Import failed:/.test(document.querySelector('#status')?.textContent||''));
+    /Import failed:/.test(document.querySelector('#status')?.textContent||''),{timeout:5000});
   assert.deepEqual(await legacyFritzingPhone.evaluate(()=>window.CircuitAtlas.getDocument()),
     priorImport,'Wrong source must never alter the saved electrical graph');
   await legacyFritzingPhone.click('#legacy-reimport');

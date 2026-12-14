@@ -20,6 +20,22 @@ The starter is not written to browser storage until the diagram is edited.
 Previously saved diagrams with the deprecated rectangular Uno remain intact
 and continue to offer the explicit, undoable **Use official Uno** migration.
 
+**Historic Fritzing Uno imports:** An older imported sketch may still show the
+incorrect rectangular Uno, but its former importer collapsed physically distinct
+power/ground header sockets into one logical connector. In those documents the
+**Reimport original .fz** action replaces the disabled generic upgrade. Select
+your actual original .fz or .fzz file. Circuit Atlas compares recorded part
+identities, source positions, source wire records and logical electrical nets
+before offering to rebuild the editable circuit using the genuine populated
+Uno and the physical socket identities **from the supplied file**. Because
+historic saved data discarded certain physical socket identities, these checks
+**cannot authenticate the original source** or rule out a different file that
+uses electrically equivalent ground sockets; read the confirmation carefully. Confirm to replace the diagram; **Undo**
+recovers the prior saved version. A different sketch is rejected, and there is
+no trustworthy way to infer the original exact socket from an old diagram
+without its source. The reimport does not preserve later Atlas-only edits or
+turn electrical line routes into physical jumper placement instructions.
+
 
 ## Move small parts on an iPhone
 

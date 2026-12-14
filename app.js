@@ -9,6 +9,7 @@ const selectionLayer = $('#selection');
 const blank = () => ({version:1, components:[], connections:[]});
 let registry = null;
 let diagram = blank();
+let sourceReimportRequested = false;
 let selected = null;
 // A reading-only contact locator, never a synthetic pad or an electrical edit.
 let focusedContact = null;
@@ -277,6 +278,15 @@ function renderLibrary() {
   }
   if(!categories.size){const p=document.createElement('p');p.className='muted';p.textContent='No matching components';list.append(p);}
 }
+// The historical Fritzing importer erased which physical Uno power/ground
+// socket was actually used. Unlike a purely illustrative native Uno diagram,
+// these contacts cannot be migrated without the user's original .fz source.
+function requiresOriginalFritzingUno(draft) {
+  const historic=(draft?.components||[]).filter(p=>p.type==='uno');
+  return historic.length===1&&draft.sourceImport?.format==='Fritzing .fz'&&
+    draft.sourceImport?.parts?.some(p=>p.id===historic[0].id&&
+      p.sourceModule==='arduino_Uno_Rev3(fix)'&&p.registryType==='uno');
+}
 function render() {
   if(!registry)return;
   const connectivity=CircuitNetworks.build(diagram,registry);
@@ -467,11 +477,19 @@ function render() {
   const historic=diagram.components.filter(p=>p.type==='uno');
   $('#legacy-notice').hidden=!historic.length;
   if(historic.length){
+    // Older Fritzing imports collapsed different real GND/5V header holes
+    // into one logical pin. Recovering their original physical identities
+    // from that saved diagram is impossible. Ask for the original sketch,
+    // rather than displaying a convincing but incorrectly wired board.
+    const oldFritzing=requiresOriginalFritzingUno(diagram);
+    $('#legacy-reimport').hidden=!oldFritzing;
+    $('#legacy-upgrade').hidden=oldFritzing;
     const reason=diagram.sourceImport?'Imported source provenance must not be rewritten.'
       :diagram.connections.some(w=>w.waypoints?.length)?'Clear custom wire bends before conversion.'
       :null;
-    $('#legacy-summary').textContent=reason||
-      'Saved Uno artwork has the wrong outline and USB position.';
+    $('#legacy-summary').textContent=oldFritzing
+      ?'Old Fritzing Uno: incorrect board art and lost physical header IDs. Reimport your original .fz/.fzz; Undo restores this diagram.'
+      :reason||'Saved Uno artwork has the wrong outline and USB position.';
     $('#legacy-upgrade').disabled=!!reason;
     $('#legacy-upgrade').title=reason||'Replace the obsolete illustration with licensed official Uno Rev3 vector artwork; Undo restores it.';
   }
@@ -1505,6 +1523,74 @@ function upgradeLegacyUno() {
     return null;
   }
 }
+// Reimporting the ORIGINAL source is the only way to recover which of the
+// physical Uno GND/5V sockets a historic Fritzing sketch actually used.
+// Its old Atlas export had merged distinct physical connectors into "GND"
+// and "5V"; never guess a socket from electrical equivalence.
+function verifyLegacyFritzingReimport(previous,replacement) {
+  const old=previous.sourceImport,now=replacement.sourceImport;
+  if(old?.format!=='Fritzing .fz'||now?.format!=='Fritzing .fz')
+    throw Error('Choose the original Fritzing .fz or .fzz sketch.');
+  const original=previous.components.filter(p=>p.type==='uno');
+  if(original.length!==1||
+      !old.parts?.some(p=>p.id===original[0].id&&
+        p.registryType==='uno'&&p.sourceModule==='arduino_Uno_Rev3(fix)')||
+      !replacement.components.some(p=>p.id===original[0].id&&p.type==='uno-r3-populated'))
+    throw Error('This source cannot be matched to the legacy imported Uno.');
+  const stem=name=>String(name||'').replace(/\\/g,'/').split('/').pop()
+    .replace(/\.(?:fzz|fz)$/i,'').toLocaleLowerCase();
+  if(stem(old.filename)!==stem(now.filename))
+    throw Error('Choose '+old.filename+', not a different Fritzing sketch. Nothing was replaced.');
+  const signature=entry=>(entry.parts||[]).map(p=>JSON.stringify([
+    p.id,p.sourceModule,p.sourceBreadboardPosition?.x,
+    p.sourceBreadboardPosition?.y,p.properties
+  ])).sort();
+  if(JSON.stringify(signature(old))!==JSON.stringify(signature(now)))
+    throw Error('This Fritzing file has different source parts or positions. Nothing was replaced.');
+  if(!Array.isArray(old.sourceWires)||!Array.isArray(now.sourceWires)||
+     JSON.stringify(old.sourceWires)!==JSON.stringify(now.sourceWires))
+    throw Error('The source wire records differ from this saved import. Nothing was replaced.');
+  const boardId=original[0].id;
+  const officialPads=new Map(registry.components['uno-r3-populated'].pins.map(p=>[p.id,p]));
+  const normalizedNets=(source,physical)=>{
+    if(!Array.isArray(source.nets))throw Error('The import lacks its original net records.');
+    const groups=source.nets.map(net=>{
+      if(!Array.isArray(net.pins))throw Error('Invalid saved Fritzing net.');
+      const items=new Set();
+      for(const ep of net.pins){
+        if(typeof ep?.component!=='string'||typeof ep.pin!=='string')
+          throw Error('Invalid saved Fritzing endpoint.');
+        let pin=ep.pin;
+        if(physical&&ep.component===boardId){
+          const originalPad=officialPads.get(pin);
+          if(!originalPad)throw Error('Unrecognized official Uno contact '+pin+'.');
+          const signal=String(originalPad.signal||'');
+          pin=originalPad.role==='ground'?'GND':
+            signal==='5V'?'5V':/^(?:D\d+|A\d+)(?=[\s/]|$)/.exec(signal)?.[0];
+          if(!pin)throw Error('Uno contact '+ep.pin+' has no verified legacy equivalent.');
+        }
+        items.add(ep.component+':'+pin);
+      }
+      return items;
+    });
+    // The old 22-pin illustration collapsed two physically distinct GND
+    // contacts. Its importer could represent them as separate source nets;
+    // the actual Uno registry now joins them internally. Compare electrical
+    // connectivity after merging nets that share an identical logical socket.
+    for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;){
+      if([...groups[j]].some(x=>groups[i].has(x))){
+        for(const item of groups[j])groups[i].add(item);
+        groups.splice(j,1);i=-1;break;
+      }else j++;
+    }
+    return groups.map(group=>[...group].sort().join('|')).sort();
+  };
+  if(JSON.stringify(normalizedNets(old,false))!==
+     JSON.stringify(normalizedNets(now,true)))
+    throw Error('The original Fritzing source has different electrical nets. Nothing was replaced.');
+  return true;
+}
+
 function setDocument(data) {
   const errors=validateDiagram(data);
   if(errors.length)throw Error(errors.slice(0,4).join('; '));
@@ -1514,7 +1600,11 @@ function setDocument(data) {
   wireMode=false;$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.'+
-    (diagram.components.some(part=>part.type==='uno')?' This document contains an inaccurate old Uno illustration. Use the visible artwork upgrade control to replace it without disconnecting wires.':''));
+    (requiresOriginalFritzingUno(diagram)
+      ?' This historic Fritzing Uno has inaccurate artwork. Reimport the genuine original .fz/.fzz to recover its physical contacts. Later Atlas edits are not carried over; Undo is available.'
+      :diagram.components.some(part=>part.type==='uno')
+        ?' This document contains an inaccurate old Uno illustration. Use the visible artwork upgrade control to replace it without disconnecting wires.'
+        :''));
 }
 // Save semantic connections inside the SVG as inert text. An SVG remains
 // independently editable in vector applications; its embedded diagram permits
@@ -2967,8 +3057,18 @@ function bindControls() {
     const {nets,isolatedPins}=CircuitNetworks.build(diagram,registry);
     download('circuit-netlist.json',JSON.stringify({nets,isolatedPins},null,2)+'\n','application/json');
   };
-  $('#import').onclick=()=>$('#file').click();
+  const importAccept=$('#file').accept;
+  $('#import').onclick=()=>{
+    sourceReimportRequested=false;$('#file').accept=importAccept;$('#file').click();
+  };
+  $('#legacy-reimport').onclick=()=>{
+    sourceReimportRequested=true;$('#file').accept='.fz,.fzz';$('#file').click();
+  };
+  // File pickers may emit cancel during automated uploads, before change.
+  // Retain intent until a real file change. Normal Open always resets it.
   $('#file').onchange=async event=>{
+    const sourceRecovery=sourceReimportRequested;
+    sourceReimportRequested=false;
     try {
       const file=event.target.files[0];
       if(file) {
@@ -3022,13 +3122,19 @@ function bindControls() {
           if(candidate?.components?.some(part=>part?.type&&!registry.components[part.type]))
             await loadOptionalFootprints();
         }
+        if(sourceRecovery){
+          if(!fromFritzing)throw Error('Choose the original Fritzing .fz or .fzz file.');
+          verifyLegacyFritzingReimport(diagram,candidate);
+          if(!confirm('The supplied sketch matches recorded parts and electrical nets, but the OLD import cannot prove it is the same original file or which ground socket was used. Only proceed with the actual ORIGINAL Fritzing source. Replace current changes? Undo restores them.'))return;
+        }
         setDocument(candidate);
-        if(fromBoard)markStatus('Imported '+candidate.components.length+' licensed footprint views and '+candidate.sourceImport.nets.length+' connected PCB nets. Original copper traces are NOT reproduced; inspect and arrange the editable diagram.');
+        if(sourceRecovery)markStatus('Reimported the matching Fritzing source with Arduino’s actual USB-left Uno Rev3, individually verified physical header contacts and original source nets. Undo restores the prior diagram.');
+        else if(fromBoard)markStatus('Imported '+candidate.components.length+' licensed footprint views and '+candidate.sourceImport.nets.length+' connected PCB nets. Original copper traces are NOT reproduced; inspect and arrange the editable diagram.');
         else if(fromFritzing)markStatus('Imported '+candidate.components.length+' verified Fritzing part mappings and '+candidate.connections.length+' connections. Original wire bends, unknown parts, and Fritzing artwork are NOT reproduced.');
         else if(svgFile)markStatus('Circuit restored from SVG metadata. External vector edits do not change embedded connections.');
       }
     }catch(error){markStatus('Import failed: '+error.message,true);}
-    event.target.value='';
+    finally{event.target.value='';event.target.accept=importAccept;}
   };
   document.addEventListener('keydown',event=>{
     const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
@@ -3087,8 +3193,10 @@ async function initialize() {
     render();
     markStatus(firstVisit
       ? 'Starter: official Arduino Uno Rev3 · LED D3 · pull-up button D2. Choose Compose or New.'
-      : diagram.components.some(part=>part.type==='uno')
-        ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
+      : requiresOriginalFritzingUno(diagram)
+        ? 'This saved Fritzing Uno has inaccurate art and lost physical contact identities. Reimport the original .fz/.fzz to recover them; Undo restores this saved diagram.'
+        : diagram.components.some(part=>part.type==='uno')
+          ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
         : (Object.keys(registry.components).length-1)+' new components available. Choose Parts, Example, or Compose.');
     // On a first mobile visit, show the *whole* correctly oriented board and
     // the proven electrical-path ribbon. Existing Read remains a deliberate

@@ -1153,6 +1153,103 @@ try{
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections[0].from.pin),'D13');
   await page.click('#redo');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().components[0].type),'uno-r3-populated');
+  // Reopening a saved old Fritzing import cannot guess which GND header was
+  // originally connected: its previous 22-pin Uno erased physical socket IDs.
+  // Recover them only from the SAME recorded source, with an undoable import.
+  const legacyFritzingPhone=await browser.newPage();
+  await legacyFritzingPhone.setViewport({width:375,height:667});
+  await legacyFritzingPhone.goto(base,{waitUntil:'networkidle0'});
+  await legacyFritzingPhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  const historicalSource=readFileSync(join(root,'examples/fritzing-uno-leds.fz'),'utf8');
+  const priorImport=await legacyFritzingPhone.evaluate(raw=>{
+    const official=window.CircuitAtlas.importFritzing(raw,'fritzing-uno-leds.fz');
+    const saved=structuredClone(official);
+    const pads=window.CircuitAtlas.getRegistry().components['uno-r3-populated'].pins;
+    const legacyPin=id=>{
+      const p=pads.find(pin=>pin.id===id);
+      if(p.role==='ground')return 'GND';
+      if(p.signal==='5V')return '5V';
+      const signal=/^(?:D\d+|A\d+)/.exec(p.signal||'');
+      if(!signal)throw Error('No old pin equivalent for '+id);
+      return signal[0];
+    };
+    const board=saved.components.find(part=>part.id==='fz-10');
+    board.type='uno';
+    for(const wire of saved.connections)
+      for(const end of [wire.from,wire.to])
+        if(end.component==='fz-10')end.pin=legacyPin(end.pin);
+    for(const net of saved.sourceImport.nets)
+      for(const end of net.pins)
+        if(end.component==='fz-10')end.pin=legacyPin(end.pin);
+    const entry=saved.sourceImport.parts.find(part=>part.id==='fz-10');
+    entry.registryType='uno';
+    delete entry.sourceConnectorToAtlasPin;
+    delete entry.representation;
+    window.CircuitAtlas.loadDocument(saved);
+    return saved;
+  },historicalSource);
+  const recoveryAction=await legacyFritzingPhone.evaluate(()=>{
+    const note=document.querySelector('#legacy-notice');
+    const button=document.querySelector('#legacy-reimport');
+    const oldButton=document.querySelector('#legacy-upgrade');
+    const r=button.getBoundingClientRect();
+    return {note:!note.hidden,visible:!button.hidden,oldHidden:oldButton.hidden,
+      width:r.width,height:r.height,left:r.left,right:r.right,
+      hit:document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)?.closest('#legacy-reimport')===button,
+      screenWidth:document.documentElement.scrollWidth,
+      explanation:document.querySelector('#legacy-summary').textContent};
+  });
+  assert(recoveryAction.note&&recoveryAction.visible&&recoveryAction.oldHidden,
+    'Old Fritzing Uno must offer source recovery, never an unsafe guessed conversion');
+  assert(recoveryAction.width>=90&&recoveryAction.height>=44&&recoveryAction.hit,
+    'Reimport source must be finger-sized and actually clickable');
+  assert(recoveryAction.left>=0&&recoveryAction.right<=375&&recoveryAction.screenWidth<=375,
+    'Legacy source recovery must fit a 375px phone');
+  assert.match(recoveryAction.explanation,/lost physical header IDs/);
+  await legacyFritzingPhone.screenshot({
+    path:join(output,'mobile-375-old-fritzing-needs-source.png'),fullPage:true});
+  await legacyFritzingPhone.click('#legacy-reimport');
+  const wrongPath=join(root,'examples/fritzing-buttons.fz');
+  await (await legacyFritzingPhone.$('#file')).uploadFile(wrongPath);
+  await legacyFritzingPhone.waitForFunction(()=>
+    /Import failed:/.test(document.querySelector('#status')?.textContent||''),{timeout:5000});
+  assert.deepEqual(await legacyFritzingPhone.evaluate(()=>window.CircuitAtlas.getDocument()),
+    priorImport,'Wrong source must never alter the saved electrical graph');
+  await legacyFritzingPhone.click('#legacy-reimport');
+  legacyFritzingPhone.once('dialog',dialog=>dialog.accept());
+  await (await legacyFritzingPhone.$('#file')).uploadFile(
+    join(root,'examples/fritzing-uno-leds.fz'));
+  await legacyFritzingPhone.waitForFunction(()=>
+    window.CircuitAtlas.getDocument().components.some(part=>
+      part.id==='fz-10'&&part.type==='uno-r3-populated'),{timeout:12000});
+  const recovered=await legacyFritzingPhone.evaluate(()=>{
+    const doc=window.CircuitAtlas.getDocument();
+    const pins=doc.sourceImport.nets.flatMap(net=>net.pins)
+      .filter(end=>end.component==='fz-10').map(end=>end.pin);
+    return {doc,pins,
+      oldNoticeHidden:document.querySelector('#legacy-notice').hidden,
+      pathCount:document.querySelectorAll('[data-part-id="fz-10"] path').length,
+      pageWidth:document.documentElement.scrollWidth,
+      boardRect:document.querySelector('[data-part-id="fz-10"]').getBoundingClientRect().toJSON(),
+      problems:window.CircuitAtlas.validate(doc),
+      routesBlocked:window.CircuitAtlas.inspectRoutes().filter(route=>!route.routed).length};
+  });
+  assert.deepEqual(recovered.problems,[]);
+  assert.equal(recovered.routesBlocked,0);
+  assert.equal(recovered.oldNoticeHidden,true);
+  assert(recovered.pins.includes('connector88')&&recovered.pins.includes('connector89')&&
+    recovered.pins.includes('connector64')&&recovered.pins.includes('connector66'),
+    'Fritzing reimport must retain exact distinct physical power/ground and D-pin identities');
+  assert(recovered.pathCount>100,'Reimported board must draw original populated official paths');
+  assert(recovered.pageWidth<=375,'Reimport must avoid page-wide mobile overflow');
+  assert.deepEqual(recovered.doc.sourceImport.sourceWires,priorImport.sourceImport.sourceWires);
+  assert.equal(recovered.doc.sourceImport.filename,priorImport.sourceImport.filename);
+  await legacyFritzingPhone.screenshot({
+    path:join(output,'mobile-375-legacy-fritzing-reimported.png'),fullPage:true});
+  await legacyFritzingPhone.$eval('#undo',button=>button.click());
+  assert.deepEqual(await legacyFritzingPhone.evaluate(()=>window.CircuitAtlas.getDocument()),
+    priorImport,'Undo must restore the exact saved old-import diagram');
+  await legacyFritzingPhone.close();
   await page.setViewport({width:1440,height:920});
   await page.click('#example');
   // A three-component draft already exists. Wait for the example wires.

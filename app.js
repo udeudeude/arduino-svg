@@ -278,6 +278,15 @@ function renderLibrary() {
   }
   if(!categories.size){const p=document.createElement('p');p.className='muted';p.textContent='No matching components';list.append(p);}
 }
+// The historical Fritzing importer erased which physical Uno power/ground
+// socket was actually used. Unlike a purely illustrative native Uno diagram,
+// these contacts cannot be migrated without the user's original .fz source.
+function requiresOriginalFritzingUno(draft) {
+  const historic=(draft?.components||[]).filter(p=>p.type==='uno');
+  return historic.length===1&&draft.sourceImport?.format==='Fritzing .fz'&&
+    draft.sourceImport?.parts?.some(p=>p.id===historic[0].id&&
+      p.sourceModule==='arduino_Uno_Rev3(fix)'&&p.registryType==='uno');
+}
 function render() {
   if(!registry)return;
   const connectivity=CircuitNetworks.build(diagram,registry);
@@ -472,10 +481,7 @@ function render() {
     // into one logical pin. Recovering their original physical identities
     // from that saved diagram is impossible. Ask for the original sketch,
     // rather than displaying a convincing but incorrectly wired board.
-    const oldFritzing=historic.length===1&&
-      diagram.sourceImport?.format==='Fritzing .fz'&&
-      diagram.sourceImport?.parts?.some(p=>p.id===historic[0].id&&
-        p.sourceModule==='arduino_Uno_Rev3(fix)'&&p.registryType==='uno');
+    const oldFritzing=requiresOriginalFritzingUno(diagram);
     $('#legacy-reimport').hidden=!oldFritzing;
     $('#legacy-upgrade').hidden=oldFritzing;
     const reason=diagram.sourceImport?'Imported source provenance must not be rewritten.'
@@ -1594,7 +1600,11 @@ function setDocument(data) {
   wireMode=false;$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.'+
-    (diagram.components.some(part=>part.type==='uno')?' This document contains an inaccurate old Uno illustration. Use the visible artwork upgrade control to replace it without disconnecting wires.':''));
+    (requiresOriginalFritzingUno(diagram)
+      ?' This historic Fritzing Uno has inaccurate artwork. Reimport the genuine original .fz/.fzz to recover its physical contacts. Later Atlas edits are not carried over; Undo is available.'
+      :diagram.components.some(part=>part.type==='uno')
+        ?' This document contains an inaccurate old Uno illustration. Use the visible artwork upgrade control to replace it without disconnecting wires.'
+        :''));
 }
 // Save semantic connections inside the SVG as inert text. An SVG remains
 // independently editable in vector applications; its embedded diagram permits
@@ -3183,8 +3193,10 @@ async function initialize() {
     render();
     markStatus(firstVisit
       ? 'Starter: official Arduino Uno Rev3 · LED D3 · pull-up button D2. Choose Compose or New.'
-      : diagram.components.some(part=>part.type==='uno')
-        ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
+      : requiresOriginalFritzingUno(diagram)
+        ? 'This saved Fritzing Uno has inaccurate art and lost physical contact identities. Reimport the original .fz/.fzz to recover them; Undo restores this saved diagram.'
+        : diagram.components.some(part=>part.type==='uno')
+          ? 'This saved circuit still has the inaccurate illustrative Uno. Use the visible authentic Uno upgrade control; Undo preserves the previous version.'
         : (Object.keys(registry.components).length-1)+' new components available. Choose Parts, Example, or Compose.');
     // On a first mobile visit, show the *whole* correctly oriented board and
     // the proven electrical-path ribbon. Existing Read remains a deliberate

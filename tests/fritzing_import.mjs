@@ -313,9 +313,12 @@ assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','F1').internalPins,
   ['F1','G1','H1','I1','J1']);
 const poweredRail=inspectBus(halfDoc,registry,'fz-20','W1');
 assert.equal(poweredRail.internalPins.length,25);
+// The source wire lands on connector44, but all five real grounded Uno
+// holes are part of this electrical net. Bus inspection must expose them.
 assert(poweredRail.internalPins.includes('W25'));
 assert.deepEqual(poweredRail.externalPins.map(p=>p.component+'.'+p.pin).sort(),
-  ['fz-10.connector44','fz-40.K']);
+  ['fz-10.connector44','fz-10.connector50','fz-10.connector57',
+    'fz-10.connector88','fz-10.connector89','fz-40.K']);
 assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','X1').externalPins,[],
   'An unconnected colored rail must not be assumed powered.');
 assert.deepEqual(inspectBus(halfDoc,registry,'fz-20','W25').internalPins,

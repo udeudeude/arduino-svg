@@ -1185,6 +1185,20 @@ try{
   });
   assert.match(await page.$eval('#compose-preview',e=>e.textContent),
     /LEDs on D3, D5.*Buttons on D2/);
+  // Inspect exact polarity and series wiring, but do not sacrifice the
+  // visible demo-behavior review to an always-expanded paragraph on iPhone.
+  assert.equal(await page.$eval('.compose-wiring-detail',e=>e.open),false);
+  const pathReview=await page.$eval('.compose-wiring-detail p',e=>e.textContent);
+  assert.match(pathReview,/D3 → R1 → LED 1 \(A→K\) → GND/);
+  assert.match(pathReview,/D5 → R2 → LED 2 \(A→K\) → GND/);
+  assert.match(pathReview,/D2 → Button 1 → GND/);
+  assert.match(pathReview,/A = anode \(\+\), K = cathode/);
+  assert.match(pathReview,/not a jumper-placement plan/);
+  await page.click('.compose-wiring-detail summary');
+  assert.equal(await page.$eval('.compose-wiring-detail',e=>e.open),true);
+  await page.screenshot({path:join(output,'mobile-compose-wiring-expanded.png'),fullPage:true});
+  await page.click('.compose-wiring-detail summary');
+  assert.equal(await page.$eval('.compose-wiring-detail',e=>e.open),false);
   assert.equal(await page.$eval('#compose-errors',e=>e.textContent),'');
   assert.match(await page.$eval('#compose-preview',e=>e.textContent),
     /Button 1 lights LED 1 while held.*Other LEDs blink every half-second/,
@@ -1205,6 +1219,11 @@ try{
     preflight.left>=0&&preflight.right<=preflight.viewportWidth&&preflight.createVisible,
     'Every preview section must remain readable without phone-width overflow or hidden Create action');
   assert.equal(preflight.label,'Circuit preflight review');
+  const programVisible=await page.$eval('#compose-preview .compose-review-row:last-child p',element=>{
+    const bounds=element.getBoundingClientRect();
+    return bounds.top>=0&&bounds.bottom<=innerHeight-5;
+  });
+  assert(programVisible,'Do not push example program behavior below the 375px phone viewport');
   await page.screenshot({path:join(output,'mobile-compose-two-red-leds.png'),fullPage:true});
 
   // A common conversational wiring phrase must resolve to the requested

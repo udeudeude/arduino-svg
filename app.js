@@ -2147,7 +2147,7 @@ function bindControls() {
   const showComposeReview=rows=>{
     const preview=$('#compose-preview');
     preview.replaceChildren();
-    for(const [label,description] of rows){
+    for(const [label,description,expandedDetail] of rows){
       const row=document.createElement('div');
       row.className='compose-review-row';
       const title=document.createElement('strong');
@@ -2155,16 +2155,41 @@ function bindControls() {
       const detail=document.createElement('p');
       detail.textContent=description;
       row.append(title,detail);
+      if(expandedDetail){
+        // Keep the normal three-section preflight fully scannable on iPhone.
+        // Exact wiring is a deliberate, accessible one-tap disclosure.
+        const disclosure=document.createElement('details');
+        disclosure.className='compose-wiring-detail';
+        const summary=document.createElement('summary');
+        summary.textContent='Show electrical paths and LED polarity';
+        const wiring=document.createElement('p');
+        wiring.textContent=expandedDetail;
+        disclosure.append(summary,wiring);
+        row.append(disclosure);
+      }
       preview.append(row);
     }
   };
   const previewDesign=()=>{
     try {
       const result=CircuitCompose.compose($('#compose-prompt').value,registry,composeOptions());
+      // State actual electrical paths before the user creates a diagram.
+      // This is deliberately a compact connectivity guide, not invented
+      // physical jumper placement. A/K preserve LED polarity at phone scale,
+      // where the real miniature LED art is otherwise difficult to decipher.
+      const routes=[
+        ...result.assignments.leds.map((pin,i)=>
+          pin+' → R'+(i+1)+' → LED '+(i+1)+' (A→K) → GND'),
+        ...result.assignments.buttons.map((pin,i)=>
+          pin+' → Button '+(i+1)+' → GND')
+      ];
       const assignment=[
         result.assignments.leds.length?'LEDs on '+result.assignments.leds.join(', '):'',
         result.assignments.buttons.length?'Buttons on '+result.assignments.buttons.join(', '):''
       ].filter(Boolean).join(' · ');
+      const wiringDetails=routes.length
+        ? routes.join('; ')+'. LED A = anode (+), K = cathode (−). Shared ground; not a jumper-placement plan.'
+        : null;
       const estimate=result.design.led
         ? result.design.led.seriesResistorOhms+' Ω E12 resistor per LED · modeled '+result.design.led.estimatedPerPinMilliAmps.minimum+'–'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per output · '+result.design.led.maximumAllOnMilliAmps+' mA maximum with all LEDs on.'
         : (result.assignments.buttons.length
@@ -2186,7 +2211,7 @@ function bindControls() {
       $('#compose-errors').textContent='';
       $('#compose-preview').dataset.error='false';
       showComposeReview([
-        ['PIN ASSIGNMENTS',assignment||result.summary+' · no connections yet'],
+        ['PIN ASSIGNMENTS',assignment||result.summary+' · no connections yet',wiringDetails],
         ['ELECTRICAL ESTIMATE',estimate],
         ['EXAMPLE PROGRAM',behavior]
       ]);

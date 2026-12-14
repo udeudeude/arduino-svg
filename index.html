@@ -353,6 +353,9 @@ a{color:#8bcfca}
     drawing area without hiding the way back to pin inspection. */
  #zoom-focus{display:inline-block;min-width:55px}
  #canvas-rotate:not([hidden]){display:inline-block;min-width:42px;background:#275f62;border-color:#57b0a8;color:#e8f8f5}
+ /* The split Pins inspector already provides persistent Rotate and movement.
+    Selecting the Uno there must not add a third Rotate to the canvas rail. */
+ main:not(.canvas-focused) #canvas-rotate{display:none!important}
  /* Reading along an electrical path must not expose a misplaced Rotate action
     or shove Find off the screen when a resistor becomes selected. */
  main.trace-inspection #canvas-rotate,main.touch-inspection #canvas-rotate{display:none!important}

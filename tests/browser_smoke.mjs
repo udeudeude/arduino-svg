@@ -1164,6 +1164,8 @@ try{
     'Compose dialog must fit narrow iPhone screen');
   assert(dialogControls.create.bottom<=dialogControls.vh-2&&dialogControls.cancel.bottom<=dialogControls.vh-2,
     'Create and Cancel must both be on screen without scrolling');
+  assert(await page.$eval('#compose-prompt',el=>el.getBoundingClientRect().height)<=96,
+    'Narrow-screen textarea should obey its mobile height rather than the later desktop minimum');
   await page.screenshot({path:join(output,'mobile-compose-open-actions.png'),fullPage:true});
 
   // High-level intent presets must be tappable at 375px, with previewed
@@ -1306,6 +1308,8 @@ try{
   });
   assert.match(await page.$eval('#compose-errors',el=>el.textContent),/Unsupported component: fan/,
     'A requested fan must not disappear from a plausible-looking bare-board preview');
+  assert(!await page.$eval('#compose-errors',el=>el.textContent.includes('…')),
+    'The inline error must be a complete actionable sentence, not a sliced fragment');
   await page.click('#compose-submit');
   assert.equal(await page.$eval('#composer',el=>el.open),true,
     'Invalid hardware request must not replace the current project');

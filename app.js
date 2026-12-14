@@ -1532,7 +1532,7 @@ function verifyLegacyFritzingReimport(previous,replacement) {
       !replacement.components.some(p=>p.id===original[0].id&&p.type==='uno-r3-populated'))
     throw Error('This source cannot be matched to the legacy imported Uno.');
   const stem=name=>String(name||'').replace(/\\/g,'/').split('/').pop()
-    .replace(/\\.(?:fzz|fz)$/i,'').toLocaleLowerCase();
+    .replace(/\.(?:fzz|fz)$/i,'').toLocaleLowerCase();
   if(stem(old.filename)!==stem(now.filename))
     throw Error('Choose '+old.filename+', not a different Fritzing sketch. Nothing was replaced.');
   const signature=entry=>(entry.parts||[]).map(p=>JSON.stringify([
@@ -1560,7 +1560,7 @@ function verifyLegacyFritzingReimport(previous,replacement) {
           if(!originalPad)throw Error('Unrecognized official Uno contact '+pin+'.');
           const signal=String(originalPad.signal||'');
           pin=originalPad.role==='ground'?'GND':
-            signal==='5V'?'5V':/^(?:D\\d+|A\\d+)(?=[\\s/]|$)/.exec(signal)?.[0];
+            signal==='5V'?'5V':/^(?:D\d+|A\d+)(?=[\s/]|$)/.exec(signal)?.[0];
           if(!pin)throw Error('Uno contact '+ep.pin+' has no verified legacy equivalent.');
         }
         items.add(ep.component+':'+pin);

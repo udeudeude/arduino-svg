@@ -1691,6 +1691,7 @@ let mobileCanvasShare=58;
 let preferredMobileCanvasShare=58;
 let mobileCanvasFocus=false;
 let mobileReadingActive=false;
+let mobileFocusTransition=0;
 // The live status belongs to the inspector when it is visible beside the
 // mobile canvas. A sticky status inside the small split canvas covered the
 // official Uno's real USB/header art. Move the ONE accessible status node,
@@ -1957,6 +1958,7 @@ function focusReadableCircuit(){
     :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
 }
 function setMobileCanvasFocus(on,readImmediately=true){
+  const transition=++mobileFocusTransition;
   // Pins is a workspace switch, not a request to throw away the close-up.
   // Preserve the exact source-vector camera point under the viewport centre.
   // A user inspecting a physical D3/GND header at 250% must not be sent
@@ -1992,11 +1994,15 @@ function setMobileCanvasFocus(on,readImmediately=true){
   // Re-fit after grid layout, not before: the drawing must use its actual
   // larger viewport rather than retaining the previous small-screen scale.
   requestAnimationFrame(()=>{
+    // A rapid Pins → contact tap can supersede an unfinished split-camera
+    // restoration. Never let that stale callback reset the new focused view.
+    if(transition!==mobileFocusTransition)return;
     if(readingCamera){
       // The split panel changes the drawing viewport's height. Wait for its
       // real dimensions, then restore the same point with the same zoom.
       // Keep exported geometry and electrical connections entirely intact.
       requestAnimationFrame(()=>{
+        if(transition!==mobileFocusTransition||mobileCanvasFocus)return;
         setZoom(readingCamera.scale,.01);
         const frame=$('#viewport').getBoundingClientRect();
         const drawing=svg.getBoundingClientRect();

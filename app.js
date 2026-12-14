@@ -12,6 +12,8 @@ let diagram = blank();
 let selected = null;
 // A reading-only contact locator, never a synthetic pad or an electrical edit.
 let focusedContact = null;
+// Remember a reader's open terminal list across read-only contact navigation.
+let terminalGuideOpen = false;
 // An inspection-only sequence through the proven physical D-pin contacts and
 // the actual resistor/LED/button shapes. The document and exported SVG do not
 // contain these stops or any synthetic jumper geometry.
@@ -722,6 +724,56 @@ function renderInspectorPaths(){
       extra.textContent='Showing 6 of '+diagram.connections.length+' wires; open Electrical checks to examine all nets.';
       panel.append(extra);
     }
+  }
+  // Let readers inspect the literal terminal at each END of each connected
+  // wire, not just a schematic chain or the center of a board. A resistor's
+  // terminals are distinct nets and an unpressed switch does not join its
+  // contacts. A direct connection here is electrical, NOT an instruction for
+  // placing a physical jumper or for choosing a breadboard socket.
+  if(diagram.connections.length){
+    const detail=document.createElement('details');
+    detail.id='inspector-terminal-details';
+    detail.className='terminal-map';
+    detail.open=terminalGuideOpen;
+    detail.addEventListener('toggle',()=>{if(detail.isConnected)terminalGuideOpen=detail.open;});
+    const summary=document.createElement('summary');
+    summary.textContent='Exact connected terminals ('+diagram.connections.length+' wires)';
+    detail.append(summary);
+    const endpointButton=end=>{
+      const part=diagram.components.find(item=>item.id===end.component);
+      const def=part&&registry.components[part.type];
+      const pin=def?.pins.find(item=>item.id===end.pin);
+      if(!part||!pin)return document.createTextNode(end.component+' · '+end.pin);
+      const board=def.category==='Boards';
+      const name=board
+        ? (part.type==='uno-r3-populated'?'Uno':part.type==='nano-populated'?'Nano':def.name)
+        : (part.label||def.name).split(' · ')[0];
+      const signal=board?(pin.signal||pin.id).split(/[\s/]+/)[0]:pin.id;
+      const button=document.createElement('button');
+      button.type='button';button.className='terminal-end';
+      button.dataset.terminalTarget=end.component+':'+end.pin;
+      button.textContent=name+' · '+signal;
+      button.title=(part.label||def.name)+' / '+(pin.signal||pin.id)+' ['+pin.id+']';
+      button.setAttribute('aria-label','Magnify '+button.title+' registered terminal');
+      button.onclick=()=>locateBoardContact(part.id,pin.id);
+      return button;
+    };
+    for(const [index,wire] of diagram.connections.slice(0,12).entries()){
+      const line=document.createElement('div');
+      line.className='terminal-row';line.dataset.wireIndex=String(index);
+      const joiner=document.createElement('span');
+      joiner.className='terminal-separator';joiner.textContent='↔';
+      joiner.setAttribute('aria-hidden','true');
+      line.append(endpointButton(wire.from),joiner,endpointButton(wire.to));
+      detail.append(line);
+    }
+    const note=document.createElement('p');note.className='terminal-note';
+    note.textContent=(diagram.connections.length>12
+      ? 'Showing 12 of '+diagram.connections.length+' connected wire pairs. '
+      : '')+
+      'Each row shows actual registered endpoints of one electrical connection. Not a physical jumper or breadboard-placement plan.';
+    detail.append(note);
+    panel.append(detail);
   }
   const disclaimer=document.createElement('p');disclaimer.className='path-note';
   disclaimer.textContent=proven
@@ -2220,7 +2272,9 @@ function locateBoardContact(boardId,pinId,fromTrace=false){
     // AFTER its first-frame fit, or the user sees a misleading Read control at
     // 250% and cannot use that control to return to the full circuit.
     if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
-    markStatus('Actual '+(pin.signal||pin.id)+' board contact highlighted at 250%. Drag to inspect adjacent header pins; Fit restores the overview. This is not a jumper placement plan.');
+    markStatus((def.category==='Boards'?'Actual ':'Registered ')+(pin.signal||pin.id)+
+      (def.category==='Boards'?' board contact':' component terminal')+
+      ' highlighted at 250%. Drag to inspect adjacent contacts; Fit restores the overview. This is not a jumper placement plan.');
   }));
 }
 function locatePart(partId,fromTrace=false){

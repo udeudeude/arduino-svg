@@ -281,3 +281,31 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.deepEqual(compose('Arduino Uno with one red LED on D3 with 5V power',registry).assignments.leds,
     ['D3'],'A supply assumption is not a requested power-pad connection');
 }
+
+// Explicit resistor or current targets must not silently become the standard
+// 820-ohm, <=5 mA design, even with common workshop shorthand.
+{
+  for (const description of [
+    'Uno with an LED on D3 and a 1k resistor',
+    'Arduino Uno with an LED on D3 and a 330R resistor',
+    'Arduino Uno with a resistor 4.7k and an LED',
+    'Arduino Uno with a 220 ohm resistor and an LED',
+    'Arduino Uno with an LED on D3 and a 2.2kΩ resistor'
+  ]) assert.throws(()=>compose(description,registry),/resistor value was specified/,
+    'Never override explicit resistance: '+description);
+  for (const description of [
+    'Arduino Uno with LED on D3 at 20mA',
+    'Arduino Uno with a red LED drawing 5 milliamps',
+    'Arduino Uno with an LED using 500µA'
+  ]) assert.throws(()=>compose(description,registry),/Requested .* cannot be applied/,
+    'Never silently replace explicit current: '+description);
+  assert.throws(()=>compose('Uno with a 1/4W resistor and an LED',registry),
+    /power rating was specified/);
+  for (const description of [
+    'Arduino Uno with a diode and a red LED on D3',
+    'Arduino Uno with a piezo and a button',
+    'Arduino Uno with a red LED on D3 and an inductor'
+  ]) assert.throws(()=>compose(description,registry),/Unsupported component:/);
+  assert.equal(compose('Uno with one LED on D3',registry).design.led.seriesResistorOhms,820);
+  assert.equal(compose('Uno with LED on D3',registry,{maxLedMilliAmps:4}).design.led.targetCeilingMilliAmps,4);
+}

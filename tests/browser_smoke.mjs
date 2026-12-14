@@ -1571,6 +1571,25 @@ try{
   }
   await page.screenshot({path:join(output,'mobile-compose-analog-power-guard.png'),fullPage:true});
 
+  // Real resistor/current specifications must never disappear behind a
+  // persuasive but different 820-ohm default circuit on a narrow iPhone.
+  for (const [description,message] of [
+    ['Uno with LED on D3 and a 1k resistor',/resistor value was specified/],
+    ['Uno with LED on D3 drawing 20mA',/Requested .* cannot be applied/],
+    ['Uno with LED on D3 and a piezo',/Unsupported component: piezo/]
+  ]) {
+    await page.$eval('#compose-prompt',(el,value)=>{
+      el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+    },description);
+    assert.match(await page.$eval('#compose-errors',el=>el.textContent),message);
+    assert.deepEqual(await page.evaluate(()=>
+      [...document.querySelectorAll('#compose-preview .compose-review-row strong')].map(e=>e.textContent)),
+      ['SUPPORTED SYNTAX']);
+    assert(await page.$eval('#compose-submit',el=>el.getBoundingClientRect().bottom<=innerHeight-2),
+      'A specific rejected electrical value must not hide the Create and Cancel actions');
+  }
+  await page.screenshot({path:join(output,'mobile-compose-specified-current-rejected.png'),fullPage:true});
+
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';
     el.dispatchEvent(new Event('input',{bubbles:true}));
@@ -1643,6 +1662,24 @@ try{
     guardedKeyboard.error.bottom<339&&guardedKeyboard.field.top<339,
     'Physical-contact rejection, editing field, and action must remain reachable with keyboard');
   await page.screenshot({path:join(output,'mobile-compose-physical-contact-keyboard.png'),fullPage:true});
+  // Also test the new explicit-current rejection with the *keyboard open*.
+  // A long message that pushes the description out of reach fails even if
+  // the Create button technically remains visible.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with LED on D3 at 20mA';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const currentKeyboard=await page.evaluate(()=>{
+    const bounds=id=>document.querySelector(id).getBoundingClientRect();
+    return {warning:document.querySelector('#compose-errors').textContent,
+      error:bounds('#compose-errors').toJSON(),actions:bounds('#compose-submit').toJSON(),
+      field:bounds('#compose-prompt').toJSON()};
+  });
+  assert.match(currentKeyboard.warning,/Requested 20mA cannot be applied/);
+  assert(currentKeyboard.actions.bottom<=339&&currentKeyboard.error.top>=53&&
+    currentKeyboard.error.bottom<339&&currentKeyboard.field.top<339,
+    'Current refusal and editable prompt must remain accessible with 286px virtual keyboard');
+  await page.screenshot({path:join(output,'mobile-compose-specified-current-keyboard.png'),fullPage:true});
   await page.evaluate(()=>{
     const view=window.visualViewport;
     for(const name of ['height','width','offsetTop'])delete view[name];

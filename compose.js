@@ -62,15 +62,23 @@
     const supply=/\b(\d+(?:\.\d+)?)\s*v(?:olts?)?\b/i.exec(input);
     if((supply&&Number(supply[1])!==5)||/\b3v3\b/i.test(input))
       throw new ComposeError('The current templates model a 5 V Arduino output only. Explicit other supply voltages require a new electrical calculation; no circuit was created.');
-    const resistorValue=/\b\d+(?:\.\d+)?\s*(?:k\s*)?(?:ohms?\b|Ω)/i.exec(input);
-    if(resistorValue)throw new ComposeError('Explicit resistor values are not yet electrically validated. Omit the explicit value and review the calculated resistor and current estimates.');
+    // The natural-language preview must not quietly replace a specified
+    // resistor or current with its different default calculated values.
+    // Electronics descriptions commonly say "330R", "1k resistor", or
+    // "resistor 4.7k" without ever spelling out "ohms".
+    const resistorValue=/\b(?:\d+(?:\.\d+)?\s*(?:[kKmM]\s*)?(?:ohms?\b|Ω)|\d+(?:\.\d+)?\s*[rR]\b|\d+(?:\.\d+)?\s*[kKmM]\s*(?=resistors?\b)|resistors?\s*(?:of|at|rated\s+at|value\s+of)?\s*\d+(?:\.\d+)?\s*[kKmM]\b)/i.exec(input);
+    if(resistorValue)throw new ComposeError('A resistor value was specified ('+resistorValue[0].trim()+'), but this template calculates its own value. Remove the specified resistance and review the calculation; no circuit was created.');
+    const specifiedCurrent=/\b\d+(?:\.\d+)?\s*(?:m\s*a|milliamps?|milliamperes?|microamps?|microamperes?|[µμ]a)\b/i.exec(input);
+    if(specifiedCurrent)throw new ComposeError('Requested '+specifiedCurrent[0].trim()+' cannot be applied. Set the 1–10 mA ceiling using the LED current control; no circuit was created.');
+    const powerRating=/\b(?:\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(?:w|watts?)\b/i.exec(input);
+    if(powerRating)throw new ComposeError('A power rating was specified ('+powerRating[0].trim()+') but physical resistor ratings are not selected or verified here. No circuit was created.');
     const boardName=/\bnano\b/i.test(input)?'nano-populated':/\buno\b/i.test(input)?'uno-r3-populated':null;
     if(/\bnano\b/i.test(input)&&/\buno\b/i.test(input))
       throw new ComposeError('Choose exactly one board: Arduino Uno or Nano.');
     const board=boardName||'uno-r3-populated';
     // Household loads and assembly platforms are not interchangeable with
     // two-terminal INPUT_PULLUP buttons or modeled 5 V red LEDs.
-    const unmodeledHardware=/\b(?:fans?|lamps?|light\s*bulbs?|bulbs?|breadboards?)\b/i.exec(input);
+    const unmodeledHardware=/\b(?:fans?|lamps?|light\s*bulbs?|bulbs?|breadboards?|inductors?|diodes?|piezo(?:s|elements?|discs?)?|shields?|modules?|pumps?|solenoids?|transformers?|jumper\s*wires?|crystals?|oscillators?|op[- ]?amps?)\b/i.exec(input);
     if(unmodeledHardware)throw new ComposeError('Unsupported component: '+unmodeledHardware[0]+'. Compose can currently place only an Arduino Uno/Nano, red LEDs with calculated series resistors, and pushbuttons. No partial circuit was created.');
     const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(?:(?:blinking|flashing|red)\s+){0,3}(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');

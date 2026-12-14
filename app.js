@@ -2196,13 +2196,16 @@ function bindControls() {
       // even when an iPhone keyboard hides the long detailed preview below.
       const warning=hasPrompt?error.message:'';
       const missedPin=/You mentioned (D\d+) but it was not attached/.exec(warning);
+      const unsupportedDevice=/^(Unsupported (?:request|component): [^.]+)\./.exec(warning);
       const brief=missedPin
         ? missedPin[1]+' was not wired. Try “LED on '+missedPin[1]+'” or “button on '+missedPin[1]+'”.'
+        :unsupportedDevice
+          ?unsupportedDevice[1]+'. Only Uno/Nano, red LEDs and pushbuttons are supported.'
         :/red-LED voltage model/.test(warning)
-        ?'Only red LEDs have a checked voltage model.'
+          ?'Only red LEDs have a checked voltage model.'
         :/5 V Arduino output/.test(warning)
           ?'Only 5 V Arduino outputs are supported here.'
-          :warning.length>95?warning.slice(0,92)+'…':warning;
+          :warning;
       if($('#compose-errors').textContent!==brief)$('#compose-errors').textContent=brief;
       // Do not duplicate the same error below the field on a 375px phone.
       // The actionable cause is next to Create; the lower area offers syntax.

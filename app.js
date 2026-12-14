@@ -2350,8 +2350,11 @@ function zoomToConnectedParts(){
     // 20% zoom. The camera is allowed to show the complete selected group.
     setZoom(target,.01);
     const note=$('#group-reading-context');
-    note.textContent=(proven?'Connected parts':'Wired parts')+' · '+Math.round(zoom*100)+
-      '% original vector. Fit returns to the complete diagram.';
+    note.textContent=proven
+      ?'Connected parts · '+Math.round(zoom*100)+
+        '% original vector. Wires continue to the Uno; Fit returns to the complete circuit.'
+      :'Wired parts · '+Math.round(zoom*100)+
+        '% original vector. Fit returns to the complete diagram.';
     note.hidden=false;
     const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
     const x=(left+right)/2,y=(top+bottom)/2;
@@ -2359,9 +2362,11 @@ function zoomToConnectedParts(){
     viewport.scrollTop+=rect.top+(y-camera.y)*zoom-(frame.top+frame.height/2);
     if(mobileCanvasFocus){mobileReadingActive=true;updateMobileReadFitButton();}
     $('main').classList.add('touch-inspection');
-    markStatus('Viewing '+parts.length+(proven?' verified connected':' directly wired')+
-      ' small parts together at '+Math.round(zoom*100)+
-      '%. Original editable vectors; no behavior or jumper placement inferred. Fit restores the complete circuit.');
+    markStatus(proven
+      ?'Viewing '+parts.length+' verified connected parts together at '+
+        Math.round(zoom*100)+'%. This is the original circuit, not a jumper-placement guide. Fit restores the whole Uno; Find locates its physical pins.'
+      :'Viewing '+parts.length+' directly wired small parts together at '+
+        Math.round(zoom*100)+'%. Original editable vectors; no behavior or jumper placement inferred. Fit restores the complete circuit.');
   }));
 }
 

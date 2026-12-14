@@ -103,6 +103,64 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // Returning to Pins from a magnified physical contact must not silently
+  // reset the camera to a tiny Fit view. Read a real wired pad, then open the
+  // inspector while keeping the source vector legible in the split workspace.
+  const preservedPinsPhone=await browser.newPage();
+  await preservedPinsPhone.setViewport({width:375,height:667});
+  await preservedPinsPhone.goto(base,{waitUntil:'networkidle0'});
+  await preservedPinsPhone.waitForFunction(()=>window.CircuitAtlas&&
+    document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#zoom-fit').textContent==='Read');
+  const preservedDocument=JSON.stringify(await preservedPinsPhone.evaluate(()=>
+    window.CircuitAtlas.getDocument()));
+  const preservedSvg=await preservedPinsPhone.evaluate(()=>window.CircuitAtlas.exportSVG());
+  await preservedPinsPhone.click('#zoom-fit');
+  await preservedPinsPhone.waitForFunction(()=>
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=100&&
+    !!document.querySelector('[data-ui="focused-contact"]'));
+  await preservedPinsPhone.click('#zoom-focus');
+  await preservedPinsPhone.waitForFunction(()=>
+    !document.querySelector('main').classList.contains('canvas-focused')&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=100);
+  await preservedPinsPhone.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const preservedReading=await preservedPinsPhone.evaluate(()=>{
+    const frame=document.querySelector('#viewport').getBoundingClientRect();
+    const ring=document.querySelector('[data-ui="focused-contact"]');
+    const ringBounds=ring?.getBoundingClientRect();
+    return {
+      scale:parseInt(document.querySelector('#zoom-label').textContent,10),
+      fitLabel:document.querySelector('#zoom-fit').textContent,
+      inspectorVisible:document.querySelector('#inspector-paths')?.hidden===false,
+      contact:ring?.getAttribute('data-contact'),
+      ringBounds:ringBounds?.toJSON(),viewport:frame.toJSON(),
+      pageWidth:document.documentElement.scrollWidth
+    };
+  });
+  assert(preservedReading.scale>=100,'Pins must retain real-header reading magnification');
+  assert.equal(preservedReading.contact,'connector64','The source-verified D3 contact remains identified');
+  assert.equal(preservedReading.fitLabel,'Fit','A split close-up must retain an explicit Fit escape');
+  assert.equal(preservedReading.inspectorVisible,true,'The Inspector must actually open');
+  assert(preservedReading.ringBounds.right>preservedReading.viewport.left&&
+    preservedReading.ringBounds.left<preservedReading.viewport.right&&
+    preservedReading.ringBounds.bottom>preservedReading.viewport.top&&
+    preservedReading.ringBounds.top<preservedReading.viewport.bottom,
+    'Actual D3 contact should remain in the visible split reading viewport');
+  assert(preservedReading.pageWidth<=375,'Preserving reading must not create page-wide overflow');
+  assert.equal(JSON.stringify(await preservedPinsPhone.evaluate(()=>
+    window.CircuitAtlas.getDocument())),preservedDocument,
+    'Switching mobile workspaces cannot change the electrical document');
+  assert.equal(await preservedPinsPhone.evaluate(()=>window.CircuitAtlas.exportSVG()),preservedSvg,
+    'Reading-workspace camera changes cannot enter exported vectors');
+  await preservedPinsPhone.screenshot({
+    path:join(output,'mobile-read-preserved-when-opening-pins.png'),fullPage:true
+  });
+  await preservedPinsPhone.click('#zoom-fit');
+  await preservedPinsPhone.waitForFunction(()=>
+    parseInt(document.querySelector('#zoom-label').textContent,10)<40);
+  await preservedPinsPhone.close();
+
   // A fitted 375px Uno gives its real LED/resistor/button only a few
   // dozen screen pixels. The grouped Find close-up must make ALL three
   // existing source vectors readable together, not invent a second diagram.

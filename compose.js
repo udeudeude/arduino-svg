@@ -52,7 +52,8 @@
     if(!registry||!registry.components)throw new ComposeError('Component registry is unavailable.');
     const forbidden=/\b(esp32|esp8266|raspberry\s*pi|pico|teensy|arduino\s+mega|arduino\s+r4|servos?|stepper|motors?|relays?|transistors?|mosfets?|sensors?|displays?|screens?|neopixels?|speakers?|microphones?|batter(?:y|ies)|mains|solenoids?|strips?|wifi|bluetooth|capacitors?|potentiometers?|buzzers?)\b/i.exec(input);
     if(forbidden)throw new ComposeError('Unsupported request: '+forbidden[0]+'. No circuit was created. Use the editor or a verified component specification.');
-    if(/\b(?:without|no|remove|skip)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input))
+    if(/\b(?:without|no|remove|skip|omit|exclude)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input)||
+       /\b(?:do\s+not|don't|dont|never)\s+(?:add|include|use|fit|place|put)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input))
       throw new ComposeError('Refusing to wire LEDs without current-limiting resistors.');
     // The resistor calculator assumes a *red* 1.8–2.2 V LED and a 5 V
     // Arduino output. Silently substituting these for a requested color or
@@ -123,6 +124,18 @@
     const wantsButtonLed=/\b(?:button|pushbutton|switch)[- ]controlled\s+led\b|\b(?:led|light)\s+(?:controlled|operated)\s+by\s+(?:a\s+)?(?:button|switch)\b|\b(?:button|switch)\s+(?:controls?|operates?|turns?\s+on)\s+(?:(?:an?|one|two|three|four|five|six|seven|eight|\d+)\s+)?(?:red\s+)?(?:leds?|lights?)\b/i.test(input);
     if(wantsBlink&&!leds.count)leds.count=1;
     if(wantsButtonLed){if(!leds.count)leds.count=1;if(!buttons.count)buttons.count=1;}
+    // Explicit behavioral distinctions are part of the requested circuit.
+    // The demonstration sketch drives every unpaired LED *in phase* at
+    // 500 ms and makes paired LEDs light only while a button is held. A
+    // visually plausible wiring diagram is not a license to silently replace
+    // alternating sequences, rates, or inverse button behavior with that demo.
+    if(/\b(?:alternat(?:e|es|ing|ely)|out[- ]of[- ]phase|sequential(?:ly)?|in\s+sequence|in\s+turns?|one\s+at\s+a\s+time|chasing?|stagger(?:ed|ing)?|random(?:ly)?|morse|sos)\b/i.test(input))
+      throw new ComposeError('Alternating or sequenced LED behavior is unsupported. The current sketch blinks all unpaired LEDs together.');
+    if(wantsBlink&&/\b(?:slowly|quickly|rapidly|faster|slower|fast|slow)\b/i.test(input))
+      throw new ComposeError('A fast or slow blink was requested. Only a fixed 500 ms interval is implemented; no circuit was created.');
+    if(buttons.count&&/\b(?:when|while|if|unless)\s+(?:the\s+)?(?:button|switch)\s+(?:is\s+)?(?:not\s+pressed|unpressed|released|open)\b|\b(?:not\s+pressed|unpressed)\s+(?:button|switch)\b/i.test(input))
+      throw new ComposeError('Button-release or inverse behavior is unsupported. The sketch lights the LED only while held.');
+
     // Timing and steady-state requests cannot silently turn into the fixed
     // 500-ms demonstration sketch. Their behavior needs an explicit design.
     if(/\b(?:every|each|once\s+(?:a|per)|twice\s+(?:a|per))\s+(?:\d+(?:\.\d+)?\s*)?(?:milliseconds?|ms|seconds?|secs?|minutes?|hours?)\b|\b\d+(?:\.\d+)?\s*(?:hz|hertz|milliseconds?|ms|seconds?|secs?|minutes?|hours?)\b/i.test(input))

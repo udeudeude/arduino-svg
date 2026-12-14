@@ -27,7 +27,7 @@
     const scopedSuffix=nextDevice?suffix.slice(0,nextDevice.index):suffix;
     // A pin list can be separated by commas, spaces, &, or 'and'. Stop
     // as soon as the next phrase cannot possibly be part of a pin number.
-    const detail=/^\s*(?:on|at|using|connected\s+to)\s+(?:digital\s+)?(?:pins?\s+)?((?:D?\d{1,2}\s*(?:(?:,|&|\band\b)\s*)?)+)/i.exec(scopedSuffix);
+    const detail=/^\s*(?:on|at|using|to|wired\s+to|attached\s+to|connected\s+to)\s+(?:digital\s+)?(?:pins?\s+)?((?:D?\d{1,2}\s*(?:(?:,|&|\band\b)\s*)?)+)/i.exec(scopedSuffix);
     const pins=detail ? [...detail[1].matchAll(/D?(\d{1,2})\b/gi)].map(m=>'D'+Number(m[1])) : [];
     const n=count===null?(pins.length||(!plural?1:null)):count;
     if(n===null)throw new ComposeError('Specify how many '+name+' you want, or list their digital pins.');
@@ -68,6 +68,19 @@
     const board=boardName||'uno-r3-populated';
     const leds=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?(?:(?:blinking|flashing|red)\s+){0,3}(LEDs?)\b/i,'LEDs');
     const buttons=group(input,/\b(?:(\d+|a|an|one|two|three|four|five|six|seven|eight)\s+)?((?:push\s*)?buttons?|switch(?:es)?)\b/i,'buttons');
+    // Fail closed on *mentioned* digital pins we couldn't attach to a device.
+    // Otherwise "LED to D8" or "connect D8 to an LED" can silently produce
+    // a perfectly plausible-looking but wrong D3 connection.
+    const recognizedPins=new Set([...leds.pins,...buttons.pins]);
+    const mentionedPins=[...input.matchAll(/\bD\s*(\d{1,2})\b|\b(?:digital\s+)?pins?\s*(?:D\s*)?(\d{1,2})\b|\bdigital\s+(\d{1,2})\b/gi)]
+      .map(match=>'D'+Number(match[1]||match[2]||match[3]));
+    for(const signal of mentionedPins)if(!recognizedPins.has(signal))
+      throw new ComposeError('You mentioned '+signal+' but it was not attached to a component. Write “an LED on '+signal+'” or “a button on '+signal+'”; no circuit was created.');
+    // "Uno without LEDs" must never create the very LED that was excluded.
+    // A bare-board request is supported, but negation is not a device count.
+    const negated=/\b(?:without|no|skip|omit|exclude|remove)\s+(?:(?:any|a|an|the|one|red|blinking|flashing|push)\s+){0,3}(?:LEDs?|(?:push\s*)?buttons?|switch(?:es)?)\b/i.exec(input);
+    if(negated)throw new ComposeError('A component was explicitly excluded. To create an unwired board, enter “Arduino Uno” or “Arduino Nano”; no circuit was created.');
+
     // Support a narrowly defined functional request without pretending to
     // understand arbitrary prose. A button-controlled LED needs one of each.
     // An explicit count or pin assignment always takes precedence.

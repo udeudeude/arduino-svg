@@ -1188,6 +1188,23 @@ try{
     /Button 1 lights LED 1 while held.*Other LEDs blink every half-second/,
     'Unspecified firmware behavior must be disclosed before Create');
   await page.screenshot({path:join(output,'mobile-compose-two-red-leds.png'),fullPage:true});
+
+  // A common conversational wiring phrase must resolve to the requested
+  // *physical* D8 contact, never the composer's default D3.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with an LED to D8';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-preview',e=>e.textContent),/LEDs on D8/);
+  assert.equal(await page.$eval('#compose-errors',e=>e.textContent),'');
+  await page.screenshot({path:join(output,'mobile-compose-explicit-d8.png'),fullPage:true});
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Connect D8 to an LED on Arduino Uno';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert.match(await page.$eval('#compose-errors',e=>e.textContent),/D8 was not wired.*LED on D8/);
+  await page.screenshot({path:join(output,'mobile-compose-unparsed-d8-guard.png'),fullPage:true});
+
   await page.$eval('#compose-prompt',el=>{
     el.value='Flash red LED on D3 every 2 seconds';
     el.dispatchEvent(new Event('input',{bubbles:true}));
@@ -1197,8 +1214,8 @@ try{
     el.value='Arduino Uno and a blue LED on D3';
     el.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  assert.match(await page.$eval('#compose-preview',e=>e.textContent),
-    /red-LED voltage model/,'Never silently apply red LED electrical assumptions to a blue LED');
+  assert.match(await page.$eval('#compose-errors',e=>e.textContent),
+    /Only red LEDs have a checked voltage model/,'Never silently apply red LED electrical assumptions to a blue LED');
   await page.click('#compose-example');
   await page.$eval('#composer',e=>e.scrollTop=0);
   await page.screenshot({path:join(output,'mobile-compose-intent-and-actions.png'),fullPage:true});
@@ -1254,11 +1271,14 @@ try{
     el.value='Arduino Uno with a potentiometer';
     el.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  const liveComposerError=await page.$eval('#compose-preview',el=>({
-    text:el.textContent,invalid:el.dataset.error
+  const liveComposerError=await page.evaluate(()=>({
+    help:document.querySelector('#compose-preview').textContent,
+    cause:document.querySelector('#compose-errors').textContent
   }));
-  assert.equal(liveComposerError.invalid,'true');
-  assert.match(liveComposerError.text,/Unsupported request: potentiometer/);
+  assert.match(liveComposerError.cause,/Unsupported request: potentiometer/);
+  assert.match(liveComposerError.help,/Supported syntax/);
+  assert(!liveComposerError.help.includes('Unsupported request'),
+    'Do not repeat the same error twice in a cramped phone dialog');
   await page.screenshot({path:join(output,'mobile-compose-live-guidance.png'),fullPage:true});
   await page.$eval('#compose-prompt',el=>{
     el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));

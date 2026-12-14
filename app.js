@@ -2175,15 +2175,20 @@ function bindControls() {
       // Keep the actionable error next to the always-visible dialog actions,
       // even when an iPhone keyboard hides the long detailed preview below.
       const warning=hasPrompt?error.message:'';
-      const brief=/red-LED voltage model/.test(warning)
+      const missedPin=/You mentioned (D\d+) but it was not attached/.exec(warning);
+      const brief=missedPin
+        ? missedPin[1]+' was not wired. Try “LED on '+missedPin[1]+'” or “button on '+missedPin[1]+'”.'
+        :/red-LED voltage model/.test(warning)
         ?'Only red LEDs have a checked voltage model.'
         :/5 V Arduino output/.test(warning)
           ?'Only 5 V Arduino outputs are supported here.'
           :warning.length>95?warning.slice(0,92)+'…':warning;
       if($('#compose-errors').textContent!==brief)$('#compose-errors').textContent=brief;
-      $('#compose-preview').dataset.error=String(hasPrompt);
+      // Do not duplicate the same error below the field on a 375px phone.
+      // The actionable cause is next to Create; the lower area offers syntax.
+      $('#compose-preview').dataset.error='false';
       $('#compose-preview').textContent=hasPrompt
-        ? 'Cannot create yet: '+error.message
+        ? 'Supported syntax: “Arduino Uno with a red LED on D3 and a button on D2”.'
         : 'Try “Arduino Uno with 2 red LEDs on D3 and D5 and a button on D2”. Only Uno/Nano, red LEDs and pushbuttons are supported.';
     }
   };

@@ -112,12 +112,19 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 /* Phone Fit keeps Arduino's true footprint while providing readable *verified*
    signal paths in otherwise unused workspace below the actual board. */
 #overview-wiring{position:absolute;left:12px;right:12px;bottom:70px;z-index:4;
-  max-height:97px;overflow:hidden;padding:6px 9px;background:#17333eee;
+  max-height:123px;overflow:hidden;padding:6px 9px;background:#17333eee;
   border:1px solid #6d989a;border-radius:9px;box-shadow:0 5px 18px #07171c99;
   color:#eef8f6}
 #overview-wiring[hidden]{display:none}
-.overview-heading{font-size:11px;font-weight:750;letter-spacing:.015em;
-  color:#b2dcd7;margin-bottom:2px}
+.overview-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;
+  font-size:11px;font-weight:750;letter-spacing:.015em;
+  color:#b2dcd7;margin-bottom:3px}
+.overview-heading-text{min-width:0}
+.overview-view-parts{flex:none;min-height:42px;padding:7px 10px;border-radius:6px;
+  border:1px solid #8fc7c0;background:#28646b;color:#f3fffa;
+  font:700 12px/1.2 system-ui,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+.overview-view-parts:focus-visible{outline:2px solid #ffcf78;outline-offset:2px}
+.overview-view-parts:hover{background:#367c80}
 .overview-rows{max-height:70px;overflow-y:auto;overscroll-behavior:contain}
 .overview-row{display:flex;align-items:center;gap:4px;white-space:nowrap;
   min-height:31px;font-size:12px;line-height:1.25}

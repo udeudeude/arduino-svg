@@ -1575,7 +1575,7 @@ try{
   // persuasive but different 820-ohm default circuit on a narrow iPhone.
   for (const [description,message] of [
     ['Uno with LED on D3 and a 1k resistor',/resistor value was specified/],
-    ['Uno with LED on D3 drawing 20mA',/current was specified/],
+    ['Uno with LED on D3 drawing 20mA',/Requested .* cannot be applied/],
     ['Uno with LED on D3 and a piezo',/Unsupported component: piezo/]
   ]) {
     await page.$eval('#compose-prompt',(el,value)=>{

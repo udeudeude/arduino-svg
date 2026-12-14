@@ -3066,7 +3066,15 @@ try{
   },breadSource);
   assert.equal(atypical.components[0].type,'uno-r3-populated');
   assert.equal(atypical.components.filter(part=>part.type==='led'||part.type==='resistor').length,2);
+  // New browser pages may inherit a saved draft and start in split mode.
+  // Enter the reading workspace explicitly, then request a full-circuit Fit.
+  // Do not assume localStorage is empty because this page is new.
+  await atypicalPhone.$eval('#zoom-focus',button=>{
+    if(button.textContent==='Read')button.click();
+  });
   await atypicalPhone.waitForFunction(()=>document.querySelector('#zoom-focus').textContent==='Pins');
+  await atypicalPhone.waitForFunction(()=>document.querySelector('#zoom-fit').textContent==='Fit');
+  await atypicalPhone.$eval('#zoom-fit',button=>button.click());
   await atypicalPhone.waitForFunction(()=>Boolean(document.querySelector('#overview-view-parts')));
   await atypicalPhone.evaluate(()=>new Promise(resolve=>
     requestAnimationFrame(()=>requestAnimationFrame(resolve))));

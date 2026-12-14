@@ -259,6 +259,10 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
     'Arduino Uno with a 5V power source'
   ])assert.throws(()=>compose(prompt,registry),/additional parts or connections/,
     'Only an explicitly bare board request may create an unwired board: '+prompt);
+  assert.throws(()=>compose('Arduino Uno with 0 LED',registry),
+    /supports 1 to 8 LEDs/,'Zero must never be reinterpreted as one LED');
+  assert.throws(()=>compose('Arduino Uno with 0 button',registry),
+    /supports 1 to 8 buttons/,'Zero must never be reinterpreted as one button');
   assert.equal(compose('Arduino Uno Rev3',registry).diagram.components.length,1);
   assert.equal(compose('Arduino Uno with a red LED on D3',registry).assignments.leds[0],'D3');
 }

@@ -1615,6 +1615,7 @@ function setZoom(value,minimum=.2) {
   updateOverviewWiringVisibility();
 }
 function fit() {
+  $('#group-reading-context').hidden=true;
   camera=documentBounds();
   svg.setAttribute('viewBox',camera.x+' '+camera.y+' '+camera.w+' '+camera.h);
   // The on-screen graph-paper grid must follow fitted content, including
@@ -1892,6 +1893,7 @@ function updateMobileReadFitButton(){
 // to the actual connected board pads at a legible scale. Fit remains available
 // for the complete, unclipped circuit overview.
 function focusReadableCircuit(){
+  $('#group-reading-context').hidden=true;
   if(!mobileCanvasFocus||!window.matchMedia('(max-width:650px)').matches)return;
   const active=selected?.kind==='component'
     ?diagram.components.find(part=>part.id===selected.id):null;
@@ -1936,6 +1938,7 @@ function focusReadableCircuit(){
     :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
 }
 function setMobileCanvasFocus(on,readImmediately=true){
+  $('#group-reading-context').hidden=true;
   mobileCanvasFocus=Boolean(on)&&window.matchMedia('(max-width:650px)').matches;
   mobileReadingActive=false;
   $('main').classList.remove('touch-inspection');
@@ -2100,6 +2103,7 @@ function boardSignalJump(boardId,signal,style){
   return button;
 }
 function locateBoardContact(boardId,pinId){
+  $('#group-reading-context').hidden=true;
   const board=diagram.components.find(part=>part.id===boardId);
   const def=board&&registry.components[board.type];
   const pin=def?.pins.find(p=>p.id===pinId);
@@ -2126,6 +2130,7 @@ function locateBoardContact(boardId,pinId){
   }));
 }
 function locatePart(partId){
+  $('#group-reading-context').hidden=true;
   focusedContact=null;
   const part=diagram.components.find(item=>item.id===partId);
   if(!part)return;
@@ -2186,6 +2191,10 @@ function zoomToConnectedParts(){
     const target=Math.min(1.35,horizontal/Math.max(1,right-left+44),
       vertical/Math.max(1,bottom-top+50));
     setZoom(Math.max(.2,target),.01);
+    const note=$('#group-reading-context');
+    note.textContent='Connected parts · '+Math.round(zoom*100)+
+      '% original vector. Wires continue to the Uno; Fit returns to the complete circuit.';
+    note.hidden=false;
     const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
     const x=(left+right)/2,y=(top+bottom)/2;
     viewport.scrollLeft+=rect.left+(x-camera.x)*zoom-(frame.left+frame.width/2);

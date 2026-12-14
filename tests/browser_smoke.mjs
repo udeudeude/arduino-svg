@@ -3134,8 +3134,9 @@ try{
     window.CircuitAtlas.inspectBus('fz-20','W1').internalPins.length),25);
   await page.select('#inspect-pin','W1');
   await page.click('#inspect-bus');
-  assert.equal(await page.$$eval('[data-ui="bus-internal"]',n=>n.length),25);
-  assert.equal(await page.$$eval('[data-ui="bus-external"]',n=>n.length),2);
+  assert.equal(await page.$eval('[data-ui="bus-internal"]',n=>n.length),25);
+  assert.equal(await page.$eval('[data-ui="bus-external"]',n=>n.length),6,
+    'One wired GND socket exposes all five physical Uno ground holes on the same electrical net.');
   assert.match(await page.$eval('#bus-report',el=>el.textContent),
     /25 internally connected contacts.*Rails are not inherently powered/);
   const busBefore=await page.evaluate(()=>window.CircuitAtlas.getDocument());

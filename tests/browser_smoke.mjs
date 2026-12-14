@@ -2076,8 +2076,9 @@ try{
   assert.equal(await page.evaluate(()=>
     window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x),
     lampBeforeGrab,'MOVE-handle dragging must be Undo-able');
-  // Tapping near, rather than directly on, miniature vector strokes must
-  // select and drag a compact component. Exercise compositor touch events.
+  // A swipe near, rather than directly on, miniature vector strokes used
+  // to drag the entire component in the split Pins canvas. It must now pan
+  // without changing circuitry; the 44px explicit MOVE handle still edits.
   const lampTouch=await page.evaluate(()=>{
     const part=window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp');
     const g=document.querySelector('[data-part-id="lamp"]');
@@ -2088,7 +2089,8 @@ try{
       size:Math.max(rect.width,rect.height)};
   });
   assert(lampTouch.inside&&lampTouch.size<160,'Test LED must be tiny and touchable near its outline');
-  const ledXBeforeTouch=ledNudged.x;
+  const ledXBeforeTouch=await page.evaluate(()=>
+    window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x);
   const ledTouchSession=await page.createCDPSession();
   await ledTouchSession.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   await ledTouchSession.send('Input.dispatchTouchEvent',{type:'touchStart',
@@ -2098,8 +2100,8 @@ try{
   await ledTouchSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await ledTouchSession.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   const ledXAfterTouch=await page.evaluate(()=>window.CircuitAtlas.getDocument().components.find(p=>p.id==='lamp').x);
-  assert(ledXAfterTouch>ledXBeforeTouch+8,
-    'Touch near miniature part should drag it without hitting its tiny original strokes');
+  assert.equal(ledXAfterTouch,ledXBeforeTouch,
+    'Swiping near a miniature part in split phone view must not silently relocate it');
   await page.select('#inspect-component','board');
   await page.click('[data-part-id="board"] rect');
   const inspectorArtwork=await page.evaluate(()=>{

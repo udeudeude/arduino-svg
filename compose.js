@@ -101,7 +101,9 @@
       .map(match=>'D'+Number(match[1]||match[2]||match[3]));
     // The analog and power headers are not aliases for the digital connector.
     // "LED on A0" previously became the visually plausible default D3 circuit.
-    const analogContact=/\bA\s*(\d{1,2})\b|\banalog\s+(?:pin\s+)?(\d{1,2})\b/i.exec(input);
+    // A space after lowercase "a" is an article, not an analog-pin prefix.
+    // Formerly "a 2.2kΩ resistor" was misread as analog contact A2.
+    const analogContact=/\bA(\d{1,2})\b|\banalog\s+(?:pin\s+)?(\d{1,2})\b/i.exec(input);
     if(analogContact)throw new ComposeError('Analog contact A'+Number(analogContact[1]||analogContact[2])+' is not supported by this D2–D13 digital template. No circuit was created.');
     // Explicit 5V/GND/VIN pad wiring cannot be substituted with a digital
     // output. A bare "with 5V power" assumption is still allowed.

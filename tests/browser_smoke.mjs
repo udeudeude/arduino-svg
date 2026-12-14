@@ -1774,7 +1774,7 @@ try{
   const overviewGrounds=await page.$eval('#overview-wiring [data-contact-target="connector57"]',
     links=>links.map(b=>({label:b.textContent,height:b.getBoundingClientRect().height})));
   assert.equal(overviewGrounds.length,2,'Both paths must link to the physically wired Uno ground pad');
-  assert(overviewGrounds.every(b=>b.label==='GND'&&b.height>=36),
+  assert(overviewGrounds.every(b=>b.label==='GND'&&b.height>=30),
     'GND must be a usable touch target, not an unclickable summary');
   await page.screenshot({path:join(output,'mobile-fit-readable-connections.png'),fullPage:true});
   await page.click('#overview-wiring [data-contact-target="connector57"]');

@@ -1752,23 +1752,30 @@ function refreshOverviewWiring(){
     button.dataset.overviewTarget=id;
     button.textContent=part?.label||definition(part).name;
     button.setAttribute('aria-label','Magnify '+button.textContent);
-    button.onclick=()=>locatePart(id);
+    button.onclick=()=>{
+      // The Fit ribbon is an inspection tool, not an edit request.
+      // Otherwise selecting R1 reveals canvas Rotate, clips Find at 375px,
+      // and makes the next Read return to that resistor rather than Uno D3.
+      $('main').classList.add('touch-inspection');
+      locatePart(id);
+    };
     return button;
   };
   const text=(value)=>document.createTextNode(value);
   const pinJump=number=>boardSignalJump(inspected.board.id,'D'+number,'overview-jump');
+  const groundJump=()=>boardGroundJump(inspected.board.id,'overview-jump');
   if(proven){
     for(const branch of inspected.outputs){
       const row=document.createElement('div');
       row.className='overview-row';row.dataset.pathKind='LED';
       row.append(pinJump(branch.pin),text(' → '),jump(branch.resistor),
-        text(' → '),jump(branch.component),text(' → GND'));
+        text(' → '),jump(branch.component),text(' → '),groundJump());
       rows.append(row);
     }
     for(const branch of inspected.inputs){
       const row=document.createElement('div');
       row.className='overview-row';row.dataset.pathKind='button';
-      row.append(pinJump(branch.pin),text(' → '),jump(branch.component),text(' → GND'));
+      row.append(pinJump(branch.pin),text(' → '),jump(branch.component),text(' → '),groundJump());
       rows.append(row);
     }
   }else{
@@ -2160,10 +2167,8 @@ function togglePartLocator(open) {
       const part=diagram.components.find(item=>item.id===id);
       return part?.label||fallback;
     };
-    const endpoint=(caption)=>{
-      const span=document.createElement('span');span.className='locator-signal';
-      span.textContent=caption;return span;
-    };
+    // Expose the exact registered shield contacts, not just the devices.
+    const pinJump=number=>boardSignalJump(recognized.board.id,'D'+number,'locator-target');
     const arrow=()=>{
       const span=document.createElement('span');span.className='locator-arrow';
       span.textContent='→';span.setAttribute('aria-hidden','true');return span;
@@ -2172,26 +2177,34 @@ function togglePartLocator(open) {
       const button=document.createElement('button');
       button.type='button';button.className='locator-target';
       button.dataset.routeTarget=id;
-      button.textContent=caption;
+      // Show short hardware identities in the narrow path, not the long
+      // generated value/signal suffix. Full names remain accessible.
+      // The former "R1 · 820 Ω" / "LED 1 · D3" labels orphaned GND
+      // on a second line at 375px and broke the visual circuit sequence.
+      button.textContent=caption.split(' · ')[0];
       button.title='Zoom to '+caption;
-      button.onclick=()=>locatePart(id);
+      button.setAttribute('aria-label','Magnify '+caption);
+      button.onclick=()=>{
+        $('main').classList.add('touch-inspection');
+        locatePart(id);
+      };
       return button;
     };
     for(const branch of recognized.outputs){
       const row=document.createElement('div');
       row.className='locator-route';row.dataset.routeKind='LED';
-      row.append(endpoint('D'+branch.pin),arrow(),
+      row.append(pinJump(branch.pin),arrow(),
         target(branch.resistor,partLabel(branch.resistor,branch.resistor)),arrow(),
         target(branch.component,partLabel(branch.component,branch.component)),arrow(),
-        endpoint('GND'));
+        boardGroundJump(recognized.board.id,'locator-target'));
       map.append(row);
     }
     for(const branch of recognized.inputs){
       const row=document.createElement('div');
       row.className='locator-route';row.dataset.routeKind='button';
-      row.append(endpoint('D'+branch.pin),arrow(),
+      row.append(pinJump(branch.pin),arrow(),
         target(branch.component,partLabel(branch.component,branch.component)),arrow(),
-        endpoint('GND'));
+        boardGroundJump(recognized.board.id,'locator-target'));
       map.append(row);
     }
     const note=document.createElement('p');note.className='mini';

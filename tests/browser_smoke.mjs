@@ -157,6 +157,7 @@ try{
       status:document.querySelector('#status').textContent
     };
   });
+  console.log('Grouped mobile layout:',JSON.stringify({zoom:grouped.zoom,viewport:grouped.viewport,rail:grouped.rail,context:grouped.context,captionVisible:grouped.captionVisible,contextPosition:grouped.contextPosition,contextHidden:grouped.contextHidden,parts:grouped.parts}));
   assert(grouped.zoom>=60,'Group view should magnify original loads beyond unreadable 31% Fit');
   assert(!grouped.contextHidden&&/Wires continue to the Uno/.test(grouped.contextText)&&
     grouped.contextPosition==='sticky'&&grouped.captionVisible&&

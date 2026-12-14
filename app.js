@@ -2175,7 +2175,10 @@ function bindControls() {
       // Keep the actionable error next to the always-visible dialog actions,
       // even when an iPhone keyboard hides the long detailed preview below.
       const warning=hasPrompt?error.message:'';
-      const brief=/red-LED voltage model/.test(warning)
+      const missedPin=/You mentioned (D\d+) but it was not attached/.exec(warning);
+      const brief=missedPin
+        ? missedPin[1]+' was not wired. Try “LED on '+missedPin[1]+'” or “button on '+missedPin[1]+'”.'
+        :/red-LED voltage model/.test(warning)
         ?'Only red LEDs have a checked voltage model.'
         :/5 V Arduino output/.test(warning)
           ?'Only 5 V Arduino outputs are supported here.'

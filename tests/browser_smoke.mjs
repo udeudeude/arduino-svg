@@ -1767,6 +1767,29 @@ try{
   assert(keyboardError.field.top<280&&keyboardError.field.bottom>280,
     'Prompt remains editable while its inline error is visible');
   await page.screenshot({path:join(output,'mobile-compose-keyboard-inline-error.png'),fullPage:true});
+  // An explicit alternating-flash request must not produce the familiar
+  // (but electrically/behaviorally wrong) in-phase demo. Verify the refusal
+  // and an editable field in the simulated 375px iPhone keyboard viewport.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with two LEDs on D3 and D5 blinking alternately';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const alternateKeyboard=await page.evaluate(()=>{
+    const bounds=id=>document.querySelector(id).getBoundingClientRect();
+    return {message:document.querySelector('#compose-errors').textContent,
+      error:bounds('#compose-errors').toJSON(),create:bounds('#compose-submit').toJSON(),
+      cancel:bounds('#compose-cancel').toJSON(),field:bounds('#compose-prompt').toJSON(),
+      review:[...document.querySelectorAll('#compose-preview .compose-review-row strong')]
+        .map(el=>el.textContent)};
+  });
+  assert.match(alternateKeyboard.message,/Alternating or sequenced LED behavior is unsupported/);
+  assert.deepEqual(alternateKeyboard.review,['SUPPORTED SYNTAX']);
+  assert(alternateKeyboard.cancel.top>=53&&alternateKeyboard.create.bottom<=339&&
+    alternateKeyboard.error.top>=53&&alternateKeyboard.error.bottom<339&&
+    alternateKeyboard.field.top<339,
+    'Alternating-LED refusal, editable prompt and both actions must remain reachable above mobile keyboard');
+  await page.screenshot({path:join(output,'mobile-compose-alternating-refusal-keyboard.png'),fullPage:true});
+
   // New physical-contact refusals must remain legible with an offset 286px
   // iPhone keyboard, not merely in a full-height screenshot.
   await page.$eval('#compose-prompt',el=>{

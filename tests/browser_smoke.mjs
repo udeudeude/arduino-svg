@@ -175,6 +175,13 @@ try{
     'Tour loops back to the first verified header after all five stops');
   await tracePhone.click('#zoom-fit');
   assert.equal((await tourButtons()).text,'Trace','Fit resets the tour to the first physical pad');
+  const cleanFit=await tracePhone.evaluate(()=>({
+    findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
+    rotateHidden:document.querySelector('#canvas-rotate').hidden,
+    moveBadges:document.querySelectorAll('[data-ui="compact-move-handle"]').length
+  }));
+  assert(cleanFit.findRight<=375&&cleanFit.rotateHidden&&cleanFit.moveBadges===0,
+    'Fit must clear the inspected button handle and show Find, not leave an edit badge over the circuit');
   // A second destructive touch bug lived at *focused Fit*, not magnified
   // Read: dragging the tiny full-board view moved the whole wired Uno.
   // The full-canvas workspace should pan until the deliberate MOVE handle is
@@ -229,11 +236,12 @@ try{
   const tapControls=await tracePhone.evaluate(()=>({
     findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
     rotateDisplay:getComputedStyle(document.querySelector('#canvas-rotate')).display,
+    moveDisplay:getComputedStyle(document.querySelector('[data-ui="compact-move-handle"]')).display,
     documentWidth:document.documentElement.scrollWidth
   }));
   assert(tapControls.findRight<=375&&tapControls.documentWidth<=375&&
-    tapControls.rotateDisplay==='none',
-    'Tap-magnification must not resurrect Rotate and push Find outside the 375px screen');
+    tapControls.rotateDisplay==='none'&&tapControls.moveDisplay==='none',
+    'Tap-magnification must not resurrect edit controls and push Find outside the 375px screen');
   await tracePhone.screenshot({path:join(output,'mobile-focus-tap-led-magnified.png'),fullPage:true});
   await focusTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await tracePhone.setViewport({width:320,height:667});

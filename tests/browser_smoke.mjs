@@ -103,6 +103,53 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // The smaller split phone canvas is an especially dangerous place for a
+  // touch to become an unintended component MOVE. A finger swiping across
+  // the real Uno must pan without mutating its 44 real contacts, but tapping
+  // the board must still select it in the Inspector. Deliberate edits remain
+  // accessible through MOVE handles and the Inspector nudge actions.
+  const splitSwipe=await browser.newPage();
+  await splitSwipe.setViewport({width:375,height:667});
+  await splitSwipe.goto(base,{waitUntil:'networkidle0'});
+  await splitSwipe.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused'));
+  await splitSwipe.click('#zoom-focus');
+  await splitSwipe.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#status').parentElement===document.querySelector('.panel-right'));
+  await splitSwipe.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const splitBefore=await splitSwipe.evaluate(()=>({
+    document:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  }));
+  const splitBoardPoint=await splitSwipe.evaluate(()=>{
+    const view=document.querySelector('#viewport').getBoundingClientRect();
+    const controls=document.querySelector('.workspace-controls').getBoundingClientRect();
+    for(let y=Math.ceil(controls.bottom+24);y<view.bottom-20;y+=5)
+      for(let x=Math.ceil(view.left+35);x<view.right-30;x+=5)
+        if(document.elementFromPoint(x,y)?.closest?.('[data-part-id]')?.dataset.partId==='board')
+          return {x,y};
+    return null;
+  });
+  assert(splitBoardPoint,'The official Uno must be visible and touchable in split-phone Pins');
+  const splitTouch=await splitSwipe.createCDPSession();
+  await splitTouch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{...splitBoardPoint,id:81,radiusX:2,radiusY:2}]});
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchMove',
+    touchPoints:[{x:splitBoardPoint.x-34,y:splitBoardPoint.y,id:81,radiusX:2,radiusY:2}]});
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.deepEqual(await splitSwipe.evaluate(()=>({
+    document:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  })),splitBefore,'Swiping the real Uno in split-phone Pins must not move the board or change SVG');
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{...splitBoardPoint,id:82,radiusX:2,radiusY:2}]});
+  await splitTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.equal(await splitSwipe.$eval('#inspect-component',select=>select.value),'board',
+    'Tapping the split-phone board must still select genuine hardware in the Inspector');
+  assert.match(await splitSwipe.$eval('#status',el=>el.textContent),/Swipe the canvas to pan/);
+  await splitSwipe.screenshot({path:join(output,'mobile-375-split-safe-swipe-and-tap.png'),fullPage:true});
+  await splitTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await splitSwipe.close();
   // Check a genuinely fresh narrow browser, not a desktop tab resized to
   // 375px. It should open the whole physical board with the readable
   // electrical companion, without requiring an initial tap on Read.

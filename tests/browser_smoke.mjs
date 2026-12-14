@@ -288,6 +288,9 @@ try{
   assert((await tourButtons()).findRight<=375,'Trace must not clip the original Find action');
   await tracePhone.screenshot({path:join(output,'mobile-375-hardware-trace-overview.png'),fullPage:true});
   const expectedStops=['D3 contact','R1','LED 1','GND contact','D2 contact','Button 1','GND contact'];
+  const expectedTouchingWires=[1,2,2,1,1,2,1];
+  assert.equal(await tracePhone.$eval('[data-ui="trace-wire-halo"]',nodes=>nodes.length),0,
+    'Whole-board Fit must not show a misleading highlighted wire before tracing');
   for(let index=0;index<expectedStops.length;index++){
     const before=await tourButtons();
     assert(before.next.includes(expectedStops[index]),'Trace follows proven electrical order');
@@ -298,6 +301,16 @@ try{
       'Trace, Pins and Find must all be reachable at every 375px tour stop');
     assert.equal(await tracePhone.evaluate(()=>document.querySelector('#zoom-label').textContent),'250%',
       'Every selected component or real contact must be readable at 250%');
+    const emphasizedWires=await tracePhone.$eval('[data-ui="trace-wire-halo"]',nodes=>
+      nodes.map(node=>({
+        index:Number(node.closest('[data-wire-index]').dataset.wireIndex),
+        scaling:node.getAttribute('vector-effect'),
+        events:node.getAttribute('pointer-events')
+      })));
+    assert.equal(emphasizedWires.length,expectedTouchingWires[index],
+      'Each physical Trace stop must light only directly attached literal wires');
+    assert(emphasizedWires.every(w=>w.scaling==='non-scaling-stroke'&&w.events==='none'),
+      'Inspection halos must stay legible when zooming and never intercept physical pin taps');
     assert.equal(await tracePhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
       originalTourDocument,'Inspecting a circuit path must not move parts or change the electrical netlist');
     assert.equal(await tracePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),originalTourSvg,
@@ -319,6 +332,8 @@ try{
     'Tour loops back to the first verified header after seven signal, component and ground stops');
   await tracePhone.click('#zoom-fit');
   assert.equal((await tourButtons()).text,'Trace','Fit resets the tour to the first physical pad');
+  assert.equal(await tracePhone.$eval('[data-ui="trace-wire-halo"]',nodes=>nodes.length),0,
+    'Fit must remove all Trace-only highlights without changing source wires');
   const cleanFit=await tracePhone.evaluate(()=>({
     findRight:document.querySelector('#part-locator-toggle').getBoundingClientRect().right,
     rotateHidden:document.querySelector('#canvas-rotate').hidden,

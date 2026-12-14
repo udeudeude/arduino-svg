@@ -1724,19 +1724,29 @@ function updateOverviewWiringVisibility(){
     $('#viewport').clientHeight>=470&&!!panel.querySelector('.overview-row');
   panel.hidden=!shouldShow;
   if(!shouldShow)return;
+  // A long Compose explanation can occupy the space otherwise used by the
+  // new one-tap button. Preserve the original verified connection map first:
+  // collapse only that shortcut before considering hiding the whole panel.
+  panel.classList.remove('overview-compact');
   const viewport=$('#viewport').getBoundingClientRect();
   const status=$('#status').getBoundingClientRect();
   // The status may wrap to three lines after Compose. A fixed 70px bottom
   // offset covered its first line even though the short Fit status passed tests.
   // Position the map above the ACTUAL status, not its assumed height.
   panel.style.bottom=Math.max(70,Math.ceil(viewport.bottom-status.top+9))+'px';
-  const bounds=panel.getBoundingClientRect();
   const controls=$('.workspace-controls').getBoundingClientRect();
-  // Never trade manufacturer artwork or a readable status for the helper map.
-  // Short phones and unusually tall status messages can use Find instead.
-  if(bounds.bottom>status.top-7 ||
-     bounds.top<svg.getBoundingClientRect().bottom+7 ||
-     bounds.top<controls.bottom+7)panel.hidden=true;
+  const crowded=()=>{
+    const bounds=panel.getBoundingClientRect();
+    return bounds.bottom>status.top-7 ||
+      bounds.top<svg.getBoundingClientRect().bottom+7 ||
+      bounds.top<controls.bottom+7;
+  };
+  // Do not let the shortcut erase existing electrical guidance on a phone.
+  if(crowded()&&panel.querySelector('#overview-view-parts'))
+    panel.classList.add('overview-compact');
+  // Never trade manufacturer artwork or a readable status for a helper map.
+  // Very short screens can use Find instead.
+  if(crowded())panel.hidden=true;
 }
 function refreshOverviewWiring(){
   const panel=$('#overview-wiring');

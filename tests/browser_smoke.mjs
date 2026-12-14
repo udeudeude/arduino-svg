@@ -1293,8 +1293,9 @@ try{
   }));
   assert.match(liveComposerError.cause,/Unsupported request: potentiometer/);
   assert.match(liveComposerError.help,/Supported syntax/);
-  assert.deepEqual(await page.$eval('#compose-preview .compose-review-row strong',
-    rows=>rows.map(row=>row.textContent)),['SUPPORTED SYNTAX'],
+  assert.deepEqual(await page.evaluate(()=>
+    [...document.querySelectorAll('#compose-preview .compose-review-row strong')].map(row=>row.textContent)),
+    ['SUPPORTED SYNTAX'],
     'Invalid descriptions should show one concise example, not a misleading calculated circuit');
   assert(!liveComposerError.help.includes('Unsupported request'),
     'Do not repeat the same error twice in a cramped phone dialog');

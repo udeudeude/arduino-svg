@@ -2277,7 +2277,7 @@ function showWireReading(index,side){
     const shortName=def.category==='Boards'
       ?(part.type==='uno-r3-populated'?'Uno':part.type==='nano-populated'?'Nano':def.name)
       :(part.label||def.name).split(' · ')[0];
-    return shortName+' · '+(def.category==='Boards'?(pin.signal||pin.id).split(/[\\s/]+/)[0]:pin.id);
+    return shortName+' · '+(def.category==='Boards'?(pin.signal||pin.id).split(/[\s/]+/)[0]:pin.id);
   };
   const go=(wireIndex,wireSide)=>{
     const next=diagram.connections[wireIndex];

@@ -428,11 +428,29 @@ a{color:#8bcfca}
  }
  /* Reading one literal wire keeps BOTH registered terminals accessible
     while zooming the original vector. Nothing here changes exported artwork. */
- #group-reading-context:has(.wire-reading-guide){max-width:calc(100% - 18px)}
- .wire-reading-guide{display:grid;gap:5px;min-width:0}
- .wire-reading-heading{font-size:12px;line-height:1.25;color:#f2fbf7}
- .wire-reading-caveat{font-size:10px;line-height:1.2;color:#bfdddb}
- .wire-reading-ends{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ /* The previous three-row guide hid a substantial section of the
+    magnified Uno/breadboard. Keep both literal endpoints full-width below
+    a single 44px navigation/header row, without shrinking finger targets. */
+ #group-reading-context:has(.wire-reading-guide){
+   max-width:calc(100% - 18px);padding:6px 7px;margin-top:3px
+ }
+ .wire-reading-guide{
+   display:grid;min-width:0;column-gap:5px;row-gap:3px;
+   grid-template-columns:60px minmax(0,1fr) 60px;
+   grid-template-rows:auto auto minmax(44px,auto);align-items:center
+ }
+ .wire-reading-heading{
+   grid-column:2;grid-row:1;text-align:center;white-space:nowrap;
+   font-size:12px;line-height:1.2;color:#f2fbf7
+ }
+ .wire-reading-caveat{
+   grid-column:2;grid-row:2;text-align:center;
+   font-size:10px;line-height:1.2;color:#bfdddb
+ }
+ .wire-reading-ends{
+   grid-column:1 / -1;grid-row:3;
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px
+ }
  .wire-reading-end,.wire-reading-nav button{
    min-width:0;min-height:44px;padding:6px;border-radius:6px;
    background:#285765;color:#f2fbfa;border:1px solid #6b9da1;
@@ -442,8 +460,13 @@ a{color:#8bcfca}
  .wire-reading-end[aria-pressed="true"]{
    background:#b67c36;color:#14232c;border-color:#f2c16e
  }
- .wire-reading-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
- .wire-reading-nav button{min-height:36px;font-size:11px}
+ .wire-reading-nav{display:contents}
+ .wire-reading-nav button{
+   height:44px;min-height:44px;font-size:11px;padding:3px;
+   align-self:stretch
+ }
+ .wire-reading-nav button:first-child{grid-column:1;grid-row:1 / span 2}
+ .wire-reading-nav button:last-child{grid-column:3;grid-row:1 / span 2}
  .wire-reading-nav button:disabled{opacity:.4;cursor:default}
  .wire-reading-guide button:focus-visible{outline:2px solid #f4cf83;outline-offset:1px}
  /* One row, not a second floating strip across the magnified physical pads. */

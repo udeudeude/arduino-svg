@@ -201,7 +201,7 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 .wire-form-actions button{min-height:44px;width:100%;font-size:14px;touch-action:manipulation}
 .wire-form-feedback{font-size:11px;line-height:1.4;color:#bcd9d9;margin:0;overflow-wrap:anywhere}
 .wire-form-feedback[data-error="true"]{color:#ffd1c0}
-.wire-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.wire-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
 .wire-form-end{min-width:0;background:#1c3844;border:1px solid #476c75;
   border-radius:9px;padding:10px}
 .wire-form-end h4{margin:0 0 7px;font-size:13px;color:#bde9e1}
@@ -209,7 +209,6 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
   min-height:44px;margin:3px 0 9px;font-size:16px}
 .wire-form-end .field-label{display:block;font-size:11px}
 .wire-form-count{font-size:11px;color:#b5cbd0}
-@media(max-width:850px){.wire-form-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){
  .wire-form{padding-top:0}
  .wire-form-actions{top:45px}

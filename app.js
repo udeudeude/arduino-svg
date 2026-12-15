@@ -992,9 +992,16 @@ function inspector(routes,visuals) {
     locate.title='Show the complete official vector including USB, board outline and physical headers';
   locate.style.marginTop='9px';
   locate.onclick=()=>{
-    if(window.matchMedia('(max-width:650px)').matches)setMobileCanvasFocus(true);
+    if(window.matchMedia('(max-width:650px)').matches)
+      setMobileCanvasFocus(true,false); // No unsolicited connected-pad camera.
     // Wait until the panel is collapsed and fit() has updated the camera.
-    requestAnimationFrame(()=>requestAnimationFrame(()=>zoomToComponent(part)));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      zoomToComponent(part);
+      if(mobileCanvasFocus){
+        mobileReadingActive=true;
+        updateMobileReadFitButton(); // The next command must be Fit, never Read.
+      }
+    }));
   };
   target.append(locate);
   // Inspect full-resolution registered artwork even when the canvas is fitted
@@ -1213,6 +1220,9 @@ function zoomAt(value,clientX,clientY) {
   viewport.scrollTop+=after.top+fy*after.height-clientY;
 }
 function zoomToComponent(component){
+  // A previous group-reading caption describes a DIFFERENT camera target.
+  // Never leave it floating over an explicitly selected full board or part.
+  $('#group-reading-context').hidden=true;
   const d=definition(component),size=CircuitRotation.size(component,d);
   const viewport=$('#viewport');
   // The full populated Arduino is a physical object, not just an arbitrary

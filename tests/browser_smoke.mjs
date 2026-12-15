@@ -78,11 +78,31 @@ try{
   assert.deepEqual(reviewFirst.map(end=>end.end),['0','1']);
   assert(reviewFirst.some(end=>/connector64|connector57|D3/i.test(end.label)),
     'Workshop step 1 must expose a literal registered Uno contact');
+  // The selected literal wire must be visible on the real circuit. Its
+  // highlighted route is an inspection-only overlay excluded from SVG export.
+  const firstTrace=await page.evaluate(()=>{
+    const trace=document.querySelector('#selection [data-ui="review-wire-trace"]');
+    const route=window.CircuitAtlas.inspectRoutes()[0].path;
+    return {index:trace?.dataset.wireReviewIndex,
+      path:trace?.querySelector('path')?.getAttribute('d'),
+      ends:[...(trace?.querySelectorAll('[data-review-end]')||[])].map(el=>({
+        x:Number(el.getAttribute('cx')),y:Number(el.getAttribute('cy'))
+      })),route};
+  });
+  assert.equal(firstTrace.index,'0','Review starts with the first *actual* wire highlighted');
+  assert.equal(firstTrace.path,firstTrace.route,'Never approximate the traced electrical route');
+  assert.equal(firstTrace.ends.length,2,'Both registered terminal centers must be outlined');
+  assert(firstTrace.ends.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+  assert(!reviewSvg.includes('review-wire-trace'),'A canvas highlight may never pollute portable SVG');
   await page.click('#wire-review-mark');
+  assert.equal(await page.$eval('#selection [data-ui="review-wire-trace"]',
+    el=>el.dataset.wireReviewIndex),'1','Review advance must update the actual traced wire');
   assert.equal(await page.$eval('#wire-review-progress',el=>el.textContent),'1 of 5 reviewed');
   assert.equal(await page.$eval('#wire-review-position',el=>el.textContent),'Wire 2 / 5',
     'Marking a step should advance to an unchecked connection');
   await page.click('#wire-review-prev');
+  assert.equal(await page.$eval('#selection [data-ui="review-wire-trace"]',
+    el=>el.dataset.wireReviewIndex),'0','Previous must restore the first real wire trace');
   assert.equal(await page.$eval('#wire-review-mark',el=>el.getAttribute('aria-pressed')),'true');
   await page.click('#wire-review-mark');
   assert.equal(await page.$eval('#wire-review-progress',el=>el.textContent),'0 of 5 reviewed',
@@ -257,6 +277,35 @@ try{
   await previewPhone.$eval('#zoom-focus',button=>button.click());
   await previewPhone.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused')
     && Number(document.querySelector('#mobile-resize').getAttribute('aria-valuenow'))<=52);
+  // Capture the actual 375px view before asserting, including on failure.
+  await previewPhone.screenshot({path:join(output,'mobile-375-registered-wire-trace.png')});
+  const phoneWireTrace=await previewPhone.evaluate(()=>{
+    const group=document.querySelector('#selection [data-ui="review-wire-trace"]');
+    return {count:group?.querySelectorAll('[data-review-end]').length??0,
+      index:group?.getAttribute('data-wire-review-index')??null,
+      focused:document.querySelector('main').classList.contains('canvas-focused'),
+      position:group?.getBoundingClientRect().toJSON()??null};
+  });
+  console.log('Phone registered wire trace:',JSON.stringify(phoneWireTrace));
+  const phoneDetailWire=await previewPhone.evaluate(()=>{
+    const group=document.querySelector('.circuit-detail-preview [data-preview-review-wire]');
+    const index=Number(group?.getAttribute('data-preview-review-wire'));
+    return {index,exists:!!group,
+      path:group?.querySelector('path')?.getAttribute('d'),
+      registeredEnds:group?.querySelectorAll('[data-preview-review-end]').length||0,
+      pathAtIndex:window.CircuitAtlas.inspectRoutes()[index]?.path};
+  });
+  assert(phoneDetailWire.exists,'Readable mobile vector crop must visibly indicate the reviewed wire');
+  assert.equal(phoneDetailWire.index,Number(phoneWireTrace.index),
+    'The close-up must track the same review cursor as the entire physical circuit');
+  assert.equal(phoneDetailWire.path,phoneDetailWire.pathAtIndex,
+    'The phone crop must highlight the original routed wire, not an invented connection');
+  assert.equal(phoneDetailWire.registeredEnds,2,'Both original terminals must be outlined in the readable crop');
+  assert.equal(phoneWireTrace.count,2,
+    'Pins must show two real, source-registered ends on the fitted mobile Uno');
+  const phoneReviewPosition=await previewPhone.$eval('#wire-review-position',el=>el.textContent);
+  assert.equal(Number(phoneWireTrace.index)+1,Number(phoneReviewPosition.split(' / ')[0].replace('Wire ','')),
+    'Trace must follow the persisted review cursor even across independent browser tabs');
   await previewPhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const peekGeometry=await previewPhone.evaluate(()=>{
     const panel=document.querySelector('.panel-right');

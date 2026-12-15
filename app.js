@@ -352,6 +352,9 @@ function render() {
       node('title',{},hit,pin.id+' · '+(pin.signal||pin.role));
     }
   }
+  // Make the currently inspected electrical wire visible over the physical
+  // board, without changing its real ink, routing, or exported artwork.
+  drawWireReviewTrace(visuals);
   if(focusedContact) {
     const board=diagram.components.find(part=>part.id===focusedContact.component);
     const def=board&&registry.components[board.type];
@@ -747,6 +750,27 @@ function appendConnectedVectorDetail(panel,inspected){
   });
   original.removeAttribute('id');
   original.removeAttribute('style');
+  // A full Uno appears at only 18% in the phone split, so the live gold
+  // rings alone are too small to identify. Repeat the SAME exact reviewed
+  // route in the Inspector's passive *magnification*, never in export.
+  const current=getWireReview().cursor;
+  const reviewed=diagram.connections[current];
+  if(reviewed){
+    const routes=CircuitRouting.routeAll(diagram.connections,diagram.components,registry);
+    const visual=CircuitCrossings.decorate(routes)[current];
+    const ends=[xy(reviewed.from),xy(reviewed.to)];
+    if(visual?.d&&ends.every(Boolean)){
+      const highlight=node('g',{'data-preview-review-wire':String(current),
+        'pointer-events':'none'},original);
+      node('path',{d:visual.d,fill:'none',stroke:'#f4ac21',
+        'stroke-width':5,'vector-effect':'non-scaling-stroke',
+        'stroke-linecap':'round','stroke-linejoin':'round'},highlight);
+      ends.forEach((point,side)=>node('circle',{
+        cx:point.x,cy:point.y,r:15,fill:'#f4ac21','fill-opacity':.15,
+        stroke:'#9b6100','stroke-width':3,'vector-effect':'non-scaling-stroke',
+        'data-preview-review-end':String(side)},highlight));
+    }
+  }
   original.setAttribute('viewBox',[minX,minY,width,height].join(' '));
   original.setAttribute('preserveAspectRatio','xMidYMid meet');
   original.setAttribute('aria-hidden','true');
@@ -788,6 +812,34 @@ function saveWireReview(saved){
   wireReviewMemory=saved;
   try{localStorage.setItem(WIRE_REVIEW_KEY,JSON.stringify(saved));}catch{}
 }
+// The review card identifies a real registered connection; show that SAME
+// routed path and its two literal terminal centers in the canvas.  This is a
+// detachable, non-interactive UI layer: never encode it into circuit SVG/JSON.
+function drawWireReviewTrace(visuals=null){
+  selectionLayer.querySelector('[data-ui="review-wire-trace"]')?.remove();
+  if(selected||wireMode||!diagram.connections.length||
+    (window.matchMedia('(max-width:650px)').matches&&mobileCanvasFocus))return;
+  const index=getWireReview().cursor;
+  const pair=diagram.connections[index];
+  if(!pair)return;
+  const routed=visuals||
+    CircuitCrossings.decorate(CircuitRouting.routeAll(diagram.connections,diagram.components,registry));
+  const path=routed[index]?.d;
+  const ends=[xy(pair.from),xy(pair.to)];
+  if(!path||ends.some(p=>!p))return;
+  const group=node('g',{'data-ui':'review-wire-trace',
+    'data-wire-review-index':String(index),'pointer-events':'none'},selectionLayer);
+  node('path',{d:path,fill:'none',stroke:'#f8c45b',
+    'stroke-width':5,'vector-effect':'non-scaling-stroke',
+    'stroke-linecap':'round','stroke-linejoin':'round',opacity:.88},group);
+  // Ring size is deliberately larger at phone Fit, where true 2.54 mm
+  // contacts are otherwise just a few pixels. Centers stay source-registered.
+  const radius=Math.min(36,Math.max(13,10/Math.max(.1,zoom)));
+  ends.forEach((point,side)=>node('circle',{
+    cx:point.x,cy:point.y,r:radius,fill:'#f8c45b','fill-opacity':.12,
+    stroke:'#f8c45b','stroke-width':3,'vector-effect':'non-scaling-stroke',
+    'data-review-end':String(side)},group));
+}
 function appendConnectionWalkthrough(panel){
   if(!diagram.connections.length)return;
   const state=getWireReview(),total=diagram.connections.length,index=state.cursor;
@@ -815,7 +867,7 @@ function appendConnectionWalkthrough(panel){
   const move=delta=>{
     const updated=getWireReview();
     updated.cursor=Math.max(0,Math.min(total-1,updated.cursor+delta));
-    saveWireReview(updated);renderInspectorPaths();
+    saveWireReview(updated);renderInspectorPaths();drawWireReviewTrace();
   };
   previous.onclick=()=>move(-1);next.onclick=()=>move(1);
   nav.append(previous,title,next);card.append(nav);
@@ -854,11 +906,12 @@ function appendConnectionWalkthrough(panel){
     }
     saveWireReview(updated);
     renderInspectorPaths();
+    drawWireReviewTrace();
     document.querySelector('#wire-review-mark')?.focus();
   };
   card.append(mark);
   const note=document.createElement('p');note.className='connection-review-note';
-  note.textContent='Electrical review only; not proof of physical jumper placement or an electrical test.';
+  note.textContent='Gold trace and rings mark this exact wire and both registered ends. Not a jumper plan or electrical test.';
   card.append(note);
   panel.append(card);
 }
@@ -2537,6 +2590,7 @@ function setMobileCanvasFocus(on,readImmediately=true){
   updateMobileReadFitButton();
   $('main').classList.toggle('canvas-focused',mobileCanvasFocus);
   dockStatusForLayout();
+  drawWireReviewTrace();
   const button=$('#zoom-focus');
   button.textContent=mobileCanvasFocus?'Pins':'Read';
   button.setAttribute('aria-pressed',String(mobileCanvasFocus));

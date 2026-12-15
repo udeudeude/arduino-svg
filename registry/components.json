@@ -21684,7 +21684,7 @@
       "subtitle": "120 contacts · exact hole pitch; housing illustrative",
       "size": {
         "w": 408,
-        "h": 566
+        "h": 610
       },
       "render": "original-vector",
       "pinDisplay": "none",
@@ -21698,9 +21698,9 @@
         "source": "Circuit Atlas original 120-hole housing and sockets; hole spacing calibrated to Fritzing 0.1-inch breadboard grid",
         "sourceUrl": "https://fritzing.org/fritzings-graphic-standards/",
         "license": "CC0-1.0",
-        "accuracy": "All adjacent tie-point rows and columns are spaced 2.54 mm (35.56 SVG units at 14 units/mm). Rail positions, body outline, housing thickness and tactile fit are illustrative, not measured from a product. Internal conductors retained from the legacy Atlas model."
+        "accuracy": "All adjacent tie-point rows and columns are spaced 2.54 mm (35.56 SVG units at 14 units/mm). Rail positions, body outline, housing thickness and tactile fit are illustrative, not measured from a product. Internal conductors retained from the legacy Atlas model. The center channel follows the Fritzing 420-hole strip pattern: adjacent E/F row centers are 7.62 mm apart (three grid pitches)."
       },
-      "warning": "2.54 mm contact pitch is verified. The 10-column shell and continuous rails are an idealized prototyping model, NOT a specific manufactured breadboard. Inspect actual board strip breaks before assembly.",
+      "warning": "2.54 mm contact pitch is verified. The 10-column shell and continuous rails are an idealized prototyping model, NOT a specific manufactured breadboard. Inspect actual board strip breaks before assembly. E/F rows are 7.62 mm apart around the central trench.",
       "pins": [
         {
           "id": "P1",
@@ -21711,7 +21711,7 @@
         {
           "id": "N1",
           "x": 44,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -21747,31 +21747,31 @@
         {
           "id": "f1",
           "x": 44,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g1",
           "x": 44,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h1",
           "x": 44,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i1",
           "x": 44,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j1",
           "x": 44,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -21783,7 +21783,7 @@
         {
           "id": "N2",
           "x": 79.56,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -21819,31 +21819,31 @@
         {
           "id": "f2",
           "x": 79.56,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g2",
           "x": 79.56,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h2",
           "x": 79.56,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i2",
           "x": 79.56,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j2",
           "x": 79.56,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -21855,7 +21855,7 @@
         {
           "id": "N3",
           "x": 115.12,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -21891,31 +21891,31 @@
         {
           "id": "f3",
           "x": 115.12,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g3",
           "x": 115.12,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h3",
           "x": 115.12,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i3",
           "x": 115.12,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j3",
           "x": 115.12,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -21927,7 +21927,7 @@
         {
           "id": "N4",
           "x": 150.68,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -21963,31 +21963,31 @@
         {
           "id": "f4",
           "x": 150.68,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g4",
           "x": 150.68,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h4",
           "x": 150.68,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i4",
           "x": 150.68,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j4",
           "x": 150.68,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -21999,7 +21999,7 @@
         {
           "id": "N5",
           "x": 186.24,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -22035,31 +22035,31 @@
         {
           "id": "f5",
           "x": 186.24,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g5",
           "x": 186.24,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h5",
           "x": 186.24,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i5",
           "x": 186.24,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j5",
           "x": 186.24,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -22071,7 +22071,7 @@
         {
           "id": "N6",
           "x": 221.8,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -22107,31 +22107,31 @@
         {
           "id": "f6",
           "x": 221.8,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g6",
           "x": 221.8,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h6",
           "x": 221.8,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i6",
           "x": 221.8,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j6",
           "x": 221.8,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -22143,7 +22143,7 @@
         {
           "id": "N7",
           "x": 257.36,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -22179,31 +22179,31 @@
         {
           "id": "f7",
           "x": 257.36,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g7",
           "x": 257.36,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h7",
           "x": 257.36,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i7",
           "x": 257.36,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j7",
           "x": 257.36,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -22215,7 +22215,7 @@
         {
           "id": "N8",
           "x": 292.92,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -22251,31 +22251,31 @@
         {
           "id": "f8",
           "x": 292.92,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g8",
           "x": 292.92,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h8",
           "x": 292.92,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i8",
           "x": 292.92,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j8",
           "x": 292.92,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -22287,7 +22287,7 @@
         {
           "id": "N9",
           "x": 328.48,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -22323,31 +22323,31 @@
         {
           "id": "f9",
           "x": 328.48,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g9",
           "x": 328.48,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h9",
           "x": 328.48,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i9",
           "x": 328.48,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j9",
           "x": 328.48,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         },
         {
@@ -22359,7 +22359,7 @@
         {
           "id": "N10",
           "x": 364.04,
-          "y": 528,
+          "y": 572,
           "role": "rail-"
         },
         {
@@ -22395,31 +22395,31 @@
         {
           "id": "f10",
           "x": 364.04,
-          "y": 314.36,
+          "y": 349.92,
           "role": "breadboard"
         },
         {
           "id": "g10",
           "x": 364.04,
-          "y": 349.92,
+          "y": 385.48,
           "role": "breadboard"
         },
         {
           "id": "h10",
           "x": 364.04,
-          "y": 385.48,
+          "y": 421.04,
           "role": "breadboard"
         },
         {
           "id": "i10",
           "x": 364.04,
-          "y": 421.04,
+          "y": 456.6,
           "role": "breadboard"
         },
         {
           "id": "j10",
           "x": 364.04,
-          "y": 456.6,
+          "y": 492.16,
           "role": "breadboard"
         }
       ],
@@ -22596,7 +22596,7 @@
             "x": 2,
             "y": 2,
             "width": 404,
-            "height": 562,
+            "height": 606,
             "rx": 14,
             "fill": "#e9ece7",
             "stroke": "#9ca7a6",
@@ -22609,7 +22609,7 @@
             "x": 10,
             "y": 10,
             "width": 388,
-            "height": 546,
+            "height": 594,
             "rx": 9,
             "fill": "#f9f9f4",
             "stroke": "#c8d0cb",
@@ -22633,7 +22633,7 @@
           "tag": "rect",
           "attrs": {
             "x": 18,
-            "y": 514,
+            "y": 557,
             "width": 372,
             "height": 29,
             "rx": 7,
@@ -22646,9 +22646,9 @@
           "tag": "line",
           "attrs": {
             "x1": 20,
-            "y1": 278,
+            "y1": 292,
             "x2": 388,
-            "y2": 278,
+            "y2": 292,
             "stroke": "#aeb5b0",
             "stroke-width": 5
           }
@@ -22657,9 +22657,9 @@
           "tag": "line",
           "attrs": {
             "x1": 20,
-            "y1": 291,
+            "y1": 305,
             "x2": 388,
-            "y2": 291,
+            "y2": 305,
             "stroke": "#ffffff",
             "stroke-width": 3
           }
@@ -22679,9 +22679,9 @@
           "tag": "line",
           "attrs": {
             "x1": 22,
-            "y1": 528,
+            "y1": 572,
             "x2": 386,
-            "y2": 528,
+            "y2": 572,
             "stroke": "#6996cb",
             "stroke-width": 1.6
           }
@@ -22701,7 +22701,7 @@
           "tag": "text",
           "attrs": {
             "x": 14,
-            "y": 531,
+            "y": 575,
             "font-size": 17,
             "fill": "#557fb3",
             "font-weight": 700
@@ -22712,7 +22712,7 @@
           "tag": "text",
           "attrs": {
             "x": 44,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22723,7 +22723,7 @@
           "tag": "text",
           "attrs": {
             "x": 79.56,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22734,7 +22734,7 @@
           "tag": "text",
           "attrs": {
             "x": 115.12,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22745,7 +22745,7 @@
           "tag": "text",
           "attrs": {
             "x": 150.68,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22756,7 +22756,7 @@
           "tag": "text",
           "attrs": {
             "x": 186.24,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22767,7 +22767,7 @@
           "tag": "text",
           "attrs": {
             "x": 221.8,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22778,7 +22778,7 @@
           "tag": "text",
           "attrs": {
             "x": 257.36,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22789,7 +22789,7 @@
           "tag": "text",
           "attrs": {
             "x": 292.92,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22800,7 +22800,7 @@
           "tag": "text",
           "attrs": {
             "x": 328.48,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22811,7 +22811,7 @@
           "tag": "text",
           "attrs": {
             "x": 364.04,
-            "y": 284,
+            "y": 300,
             "font-size": 13,
             "text-anchor": "middle",
             "fill": "#76828a"
@@ -22844,7 +22844,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 44,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -22855,7 +22855,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 44,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -22976,7 +22976,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 44,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -22987,7 +22987,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 44,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -23108,7 +23108,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 79.56,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -23119,7 +23119,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 79.56,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -23240,7 +23240,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 79.56,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -23251,7 +23251,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 79.56,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -23372,7 +23372,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 115.12,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -23383,7 +23383,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 115.12,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -23504,7 +23504,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 115.12,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -23515,7 +23515,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 115.12,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -23636,7 +23636,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 150.68,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -23647,7 +23647,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 150.68,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -23768,7 +23768,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 150.68,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -23779,7 +23779,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 150.68,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -23900,7 +23900,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 186.24,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -23911,7 +23911,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 186.24,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -24032,7 +24032,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 186.24,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -24043,7 +24043,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 186.24,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -24164,7 +24164,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 221.8,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -24175,7 +24175,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 221.8,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -24296,7 +24296,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 221.8,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -24307,7 +24307,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 221.8,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -24428,7 +24428,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 257.36,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -24439,7 +24439,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 257.36,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -24560,7 +24560,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 257.36,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -24571,7 +24571,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 257.36,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -24692,7 +24692,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 292.92,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -24703,7 +24703,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 292.92,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -24824,7 +24824,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 292.92,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -24835,7 +24835,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 292.92,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -24956,7 +24956,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 328.48,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -24967,7 +24967,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 328.48,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -25088,7 +25088,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 328.48,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -25099,7 +25099,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 328.48,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -25220,7 +25220,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 364.04,
-            "cy": 528,
+            "cy": 572,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -25231,7 +25231,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 364.04,
-            "cy": 528,
+            "cy": 572,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",
@@ -25352,7 +25352,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 364.04,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 7,
             "fill": "#b5bdb8",
             "stroke": "#ccd3cf",
@@ -25363,7 +25363,7 @@
           "tag": "circle",
           "attrs": {
             "cx": 364.04,
-            "cy": 314.36,
+            "cy": 349.92,
             "r": 4.7,
             "fill": "#394951",
             "stroke": "#5e6d70",

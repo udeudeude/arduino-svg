@@ -2266,7 +2266,7 @@ try{
     createdReading.contact==='connector64','Readable arrival must magnify the documented real Uno D3 contact');
   assert(createdReading.zoom>=55&&createdReading.closeup==='Fit'&&
     /Parts \+ Uno Rev3 D3 \+ D2/.test(createdReading.note)&&
-    /Not jumper placement/.test(createdReading.note),
+    /Not a physical jumper plan/.test(createdReading.note),
     'Readable arrival must identify the real circuit detail and return to the complete diagram');
   assert(createdReading.groupVisible.every(item=>item.visible),
     'Readable arrival must show resistor, LED and button together, not a giant nearly empty PCB crop: '+JSON.stringify(createdReading.groupVisible));

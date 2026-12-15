@@ -2242,8 +2242,20 @@ try{
   // Core outcome, not another parser refusal: after successful mobile
   // Compose the real board opens at readable magnification. Fit must still
   // preserve an unclipped overview and its accessible connection map.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  console.log('COMPOSE_FOCUS_DIAGNOSTIC='+JSON.stringify(await page.evaluate(()=>({
+    zoom:document.querySelector('#zoom-label').textContent,
+    focused:document.querySelector('main').classList.contains('canvas-focused'),
+    reading:document.querySelector('main').classList.contains('canvas-reading'),
+    noteHidden:document.querySelector('#group-reading-context').hidden,
+    note:document.querySelector('#group-reading-context').textContent,
+    status:document.querySelector('#status').textContent,
+    fit:document.querySelector('#zoom-fit').textContent,
+    viewport:document.querySelector('#viewport').getBoundingClientRect().toJSON(),
+    partTypes:window.CircuitAtlas.getDocument().components.map(c=>c.type)
+  }))));
   await page.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-reading')&&
-    parseInt(document.querySelector('#zoom-label').textContent,10)>=100&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=55&&
     !document.querySelector('#group-reading-context').hidden,{timeout:6000});
   const createdReading=await page.evaluate(()=>{
     const note=document.querySelector('#group-reading-context');

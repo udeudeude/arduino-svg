@@ -72,9 +72,9 @@ try{
   const reviewSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
   assert.equal(await page.$eval('#wire-review-progress',el=>el.textContent),
     '0 of 5 reviewed','The new starter starts with unreviewed electrical wires');
-  assert.equal(await page.$eval('.connection-review-end',nodes=>nodes.length),2);
-  const reviewFirst=await page.$eval('.connection-review-end',nodes=>
-    nodes.map(el=>({label:el.getAttribute('aria-label'),end:el.dataset.reviewEnd})));
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.connection-review-end').length),2);
+  const reviewFirst=await page.evaluate(()=>[...document.querySelectorAll('.connection-review-end')]
+    .map(el=>({label:el.getAttribute('aria-label'),end:el.dataset.reviewEnd})));
   assert.deepEqual(reviewFirst.map(end=>end.end),['0','1']);
   assert(reviewFirst.some(end=>/connector64|connector57|D3/i.test(end.label)),
     'Workshop step 1 must expose a literal registered Uno contact');

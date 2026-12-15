@@ -729,7 +729,22 @@ function appendConnectedVectorDetail(panel,inspected){
   const original=svg.cloneNode(true);
   original.querySelector('#selection')?.remove();
   original.querySelectorAll('[data-ui]').forEach(el=>el.remove());
-  original.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  // The duplicate source vector is a visual reference, not a second editor.
+  // Never let its DOM identifiers contaminate normal component selection,
+  // color-band inspection, or global lookup/tests for the REAL canvas.
+  original.querySelectorAll('*').forEach(el=>{
+    if(el.getAttribute('data-part-id')===board.id)
+      el.setAttribute('data-preview-board','true');
+    if(el.classList.contains('wire-ink')){
+      el.classList.remove('wire-ink');
+      el.classList.add('preview-wire-ink');
+      el.setAttribute('data-preview-wire','true');
+    }
+    for(const attr of [...el.attributes])
+      if(attr.name==='id'||attr.name.startsWith('data-')&&
+        !attr.name.startsWith('data-preview-'))
+        el.removeAttribute(attr.name);
+  });
   original.removeAttribute('id');
   original.removeAttribute('style');
   original.setAttribute('viewBox',[minX,minY,width,height].join(' '));

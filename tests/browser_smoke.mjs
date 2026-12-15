@@ -65,6 +65,69 @@ try{
   assert.deepEqual(firstVisit.issues,[]);
   assert.equal(firstVisit.blocked,0,'Do not launch with red dashed broken wires');
   assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
+
+  // Source-calibrated physical breadboard test: the user saw an incorrectly
+  // miniature breadboard against a real Uno. Verify both at ONE world scale.
+  // This independent page never modifies the user's default circuit.
+  const physicalPhone=await browser.newPage();
+  await physicalPhone.setViewport({width:375,height:812,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  await physicalPhone.goto(base,{waitUntil:'networkidle0'});
+  await physicalPhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  const physicalDraft={version:1,components:[
+    {id:'board',type:'uno-r3-populated',x:50,y:80},
+    {id:'proto',type:'breadboard-254',x:1170,y:80}
+  ],connections:[{from:{component:'board',pin:'connector57'},
+      to:{component:'proto',pin:'N1'},color:'#486477'}]};
+  await physicalPhone.evaluate(data=>window.CircuitAtlas.loadDocument(data),physicalDraft);
+  const physicalResult=await physicalPhone.evaluate(()=>{
+    const registry=window.CircuitAtlas.getRegistry().components;
+    const mini=registry['breadboard-254'],uno=registry['uno-r3-populated'];
+    const svg=document.querySelector('#drawing');
+    const part=svg.querySelector('g[data-part-id="proto"]');
+    return {screen:document.documentElement.scrollWidth,correctPart:!!part,
+      contacts:part?.querySelectorAll('[data-pin]').length,
+      ratio:mini.size.h/uno.size.h,physical:mini.physical,
+      valid:window.CircuitAtlas.validate(window.CircuitAtlas.getDocument()),
+      selected:window.CircuitAtlas.getDocument().components.map(p=>p.type),
+      exported:window.CircuitAtlas.exportSVG(),
+      contactCenters:mini.pins.filter(p=>['a1','b1','a2'].includes(p.id)).map(p=>({id:p.id,x:p.x,y:p.y}))};
+  });
+  assert.equal(physicalResult.screen<=375,true,'375px physical editor cannot overflow horizontally');
+  assert(physicalResult.correctPart,'The actual calibrated board must render, not a library-only stub');
+  assert.equal(physicalResult.contacts,120,'All 120 actual hole identities must be selectable');
+  assert(physicalResult.ratio>.7&&physicalResult.ratio<.85,
+    'Board physical height should be proportionate to Arduino, not a tiny conceptual accessory');
+  assert.equal(physicalResult.physical.holePitchMm,2.54);
+  assert.deepEqual(physicalResult.valid,[]);
+  assert(physicalResult.exported.includes('breadboard-254'),'Editable export must use physical registry ID');
+  await physicalPhone.screenshot({path:join(output,'physical-254mm-pitch-375px.png'),fullPage:true});
+  const physicalDesktop=await browser.newPage();
+  await physicalDesktop.setViewport({width:1366,height:900});
+  await physicalDesktop.goto(base,{waitUntil:'networkidle0'});
+  await physicalDesktop.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  await physicalDesktop.evaluate(data=>window.CircuitAtlas.loadDocument(data),physicalDraft);
+  await physicalDesktop.screenshot({path:join(output,'physical-254mm-pitch-desktop.png'),fullPage:true});
+  await physicalDesktop.close();
+  // An old saved sketch must remain untouched until the reader explicitly
+  // requests a different physical model. Upgrade must preserve every wire ID.
+  const oldDraft=JSON.parse(JSON.stringify(physicalDraft));
+  oldDraft.components[1].type='breadboard';
+  await physicalPhone.evaluate(data=>window.CircuitAtlas.loadDocument(data),oldDraft);
+  assert.equal(await physicalPhone.evaluate(()=>window.CircuitAtlas.getDocument().components[1].type),
+    'breadboard','An old project must not silently change its physical contract');
+  const upgraded=await physicalPhone.evaluate(()=>window.CircuitAtlas.upgradeBreadboardScale('proto'));
+  assert.equal(upgraded.type,'breadboard-254');
+  const changed=await physicalPhone.evaluate(()=>({
+    doc:window.CircuitAtlas.getDocument(),
+    issue:window.CircuitAtlas.validate(window.CircuitAtlas.getDocument()),
+    roundtrip:window.CircuitAtlas.recoverSVG(window.CircuitAtlas.exportSVG())
+  }));
+  assert.deepEqual(changed.issue,[]);
+  assert.deepEqual(changed.doc.connections,oldDraft.connections,'No wire endpoints may be retargeted');
+  assert.deepEqual(changed.doc,changed.roundtrip,'Portable SVG round-trip must retain physical-scale contract');
+  await physicalPhone.screenshot({path:join(output,'physical-legacy-upgrade-375px.png'),fullPage:true});
+  await physicalPhone.close();
+
   await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
   // The workshop walkthrough must inspect the EXACT registered wire pairs
   // without rewriting a connection or implying a physical breadboard socket.

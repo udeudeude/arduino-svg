@@ -2828,10 +2828,16 @@ try{
   await page.waitForFunction(()=>document.querySelector('#library-panel').getBoundingClientRect().right<=1,
     {timeout:5000}); // Wait for the mobile drawer's closing animation.
   await page.click('#example');
+  // Example is now a deliberate visual reading workflow, not a silent Fit
+  // reset. Pins must still restore the full inspector/checks interface.
+  await page.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#zoom-focus').textContent==='Pins');
   const canvasWidth=await page.evaluate(()=>document.querySelector('#drawing').getBoundingClientRect().width);
   assert(canvasWidth>280,'Mobile circuit workspace should not be a tiny thumbnail');
+  await page.click('#zoom-focus');
+  await page.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   assert.equal(await page.$eval('#inspector-panel',el=>getComputedStyle(el).display==='none'),false,
-    'Inspector is the default mobile view');
+    'Pins must restore the mobile inspector after reading an example');
   await page.click('#show-checks');
   assert.equal(await page.$eval('#checks-panel',el=>getComputedStyle(el).display==='none'),false);
   assert.equal(await page.$eval('#inspector-panel',el=>getComputedStyle(el).display==='none'),true,

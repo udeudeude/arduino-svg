@@ -1959,6 +1959,7 @@ function closeLibrary(restoreFocus=false){
 let mobileCanvasShare=58;
 let preferredMobileCanvasShare=58;
 let mobileSplitCustomized=false;
+let autoInspectorPreviewSplit=false;
 let mobileCanvasFocus=false;
 let mobileReadingActive=false;
 let mobileFocusTransition=0;
@@ -2438,17 +2439,11 @@ function setMobileCanvasFocus(on,readImmediately=true){
     :'Read the real board and connected pins at a larger scale');
   button.title=mobileCanvasFocus?'Return to the inspector':'Magnify actual connected board pads; Fit shows all wires';
   if(!mobileCanvasFocus){
-    // Pins should reveal the actual connected-vector preview, not just its
-    // heading and the first few pixels below a 375px phone fold. Temporarily
-    // give the Inspector enough space to show the complete cropped hardware.
-    // Never override a split the reader has already dragged or saved.
+    // On an explicit Pins request show the full original-vector crop at once.
+    // Preserve any splitter position the reader has already chosen.
     if(!mobileSplitCustomized && $('.circuit-detail-card') &&
-       window.matchMedia('(max-width:650px)').matches){
-      const usable=Math.max(1,$('main').clientHeight-14);
-      const desiredInspector=Math.min(385,Math.max(150,usable-165));
-      setMobileSplit(Math.min(preferredMobileCanvasShare,
-        Math.floor(100*(usable-desiredInspector)/usable)));
-    }
+       window.matchMedia('(max-width:650px)').matches)
+      expandMobileInspectorPreview();
     $('.panel-right').scrollTop=0;
     if(/^(Reading actual connected board pins|Reading the official board|Whole circuit at)/.test($('#status').textContent))
       markStatus('Pins and electrical checks restored. Tap Read for a close-up of the real board.');
@@ -2487,6 +2482,17 @@ function setMobileCanvasFocus(on,readImmediately=true){
       requestAnimationFrame(readImmediately==='composition'?focusReadableComposition:focusPreferredCircuit);
   });
 }
+// Make connected hardware genuinely visible above the fold when opening
+// Pins. The 385px target includes the original-vector crop and its controls;
+// it is constrained by the canvas's minimum usable 165px height. No artwork,
+// viewport camera, or pin mapping is copied or altered by this layout change.
+function expandMobileInspectorPreview(){
+  const usable=Math.max(1,$('main').clientHeight-14);
+  const desiredInspector=Math.min(385,Math.max(150,usable-165));
+  setMobileSplit(Math.min(preferredMobileCanvasShare,
+    Math.floor(100*(usable-desiredInspector)/usable)));
+  autoInspectorPreviewSplit=true;
+}
 function setMobileSplit(share,save=false) {
   const main=$('main');
   const usable=Math.max(1,main.clientHeight-14);
@@ -2502,6 +2508,7 @@ function setMobileSplit(share,save=false) {
   divider.setAttribute('aria-valuetext','Canvas '+mobileCanvasShare+' percent; inspector '+(100-mobileCanvasShare)+' percent');
   if(save){
     mobileSplitCustomized=true;
+    autoInspectorPreviewSplit=false;
     preferredMobileCanvasShare=mobileCanvasShare;
     try{localStorage.setItem('circuit-atlas-mobile-canvas-share',String(preferredMobileCanvasShare));}catch{}
   }
@@ -2549,9 +2556,16 @@ function setupMobileSplit(){
     fit();
   });
   window.addEventListener('resize',()=>{
-    if(window.matchMedia('(max-width:650px)').matches)
-      setMobileSplit(preferredMobileCanvasShare);
-    else if(mobileCanvasFocus)setMobileCanvasFocus(false);
+    if(window.matchMedia('(max-width:650px)').matches){
+      // A browser screenshot, keyboard resize or device rotation must not
+      // silently undo the reader's open preview and hide it below the fold.
+      if(autoInspectorPreviewSplit&&!mobileCanvasFocus&&!mobileSplitCustomized)
+        expandMobileInspectorPreview();
+      else setMobileSplit(preferredMobileCanvasShare);
+    }else{
+      autoInspectorPreviewSplit=false;
+      if(mobileCanvasFocus)setMobileCanvasFocus(false);
+    }
     dockStatusForLayout();
     // Re-fit only users already viewing the *entire* circuit. Preserve
     // intentional Read, Find, and pinch magnification on orientation changes.

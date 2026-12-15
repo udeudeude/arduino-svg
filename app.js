@@ -750,6 +750,27 @@ function appendConnectedVectorDetail(panel,inspected){
   });
   original.removeAttribute('id');
   original.removeAttribute('style');
+  // A full Uno appears at only 18% in the phone split, so the live gold
+  // rings alone are too small to identify. Repeat the SAME exact reviewed
+  // route in the Inspector's passive *magnification*, never in export.
+  const current=getWireReview().cursor;
+  const reviewed=diagram.connections[current];
+  if(reviewed){
+    const routes=CircuitRouting.routeAll(diagram.connections,diagram.components,registry);
+    const visual=CircuitCrossings.decorate(routes)[current];
+    const ends=[xy(reviewed.from),xy(reviewed.to)];
+    if(visual?.d&&ends.every(Boolean)){
+      const highlight=node('g',{'data-preview-review-wire':String(current),
+        'pointer-events':'none'},original);
+      node('path',{d:visual.d,fill:'none',stroke:'#f4ac21',
+        'stroke-width':5,'vector-effect':'non-scaling-stroke',
+        'stroke-linecap':'round','stroke-linejoin':'round'},highlight);
+      ends.forEach((point,side)=>node('circle',{
+        cx:point.x,cy:point.y,r:15,fill:'#f4ac21','fill-opacity':.15,
+        stroke:'#9b6100','stroke-width':3,'vector-effect':'non-scaling-stroke',
+        'data-preview-review-end':String(side)},highlight));
+    }
+  }
   original.setAttribute('viewBox',[minX,minY,width,height].join(' '));
   original.setAttribute('preserveAspectRatio','xMidYMid meet');
   original.setAttribute('aria-hidden','true');

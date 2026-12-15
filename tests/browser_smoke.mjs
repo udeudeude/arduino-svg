@@ -3637,6 +3637,9 @@ try{
   assert(plate.matte>=10,'Publication typography and rules should be editable vector elements');
   assert.match(plate.printCredits,/CIRCUIT STUDY/);
   assert.match(plate.printCredits,/ARTWORK & RIGHTS/);
+   assert.match(plate.printCredits,/CONNECTION INDEX/,'Exported plate must index real wires');
+   assert.match(plate.printCredits,/not a physical jumper-placement plan/);
+
   assert.match(plate.printCredits,/KiCad Library Contributors/);
   assert.equal(plate.imageCount,0,'Plate must never be rasterized or include external assets');
   assert(plate.metadata.includes('connectorGeometry'));

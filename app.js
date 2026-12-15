@@ -2205,7 +2205,17 @@ function focusReadableComposition(){
   const board=diagram.components.find(part=>
     part.type==='uno-r3-populated'||part.type==='nano-populated');
   const companions=diagram.components.filter(part=>part!==board);
-  if(!board||!companions.length||companions.length>6){
+  // An explicitly requested bare Uno is a whole physical object, not a
+  // circuit detail. Do not replace its source-verified USB/outline with a
+  // meaningless 115% crop of the unconnected middle of the PCB. Read remains
+  // available on demand to inspect the real header at full size.
+  if(board&&!companions.length){
+    markStatus('Unwired '+(board.type==='uno-r3-populated'?'Uno Rev3':'Nano')+
+      ' shown in full at '+Math.round(zoom*100)+
+      '%. Read magnifies the real board; Find locates physical pins.');
+    return;
+  }
+  if(!board||companions.length>6){
     focusReadableCircuit();
     return;
   }
@@ -3064,6 +3074,11 @@ function bindControls() {
       const sample=CircuitCompose.compose('Arduino Uno Rev3 with one red LED on D3',registry);
       setDocument(sample.diagram);
       markStatus('Example: licensed Arduino Uno Rev3 artwork and verified D3/GND contacts. Not an assembly photograph.');
+      // Like Compose, an explicitly requested example should arrive with its
+      // *wired components* readable on a phone, not another 24% thumbnail.
+      // The source-vector view and Fit remain the complete physical overview.
+      if(window.matchMedia('(max-width:650px)').matches)
+        requestAnimationFrame(()=>setMobileCanvasFocus(true,'composition'));
     }catch(error){markStatus(error.message,true);}
   };
   $('#routing-demo').onclick=async()=>{

@@ -161,6 +161,98 @@ try{
     parseInt(document.querySelector('#zoom-label').textContent,10)<40);
   await preservedPinsPhone.close();
 
+  // The example button is an explicit request to see an actual *circuit*.
+  // Unlike first arrival (whole official board), a mobile example should
+  // enter the tested group close-up, not abandon its LED at thumbnail scale.
+  const examplePhone=await browser.newPage();
+  await examplePhone.setViewport({width:375,height:667});
+  await examplePhone.goto(base,{waitUntil:'networkidle0'});
+  await examplePhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  await examplePhone.$eval('#example',button=>button.click());
+  await examplePhone.waitForFunction(()=>
+    document.querySelector('#zoom-fit').textContent==='Fit'&&
+    document.querySelector('#group-reading-context').hidden===false&&
+    document.querySelector('#group-reading-context').textContent.includes('Parts + Uno Rev3'),
+    {timeout:6000});
+  const exampleReading=await examplePhone.evaluate(()=>({
+    zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+    note:document.querySelector('#group-reading-context').textContent,
+    parts:window.CircuitAtlas.getDocument().components.map(c=>c.type),
+    width:document.documentElement.scrollWidth,
+    document:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  }));
+  assert(exampleReading.zoom>=60,'Example must open at real component scale on a 375px phone');
+  assert.deepEqual(exampleReading.parts.sort(),['led','resistor','uno-r3-populated']);
+  assert.equal(exampleReading.width,375,'Example close-up cannot overflow the page');
+  await examplePhone.screenshot({path:join(output,'mobile-example-readable-arrival.png'),fullPage:true});
+  await examplePhone.click('#zoom-fit');
+  await examplePhone.waitForFunction(()=>
+    document.querySelector('#zoom-fit').textContent==='Read'&&
+    document.querySelector('#group-reading-context').hidden);
+  assert.equal(JSON.stringify(await examplePhone.evaluate(()=>window.CircuitAtlas.getDocument())),
+    exampleReading.document,'Viewing an example cannot change its document');
+  assert.equal(await examplePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),
+    exampleReading.svg,'The example camera cannot alter exported SVG');
+  await examplePhone.screenshot({path:join(output,'mobile-example-full-uno-fit.png'),fullPage:true});
+  await examplePhone.close();
+
+  // An explicitly composed *bare* Uno is not a wired detail. Previously its
+  // mobile arrival cropped into an arbitrary 115% region of empty board,
+  // hiding the USB and true outline. Keep the whole real board visible until
+  // the user explicitly chooses Read.
+  const barePhone=await browser.newPage();
+  await barePhone.setViewport({width:375,height:667});
+  await barePhone.goto(base,{waitUntil:'networkidle0'});
+  await barePhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  await barePhone.click('#compose');
+  await barePhone.$eval('#compose-prompt',prompt=>{
+    prompt.value='Arduino Uno';
+    prompt.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await barePhone.click('#compose-submit');
+  await barePhone.waitForFunction(()=>
+    !document.querySelector('#composer').open&&
+    document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#zoom-fit').textContent==='Read'&&
+    /Unwired Uno Rev3 shown in full/.test(document.querySelector('#status').textContent),
+    {timeout:6000});
+  const bareArrival=await barePhone.evaluate(()=>{
+    const frame=document.querySelector('#viewport').getBoundingClientRect();
+    const board=document.querySelector('[data-part-id="board"]').getBoundingClientRect();
+    return {zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      board:board.toJSON(),viewport:frame.toJSON(),
+      noteHidden:document.querySelector('#group-reading-context').hidden,
+      width:document.documentElement.scrollWidth,
+      components:window.CircuitAtlas.getDocument().components,
+      connections:window.CircuitAtlas.getDocument().connections,
+      document:JSON.stringify(window.CircuitAtlas.getDocument()),
+      svg:window.CircuitAtlas.exportSVG()};
+  });
+  assert.equal(bareArrival.components.length,1,'Bare board must not invent loads');
+  assert.equal(bareArrival.components[0].type,'uno-r3-populated');
+  assert.equal(bareArrival.connections.length,0);
+  assert(bareArrival.zoom>=20&&bareArrival.zoom<60,
+    'Unwired Uno must initially show the complete mechanical board rather than a random 115% crop');
+  assert(bareArrival.board.left>=bareArrival.viewport.left-6&&
+    bareArrival.board.right<=bareArrival.viewport.right+6&&
+    bareArrival.board.top>=bareArrival.viewport.top-6&&
+    bareArrival.board.bottom<=bareArrival.viewport.bottom+6,
+    'The actual USB-left bare board silhouette must be completely visible');
+  assert(bareArrival.noteHidden&&bareArrival.width===375);
+  await barePhone.screenshot({path:join(output,'mobile-composed-unwired-official-uno-full.png'),fullPage:true});
+  await barePhone.click('#zoom-fit');
+  await barePhone.waitForFunction(()=>
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=110&&
+    document.querySelector('#zoom-fit').textContent==='Fit');
+  assert.equal(JSON.stringify(await barePhone.evaluate(()=>window.CircuitAtlas.getDocument())),
+    bareArrival.document,'Bare board Read must remain non-destructive');
+  assert.equal(await barePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),
+    bareArrival.svg,'Bare board reading must not change manufacturer source art');
+  // All Puppeteer pages share this test browser context. Restore fresh-visit
+  // storage before the established first-launch tests below.
+  await barePhone.evaluate(()=>localStorage.removeItem('circuit-atlas'));
+  await barePhone.close();
   // A fitted 375px Uno gives its real LED/resistor/button only a few
   // dozen screen pixels. The grouped Find close-up must make ALL three
   // existing source vectors readable together, not invent a second diagram.
@@ -2736,10 +2828,19 @@ try{
   await page.waitForFunction(()=>document.querySelector('#library-panel').getBoundingClientRect().right<=1,
     {timeout:5000}); // Wait for the mobile drawer's closing animation.
   await page.click('#example');
+  // Example is now a deliberate visual reading workflow, not a silent Fit
+  // reset. Pins must still restore the full inspector/checks interface.
+  await page.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#zoom-focus').textContent==='Pins');
   const canvasWidth=await page.evaluate(()=>document.querySelector('#drawing').getBoundingClientRect().width);
   assert(canvasWidth>280,'Mobile circuit workspace should not be a tiny thumbnail');
+  await page.click('#zoom-focus');
+  await page.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   assert.equal(await page.$eval('#inspector-panel',el=>getComputedStyle(el).display==='none'),false,
-    'Inspector is the default mobile view');
+    'Pins must restore the mobile inspector after reading an example');
+  // The subsequent inspector regressions intentionally exercise a fitted
+  // whole circuit, not the preserved close-up from the preceding Example.
+  await page.click('#zoom-fit');
   await page.click('#show-checks');
   assert.equal(await page.$eval('#checks-panel',el=>getComputedStyle(el).display==='none'),false);
   assert.equal(await page.$eval('#inspector-panel',el=>getComputedStyle(el).display==='none'),true,

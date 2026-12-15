@@ -2438,10 +2438,16 @@ function showWireReading(index,side){
   });
   const controls=document.createElement('div');controls.className='wire-reading-nav';
   const previous=document.createElement('button');previous.type='button';
-  previous.dataset.wireStep='previous';previous.textContent='← Previous wire';
+  // Compact visual labels make room for the actual vector underneath on a
+  // 375px phone; explicit accessible names retain the complete navigation.
+  previous.dataset.wireStep='previous';previous.textContent='← Prev';
+  previous.setAttribute('aria-label','Previous direct wire');
+  previous.title='Previous direct wire';
   previous.disabled=index===0;previous.onclick=()=>go(index-1,0);
   const next=document.createElement('button');next.type='button';
-  next.dataset.wireStep='next';next.textContent='Next wire →';
+  next.dataset.wireStep='next';next.textContent='Next →';
+  next.setAttribute('aria-label','Next direct wire');
+  next.title='Next direct wire';
   next.disabled=index===diagram.connections.length-1;next.onclick=()=>go(index+1,0);
   controls.append(previous,next);
   container.append(endsRow,controls);

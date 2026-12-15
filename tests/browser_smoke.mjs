@@ -716,6 +716,11 @@ try{
       names:buttons.map(button=>button.textContent),
       active:buttons.map(button=>button.getAttribute('aria-pressed')),
       heights:buttons.map(button=>button.getBoundingClientRect().height),
+      navHeights:[...guide.querySelectorAll('.wire-reading-nav button')]
+        .map(button=>button.getBoundingClientRect().height),
+      navNames:[...guide.querySelectorAll('.wire-reading-nav button')]
+        .map(button=>button.getAttribute('aria-label')),
+      noteHeight:guideRect.height,
       right:guideRect.right,top:guideRect.top,bottom:guideRect.bottom,
       canvasBottom:canvas.bottom,ringY:ring?.getBoundingClientRect().top,
       docWidth:document.documentElement.scrollWidth};
@@ -728,6 +733,9 @@ try{
   assert(walked.heights.every(h=>h>=44)&&walked.right<=375&&walked.docWidth<=375&&
     walked.top>=0&&walked.bottom<=walked.canvasBottom,
     'Paired physical contacts must remain touchable and fully visible at 375px');
+  assert(walked.noteHeight<=120&&walked.navHeights.every(h=>h>=44)&&
+    walked.navNames.join(' / ')==='Previous direct wire / Next direct wire',
+    'A two-row guide must free genuine board pixels and retain both 44px wire controls');
   await phoneWelcome.screenshot({path:join(output,'mobile-375-wire-guide-resistor-end.png'),fullPage:true});
   await phoneWelcome.click('#group-reading-context [data-wire-side="1"]');
   await phoneWelcome.waitForFunction(()=>
@@ -3269,6 +3277,9 @@ try{
       actualContact:document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact'),
       selected:document.querySelector('.wire-reading-end[aria-pressed="true"]')?.dataset.wireSide,
       firstHeight:document.querySelector('.wire-reading-end')?.getBoundingClientRect().height,
+      guideHeight:document.querySelector('#group-reading-context')?.getBoundingClientRect().height,
+      navHeights:[...document.querySelectorAll('.wire-reading-nav button')]
+        .map(button=>button.getBoundingClientRect().height),
       status:document.querySelector('#status').textContent,
       zoom:document.querySelector('#zoom-label').textContent,
       screenWidth:document.documentElement.scrollWidth,
@@ -3278,6 +3289,8 @@ try{
     assert.equal(directStep.actualContact,literalStops[i].pin);
     assert.equal(directStep.selected,String(i));
     assert(directStep.firstHeight>=44,'Direct wire pair must have reachable 44px touch actions');
+    assert(directStep.guideHeight<=120&&directStep.navHeights.every(h=>h>=44),
+      'Incomplete-board Trace guide must be compact without sacrificing fingertip actions');
     assert.equal(directStep.zoom,'250%','Unknown topologies still magnify original registered pads');
     assert.match(directStep.status,/Direct wire 1 of /);
     assert.equal(directStep.screenWidth,375,'Trace cannot push Find off the iPhone');

@@ -2243,17 +2243,6 @@ try{
   // Compose the real board opens at readable magnification. Fit must still
   // preserve an unclipped overview and its accessible connection map.
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  console.log('COMPOSE_FOCUS_DIAGNOSTIC='+JSON.stringify(await page.evaluate(()=>({
-    zoom:document.querySelector('#zoom-label').textContent,
-    focused:document.querySelector('main').classList.contains('canvas-focused'),
-    reading:document.querySelector('main').classList.contains('canvas-reading'),
-    noteHidden:document.querySelector('#group-reading-context').hidden,
-    note:document.querySelector('#group-reading-context').textContent,
-    status:document.querySelector('#status').textContent,
-    fit:document.querySelector('#zoom-fit').textContent,
-    viewport:document.querySelector('#viewport').getBoundingClientRect().toJSON(),
-    partTypes:window.CircuitAtlas.getDocument().components.map(c=>c.type)
-  }))));
   await page.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-reading')&&
     parseInt(document.querySelector('#zoom-label').textContent,10)>=55&&
     !document.querySelector('#group-reading-context').hidden,{timeout:6000});
@@ -2276,7 +2265,7 @@ try{
   assert(createdReading.originalVector&&createdReading.partType==='uno-r3-populated'&&
     createdReading.contact==='connector64','Readable arrival must magnify the documented real Uno D3 contact');
   assert(createdReading.zoom>=55&&createdReading.closeup==='Fit'&&
-    /Connected parts and actual .* digital header/.test(createdReading.note)&&
+    /Parts \+ Uno Rev3 D3 \+ D2/.test(createdReading.note)&&
     /Not jumper placement/.test(createdReading.note),
     'Readable arrival must identify the real circuit detail and return to the complete diagram');
   assert(createdReading.groupVisible.every(item=>item.visible),
@@ -2285,7 +2274,6 @@ try{
     createdReading.rect.right<=createdReading.viewport.right+1,
     'Readable close-up guidance must fit a 375px iPhone without hiding horizontal controls');
   await page.screenshot({path:join(output,'mobile-composed-readable-arrival.png'),fullPage:true});
-  console.log('ATLAS_READ_JPEG='+Buffer.from(await page.screenshot({type:'jpeg',quality:35})).toString('base64'));
   await page.click('#zoom-fit');
   await page.waitForFunction(()=>document.querySelector('#zoom-fit').textContent==='Read'&&
     document.querySelector('#group-reading-context').hidden);
@@ -2305,7 +2293,6 @@ try{
     composedFitSpacing.drawing.top-composedFitSpacing.rail.bottom<35,
     'Use empty phone space below controls for the physical board, not 100px of dead air');
   await page.screenshot({path:join(output,'mobile-composed-official-uno.png'),fullPage:true});
-  console.log('ATLAS_FIT_JPEG='+Buffer.from(await page.screenshot({type:'jpeg',quality:35})).toString('base64'));
   // Read must make the actual connected header discernible without stretching
   // a conceptual substitute for the licensed physical board. Fit is still the
   // complete, unmodified electrical overview, so the user can switch scales.

@@ -66,6 +66,7 @@ jobs:
           node tests/compose.mjs
           node tests/rotation.mjs
           node tests/placement.mjs
+          node tests/physical_breadboards.mjs
           node tests/pin-search.mjs
           node tests/networks.mjs
           node tests/electrical.mjs

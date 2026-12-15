@@ -1206,6 +1206,19 @@ try{
   assert(recoveryAction.left>=0&&recoveryAction.right<=375&&recoveryAction.screenWidth<=375,
     'Legacy source recovery must fit a 375px phone');
   assert.match(recoveryAction.explanation,/lost physical header IDs/);
+  // A deprecated rectangular Uno has no authenticated physical header
+  // positions. The new direct-wire tour must not turn its saved logical D/GND
+  // names into claims about actual Arduino socket positions.
+  await legacyFritzingPhone.$eval('#zoom-focus',button=>{
+    if(button.textContent==='Read')button.click();
+  });
+  await legacyFritzingPhone.waitForFunction(()=>
+    document.querySelector('#zoom-focus').textContent==='Pins');
+  assert(await legacyFritzingPhone.$eval('#trace-next',button=>button.hidden),
+    'Do not trace invented physical pin positions on the legacy conceptual Uno');
+  await legacyFritzingPhone.$eval('#zoom-focus',button=>button.click());
+  await legacyFritzingPhone.waitForFunction(()=>
+    document.querySelector('#zoom-focus').textContent==='Read');
   await legacyFritzingPhone.screenshot({
     path:join(output,'mobile-375-old-fritzing-needs-source.png'),fullPage:true});
   await legacyFritzingPhone.click('#legacy-reimport');

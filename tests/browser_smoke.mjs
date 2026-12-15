@@ -1661,15 +1661,20 @@ try{
     'Do not silently replace an intentionally empty saved project');
   await page.setViewport({width:1440,height:920});
   const visibleRegistryCount=await page.evaluate(()=>Object.keys(window.CircuitAtlas.getRegistry().components).length);
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount-1,
-    'Only the source-verified populated Uno must be offered for new projects');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.part-btn').length),visibleRegistryCount-3,
+    'Only source-verified Uno and pitch-calibrated breadboards must be offered for new projects');
   const previews=await page.evaluate(()=>[...document.querySelectorAll('.part-btn')].map(button=>{
     const thumb=button.querySelector('.part-icon svg');
     return {id:button.dataset.add,present:!!thumb,shapes:thumb?.children.length,
       viewBox:thumb?.getAttribute('viewBox'),external:!!thumb?.querySelector('image,foreignObject,script')};
   }));
-  assert.equal(previews.length,visibleRegistryCount-1);
+  assert.equal(previews.length,visibleRegistryCount-3);
   assert(!previews.some(preview=>preview.id==='uno'),'Never offer the misleading legacy Uno icon');
+  assert(!previews.some(preview=>['breadboard','breadboard-half'].includes(preview.id)),
+    'Never offer conceptual-scale breadboards to new projects');
+  assert(previews.some(preview=>preview.id==='breadboard-254')&&
+    previews.some(preview=>preview.id==='breadboard-half-254'),
+    'Calibrated physical breadboards must appear in the new-parts catalog');
   assert(previews.some(preview=>preview.id==='uno-r3-populated'),'Source-verified Uno remains available');
   assert.equal(await page.$eval('#library .category',el=>el.textContent),'Boards',
     'Official boards must appear before the component catalog');

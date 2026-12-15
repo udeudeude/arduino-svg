@@ -26,9 +26,12 @@ assert(equal(pin(mini,'b2').x-pin(mini,'b1').x,pitch));
 assert(equal(pin(mini,'b1').y-pin(mini,'a1').y,pitch));
 assert(equal(pin(mini,'j1').y-pin(mini,'i1').y,pitch));
 assert(equal(pin(mini,'g1').y-pin(mini,'f1').y,pitch));
-assert(equal(pin(mini,'f1').y-pin(mini,'e1').y,pitch*2),
-  'The breadboard centre channel must interrupt the tie rows');
+assert(equal(pin(mini,'f1').y-pin(mini,'e1').y,pitch*3),
+  'The 7.62 mm breadboard centre channel must match the source-scaled half breadboard');
 assert(equal(pin(mini,'P2').x-pin(mini,'P1').x,pitch));
+assert(equal(pin(mini,'f1').y-pin(mini,'e1').y,
+  pin(half,'F1').y-pin(half,'E1').y),
+  'Mini and 420-hole boards must share the same 7.62 mm E/F trench');
 assert.equal(mini.art.filter(s=>s.tag==='circle').length,mini.pins.length*2,
   'Original vector must depict the real registered holes, not painted pseudo-holes');
 assert.equal(mini.pinDisplay,'none','Do not overlay fake markers atop holes');

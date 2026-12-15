@@ -165,7 +165,21 @@ try{
   await boardOverviewPhone.click('#focus-part');
   await boardOverviewPhone.waitForFunction(()=>
     document.querySelector('main').classList.contains('canvas-focused')&&
-    /Entire original Arduino Uno R3 populated board/.test(document.querySelector('#status').textContent));
+    /Entire original Arduino Uno R3 populated board/.test(document.querySelector('#status').textContent)&&
+    document.querySelector('#zoom-fit').textContent==='Fit'&&
+    document.querySelector('#group-reading-context').hidden);
+  // The old Inspector path presented a stale "Parts + Uno · 87%" caption
+  // over a 32% whole-board view, and incorrectly sent Fit into Read again.
+  const inspectorFrame=await boardOverviewPhone.evaluate(()=>{
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    const board=document.querySelector('[data-part-id="board"]').getBoundingClientRect();
+    return {board:board.toJSON(),viewport:viewport.toJSON()};
+  });
+  assert(inspectorFrame.board.left>=inspectorFrame.viewport.left-8&&
+    inspectorFrame.board.right<=inspectorFrame.viewport.right+8&&
+    inspectorFrame.board.top>=inspectorFrame.viewport.top-8&&
+    inspectorFrame.board.bottom<=inspectorFrame.viewport.bottom+8,
+    'Inspector entire-board view must show all USB/outline/headers, with no stale group caption');
   await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-populated-uno-from-inspector.png'),fullPage:true});
   assert.equal(JSON.stringify(await boardOverviewPhone.evaluate(()=>window.CircuitAtlas.getDocument())),
     boardSourceBefore.doc,'Board framing never edits the circuit or physical connector identities');

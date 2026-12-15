@@ -136,6 +136,8 @@ try{
       render:def.render,rotation:part.rotation??0,size:def.size,
       pinD3:def.pins.find(p=>p.signal?.startsWith('D3'))?.id};
   });
+  console.log('Entire official board framing:',JSON.stringify({before:boardSourceBefore.zoom,framed:boardFramed}));
+  await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-populated-uno-from-find.png'),fullPage:true});
   assert.equal(boardFramed.render,'arduino-official-vector');
   assert.equal(boardFramed.pinD3,'connector64');
   assert.equal(boardFramed.rotation,0,"USB remains on the source's left edge");
@@ -148,7 +150,7 @@ try{
     boardFramed.board.bottom<=boardFramed.frame.bottom+8,
     'All edges of official Uno, including its USB side, must be on screen at 375px');
   assert.equal(boardFramed.windowWidth,375,'No horizontal iPhone overflow');
-  await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-populated-uno-from-find.png'),fullPage:true});
+
   // The alternative Inspector entry point should make the same whole-board
   // promise plainly, not keep the misleading old "Zoom to this part" label.
   await boardOverviewPhone.click('#zoom-focus');

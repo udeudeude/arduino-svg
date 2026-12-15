@@ -1183,8 +1183,17 @@ function setWireMode(on) {
     if(window.matchMedia('(max-width:650px)').matches){
       if(mobileCanvasFocus)setMobileCanvasFocus(false,false);
       setMobileTab('inspector');
+      // Wire is primarily a form task. On 375px screens, a 42% inspector
+      // exposes only the heading and action, not the contact selectors.
+      // Temporarily allocate more height to editing, never save over the
+      // person's preferred canvas/inspector ratio.
+      setMobileSplit(31,false);
     }
-  }else CircuitWireForm.reset();
+  }else{
+    CircuitWireForm.reset();
+    if(window.matchMedia('(max-width:650px)').matches)
+      setMobileSplit(preferredMobileCanvasShare,false);
+  }
   $('#wire').setAttribute('aria-pressed',String(on));
   markStatus(on
     ?'Wire: choose two exact registered contacts in Inspector, or tap gold pads. Undo removes a connection.'

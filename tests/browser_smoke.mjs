@@ -103,6 +103,56 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // The 24% whole-Uno mobile view hides real connected hardware. A separate
+  // visual crop must reproduce the *same* registered original paths and
+  // connections in the Inspector, while Fit still shows the USB and outline.
+  const vectorDetail=await page.evaluate(()=>{
+    const frame=document.querySelector('.circuit-detail-preview');
+    const detail=frame?.querySelector('svg');
+    const inspector=document.querySelector('.panel-right');
+    if(!detail)return null;
+    const v=detail.viewBox.baseVal;
+    return {width:v.width,height:v.height,drawings:document.querySelectorAll('#drawing').length,
+      duplicatedIds:detail.querySelectorAll('[id]').length,
+      officialPaths:detail.querySelectorAll('[data-preview-board] path').length,
+      wirePaths:detail.querySelectorAll('[data-preview-wire]').length,
+      mobileVisible:getComputedStyle(frame).display!=='none'&&
+        getComputedStyle(inspector).display!=='none',
+      pageWidth:document.documentElement.scrollWidth};
+  });
+  assert(vectorDetail&&vectorDetail.mobileVisible,
+    'Phone Inspector must contain a visible faithful close-up of connected hardware');
+  assert(vectorDetail.width<850&&vectorDetail.height<650,
+    'Detail must frame connected parts rather than shrink the full Uno again');
+  assert(vectorDetail.officialPaths>100&&vectorDetail.wirePaths===firstVisit.connections.length,
+    'The crop must contain the very same manufacturer paths and actual diagram wires');
+  assert.equal(vectorDetail.drawings,1,'Magnification must not create another editable canvas');
+  assert.equal(vectorDetail.duplicatedIds,0,'The passive vector crop cannot duplicate live SVG IDs');
+  assert.equal(vectorDetail.pageWidth,375,'Hardware close-up cannot widen the iPhone page');
+  await page.$eval('.panel-right',el=>{el.scrollTop=0;});
+  await page.screenshot({path:join(output,'mobile-verified-connected-hardware-preview.png'),fullPage:true});
+  const beforeInspect=await page.evaluate(()=>({
+    doc:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  }));
+  await page.$eval('.circuit-detail-top button',button=>button.click());
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const afterInspect=await page.evaluate(()=>({
+    doc:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG(),
+    zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+    width:document.documentElement.scrollWidth
+  }));
+  assert.equal(afterInspect.doc,beforeInspect.doc,
+    'Inspecting the vector close-up must not mutate pin mapping or wiring');
+  assert.equal(afterInspect.svg,beforeInspect.svg,
+    'The preview must never leak new geometry into portable SVG exports');
+  assert(afterInspect.zoom>firstPhoneGeometry.zoom?.replace?.('%','')*1||afterInspect.zoom>40,
+    'Inspect larger must open an actually magnified vector');
+  assert.equal(afterInspect.width,375);
+  await page.screenshot({path:join(output,'mobile-connected-hardware-inspect-larger.png'),fullPage:true});
+  await page.$eval('#zoom-fit',button=>button.click());
+
   // Regression from hostile code review: removing the old pinch helper also
   // broke the separate on-screen +/- controls. Exercise those REAL buttons
   // with the manufacturer artwork and its registered contacts still present.

@@ -197,6 +197,26 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 #inspector-paths[hidden]{display:none}
 #inspector-paths h3{font-size:12px;font-weight:750;letter-spacing:.055em;color:#bce8e0;margin:0 0 8px}
 .inspector-path{padding:10px 11px;margin:7px 0;border:1px solid #395d67;border-radius:9px;background:#1b3541;color:#f0f6f6;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+
+/* The original registered wire and board art, framed alongside the Fit view.
+   Only the camera changes, not geometry, circuitry or the SVG export. */
+.circuit-detail-card{display:none}
+@media(max-width:650px){
+ .circuit-detail-card{display:block;margin:10px 0 12px;padding:9px;
+   border:1px solid #679590;border-radius:10px;background:#1b3a45}
+ .circuit-detail-top{display:flex;align-items:center;justify-content:space-between;
+   gap:8px;margin-bottom:7px}
+ .circuit-detail-top strong{font-size:12px;line-height:1.3;color:#def3ed}
+ .circuit-detail-top .btn{min-height:44px;flex:none;padding:6px 10px;
+   background:#285d62;color:#f3fffc;border-color:#88b6b0}
+ .circuit-detail-preview{width:100%;height:168px;display:flex;
+   justify-content:center;align-items:center;overflow:hidden;background:#f7f8fa;
+   border-radius:6px;border:1px solid #9cb8b8}
+ .circuit-detail-preview svg{display:block;width:100%;height:100%;max-width:100%}
+ .circuit-detail-card .mini{margin:7px 2px 1px;color:#c5d9d8;
+   font-size:11px;line-height:1.4}
+}
+
 .inspector-path .path-kind{display:block;color:#a7c8cb;font-size:11px;letter-spacing:.035em;margin-bottom:5px}
 .inspector-path .path-link{border:1px solid #4c8287;background:#264d58;border-radius:6px;color:#d9f7f0;min-height:35px;padding:5px 8px;margin:2px 1px;font:inherit;cursor:pointer;touch-action:manipulation}
 .inspector-path .path-link:hover,.inspector-path .path-link:focus-visible{background:#326771;outline-color:#a9f2e4}

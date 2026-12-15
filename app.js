@@ -796,25 +796,29 @@ function appendConnectionWalkthrough(panel){
   const card=document.createElement('section');
   card.id='connection-review';card.className='connection-review';
   card.setAttribute('aria-label','Review registered electrical connections');
-  const heading=document.createElement('div');heading.className='connection-review-heading';
-  const title=document.createElement('strong');title.textContent='Review connections';
-  const progress=document.createElement('span');progress.id='wire-review-progress';
-  progress.textContent=completed+' of '+total+' reviewed';
-  heading.append(title,progress);card.append(heading);
+  // A single 44px navigation/heading row keeps the whole review card
+  // reachable beneath a sticky Inspector tab on a 375px iPhone.
   const nav=document.createElement('div');nav.className='connection-review-nav';
   const previous=document.createElement('button');previous.type='button';previous.className='btn';
-  previous.id='wire-review-prev';previous.textContent='Previous';previous.disabled=index===0;
+  previous.id='wire-review-prev';previous.textContent='←';previous.disabled=index===0;
+  previous.setAttribute('aria-label','Previous registered wire');
+  const title=document.createElement('div');title.className='connection-review-heading';
   const counter=document.createElement('strong');counter.id='wire-review-position';
   counter.textContent='Wire '+(index+1)+' / '+total;
+  const progress=document.createElement('span');progress.id='wire-review-progress';
+  progress.textContent=completed+' of '+total+' reviewed';
+  progress.setAttribute('role','status');
+  title.append(counter,progress);
   const next=document.createElement('button');next.type='button';next.className='btn';
-  next.id='wire-review-next';next.textContent='Next';next.disabled=index===total-1;
+  next.id='wire-review-next';next.textContent='→';next.disabled=index===total-1;
+  next.setAttribute('aria-label','Next registered wire');
   const move=delta=>{
     const updated=getWireReview();
     updated.cursor=Math.max(0,Math.min(total-1,updated.cursor+delta));
     saveWireReview(updated);renderInspectorPaths();
   };
   previous.onclick=()=>move(-1);next.onclick=()=>move(1);
-  nav.append(previous,counter,next);card.append(nav);
+  nav.append(previous,title,next);card.append(nav);
   const ends=document.createElement('div');ends.className='connection-review-ends';
   for(const [side,end] of [pair.from,pair.to].entries()){
     const part=diagram.components.find(p=>p.id===end.component);
@@ -854,7 +858,7 @@ function appendConnectionWalkthrough(panel){
   };
   card.append(mark);
   const note=document.createElement('p');note.className='connection-review-note';
-  note.textContent='Tap A or B to magnify its registered contact on the original vector. “Reviewed” tracks your inspection only; it does not verify a physical jumper, breadboard hole, or electrical test.';
+  note.textContent='Electrical review only; not proof of physical jumper placement or an electrical test.';
   card.append(note);
   panel.append(card);
 }

@@ -1213,7 +1213,9 @@ let pinch=null;
 // Changing the scale around each new midpoint only zooms: it cannot translate
 // the drawing when both fingers move together, and causes zoom/pan drift.
 function zoomToAnchoredPoint(value,anchorX,anchorY,clientX,clientY) {
-  setZoom(value,.01);
+  // A finger or +/- button is an inspection zoom, not Fit: preserve the
+  // established 20% lower bound. Only whole-document Fit may go below 20%.
+  setZoom(value);
   const after=svg.getBoundingClientRect();
   const viewport=$('#viewport');
   viewport.scrollLeft+=after.left+(anchorX-camera.x)*zoom-clientX;

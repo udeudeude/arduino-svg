@@ -2179,6 +2179,15 @@ function focusReadableCircuit(){
   // At 62% the manufacturer pin lettering is still nearly unreadable.
   // Give Read a genuine 115% inspection scale; Fit remains the full overview.
   setZoom(Math.max(zoom,1.15));
+  // A 24% full-circuit thumbnail is not a usable hardware inspection.
+  // Explain the deliberate crop at the point of reading, where the docked
+  // status (below a much larger SVG) can no longer be seen.
+  const readingNote=$('#group-reading-context');
+  readingNote.textContent=(readablePad
+    ? definition(board).name+' · '+(readablePad.pin.signal||readablePad.pin.id)+' connected contact'
+    : definition(board).name+' · board close-up')+
+    ' at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows all parts; Trace visits wire ends. Not jumper placement.';
+  readingNote.hidden=false;
   const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
   viewport.scrollLeft+=rect.left+(point.x-camera.x)*zoom-(frame.left+frame.width/2);
   viewport.scrollTop+=rect.top+(point.y-camera.y)*zoom-(frame.top+frame.height/2);
@@ -2907,6 +2916,12 @@ function bindControls() {
       $('#composer').close();
       const load=result.design.led?result.design.led.seriesResistorOhms+' Ω / ≤'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per LED; ':'';
       markStatus(result.summary+' · '+load+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify physical component specifications. Use Sketch to inspect generated demonstration code.');
+      // The phone's whole-circuit Fit reduces even the genuine 5 mm parts to
+      // pixels. After successful Compose, open the actual connected header at
+      // a readable scale; Fit remains one tap away and exports stay unchanged.
+      // Close the keyboard-bearing dialog before measuring the canvas.
+      if(window.matchMedia('(max-width:650px)').matches)
+        requestAnimationFrame(()=>setMobileCanvasFocus(true));
     }catch(error){
       // Reuse the concise, live explanation beside sticky actions, rather
       // than replacing it with a paragraph that hides the editable field.

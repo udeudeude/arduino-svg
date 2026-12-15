@@ -2239,6 +2239,44 @@ try{
   // release of the Fit ribbon covered that message even though a short status
   // regression passed. Inspect the real positions, including the physical SVG.
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  // Core outcome, not another parser refusal: after successful mobile
+  // Compose the real board opens at readable magnification. Fit must still
+  // preserve an unclipped overview and its accessible connection map.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await page.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-reading')&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=55&&
+    !document.querySelector('#group-reading-context').hidden,{timeout:6000});
+  const createdReading=await page.evaluate(()=>{
+    const note=document.querySelector('#group-reading-context');
+    const drawing=document.querySelector('#drawing');
+    const contact=document.querySelector('[data-ui="focused-contact"]');
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    return {note:note.textContent,rect:note.getBoundingClientRect().toJSON(),
+      viewport:viewport.toJSON(),zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      closeup:document.querySelector('#zoom-fit').textContent,
+      contact:contact?.getAttribute('data-contact'),partType:window.CircuitAtlas.getDocument().components[0].type,
+      originalVector:!!drawing.querySelector('[data-part-id="board"] path'),
+      groupVisible:['r1','led1','button1'].map(id=>{
+        const item=document.querySelector('#parts [data-part-id="'+id+'"]')?.getBoundingClientRect();
+        return {id,visible:!!item&&item.left>=viewport.left-10&&item.right<=viewport.right+10&&
+          item.top>=viewport.top-5&&item.bottom<=viewport.bottom+5};
+      })};
+  });
+  assert(createdReading.originalVector&&createdReading.partType==='uno-r3-populated'&&
+    createdReading.contact==='connector64','Readable arrival must magnify the documented real Uno D3 contact');
+  assert(createdReading.zoom>=55&&createdReading.closeup==='Fit'&&
+    /Parts \+ Uno Rev3 D3 \+ D2/.test(createdReading.note)&&
+    /Not a physical jumper plan/.test(createdReading.note),
+    'Readable arrival must identify the real circuit detail and return to the complete diagram');
+  assert(createdReading.groupVisible.every(item=>item.visible),
+    'Readable arrival must show resistor, LED and button together, not a giant nearly empty PCB crop: '+JSON.stringify(createdReading.groupVisible));
+  assert(createdReading.rect.left>=createdReading.viewport.left-1&&
+    createdReading.rect.right<=createdReading.viewport.right+1,
+    'Readable close-up guidance must fit a 375px iPhone without hiding horizontal controls');
+  await page.screenshot({path:join(output,'mobile-composed-readable-arrival.png'),fullPage:true});
+  await page.click('#zoom-fit');
+  await page.waitForFunction(()=>document.querySelector('#zoom-fit').textContent==='Read'&&
+    document.querySelector('#group-reading-context').hidden);
   const composedFitSpacing=await page.evaluate(()=>{
     const rect=selector=>document.querySelector(selector).getBoundingClientRect();
     return {mapHidden:document.querySelector('#overview-wiring').hidden,

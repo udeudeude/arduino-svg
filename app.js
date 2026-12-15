@@ -2179,6 +2179,15 @@ function focusReadableCircuit(){
   // At 62% the manufacturer pin lettering is still nearly unreadable.
   // Give Read a genuine 115% inspection scale; Fit remains the full overview.
   setZoom(Math.max(zoom,1.15));
+  // A 24% full-circuit thumbnail is not a usable hardware inspection.
+  // Explain the deliberate crop at the point of reading, where the docked
+  // status (below a much larger SVG) can no longer be seen.
+  const readingNote=$('#group-reading-context');
+  readingNote.textContent=(readablePad
+    ? definition(board).name+' · '+(readablePad.pin.signal||readablePad.pin.id)+' connected contact'
+    : definition(board).name+' · board close-up')+
+    ' at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows all parts; Trace visits wire ends. Not jumper placement.';
+  readingNote.hidden=false;
   const frame=viewport.getBoundingClientRect(),rect=svg.getBoundingClientRect();
   viewport.scrollLeft+=rect.left+(point.x-camera.x)*zoom-(frame.left+frame.width/2);
   viewport.scrollTop+=rect.top+(point.y-camera.y)*zoom-(frame.top+frame.height/2);
@@ -2187,6 +2196,62 @@ function focusReadableCircuit(){
       ' board contact at '+Math.round(zoom*100)+
       '%. Orange ring marks the contact. Drag to explore; Fit shows every connection.'
     :'Reading the official board at '+Math.round(zoom*100)+'%. Drag to explore; Fit shows the full drawing.');
+}
+// A fresh Compose needs the *circuit* to be legible, not an enormous crop of
+// empty PCB. Frame genuine discrete component outlines and the physically
+// registered digital header pads together. This is a camera change only.
+function focusReadableComposition(){
+  if(!mobileCanvasFocus||!window.matchMedia('(max-width:650px)').matches)return;
+  const board=diagram.components.find(part=>
+    part.type==='uno-r3-populated'||part.type==='nano-populated');
+  const companions=diagram.components.filter(part=>part!==board);
+  if(!board||!companions.length||companions.length>6){
+    focusReadableCircuit();
+    return;
+  }
+  const bounds=[];
+  for(const part of companions){
+    const size=CircuitRotation.size(part,definition(part));
+    bounds.push({x:part.x-24,y:part.y-36},
+      {x:part.x+size.w+24,y:part.y+size.h+24});
+  }
+  const digitalEnds=diagram.connections.flatMap(w=>[w.from,w.to])
+    .filter(end=>end.component===board.id)
+    .map(end=>{
+      const pin=definition(board).pins.find(p=>p.id===end.pin);
+      return pin&&/^D\d+\b/.test(pin.signal||'')?{pin,point:xy(end)}:null;
+    }).filter(Boolean);
+  for(const item of digitalEnds)
+    bounds.push({x:item.point.x-25,y:item.point.y-32},
+      {x:item.point.x+25,y:item.point.y+25});
+  if(!bounds.length){focusReadableCircuit();return;}
+  const left=Math.min(...bounds.map(p=>p.x)),right=Math.max(...bounds.map(p=>p.x));
+  const top=Math.min(...bounds.map(p=>p.y)),bottom=Math.max(...bounds.map(p=>p.y));
+  const viewport=$('#viewport');
+  // Reserve real room for the zoom rail, the persistent explanation and
+  // touch panning. Never stretch the manufacturer's original vector.
+  const scale=Math.min(1.15,(viewport.clientWidth-40)/(right-left),
+    (viewport.clientHeight-180)/(bottom-top));
+  if(!Number.isFinite(scale)||scale<.45){focusReadableCircuit();return;}
+  mobileReadingActive=true;
+  focusedContact=digitalEnds.length
+    ?{component:board.id,pin:digitalEnds[0].pin.id}:null;
+  updateMobileReadFitButton();
+  render();
+  setZoom(scale);
+  const note=$('#group-reading-context');
+  const signals=[...new Set(digitalEnds.map(item=>
+    (item.pin.signal||item.pin.id).split(' ')[0]))].join(' + ');
+  note.textContent='Parts + '+(board.type==='uno-r3-populated'?'Uno Rev3':'Nano')+
+    ' '+signals+' · '+Math.round(zoom*100)+
+    '%. Drag to inspect; Fit shows the whole circuit. Not a physical jumper plan.';
+  note.hidden=false;
+  const rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
+  const center={x:(left+right)/2,y:(top+bottom)/2};
+  viewport.scrollLeft+=rect.left+(center.x-camera.x)*zoom-(frame.left+frame.width/2);
+  viewport.scrollTop+=rect.top+(center.y-camera.y)*zoom-(frame.top+frame.height/2);
+  markStatus('Readable circuit detail at '+Math.round(zoom*100)+
+    '%. The real connected parts and header are enlarged; Fit shows all wires and the whole Uno.');
 }
 function setMobileCanvasFocus(on,readImmediately=true){
   ++contactNavigation;
@@ -2253,7 +2318,8 @@ function setMobileCanvasFocus(on,readImmediately=true){
       if(!(mobileCanvasFocus&&!readImmediately&&mobileReadingActive))fit();
       updateToolbarNav();
     }
-    if(mobileCanvasFocus&&readImmediately)requestAnimationFrame(focusReadableCircuit);
+    if(mobileCanvasFocus&&readImmediately)
+      requestAnimationFrame(readImmediately==='composition'?focusReadableComposition:focusReadableCircuit);
   });
 }
 function setMobileSplit(share,save=false) {
@@ -2907,6 +2973,12 @@ function bindControls() {
       $('#composer').close();
       const load=result.design.led?result.design.led.seriesResistorOhms+' Ω / ≤'+result.design.led.estimatedPerPinMilliAmps.maximum+' mA per LED; ':'';
       markStatus(result.summary+' · '+load+(result.assignments.buttons.length?'INPUT_PULLUP required; ':'')+'verify physical component specifications. Use Sketch to inspect generated demonstration code.');
+      // The phone's whole-circuit Fit reduces even the genuine 5 mm parts to
+      // pixels. After successful Compose, open the actual connected header at
+      // a readable scale; Fit remains one tap away and exports stay unchanged.
+      // Close the keyboard-bearing dialog before measuring the canvas.
+      if(window.matchMedia('(max-width:650px)').matches)
+        requestAnimationFrame(()=>setMobileCanvasFocus(true,'composition'));
     }catch(error){
       // Reuse the concise, live explanation beside sticky actions, rather
       // than replacing it with a paragraph that hides the editable field.

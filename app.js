@@ -675,6 +675,74 @@ function boardGroundJump(boardId,style){
 // parts cannot be read by sight or tapped reliably. Reuse *proven electrical
 // connectivity* in the Inspector so the first step is not an empty selector.
 // This is explicitly not a breadboard placement or jumper assembly drawing.
+// A second, independently cropped VIEW of the existing rendered vector, not a
+// second diagram. A fitted Uno becomes unreadable on phones; show the exact
+// registered D contacts, resistor/LED/button and their original wire paths
+// without rescaling or editing the actual circuit or exported artwork.
+function appendConnectedVectorDetail(panel,inspected){
+  const board=diagram.components.find(p=>p.id===inspected.board?.id);
+  if(!board||!['uno-r3-populated','nano-populated'].includes(board.type))return;
+  const ids=new Set([
+    ...inspected.outputs.flatMap(p=>[p.resistor,p.component]),
+    ...inspected.inputs.map(p=>p.component)
+  ]);
+  const parts=diagram.components.filter(p=>ids.has(p.id));
+  if(parts.length<2||parts.length>6)return;
+  const points=[];
+  for(const part of parts){
+    const size=CircuitRotation.size(part,definition(part));
+    points.push({x:part.x-14,y:part.y-30},
+      {x:part.x+size.w+14,y:part.y+size.h+14});
+  }
+  // Reuse the registered physical connector coordinates. The cutout never
+  // guesses a header index from an SVG silhouette or draws invented jumpers.
+  const pins=definition(board).pins;
+  const wired=new Set([...inspected.outputs.map(p=>'D'+p.pin),
+    ...inspected.inputs.map(p=>'D'+p.pin)]);
+  const physical=diagram.connections.flatMap(w=>[w.from,w.to])
+    .filter(end=>end.component===board.id)
+    .map(end=>{const pin=pins.find(p=>p.id===end.pin);
+      return pin&&wired.has((pin.signal||'').split(/[^A-Z0-9]/)[0])?xy(end):null;
+    }).filter(Boolean);
+  if(!physical.length)return;
+  for(const p of physical)points.push({x:p.x-15,y:p.y-20},{x:p.x+15,y:p.y+25});
+  const minX=Math.min(...points.map(p=>p.x))-16;
+  const minY=Math.min(...points.map(p=>p.y))-18;
+  const width=Math.max(...points.map(p=>p.x))-minX+16;
+  const height=Math.max(...points.map(p=>p.y))-minY+18;
+  if(![minX,minY,width,height].every(Number.isFinite)||width>900||height>650)return;
+  const card=document.createElement('section');
+  card.className='circuit-detail-card';
+  card.setAttribute('aria-label','Connected hardware magnification');
+  const top=document.createElement('div');top.className='circuit-detail-top';
+  const heading=document.createElement('strong');
+  heading.textContent='The connected hardware';
+  const open=document.createElement('button');open.className='btn';
+  open.type='button';open.textContent='Inspect larger';
+  open.setAttribute('aria-label','Magnify these connected parts in the actual diagram');
+  open.onclick=zoomToConnectedParts;
+  top.append(heading,open);
+  const frame=document.createElement('div');frame.className='circuit-detail-preview';
+  // Cloning the rendered SVG retains every original Arduino path and precisely
+  // the same electrical wires. The trimmed viewBox is only a camera; no image
+  // generation, invented component or separately drawn mechanical detail.
+  const original=svg.cloneNode(true);
+  original.querySelector('#selection')?.remove();
+  original.querySelectorAll('[data-ui]').forEach(el=>el.remove());
+  original.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  original.removeAttribute('id');
+  original.removeAttribute('style');
+  original.setAttribute('viewBox',[minX,minY,width,height].join(' '));
+  original.setAttribute('preserveAspectRatio','xMidYMid meet');
+  original.setAttribute('aria-hidden','true');
+  original.setAttribute('focusable','false');
+  frame.append(original);
+  const explanation=document.createElement('p');explanation.className='mini';
+  explanation.textContent='Magnified crop of the same vector. The Uno contacts are registered; loose parts remain illustrative. Electrical connections, not physical jumper placement.';
+  card.append(top,frame,explanation);
+  panel.append(card);
+}
+
 function renderInspectorPaths(){
   const panel=$('#inspector-paths');
   if(!panel)return;
@@ -689,6 +757,7 @@ function renderInspectorPaths(){
   const header=document.createElement('h3');
   header.textContent=proven?'Follow the connected circuit':'Direct wire connections';
   panel.append(header);
+  if(proven)appendConnectedVectorDetail(panel,inspected);
   const text=value=>document.createTextNode(value);
   const jump=id=>{
     const part=diagram.components.find(c=>c.id===id);

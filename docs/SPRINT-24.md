@@ -18,17 +18,17 @@ Each scheduled execution owns exactly one numbered slot by its **scheduled local
 ## 25-task register
 | # | Objective | Baseline assessed 2026-12-15 | Current |
 |---:|---|---|---|
-| 1 | Consistent real-world physical scale | Partial: inconsistent dimensions | Open |
+| 1 | Consistent real-world physical scale | Partial: inconsistent dimensions | **Partial:** new 120/420-hole physical variants at 14 units/mm and 2.54mm pitch; official Uno pads align, legacy and generic components still illustrative |
 | 2 | Separate physical, schematic, and assembly representations | Missing | Open |
 | 3 | One shared electrical circuit model across representations | Partial | Open |
 | 4 | Fundamentally improve composition and legibility | Partial | Open |
-| 5 | Source-verified vector artwork and licensing | Partial: Uno/Nano source-derived; others illustrative | Open |
+| 5 | Source-verified vector artwork and licensing | Partial: Uno/Nano source-derived; others illustrative | **Partial:** breadboard socket geometry tied to 2.54mm Fritzing graphics standard, original CC0 SVG housing **not** manufacturer-verified |
 | 6 | Complete agent create/open/edit/inspect/validate/render/export harness | Partial: CLI exists | Open |
 | 7 | Direct ChatGPT-to-app editable project handoff | Missing | Open |
 | 8 | Agent-driven licensed component acquisition and registration | Partial | Open |
 | 9 | Source-backed documentation-to-circuit research | Partial | Open |
 | 10 | Round-trip human/agent editing and project synchronization | Missing | Open |
-| 11 | Exact breadboard-hole placement and internal connectivity | Missing | Open |
+| 11 | Exact breadboard-hole placement and internal connectivity | Missing | **Partial:** pin centers and preserved bus nets for two calibrated boards; component lead insertion and physical jumper plans **not** implemented |
 | 12 | Conventional accurate electrical schematics | Partial | Open |
 | 13 | Verified stepwise physical assembly instructions | Partial, not physical | Open |
 | 14 | Electrical specifications and engineering calculations | Partial | Open |
@@ -47,7 +47,7 @@ Each scheduled execution owns exactly one numbered slot by its **scheduled local
 ## Scheduled slots
 | Slot | Local hour (ET) | State | Concrete change / evidence / deficiencies |
 |---:|---|---|---|
-| 01 | 2026-12-15 18:00 | IN PROGRESS | Inspect baseline; develop real-scale foundation. |
+| 01 | 2026-12-15 18:00 | **COMPLETED** | [PR #81](https://github.com/udeudeude/arduino-svg/pull/81), merge `dc902380bbcfaa4ed47a3ddad5edd15af8e834c4`: calibrated 120- and 420-hole breadboards at 2.54mm pitch (14 units/mm), mini center channel 7.62mm; retained legacy designs without conversion, offered reversible one-click upgrade preserving wire endpoints, bus nets, Undo and vector round-trip. [Pull-request checks passed](https://github.com/udeudeude/arduino-svg/actions/runs/49671374231) and [actual 375px/desktop screenshots](https://github.com/udeudeude/arduino-svg/actions/runs/49671374231/artifacts/16939579579) were visually inspected, compared to user's original and source. [GitHub Pages deployment succeeded](https://github.com/udeudeude/arduino-svg/actions/runs/49671615617) on merge revision; production rerun [here](https://github.com/udeudeude/arduino-svg/actions/runs/49671618003). Limitations: housing and generic parts still illustrative, no component insertion, finger-size board holes unavailable at whole-circuit Fit, excessive empty mobile canvas, native Safari not tested, public site external fetch failed. |
 | 02 | 2026-12-15 19:00 | Reserved | — |
 | 03 | 2026-12-15 20:00 | Reserved | — |
 | 04 | 2026-12-15 21:00 | Reserved | — |
@@ -71,6 +71,14 @@ Each scheduled execution owns exactly one numbered slot by its **scheduled local
 | 22 | 2026-12-16 15:00 | Reserved | — |
 | 23 | 2026-12-16 16:00 | Reserved | — |
 | 24 | 2026-12-16 17:00 | Reserved | — |
+
+## Cycle 01 adversarial findings and next highest-impact work
+
+1. **Source:** Arduino's official populated Uno vector and registered 2.54 mm shield pins were already present at baseline. Legacy breadboard art was disproportionately small because arbitrary SVG units were treated as physical units. Added separately calibrated physical components rather than silently corrupting saved documents. Original mini/half IDs remain for compatibility but are hidden from new-part picking.
+2. **Rejected approximation:** Mini-board initial E/F trench was two pitches. The source-aligned 420-hole Fritzing model has **three** pitches = 7.62 mm, so both mini vector and connector coordinates were redrawn; tests compare the two.
+3. **Verification:** all 120/420 pin IDs, electrical bus identities, 2.54 mm horizontal/vertical pitch, 7.62 mm center trench, physical Uno pad pitch within source tolerance, upgraded diagram JSON/SVG round-trip and original wire endpoints, and actual Chromium screenshots inspected at 375px/1366px.
+4. **Remaining visual defects:** whole-circuit phone view ~22% with untouchable sockets, excessive empty vertical canvas, no physically verified jumper/lead insertion or case outline, generic components illustrative, native Safari not tested.
+5. **Next:** non-destructive Physical/Schematic/Assembly representations with stable electrical identities (tasks 2-4), followed by actual socket placement and agent handoff. Do not default to minor toolbars or additional miscellaneous components.
 
 ## Current baseline and citations
 - Pre-sprint main: `8d51ba72b71ffe66606a9142b29297b94c6d8451` (GitHub reports CI and Pages success, **not** independent app retrieval).

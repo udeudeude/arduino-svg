@@ -172,7 +172,7 @@ try{
   await examplePhone.waitForFunction(()=>
     document.querySelector('#zoom-fit').textContent==='Fit'&&
     document.querySelector('#group-reading-context').hidden===false&&
-    /Parts \\+ Uno Rev3/.test(document.querySelector('#group-reading-context').textContent),
+    document.querySelector('#group-reading-context').textContent.includes('Parts + Uno Rev3'),
     {timeout:6000});
   const exampleReading=await examplePhone.evaluate(()=>({
     zoom:parseInt(document.querySelector('#zoom-label').textContent,10),

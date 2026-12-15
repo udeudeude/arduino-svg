@@ -124,6 +124,18 @@ try{
   assert(Math.abs(afterZoomButtons.zoom-beforeZoomButtons.zoom)<=1);
   assert.equal(afterZoomButtons.doc,beforeZoomButtons.doc);
   assert.equal(afterZoomButtons.svg,beforeZoomButtons.svg);
+  // The first anchored-pan implementation inadvertently lowered the normal
+  // minimum magnification from 20% to 1% for +/- and gestures. A 1% Uno is
+  // essentially invisible; only deliberate whole-circuit Fit may go that low.
+  for(let i=0;i<20;i++)await page.$eval('#zoom-out',button=>button.click());
+  assert.equal(await page.$eval('#zoom-label',el=>el.textContent),'20%',
+    'Repeated minus taps must retain the established 20% inspection floor');
+  assert.equal(JSON.stringify(await page.evaluate(()=>
+    window.CircuitAtlas.getDocument())),beforeZoomButtons.doc,
+    'Extreme zoom changes must leave the genuine Uno and all pins intact');
+  await page.$eval('#zoom-fit',button=>button.click());
+  await page.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 
   // Inspection-only touch navigation must follow the same real Uno connector
   // geometry as mouse/toolbar navigation; a blank-grid gesture screenshot

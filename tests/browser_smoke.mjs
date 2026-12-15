@@ -187,7 +187,24 @@ try{
     boardSourceBefore.svg,'The published SVG is identical before and after board inspection');
   await boardOverviewPhone.click('#zoom-fit');
   await boardOverviewPhone.waitForFunction(()=>
-    parseInt(document.querySelector('#zoom-label').textContent,10)<boardFramed.scale);
+    document.querySelector('#zoom-fit').textContent==='Read'&&
+    /Whole circuit at/.test(document.querySelector('#status').textContent)&&
+    document.querySelector('#group-reading-context').hidden);
+  // The board dominates this example's width, so full Fit can round to
+  // the SAME 32% scale as entire-board reading. The actual difference is
+  // document-wide framing, truthful labels and an available Read action.
+  const fullCircuit=await boardOverviewPhone.evaluate(()=>{
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    return [...document.querySelectorAll('#parts [data-part-id]')].map(g=>{
+      const r=g.getBoundingClientRect();
+      return {id:g.dataset.partId,left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+        inside:r.left>=viewport.left-9&&r.right<=viewport.right+9&&
+          r.top>=viewport.top-9&&r.bottom<=viewport.bottom+9};
+    });
+  });
+  assert(fullCircuit.length>=4&&fullCircuit.every(p=>p.inside),
+    'Fit must restore every board and connected discrete component, not merely lower a zoom number');
+  await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-board-return-full-circuit-fit.png'),fullPage:true});
   await boardOverviewPhone.close();
 
   // Returning to Pins from a magnified physical contact must not silently

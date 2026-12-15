@@ -758,6 +758,107 @@ function appendConnectedVectorDetail(panel,inspected){
   panel.append(card);
 }
 
+// A workshop aide over the actual saved terminal pairs, not a claim that a
+// physical breadboard row, component lead or jumper was visually verified.
+// This sidecar never changes the circuit, its pin maps or its portable SVG.
+let wireReviewMemory=null;
+const WIRE_REVIEW_KEY='circuit-atlas-reviewed-wires';
+function wireReviewSignature(){
+  return JSON.stringify([
+    diagram.components.map(p=>[p.id,p.type]),
+    diagram.connections.map(w=>[w.from.component,w.from.pin,w.to.component,w.to.pin])
+  ]);
+}
+function getWireReview(){
+  const signature=wireReviewSignature();
+  let saved=wireReviewMemory;
+  if(!saved||saved.signature!==signature){
+    try{saved=JSON.parse(localStorage.getItem(WIRE_REVIEW_KEY)||'null');}catch{saved=null;}
+  }
+  if(!saved||saved.signature!==signature||!Array.isArray(saved.reviewed))
+    saved={signature,cursor:0,reviewed:[]};
+  saved.cursor=Math.min(diagram.connections.length-1,
+    Math.max(0,Number.isInteger(saved.cursor)?saved.cursor:0));
+  saved.reviewed=[...new Set(saved.reviewed.filter(n=>
+    Number.isInteger(n)&&n>=0&&n<diagram.connections.length))];
+  wireReviewMemory=saved;
+  return saved;
+}
+function saveWireReview(saved){
+  wireReviewMemory=saved;
+  try{localStorage.setItem(WIRE_REVIEW_KEY,JSON.stringify(saved));}catch{}
+}
+function appendConnectionWalkthrough(panel){
+  if(!diagram.connections.length)return;
+  const state=getWireReview(),total=diagram.connections.length,index=state.cursor;
+  const pair=diagram.connections[index],completed=state.reviewed.length;
+  const reviewed=state.reviewed.includes(index);
+  const card=document.createElement('section');
+  card.id='connection-review';card.className='connection-review';
+  card.setAttribute('aria-label','Review registered electrical connections');
+  const heading=document.createElement('div');heading.className='connection-review-heading';
+  const title=document.createElement('strong');title.textContent='Review connections';
+  const progress=document.createElement('span');progress.id='wire-review-progress';
+  progress.textContent=completed+' of '+total+' reviewed';
+  heading.append(title,progress);card.append(heading);
+  const nav=document.createElement('div');nav.className='connection-review-nav';
+  const previous=document.createElement('button');previous.type='button';previous.className='btn';
+  previous.id='wire-review-prev';previous.textContent='Previous';previous.disabled=index===0;
+  const counter=document.createElement('strong');counter.id='wire-review-position';
+  counter.textContent='Wire '+(index+1)+' / '+total;
+  const next=document.createElement('button');next.type='button';next.className='btn';
+  next.id='wire-review-next';next.textContent='Next';next.disabled=index===total-1;
+  const move=delta=>{
+    const updated=getWireReview();
+    updated.cursor=Math.max(0,Math.min(total-1,updated.cursor+delta));
+    saveWireReview(updated);renderInspectorPaths();
+  };
+  previous.onclick=()=>move(-1);next.onclick=()=>move(1);
+  nav.append(previous,counter,next);card.append(nav);
+  const ends=document.createElement('div');ends.className='connection-review-ends';
+  for(const [side,end] of [pair.from,pair.to].entries()){
+    const part=diagram.components.find(p=>p.id===end.component);
+    const def=part&&registry.components[part.type];
+    const pin=def?.pins.find(p=>p.id===end.pin);
+    const btn=document.createElement('button');btn.type='button';btn.className='connection-review-end';
+    const partName=def?.category==='Boards'
+      ?(part.type==='uno-r3-populated'?'Uno Rev3':part.type==='nano-populated'?'Nano':def.name)
+      :(part?.label||def?.name||end.component).split(' · ')[0];
+    const physical=pin?.signal||pin?.id||end.pin;
+    btn.textContent=(side===0?'A · ':'B · ')+partName+' / '+physical;
+    btn.title='Inspect registered '+partName+' terminal '+physical+' ['+end.pin+']';
+    btn.setAttribute('aria-label',btn.title);
+    btn.dataset.reviewEnd=String(side);
+    if(pin)btn.onclick=()=>locateBoardContact(end.component,end.pin,false,{index,side});
+    else{btn.disabled=true;btn.title='This terminal is missing from the current component registry';}
+    ends.append(btn);
+  }
+  card.append(ends);
+  const mark=document.createElement('button');mark.id='wire-review-mark';
+  mark.type='button';mark.className='btn connection-review-mark';
+  mark.setAttribute('aria-pressed',String(reviewed));
+  mark.textContent=reviewed?'Reviewed ✓ · tap to reopen':'Mark this wire reviewed';
+  mark.onclick=()=>{
+    const updated=getWireReview();
+    if(updated.reviewed.includes(index))
+      updated.reviewed=updated.reviewed.filter(n=>n!==index);
+    else{
+      updated.reviewed.push(index);
+      const following=Array.from({length:total},(_,offset)=>(index+1+offset)%total)
+        .find(i=>!updated.reviewed.includes(i));
+      if(following!==undefined)updated.cursor=following;
+    }
+    saveWireReview(updated);
+    renderInspectorPaths();
+    document.querySelector('#wire-review-mark')?.focus();
+  };
+  card.append(mark);
+  const note=document.createElement('p');note.className='connection-review-note';
+  note.textContent='Tap A or B to magnify its registered contact on the original vector. “Reviewed” tracks your inspection only; it does not verify a physical jumper, breadboard hole, or electrical test.';
+  card.append(note);
+  panel.append(card);
+}
+
 function renderInspectorPaths(){
   const panel=$('#inspector-paths');
   if(!panel)return;
@@ -773,6 +874,7 @@ function renderInspectorPaths(){
   header.textContent=proven?'Follow the connected circuit':'Direct wire connections';
   panel.append(header);
   if(proven)appendConnectedVectorDetail(panel,inspected);
+  appendConnectionWalkthrough(panel);
   const text=value=>document.createTextNode(value);
   const jump=id=>{
     const part=diagram.components.find(c=>c.id===id);

@@ -2919,6 +2919,56 @@ try{
       y:(Math.max(r.top,v.top)+Math.min(r.bottom,v.bottom))/2,
       left:document.querySelector('#viewport').scrollLeft};
   });
+  // A two-finger *translation* must pan the existing vector without a
+  // surprise zoom. Previously moving both fingers together did nothing:
+  // every gesture update changed scale around its *new* midpoint rather
+  // than carrying the original circuit point under the moving fingers.
+  const beforeTwoFinger=await page.evaluate(({x,y})=>{
+    const drawing=document.querySelector('#drawing'),rect=drawing.getBoundingClientRect();
+    const box=drawing.viewBox.baseVal;
+    return {
+      point:{x:box.x+(x-rect.left)*box.width/rect.width,
+        y:box.y+(y-rect.top)*box.height/rect.height},
+      left:document.querySelector('#viewport').scrollLeft,
+      zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      document:JSON.stringify(window.CircuitAtlas.getDocument()),
+      svg:window.CircuitAtlas.exportSVG()
+    };
+  },{x:panStart.x,y:panStart.y});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+    {x:panStart.x-25,y:panStart.y,id:91},
+    {x:panStart.x+25,y:panStart.y,id:92}
+  ]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[
+    {x:panStart.x-60,y:panStart.y+18,id:91},
+    {x:panStart.x+25-35,y:panStart.y+18,id:92}
+  ]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+  const afterTwoFinger=await page.evaluate(({x,y})=>{
+    const drawing=document.querySelector('#drawing'),rect=drawing.getBoundingClientRect();
+    const box=drawing.viewBox.baseVal;
+    return {
+      point:{x:box.x+(x-rect.left)*box.width/rect.width,
+        y:box.y+(y-rect.top)*box.height/rect.height},
+      left:document.querySelector('#viewport').scrollLeft,
+      zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      document:JSON.stringify(window.CircuitAtlas.getDocument()),
+      svg:window.CircuitAtlas.exportSVG()
+    };
+  },{x:panStart.x-35,y:panStart.y+18});
+  assert(Math.abs(afterTwoFinger.zoom-beforeTwoFinger.zoom)<=1,
+    'Moving parallel fingers at the same separation must not zoom');
+  assert(afterTwoFinger.left>beforeTwoFinger.left+20,
+    'Two-finger drag must actually move the zoomed canvas, not leave it stranded');
+  assert(Math.abs(afterTwoFinger.point.x-beforeTwoFinger.point.x)<5&&
+    Math.abs(afterTwoFinger.point.y-beforeTwoFinger.point.y)<5,
+    'A physical circuit point must remain underneath the two-finger midpoint');
+  assert.equal(afterTwoFinger.document,beforeTwoFinger.document,
+    'Two-finger inspection cannot move a component or change its pins');
+  assert.equal(afterTwoFinger.svg,beforeTwoFinger.svg,
+    'Two-finger inspection cannot change exported SVG');
+  await page.screenshot({path:join(output,'mobile-two-finger-anchored-pan.png'),fullPage:true});
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
     {x:panStart.x,y:panStart.y,id:3}
   ]});

@@ -1958,6 +1958,7 @@ function closeLibrary(restoreFocus=false){
 // A real grid row separator avoids drawing over the inspector's pin picker.
 let mobileCanvasShare=58;
 let preferredMobileCanvasShare=58;
+let mobileSplitCustomized=false;
 let mobileCanvasFocus=false;
 let mobileReadingActive=false;
 let mobileFocusTransition=0;
@@ -2437,6 +2438,17 @@ function setMobileCanvasFocus(on,readImmediately=true){
     :'Read the real board and connected pins at a larger scale');
   button.title=mobileCanvasFocus?'Return to the inspector':'Magnify actual connected board pads; Fit shows all wires';
   if(!mobileCanvasFocus){
+    // Pins should reveal the actual connected-vector preview, not just its
+    // heading and the first few pixels below a 375px phone fold. Temporarily
+    // give the Inspector enough space to show the complete cropped hardware.
+    // Never override a split the reader has already dragged or saved.
+    if(!mobileSplitCustomized && $('.circuit-detail-card') &&
+       window.matchMedia('(max-width:650px)').matches){
+      const usable=Math.max(1,$('main').clientHeight-14);
+      const desiredInspector=Math.min(385,Math.max(150,usable-165));
+      setMobileSplit(Math.min(preferredMobileCanvasShare,
+        Math.floor(100*(usable-desiredInspector)/usable)));
+    }
     $('.panel-right').scrollTop=0;
     if(/^(Reading actual connected board pins|Reading the official board|Whole circuit at)/.test($('#status').textContent))
       markStatus('Pins and electrical checks restored. Tap Read for a close-up of the real board.');
@@ -2489,6 +2501,7 @@ function setMobileSplit(share,save=false) {
   divider.setAttribute('aria-valuenow',String(mobileCanvasShare));
   divider.setAttribute('aria-valuetext','Canvas '+mobileCanvasShare+' percent; inspector '+(100-mobileCanvasShare)+' percent');
   if(save){
+    mobileSplitCustomized=true;
     preferredMobileCanvasShare=mobileCanvasShare;
     try{localStorage.setItem('circuit-atlas-mobile-canvas-share',String(preferredMobileCanvasShare));}catch{}
   }
@@ -2497,7 +2510,10 @@ function setupMobileSplit(){
   const handle=$('#mobile-resize');
   try {
     const stored=Number(localStorage.getItem('circuit-atlas-mobile-canvas-share'));
-    if(Number.isFinite(stored)&&stored>0)preferredMobileCanvasShare=stored;
+    if(Number.isFinite(stored)&&stored>0){
+      preferredMobileCanvasShare=stored;
+      mobileSplitCustomized=true;
+    }
   }catch{}
   setMobileSplit(preferredMobileCanvasShare);
   dockStatusForLayout();

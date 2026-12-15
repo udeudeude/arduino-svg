@@ -290,7 +290,7 @@ try{
   assert.equal(phoneWireTrace.count,2,
     'Pins must show two real, source-registered ends on the fitted mobile Uno');
   const phoneReviewPosition=await previewPhone.$eval('#wire-review-position',el=>el.textContent);
-  assert.equal(Number(phoneWireTrace.index)+1,Number(/Wire (\\d+)/.exec(phoneReviewPosition)?.[1]),
+  assert.equal(Number(phoneWireTrace.index)+1,Number(phoneReviewPosition.split(' / ')[0].replace('Wire ','')),
     'Trace must follow the persisted review cursor even across independent browser tabs');
   await previewPhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const peekGeometry=await previewPhone.evaluate(()=>{

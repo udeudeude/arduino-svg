@@ -34,7 +34,7 @@ assert.match(wires[0],/D3 PWM \[connector64\]/,'Manufacturer-registered header i
 assert.match(wires[0],/Red LED \(b\) · A/,'The LED anode must retain its exact end');
 assert.match(wires[1],/GND \[connector57\]/,'Real Uno ground, not invented breadboard coordinate');
 assert(result.art.some(s=>s.tag==='text'&&s.text==='CONNECTION INDEX'));
-assert(result.art.some(s=>s.tag==='text'&&s.text.includes('D3 PWM [connector64]')));
+assert(result.art.filter(s=>s.tag==='text').map(s=>s.text).join(' ').includes('D3 PWM [connector64]'), 'Wrapped index must print verified physical D3 terminal');
 assert(result.art.some(s=>s.tag==='text'&&s.text.includes('not a physical jumper')));
 assert.equal(result.indexedConnections,2);
 assert.equal(result.omittedConnections,0);

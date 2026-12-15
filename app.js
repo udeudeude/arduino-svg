@@ -231,7 +231,7 @@ function renderLibrary() {
   for(const [id,d] of Object.entries(registry.components)) {
     // Preserve the old icon for historic projects/imports, but never offer the
     // inaccurate rectangular Uno as a new hardware part.
-    if(id==='uno')continue;
+    if(id==='uno'||id==='breadboard'||id==='breadboard-half')continue; // Preserve legacy geometry for old projects; new parts use true 2.54 mm hole pitch.
     if(filter && !(d.name+' '+d.category+' '+id+' '+(d.subtitle||'')).toLocaleLowerCase().includes(filter))continue;
     if(!categories.has(d.category))categories.set(d.category,[]);
     categories.get(d.category).push({id,d});
@@ -1173,6 +1173,19 @@ function inspector(routes,visuals) {
   // Otherwise the title, import metadata and preview push Rotate offscreen.
   if(window.matchMedia('(max-width:650px)').matches)target.insertBefore(actions,title);
   else target.append(actions);
+  if(part.type==='breadboard'||part.type==='breadboard-half') {
+    const note=document.createElement('p');
+    note.className='mini';
+    note.textContent='Legacy conceptual breadboard: its hole spacing does not share the Arduino Uno’s physical scale. Convert explicitly to preserve all connected pin identities without silently changing saved projects.';
+    target.append(note);
+    const upgrade=document.createElement('button');
+    upgrade.id='upgrade-breadboard-scale';
+    upgrade.className='btn primary';
+    upgrade.textContent='Correct hole pitch to 2.54 mm';
+    upgrade.style.minHeight='44px';
+    upgrade.onclick=()=>upgradeBreadboardScale(part.id);
+    target.append(upgrade);
+  }
   // Board designs retain the actual KiCad reference/value without pretending
   // that a physical land pattern identifies the underlying electronic device.
   const importedPart=Array.isArray(diagram.sourceImport?.parts)
@@ -1786,6 +1799,48 @@ function removeSelection() {
     selected=null;
   });
 }
+
+// Convert a legacy conceptual board without silently reinterpreting old saved
+// connector geometry. The new model has the EXACT SAME pin IDs and internal
+// conductor groups; only its physical socket locations and art change.
+// Explicitly clear manually authored wire bends when the board moves.
+function upgradeBreadboardScale(id,ask=true) {
+  const part=diagram.components.find(c=>c.id===id);
+  const replacements={'breadboard':'breadboard-254','breadboard-half':'breadboard-half-254'};
+  const nextType=part&&replacements[part.type];
+  if(!nextType)return null;
+  const old=registry.components[part.type],replacement=registry.components[nextType];
+  const oldIds=old.pins.map(p=>p.id).sort();
+  const newIds=replacement.pins.map(p=>p.id).sort();
+  if(JSON.stringify(oldIds)!==JSON.stringify(newIds)||
+      JSON.stringify(old.nets)!==JSON.stringify(replacement.nets))
+    throw Error('Cannot scale breadboard: electrical pin contract differs.');
+  const attached=diagram.connections.filter(w=>w.from.component===id||w.to.component===id);
+  const bends=attached.filter(w=>w.waypoints?.length).length;
+  if(ask&&!confirm('Use a breadboard with genuine 2.54 mm hole spacing? The original artwork remains available via Undo. Electrical pin IDs, internal buses, and all '+attached.length+' connections are retained.'+
+    (bends?' '+bends+' wire bend paths will be cleared and rerouted.':'')+
+    ' The housing dimensions are illustrative, not a product-specific mechanical drawing.'))return null;
+  let relocated=false;
+  commit(()=>{
+    const other=diagram.components.filter(c=>c.id!==id);
+    const samePosition={...part,type:nextType};
+    const box=CircuitPlacement.rectangle(samePosition,registry);
+    if(other.some(c=>CircuitPlacement.overlaps(box,CircuitPlacement.rectangle(c,registry)))) {
+      const destination=CircuitPlacement.choose(nextType,other,registry);
+      part.x=destination.x;part.y=destination.y;relocated=true;
+    }
+    part.type=nextType;
+    for(const w of attached)delete w.waypoints;
+  });
+  fit();
+  markStatus('Board calibrated to 2.54 mm pin pitch. '+attached.length+
+    ' electrical connections retained; original source shell not mechanically verified.'+
+    (relocated?' Board moved to avoid overlap.':'')+
+    (bends?' '+bends+' manual wire paths were recalculated.':'')+
+    ' Undo restores the exact former document.');
+  return {type:nextType,connections:attached.length,rerouted:bends,relocated};
+}
+
 function upgradeLegacyUno() {
   try {
     const result=CircuitLegacyUpgrade.migrate(diagram,registry);
@@ -3683,6 +3738,7 @@ async function initialize() {
       checkSketch:source=>CircuitSketch.check(source,diagram,registry),
       autoArrange,
       upgradeLegacyUno,
+      upgradeBreadboardScale:id=>upgradeBreadboardScale(id,false),
       inspectBus:(component,pin)=>CircuitBusInspector.inspect(diagram,registry,component,pin),
       getDocument:()=>structuredClone(diagram),
       recoverSVG:recoverSvg,

@@ -2240,9 +2240,11 @@ function focusReadableComposition(){
   render();
   setZoom(scale);
   const note=$('#group-reading-context');
-  note.textContent='Connected parts and actual '+definition(board).name+
-    ' digital header at '+Math.round(zoom*100)+
-    '%. Drag to inspect; Fit restores the full board and return wires. Not jumper placement.';
+  const signals=[...new Set(digitalEnds.map(item=>
+    (item.pin.signal||item.pin.id).split(' ')[0]))].join(' + ');
+  note.textContent='Parts + '+(board.type==='uno-r3-populated'?'Uno Rev3':'Nano')+
+    ' '+signals+' · '+Math.round(zoom*100)+
+    '%. Drag to inspect; Fit shows the whole circuit. Not a physical jumper plan.';
   note.hidden=false;
   const rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
   const center={x:(left+right)/2,y:(top+bottom)/2};

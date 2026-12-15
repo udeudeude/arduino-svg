@@ -2049,6 +2049,30 @@ try{
   assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),physicalBefore,
     'An incompatible physical switch must never replace the underlying circuit');
   await page.screenshot({path:join(output,'mobile-compose-slide-switch-rejected-keyboard.png'),fullPage:true});
+  // Named board variants with different physical contacts must not
+  // silently render as the official classic Uno or Nano. The refusal must
+  // remain actionable in the smallest tested iPhone keyboard viewport.
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Nano Every with a red LED on D3';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const variantRefusal=await page.evaluate(()=>{
+    const box=id=>document.querySelector(id).getBoundingClientRect();
+    return {message:document.querySelector('#compose-errors').textContent,
+      create:box('#compose-submit').toJSON(),cancel:box('#compose-cancel').toJSON(),
+      warning:box('#compose-errors').toJSON(),field:box('#compose-prompt').toJSON()};
+  });
+  assert.match(variantRefusal.message,/Nano Every.*classic Uno Rev3 or Nano/);
+  assert(variantRefusal.create.bottom<=339&&variantRefusal.cancel.top>=53&&
+    variantRefusal.warning.top>=53&&variantRefusal.warning.bottom<339&&
+    Math.min(variantRefusal.field.bottom,339)-Math.max(variantRefusal.field.top,53)>=74,
+    'Board variant refusal must preserve actions, message and editable field above keyboard');
+  await page.click('#compose-submit');
+  assert(await page.$eval('#composer',el=>el.open),
+    'Incompatible board must not close Compose');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
+    physicalBefore,'Incompatible board must not replace existing electrical graph');
+  await page.screenshot({path:join(output,'mobile-compose-nano-every-rejected-keyboard.png'),fullPage:true});
   // An explicit alternating-flash request must not produce the familiar
   // (but electrically/behaviorally wrong) in-phase demo. Verify the refusal
   // and an editable field in the simulated 375px iPhone keyboard viewport.

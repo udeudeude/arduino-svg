@@ -117,14 +117,19 @@ try{
   await wirePhone.waitForFunction(()=>document.querySelector('#wire-form')&&
     !document.querySelector('main').classList.contains('canvas-focused'));
   const wireLanding=await wirePhone.evaluate(()=>{
+    const main=document.querySelector('main');
     const panel=document.querySelector('.panel-right').getBoundingClientRect();
     const action=document.querySelector('#wire-form-submit').getBoundingClientRect();
     return {panel:panel.toJSON(),action:action.toJSON(),
+      split:main.style.getPropertyValue('--canvas-flex'),
+      rows:getComputedStyle(main).gridTemplateRows,
+      mainHeight:main.getBoundingClientRect().height,
       disabled:document.querySelector('#wire-form-submit').disabled,
       inspector:document.querySelector('.panel-right').dataset.mobileTab,
       width:document.documentElement.scrollWidth,
       canvasVisible:document.querySelector('#drawing').getBoundingClientRect().height>0};
   });
+  console.log('Mobile wire Inspector split:',JSON.stringify(wireLanding));
   assert(wireLanding.disabled&&wireLanding.inspector==='inspector'&&wireLanding.canvasVisible,
     'Wire must reveal its functional Inspector from the official Uno full-canvas first visit');
   assert(wireLanding.width<=375&&wireLanding.action.width>=150&&

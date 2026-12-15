@@ -50,6 +50,12 @@
     if(typeof input!=='string'||!input.trim())throw new ComposeError('Describe a circuit first.');
     if(input.length>1500)throw new ComposeError('Keep the circuit description under 1500 characters.');
     if(!registry||!registry.components)throw new ComposeError('Component registry is unavailable.');
+    // Uno and Nano are families, not interchangeable physical footprints.
+    // "Nano Every" and "Uno WiFi Rev2" have different headers/electronics,
+    // while "Uno Rev3 SMD" has a different populated board illustration.
+    // Never accept a named variant and silently draw the classic footprint.
+    const incompatibleBoard=/\b(?:arduino\s+)?(?:leonardo|due|zero|yun|mega(?:\s*\d+)?|micro|(?:pro\s*)?mini|pro\s*micro|mkr(?:\s+\w+)?|giga|portenta|esplora|nicla|lilypad|nano\s*(?:every|33\b|esp32|rp2040|ble\b|iot\b|matter\b|sense\b|connect\b|r4\b)|uno\s*(?:r\s*4\b|rev(?:ision)?\s*4\b|rev(?:ision)?\s*2\b|r\s*2\b|wi[- ]?fi\b|q\b|mini\b|smd\b|(?:r\s*3|rev(?:ision)?\s*3)\s+smd\b))\b/i.exec(input);
+    if(incompatibleBoard)throw new ComposeError('Unsupported board model: '+incompatibleBoard[0]+'. Only classic Arduino Uno Rev3 and classic Arduino Nano are modeled; no diagram was created.');
     const forbidden=/\b(esp32|esp8266|raspberry\s*pi|pico|teensy|arduino\s+mega|arduino\s+r4|servos?|stepper|motors?|relays?|transistors?|mosfets?|sensors?|displays?|screens?|neopixels?|speakers?|microphones?|batter(?:y|ies)|mains|solenoids?|strips?|wifi|bluetooth|capacitors?|potentiometers?|buzzers?|rotary\s+encoders?|encoders?|joysticks?|photoresistors?|photocells?|thermistors?|lcds?|oleds?|seven[- ]segment|optocouplers?)\b/i.exec(input);
     if(forbidden)throw new ComposeError('Unsupported request: '+forbidden[0]+'. No circuit was created. Use the editor or a verified component specification.');
     // A maintained, multi-contact, or normally-closed switch cannot be

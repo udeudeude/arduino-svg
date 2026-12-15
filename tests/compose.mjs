@@ -289,6 +289,31 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.equal(compose('Arduino Uno with a red LED on D3',registry).assignments.leds[0],'D3');
 }
 
+// A different Arduino board variant must not be depicted as the official
+// Uno Rev3 or classic Nano: the physical USB, headers and pin identities differ.
+{
+  for(const prompt of [
+    'Arduino Nano Every with a red LED on D3',
+    'Arduino Nano 33 BLE with an LED on D3',
+    'Arduino Nano RP2040 Connect with an LED on D3',
+    'Arduino Uno WiFi Rev2 with a button on D2',
+    'Arduino Uno R4 WiFi with a red LED on D3',
+    'Arduino Uno Rev3 SMD with a red LED on D3',
+    'Arduino Leonardo with an LED on D3',
+    'Arduino Micro with an LED on D3',
+    'Arduino Pro Mini with an LED on D3'
+  ])assert.throws(()=>compose(prompt,registry),
+    /Unsupported board model:.*Only classic Arduino Uno Rev3 and classic Arduino Nano/,
+    'Do not substitute a different physical board and its sockets: '+prompt);
+  for(const prompt of ['Arduino Uno Rev3 with a red LED on D3',
+    'Arduino Nano with a red LED on D3']) {
+    const result=compose(prompt,registry);
+    assert.equal(result.diagram.components[0].type,
+      prompt.includes('Uno')?'uno-r3-populated':'nano-populated');
+    assertDiagram(result,1,0);
+  }
+}
+
 // A switch specification must survive Compose; no latching or multiple-contact
 // device can quietly turn into a two-terminal normally-open pushbutton.
 {

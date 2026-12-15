@@ -104,6 +104,109 @@ try{
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
 
+  // Wire editing at 375px cannot require hitting 5 mm header holes at Fit.
+  // The exact-contact form uses actual manufacturer registry identities and
+  // always leaves Connect visible in the phone Inspector, not under the canvas.
+  const wirePhone=await browser.newPage();
+  await wirePhone.setViewport({width:375,height:667});
+  await wirePhone.goto(base,{waitUntil:'networkidle0'});
+  await wirePhone.waitForFunction(()=>window.CircuitAtlas&&
+    document.querySelector('main.canvas-focused'));
+  const wireFirst=await wirePhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument()));
+  await wirePhone.$eval('#wire',button=>button.click());
+  await wirePhone.waitForFunction(()=>document.querySelector('#wire-form')&&
+    !document.querySelector('main').classList.contains('canvas-focused'));
+  const wireLanding=await wirePhone.evaluate(()=>{
+    const panel=document.querySelector('.panel-right').getBoundingClientRect();
+    const action=document.querySelector('#wire-form-submit').getBoundingClientRect();
+    return {panel:panel.toJSON(),action:action.toJSON(),
+      disabled:document.querySelector('#wire-form-submit').disabled,
+      inspector:document.querySelector('.panel-right').dataset.mobileTab,
+      width:document.documentElement.scrollWidth,
+      canvasVisible:document.querySelector('#drawing').getBoundingClientRect().height>0};
+  });
+  assert(wireLanding.disabled&&wireLanding.inspector==='inspector'&&wireLanding.canvasVisible,
+    'Wire must reveal its functional Inspector from the official Uno full-canvas first visit');
+  assert(wireLanding.width<=375&&wireLanding.action.width>=150&&
+    wireLanding.action.top>=wireLanding.panel.top&&
+    wireLanding.action.bottom<=wireLanding.panel.bottom,
+    'The disabled Connect action must be visible and unclipped at 375px');
+  assert.equal(await wirePhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),
+    wireFirst,'Opening Wire cannot edit or replace the official starter');
+  await wirePhone.screenshot({path:join(output,'mobile-375-wire-choose-physical-contacts.png'),fullPage:true});
+  // Use a bare authentic Uno and resistor to isolate exact endpoint assertions.
+  await wirePhone.evaluate(()=>window.CircuitAtlas.loadDocument({
+    version:1,
+    components:[{id:'board',type:'uno-r3-populated',x:30,y:35},
+      {id:'r1',type:'resistor',x:1500,y:220}],
+    connections:[]
+  }));
+  await wirePhone.$eval('#wire',button=>button.click());
+  await wirePhone.waitForSelector('#wire-form');
+  const officialD3=await wirePhone.evaluate(()=>{
+    const pins=window.CircuitAtlas.getRegistry().components['uno-r3-populated'].pins;
+    return pins.find(pin=>pin.id==='connector64');
+  });
+  assert(officialD3&&/D3/i.test(officialD3.signal||''),
+    'The form must resolve the real documented D3 header, not a conceptual D3 icon');
+  await wirePhone.$eval('#wire-from-search',input=>{
+    input.value='D3';input.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert(await wirePhone.$eval('#wire-from-pin',picker=>
+    [...picker.options].some(option=>option.value==='connector64')),
+    'Filtering D3 must reveal its original manufacturer connector ID');
+  await wirePhone.select('#wire-from-pin','connector64');
+  await wirePhone.select('#wire-to-component','r1');
+  await wirePhone.select('#wire-to-pin','1');
+  const readyWire=await wirePhone.evaluate(()=>{
+    const action=document.querySelector('#wire-form-submit').getBoundingClientRect();
+    const panel=document.querySelector('.panel-right').getBoundingClientRect();
+    const fields=['wire-from-component','wire-from-search','wire-from-pin',
+      'wire-to-component','wire-to-search','wire-to-pin'].map(id=>{
+      const e=document.getElementById(id),r=e.getBoundingClientRect();
+      return {id,height:r.height,width:r.width,right:r.right};
+    });
+    return {disabled:document.querySelector('#wire-form-submit').disabled,
+      panel:panel.toJSON(),action:action.toJSON(),
+      fields,preview:[...document.querySelectorAll('[data-ui="wire-form-preview"]')]
+        .map(el=>el.getAttribute('data-physical-contact')),
+      width:document.documentElement.scrollWidth};
+  });
+  assert(!readyWire.disabled&&readyWire.preview.includes('board:connector64')&&
+    readyWire.preview.includes('r1:1'),
+    'Selected physical source and destination must be highlighted in the real SVG');
+  assert(readyWire.width<=375&&readyWire.fields.every(f=>f.height>=44&&f.right<=375),
+    'Every exact-pin selector must remain full-sized without horizontal overflow');
+  await wirePhone.screenshot({path:join(output,'mobile-375-wire-d3-to-resistor-ready.png'),fullPage:true});
+  await wirePhone.$eval('#wire-form-submit',button=>button.click());
+  const wired=await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument());
+  assert.equal(wired.connections.length,1);
+  assert.deepEqual(wired.connections[0].from,{component:'board',pin:'connector64'});
+  assert.deepEqual(wired.connections[0].to,{component:'r1',pin:'1'});
+  assert.equal(wired.components[0].type,'uno-r3-populated');
+  assert.equal(await wirePhone.$eval('#wire-form-submit',button=>button.disabled),true,
+    'After connecting, require deliberately choosing both contacts again');
+  assert((await wirePhone.evaluate(()=>window.CircuitAtlas.exportSVG())).includes('connector64'),
+    'The exported SVG must preserve the physical connector identity');
+  // A duplicate is rejected locally without overwriting a saved connection.
+  await wirePhone.select('#wire-from-pin','connector64');
+  await wirePhone.select('#wire-to-pin','1');
+  await wirePhone.$eval('#wire-form-submit',button=>button.click());
+  assert.match(await wirePhone.$eval('#wire-form-feedback',el=>el.textContent),/duplicate/i);
+  assert.equal((await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument())).connections.length,1);
+  await wirePhone.$eval('#wire',button=>button.click());
+  await wirePhone.$eval('#undo',button=>button.click());
+  assert.equal((await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument())).connections.length,0,
+    'Undo must restore the unwired drawing');
+  assert.equal((await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument())).components[0].type,
+    'uno-r3-populated');
+  await wirePhone.setViewport({width:1440,height:900});
+  await wirePhone.$eval('#wire',button=>button.click());
+  await wirePhone.waitForSelector('#wire-form');
+  await wirePhone.screenshot({path:join(output,'desktop-exact-physical-pin-wiring.png'),fullPage:true});
+  assert.equal(await wirePhone.$eval('#wire-form-submit',button=>button.disabled),true);
+  await wirePhone.close();
+
   // An important first impression: selecting the official board itself must
   // reveal its whole physical silhouette, USB and real shield headers. The old
   // generic 160% locator showed only the middle of the PCB, despite using

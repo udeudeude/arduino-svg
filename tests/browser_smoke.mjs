@@ -66,6 +66,40 @@ try{
   assert.equal(firstVisit.blocked,0,'Do not launch with red dashed broken wires');
   assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
   await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
+  // The workshop walkthrough must inspect the EXACT registered wire pairs
+  // without rewriting a connection or implying a physical breadboard socket.
+  const reviewDocument=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+  const reviewSvg=await page.evaluate(()=>window.CircuitAtlas.exportSVG());
+  assert.equal(await page.$eval('#wire-review-progress',el=>el.textContent),
+    '0 of 5 reviewed','The new starter starts with unreviewed electrical wires');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.connection-review-end').length),2);
+  const reviewFirst=await page.evaluate(()=>[...document.querySelectorAll('.connection-review-end')]
+    .map(el=>({label:el.getAttribute('aria-label'),end:el.dataset.reviewEnd})));
+  assert.deepEqual(reviewFirst.map(end=>end.end),['0','1']);
+  assert(reviewFirst.some(end=>/connector64|connector57|D3/i.test(end.label)),
+    'Workshop step 1 must expose a literal registered Uno contact');
+  await page.click('#wire-review-mark');
+  assert.equal(await page.$eval('#wire-review-progress',el=>el.textContent),'1 of 5 reviewed');
+  assert.equal(await page.$eval('#wire-review-position',el=>el.textContent),'Wire 2 / 5',
+    'Marking a step should advance to an unchecked connection');
+  await page.click('#wire-review-prev');
+  assert.equal(await page.$eval('#wire-review-mark',el=>el.getAttribute('aria-pressed')),'true');
+  await page.click('#wire-review-mark');
+  assert.equal(await page.$eval('#wire-review-progress',el=>el.textContent),'0 of 5 reviewed',
+    'Readers must be able to revoke an accidental review mark');
+  await page.click('#wire-review-mark');
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),reviewDocument,
+    'Inspection progress must never alter saved component positions or wires');
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.exportSVG()),reviewSvg,
+    'Inspection progress must never enter the exported source vector');
+  const revisit=await browser.newPage();
+  await revisit.goto(base,{waitUntil:'networkidle0'});
+  await revisit.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  assert.equal(await revisit.$eval('#wire-review-progress',el=>el.textContent),
+    '1 of 5 reviewed','Reviewed electrical wires should persist across reopened tabs');
+  await revisit.close();
+  await page.screenshot({path:join(output,'desktop-wire-review.png'),fullPage:true});
+
   // Inspect the exported PRINT artifact on the *actual first-visit Uno*.
   // This checks real connector identities and the printable SVG itself, not
   // merely the helper that manufactured index strings.
@@ -169,6 +203,47 @@ try{
   assert.equal(vectorDetail.pageWidth,375,'Hardware close-up cannot widen the iPhone page');
   await page.$eval('.panel-right',el=>{el.scrollTop=0;});
   await page.screenshot({path:join(output,'mobile-verified-connected-hardware-preview.png'),fullPage:true});
+  const reviewPhone=await page.evaluate(()=>{
+    const card=document.querySelector('#connection-review');
+    const panel=document.querySelector('.panel-right');
+    const buttons=[...card.querySelectorAll('button')].map(button=>{
+      const rect=button.getBoundingClientRect();
+      return {width:rect.width,height:rect.height,text:button.textContent};
+    });
+    return {card:card.getBoundingClientRect().toJSON(),
+      panel:panel.getBoundingClientRect().toJSON(),buttons,
+      scrollWidth:document.documentElement.scrollWidth};
+  });
+  console.log('Workshop phone geometry:',JSON.stringify(reviewPhone));
+  assert.equal(reviewPhone.scrollWidth,375,'Review UI cannot make the phone page scroll horizontally');
+  assert(reviewPhone.buttons.every(button=>button.height>=44),
+    'Every walkthrough action needs at least 44px of touch height at 375px');
+  assert(reviewPhone.card.width<=reviewPhone.panel.width,
+    'The connection review must fit inside the narrow phone Inspector');
+  // The walkthrough must fit *below* the sticky Inspector tabs, not just
+  // somewhere within a scrollable pane where its navigation is obscured.
+  await page.evaluate(()=>{
+    const panel=document.querySelector('.panel-right');
+    const card=document.querySelector('#connection-review');
+    const tabs=document.querySelector('.mobile-panel-tabs');
+    panel.scrollTop+=card.getBoundingClientRect().top-
+      tabs.getBoundingClientRect().bottom-4;
+  });
+  await page.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const visibleReview=await page.evaluate(()=>{
+    const card=document.querySelector('#connection-review').getBoundingClientRect();
+    const tabs=document.querySelector('.mobile-panel-tabs').getBoundingClientRect();
+    const panel=document.querySelector('.panel-right').getBoundingClientRect();
+    return {top:card.top,bottom:card.bottom,tabsBottom:tabs.bottom,panelBottom:panel.bottom};
+  });
+  console.log('Visible workshop card:',JSON.stringify(visibleReview));
+  assert(visibleReview.top>=visibleReview.tabsBottom-1 &&
+    visibleReview.bottom<=visibleReview.panelBottom+2,
+    'Entire review, including Previous/Next and Mark reviewed, must fit below sticky phone tabs');
+  await page.screenshot({path:join(output,'mobile-wire-review-375.png'),fullPage:true});
+  await page.$eval('.panel-right',el=>{el.scrollTop=0;});
+
   // Test the actual first-visit phone workflow, not just a desktop page
   // resized to 375px. The starter opens with a complete USB-left board;
   // tapping Pins must reveal the WHOLE authentic connected-hardware preview

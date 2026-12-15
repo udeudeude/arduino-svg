@@ -2483,12 +2483,12 @@ function setMobileCanvasFocus(on,readImmediately=true){
   });
 }
 // Make connected hardware genuinely visible above the fold when opening
-// Pins. The 385px target includes the original-vector crop and its controls;
+// Pins. A concise mobile Inspector needs 315px, retaining a usable canvas;
 // it is constrained by the canvas's minimum usable 165px height. No artwork,
 // viewport camera, or pin mapping is copied or altered by this layout change.
 function expandMobileInspectorPreview(){
   const usable=Math.max(1,$('main').clientHeight-14);
-  const desiredInspector=Math.min(385,Math.max(150,usable-165));
+  const desiredInspector=Math.min(315,Math.max(150,usable-165));
   setMobileSplit(Math.min(preferredMobileCanvasShare,
     Math.floor(100*(usable-desiredInspector)/usable)));
   autoInspectorPreviewSplit=true;

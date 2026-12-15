@@ -117,7 +117,7 @@ try{
   const preservedSvg=await preservedPinsPhone.evaluate(()=>window.CircuitAtlas.exportSVG());
   await preservedPinsPhone.click('#zoom-fit');
   await preservedPinsPhone.waitForFunction(()=>
-    parseInt(document.querySelector('#zoom-label').textContent,10)>=55&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=100&&
     !!document.querySelector('[data-ui="focused-contact"]'));
   await preservedPinsPhone.click('#zoom-focus');
   await preservedPinsPhone.waitForFunction(()=>

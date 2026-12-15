@@ -115,8 +115,8 @@ try{
   await physicalPhone.evaluate(data=>window.CircuitAtlas.loadDocument(data),oldDraft);
   assert.equal(await physicalPhone.evaluate(()=>window.CircuitAtlas.getDocument().components[1].type),
     'breadboard','An old project must not silently change its physical contract');
-  const upgraded=await physicalPhone.evaluate(()=>window.CircuitAtlas.upgradeBreadboardScale('proto'));
-  assert.equal(upgraded.type,'breadboard-254');
+  const scaledUpgrade=await physicalPhone.evaluate(()=>window.CircuitAtlas.upgradeBreadboardScale('proto'));
+  assert.equal(scaledUpgrade.type,'breadboard-254');
   const changed=await physicalPhone.evaluate(()=>({
     doc:window.CircuitAtlas.getDocument(),
     issue:window.CircuitAtlas.validate(window.CircuitAtlas.getDocument()),

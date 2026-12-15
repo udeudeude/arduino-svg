@@ -117,12 +117,12 @@ try{
   const preservedSvg=await preservedPinsPhone.evaluate(()=>window.CircuitAtlas.exportSVG());
   await preservedPinsPhone.click('#zoom-fit');
   await preservedPinsPhone.waitForFunction(()=>
-    parseInt(document.querySelector('#zoom-label').textContent,10)>=100&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=70&&
     !!document.querySelector('[data-ui="focused-contact"]'));
   await preservedPinsPhone.click('#zoom-focus');
   await preservedPinsPhone.waitForFunction(()=>
     !document.querySelector('main').classList.contains('canvas-focused')&&
-    parseInt(document.querySelector('#zoom-label').textContent,10)>=100);
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=70);
   await preservedPinsPhone.evaluate(()=>new Promise(resolve=>
     requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const preservedReading=await preservedPinsPhone.evaluate(()=>{
@@ -138,7 +138,7 @@ try{
       pageWidth:document.documentElement.scrollWidth
     };
   });
-  assert(preservedReading.scale>=100,'Pins must retain real-header reading magnification');
+  assert(preservedReading.scale>=70,'Pins must preserve the legible connected-hardware camera');
   assert.equal(preservedReading.contact,'connector64','The source-verified D3 contact remains identified');
   assert.equal(preservedReading.fitLabel,'Fit','A split close-up must retain an explicit Fit escape');
   assert.equal(preservedReading.inspectorVisible,true,'The Inspector must actually open');

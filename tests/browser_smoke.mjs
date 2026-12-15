@@ -103,6 +103,110 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+
+  // An important first impression: selecting the official board itself must
+  // reveal its whole physical silhouette, USB and real shield headers. The old
+  // generic 160% locator showed only the middle of the PCB, despite using
+  // excellent manufacturer art. This is distinct from magnifying one socket.
+  const boardOverviewPhone=await browser.newPage();
+  await boardOverviewPhone.setViewport({width:375,height:667});
+  await boardOverviewPhone.goto(base,{waitUntil:'networkidle0'});
+  await boardOverviewPhone.waitForFunction(()=>window.CircuitAtlas&&
+    document.querySelector('[data-part-id="board"]')&&
+    !document.querySelector('#part-locator-toggle').hidden);
+  const boardSourceBefore=await boardOverviewPhone.evaluate(()=>({
+    doc:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG(),
+    zoom:parseInt(document.querySelector('#zoom-label').textContent,10)
+  }));
+  await boardOverviewPhone.click('#part-locator-toggle');
+  await boardOverviewPhone.click('[data-part-ref="board"]');
+  await boardOverviewPhone.waitForFunction(()=>
+    /Entire original Arduino Uno R3 populated board/.test(document.querySelector('#status').textContent)&&
+    document.querySelector('#zoom-fit').textContent==='Fit');
+  const boardFramed=await boardOverviewPhone.evaluate(()=>{
+    const frame=document.querySelector('#viewport').getBoundingClientRect();
+    const board=document.querySelector('[data-part-id="board"]').getBoundingClientRect();
+    const part=window.CircuitAtlas.getDocument().components.find(p=>p.id==='board');
+    const def=window.CircuitAtlas.getRegistry().components[part.type];
+    return {frame:frame.toJSON(),board:board.toJSON(),
+      scale:parseInt(document.querySelector('#zoom-label').textContent,10),
+      windowWidth:document.documentElement.scrollWidth,
+      pathCount:document.querySelectorAll('[data-part-id="board"] path').length,
+      render:def.render,rotation:part.rotation??0,size:def.size,
+      pinD3:def.pins.find(p=>p.signal?.startsWith('D3'))?.id};
+  });
+  console.log('Entire official board framing:',JSON.stringify({before:boardSourceBefore.zoom,framed:boardFramed}));
+  await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-populated-uno-from-find.png'),fullPage:true});
+  assert.equal(boardFramed.render,'arduino-official-vector');
+  assert.equal(boardFramed.pinD3,'connector64');
+  assert.equal(boardFramed.rotation,0,"USB remains on the source's left edge");
+  assert(boardFramed.pathCount>100,'Entire source-backed populated artwork must survive');
+  // A first-time phone visit already fits the complete circuit at 31%.
+  // Framing only the physical board is roughly 32%, not 20% *larger*.
+  // The acceptance criterion is an uncropped, substantial source vector,
+  // not an artificial zoom multiplier over an already fitted overview.
+  assert(boardFramed.board.width>300&&boardFramed.scale>=25&&boardFramed.scale<65,
+    'The source-backed board should occupy most of a 375px phone without a cropped PCB fragment');
+  assert(boardFramed.board.left>=boardFramed.frame.left-8&&
+    boardFramed.board.right<=boardFramed.frame.right+8&&
+    boardFramed.board.top>=boardFramed.frame.top-8&&
+    boardFramed.board.bottom<=boardFramed.frame.bottom+8,
+    'All edges of official Uno, including its USB side, must be on screen at 375px');
+  assert.equal(boardFramed.windowWidth,375,'No horizontal iPhone overflow');
+
+  // The alternative Inspector entry point should make the same whole-board
+  // promise plainly, not keep the misleading old "Zoom to this part" label.
+  await boardOverviewPhone.click('#zoom-focus');
+  await boardOverviewPhone.waitForFunction(()=>
+    !document.querySelector('main').classList.contains('canvas-focused')&&
+    document.querySelector('#focus-part'));
+  assert.equal(await boardOverviewPhone.$eval('#focus-part',b=>b.textContent),'View entire board');
+  await boardOverviewPhone.click('#focus-part');
+  await boardOverviewPhone.waitForFunction(()=>
+    document.querySelector('main').classList.contains('canvas-focused')&&
+    /Entire original Arduino Uno R3 populated board/.test(document.querySelector('#status').textContent)&&
+    document.querySelector('#zoom-fit').textContent==='Fit'&&
+    document.querySelector('#group-reading-context').hidden);
+  // The old Inspector path presented a stale "Parts + Uno · 87%" caption
+  // over a 32% whole-board view, and incorrectly sent Fit into Read again.
+  const inspectorFrame=await boardOverviewPhone.evaluate(()=>{
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    const board=document.querySelector('[data-part-id="board"]').getBoundingClientRect();
+    return {board:board.toJSON(),viewport:viewport.toJSON()};
+  });
+  assert(inspectorFrame.board.left>=inspectorFrame.viewport.left-8&&
+    inspectorFrame.board.right<=inspectorFrame.viewport.right+8&&
+    inspectorFrame.board.top>=inspectorFrame.viewport.top-8&&
+    inspectorFrame.board.bottom<=inspectorFrame.viewport.bottom+8,
+    'Inspector entire-board view must show all USB/outline/headers, with no stale group caption');
+  await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-populated-uno-from-inspector.png'),fullPage:true});
+  assert.equal(JSON.stringify(await boardOverviewPhone.evaluate(()=>window.CircuitAtlas.getDocument())),
+    boardSourceBefore.doc,'Board framing never edits the circuit or physical connector identities');
+  assert.equal(await boardOverviewPhone.evaluate(()=>window.CircuitAtlas.exportSVG()),
+    boardSourceBefore.svg,'The published SVG is identical before and after board inspection');
+  await boardOverviewPhone.click('#zoom-fit');
+  await boardOverviewPhone.waitForFunction(()=>
+    document.querySelector('#zoom-fit').textContent==='Read'&&
+    /Whole circuit at/.test(document.querySelector('#status').textContent)&&
+    document.querySelector('#group-reading-context').hidden);
+  // The board dominates this example's width, so full Fit can round to
+  // the SAME 32% scale as entire-board reading. The actual difference is
+  // document-wide framing, truthful labels and an available Read action.
+  const fullCircuit=await boardOverviewPhone.evaluate(()=>{
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    return [...document.querySelectorAll('#parts [data-part-id]')].map(g=>{
+      const r=g.getBoundingClientRect();
+      return {id:g.dataset.partId,left:r.left,right:r.right,top:r.top,bottom:r.bottom,
+        inside:r.left>=viewport.left-9&&r.right<=viewport.right+9&&
+          r.top>=viewport.top-9&&r.bottom<=viewport.bottom+9};
+    });
+  });
+  assert(fullCircuit.length>=4&&fullCircuit.every(p=>p.inside),
+    'Fit must restore every board and connected discrete component, not merely lower a zoom number');
+  await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-board-return-full-circuit-fit.png'),fullPage:true});
+  await boardOverviewPhone.close();
+
   // Returning to Pins from a magnified physical contact must not silently
   // reset the camera to a tiny Fit view. Read a real wired pad, then open the
   // inspector while keeping the source vector legible in the split workspace.

@@ -1,5 +1,11 @@
 # Eight priority runs
 
+## 15 December 2026: mobile connected-hardware vector detail (under review)
+
+Source: official Arduino Uno Rev3 artwork (original registered USB-left board, header pins and mechanical outline) remains the fresh visitor and Compose default. 375px Compose Cancel/Create/errors remain sticky and available with the keyboard. In response to the remaining **24% whole-circuit** unreadability, the mobile Inspector now has a **Connected hardware** source-vector viewport: it crops an isolated copy of the *actual current rendered SVG*, including registered D-pin positions, displayed electrical routes and the same illustrative small devices. An **Inspect larger** command magnifies those devices in the editable circuit, and Fit still restores the complete official board.
+
+This is a second **camera** over the existing vector, not another populated-board approximation or a fabrication of physical jumper locations. The clone's selection and hit surfaces, element IDs and original data selectors are removed/isolated to prevent component/paint inspection interference. Document contents, netlist and export remain unchanged. Browser checks assert isolation, registered paths/wires, no page overflow, the magnification action and unchanged document/export. **Do not treat a successful test as visual acceptance:** compare the saved 375px browser screenshots. The miniature global view, illustrative discrete parts and absence of dependable hole-by-hole jumper instructions remain unresolved. Native iPhone Safari has not been tested.
+
 This ledger measures actual changes, not feature completeness. Each scheduled execution advances the numbered primary focus once; unfinished work remains in the open backlog. The runs began after the pin-search commit `9abbfb4`.
 
 | Run | Focus | Evidence and status |

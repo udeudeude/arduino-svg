@@ -2265,6 +2265,7 @@ try{
     createdReading.rect.right<=createdReading.viewport.right+1,
     'Readable close-up guidance must fit a 375px iPhone without hiding horizontal controls');
   await page.screenshot({path:join(output,'mobile-composed-readable-arrival.png'),fullPage:true});
+  console.log('ATLAS_READ_JPEG='+Buffer.from(await page.screenshot({type:'jpeg',quality:35})).toString('base64'));
   await page.click('#zoom-fit');
   await page.waitForFunction(()=>document.querySelector('#zoom-fit').textContent==='Read'&&
     document.querySelector('#group-reading-context').hidden);
@@ -2284,6 +2285,7 @@ try{
     composedFitSpacing.drawing.top-composedFitSpacing.rail.bottom<35,
     'Use empty phone space below controls for the physical board, not 100px of dead air');
   await page.screenshot({path:join(output,'mobile-composed-official-uno.png'),fullPage:true});
+  console.log('ATLAS_FIT_JPEG='+Buffer.from(await page.screenshot({type:'jpeg',quality:35})).toString('base64'));
   // Read must make the actual connected header discernible without stretching
   // a conceptual substitute for the licensed physical board. Fit is still the
   // complete, unmodified electrical overview, so the user can switch scales.

@@ -225,6 +225,34 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
    font-size:11px;line-height:1.4}
 }
 
+/* Workshop inspection steps point to existing exact registered terminals.
+   They never draw conjectural breadboard locations or mutate circuit data. */
+.connection-review{margin:12px 0 14px;padding:11px 10px;border:1px solid #61958d;
+  border-radius:10px;background:#173b45;color:#e9f6f2}
+.connection-review-heading{display:flex;justify-content:space-between;align-items:baseline;
+  flex-wrap:wrap;gap:4px 8px;font-size:12px}
+.connection-review-heading strong{font-size:13px;color:#e5f9f3}
+#wire-review-progress{font-variant-numeric:tabular-nums;color:#b1dcd4;font-size:11px}
+.connection-review-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:5px;margin-top:9px}
+.connection-review-nav .btn{min-width:0;min-height:44px;padding:7px 5px;font-size:12px}
+.connection-review-nav strong{text-align:center;white-space:nowrap;font-size:11px;
+  font-variant-numeric:tabular-nums;color:#e8f8f5}
+.connection-review-ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;margin-top:8px}
+.connection-review-end{min-width:0;min-height:52px;text-align:left;overflow-wrap:anywhere;
+  padding:9px 8px;background:#285863;color:#f6fffc;border:1px solid #669ba0;
+  border-radius:7px;font:600 12px/1.35 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.connection-review-end:hover,.connection-review-end:focus-visible{
+  background:#36737c;outline:2px solid #b5eee3;outline-offset:1px}
+.connection-review-mark{display:block;width:100%;min-height:44px;margin-top:9px;
+  background:#336b67;border-color:#79afa0;color:#fff;font-weight:700}
+.connection-review-mark[aria-pressed="true"]{background:#426a4f;border-color:#a0c4a2}
+.connection-review-note{margin:9px 1px 0;color:#bbd7d5;font-size:11px;line-height:1.45}
+@media(max-width:650px){
+  .connection-review{margin:10px 0;padding:9px}
+  .connection-review-ends .connection-review-end{min-height:52px}
+}
 .inspector-path .path-kind{display:block;color:#a7c8cb;font-size:11px;letter-spacing:.035em;margin-bottom:5px}
 .inspector-path .path-link{border:1px solid #4c8287;background:#264d58;border-radius:6px;color:#d9f7f0;min-height:35px;padding:5px 8px;margin:2px 1px;font:inherit;cursor:pointer;touch-action:manipulation}
 .inspector-path .path-link:hover,.inspector-path .path-link:focus-visible{background:#326771;outline-color:#a9f2e4}

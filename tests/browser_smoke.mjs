@@ -103,6 +103,90 @@ try{
   assert(freshPhone.drawing.width>0&&freshPhone.drawing.left>=-1&&freshPhone.drawing.right<=376,
     'Actual official Uno starter must fit the mobile canvas');
   await page.screenshot({path:join(output,'mobile-first-visit-official-uno.png'),fullPage:true});
+  // Regression from hostile code review: removing the old pinch helper also
+  // broke the separate on-screen +/- controls. Exercise those REAL buttons
+  // with the manufacturer artwork and its registered contacts still present.
+  const beforeZoomButtons=await page.evaluate(()=>({
+    zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+    doc:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  }));
+  await page.click('#zoom-in');
+  const largerZoom=await page.$eval('#zoom-label',el=>parseInt(el.textContent,10));
+  assert(largerZoom>beforeZoomButtons.zoom,
+    'Plus button must enlarge the authentic Uno, not call a deleted helper');
+  await page.click('#zoom-out');
+  const afterZoomButtons=await page.evaluate(()=>({
+    zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+    doc:JSON.stringify(window.CircuitAtlas.getDocument()),
+    svg:window.CircuitAtlas.exportSVG()
+  }));
+  assert(Math.abs(afterZoomButtons.zoom-beforeZoomButtons.zoom)<=1);
+  assert.equal(afterZoomButtons.doc,beforeZoomButtons.doc);
+  assert.equal(afterZoomButtons.svg,beforeZoomButtons.svg);
+
+  // Inspection-only touch navigation must follow the same real Uno connector
+  // geometry as mouse/toolbar navigation; a blank-grid gesture screenshot
+  // cannot establish how mobile navigation behaves over actual hardware.
+  const boardGesturePhone=await browser.newPage();
+  await boardGesturePhone.setViewport({width:375,height:667});
+  await boardGesturePhone.goto(base,{waitUntil:'networkidle0'});
+  await boardGesturePhone.waitForFunction(()=>window.CircuitAtlas&&
+    document.querySelector('[data-part-id="board"] path'));
+  for(let i=0;i<6;i++)await boardGesturePhone.$eval('#zoom-in',b=>b.click());
+  const boardGestureStart=await boardGesturePhone.evaluate(()=>{
+    const viewport=document.querySelector('#viewport');
+    const frame=viewport.getBoundingClientRect();
+    const drawing=document.querySelector('#drawing');
+    const rect=drawing.getBoundingClientRect(),box=drawing.viewBox.baseVal;
+    const x=(Math.max(rect.left,frame.left)+Math.min(rect.right,frame.right))/2;
+    const y=(Math.max(rect.top,frame.top)+Math.min(rect.bottom,frame.bottom))/2;
+    return {x,y,
+      world:{x:box.x+(x-rect.left)*box.width/rect.width,
+        y:box.y+(y-rect.top)*box.height/rect.height},
+      left:viewport.scrollLeft,
+      zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      svg:window.CircuitAtlas.exportSVG(),
+      doc:JSON.stringify(window.CircuitAtlas.getDocument()),
+      officialPaths:document.querySelectorAll('[data-part-id="board"] path').length};
+  });
+  assert(boardGestureStart.officialPaths>100&&boardGestureStart.zoom>50,
+    'Gestures must use the actual enlarged populated Uno, not a blank canvas');
+  const boardTouch=await boardGesturePhone.createCDPSession();
+  await boardTouch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  await boardTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+    {x:boardGestureStart.x-25,y:boardGestureStart.y,id:41},
+    {x:boardGestureStart.x+25,y:boardGestureStart.y,id:42}
+  ]});
+  await boardTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[
+    {x:boardGestureStart.x-59,y:boardGestureStart.y+10,id:41},
+    {x:boardGestureStart.x-9,y:boardGestureStart.y+10,id:42}
+  ]});
+  await boardTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await boardGesturePhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+  const boardGestureEnd=await boardGesturePhone.evaluate(({x,y})=>{
+    const drawing=document.querySelector('#drawing'),rect=drawing.getBoundingClientRect();
+    const box=drawing.viewBox.baseVal;
+    return {world:{x:box.x+(x-rect.left)*box.width/rect.width,
+        y:box.y+(y-rect.top)*box.height/rect.height},
+      left:document.querySelector('#viewport').scrollLeft,
+      zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      svg:window.CircuitAtlas.exportSVG(),
+      doc:JSON.stringify(window.CircuitAtlas.getDocument()),
+      width:document.documentElement.scrollWidth};
+  },{x:boardGestureStart.x-34,y:boardGestureStart.y+10});
+  assert(boardGestureEnd.left>boardGestureStart.left+20,
+    'Real Uno should move under a parallel two-finger drag');
+  assert(Math.abs(boardGestureEnd.world.x-boardGestureStart.world.x)<5&&
+    Math.abs(boardGestureEnd.world.y-boardGestureStart.world.y)<5,
+    'Original registered Uno vector must remain under both fingers, not drift');
+  assert(Math.abs(boardGestureEnd.zoom-boardGestureStart.zoom)<=1);
+  assert.equal(boardGestureEnd.doc,boardGestureStart.doc);
+  assert.equal(boardGestureEnd.svg,boardGestureStart.svg);
+  assert.equal(boardGestureEnd.width,375,'Pinching the original board cannot widen the page');
+  await boardGesturePhone.screenshot({path:join(output,'mobile-two-finger-real-uno.png'),fullPage:true});
+  await boardTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await boardGesturePhone.close();
 
   // An important first impression: selecting the official board itself must
   // reveal its whole physical silhouette, USB and real shield headers. The old
@@ -2919,6 +3003,56 @@ try{
       y:(Math.max(r.top,v.top)+Math.min(r.bottom,v.bottom))/2,
       left:document.querySelector('#viewport').scrollLeft};
   });
+  // A two-finger *translation* must pan the existing vector without a
+  // surprise zoom. Previously moving both fingers together did nothing:
+  // every gesture update changed scale around its *new* midpoint rather
+  // than carrying the original circuit point under the moving fingers.
+  const beforeTwoFinger=await page.evaluate(({x,y})=>{
+    const drawing=document.querySelector('#drawing'),rect=drawing.getBoundingClientRect();
+    const box=drawing.viewBox.baseVal;
+    return {
+      point:{x:box.x+(x-rect.left)*box.width/rect.width,
+        y:box.y+(y-rect.top)*box.height/rect.height},
+      left:document.querySelector('#viewport').scrollLeft,
+      zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      document:JSON.stringify(window.CircuitAtlas.getDocument()),
+      svg:window.CircuitAtlas.exportSVG()
+    };
+  },{x:panStart.x,y:panStart.y});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
+    {x:panStart.x-25,y:panStart.y,id:91},
+    {x:panStart.x+25,y:panStart.y,id:92}
+  ]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[
+    {x:panStart.x-60,y:panStart.y+18,id:91},
+    {x:panStart.x+25-35,y:panStart.y+18,id:92}
+  ]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+  const afterTwoFinger=await page.evaluate(({x,y})=>{
+    const drawing=document.querySelector('#drawing'),rect=drawing.getBoundingClientRect();
+    const box=drawing.viewBox.baseVal;
+    return {
+      point:{x:box.x+(x-rect.left)*box.width/rect.width,
+        y:box.y+(y-rect.top)*box.height/rect.height},
+      left:document.querySelector('#viewport').scrollLeft,
+      zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      document:JSON.stringify(window.CircuitAtlas.getDocument()),
+      svg:window.CircuitAtlas.exportSVG()
+    };
+  },{x:panStart.x-35,y:panStart.y+18});
+  assert(Math.abs(afterTwoFinger.zoom-beforeTwoFinger.zoom)<=1,
+    'Moving parallel fingers at the same separation must not zoom');
+  assert(afterTwoFinger.left>beforeTwoFinger.left+20,
+    'Two-finger drag must actually move the zoomed canvas, not leave it stranded');
+  assert(Math.abs(afterTwoFinger.point.x-beforeTwoFinger.point.x)<5&&
+    Math.abs(afterTwoFinger.point.y-beforeTwoFinger.point.y)<5,
+    'A physical circuit point must remain underneath the two-finger midpoint');
+  assert.equal(afterTwoFinger.document,beforeTwoFinger.document,
+    'Two-finger inspection cannot move a component or change its pins');
+  assert.equal(afterTwoFinger.svg,beforeTwoFinger.svg,
+    'Two-finger inspection cannot change exported SVG');
+  await page.screenshot({path:join(output,'mobile-two-finger-anchored-pan.png'),fullPage:true});
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
     {x:panStart.x,y:panStart.y,id:3}
   ]});

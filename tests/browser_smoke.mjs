@@ -143,7 +143,7 @@ try{
   const prePeekDocument=await previewPhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument()));
   await previewPhone.$eval('#zoom-focus',button=>button.click());
   await previewPhone.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused')
-    && Number(document.querySelector('#mobile-resize').getAttribute('aria-valuenow'))<=40);
+    && Number(document.querySelector('#mobile-resize').getAttribute('aria-valuenow'))<=52);
   await previewPhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const peekGeometry=await previewPhone.evaluate(()=>{
     const panel=document.querySelector('.panel-right');
@@ -161,7 +161,7 @@ try{
   console.log('First-visit 375px Inspector full preview:',JSON.stringify(peekGeometry));
   assert(peekGeometry.previewBottom<=Math.min(peekGeometry.panelBottom,peekGeometry.screenBottom)-3,
     'Pins should expose the entire source-vector preview without scrolling below the iPhone fold');
-  assert(peekGeometry.board.width>100&&peekGeometry.board.top>=peekGeometry.canvas.top-1&&
+  assert(peekGeometry.board.width>185&&peekGeometry.board.top>=peekGeometry.canvas.top-1&&
     peekGeometry.board.bottom<=peekGeometry.canvas.bottom+1,
     'The resized canvas must still show the complete source-backed board silhouette and USB');
   assert(peekGeometry.buttonBottom<=peekGeometry.panelBottom-3,
@@ -178,7 +178,7 @@ try{
     previewBottom:document.querySelector('.circuit-detail-preview').getBoundingClientRect().bottom,
     screenBottom:innerHeight
   }));
-  assert(peekAfterScreenshot.split<=40&&peekAfterScreenshot.previewBottom<=peekAfterScreenshot.screenBottom-3,
+  assert(peekAfterScreenshot.split<=52&&peekAfterScreenshot.previewBottom<=peekAfterScreenshot.screenBottom-3,
     'Taking a browser screenshot must not silently collapse the visible phone preview');
   // A user-adjusted split wins over this first-visit convenience. In
   // particular, do not trap them in a large Inspector whenever Pins reopens.

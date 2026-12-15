@@ -305,6 +305,8 @@ try{
           r.top>=viewport.top-9&&r.bottom<=viewport.bottom+9};
     });
   });
+  console.log('Fit geometry after board selection:',JSON.stringify(fullCircuit));
+  await boardOverviewPhone.screenshot({path:join(output,'mobile-return-fit-diagnostic.png'),fullPage:true});
   assert(fullCircuit.length>=4&&fullCircuit.every(p=>p.inside),
     'Fit must restore every board and connected discrete component, not merely lower a zoom number');
   await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-board-return-full-circuit-fit.png'),fullPage:true});

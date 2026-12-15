@@ -287,6 +287,20 @@ try{
       position:group?.getBoundingClientRect().toJSON()??null};
   });
   console.log('Phone registered wire trace:',JSON.stringify(phoneWireTrace));
+  const phoneDetailWire=await previewPhone.evaluate(()=>{
+    const group=document.querySelector('.circuit-detail-preview [data-preview-review-wire]');
+    const index=Number(group?.getAttribute('data-preview-review-wire'));
+    return {index,exists:!!group,
+      path:group?.querySelector('path')?.getAttribute('d'),
+      registeredEnds:group?.querySelectorAll('[data-preview-review-end]').length||0,
+      pathAtIndex:window.CircuitAtlas.inspectRoutes()[index]?.path};
+  });
+  assert(phoneDetailWire.exists,'Readable mobile vector crop must visibly indicate the reviewed wire');
+  assert.equal(phoneDetailWire.index,Number(phoneWireTrace.index),
+    'The close-up must track the same review cursor as the entire physical circuit');
+  assert.equal(phoneDetailWire.path,phoneDetailWire.pathAtIndex,
+    'The phone crop must highlight the original routed wire, not an invented connection');
+  assert.equal(phoneDetailWire.registeredEnds,2,'Both original terminals must be outlined in the readable crop');
   assert.equal(phoneWireTrace.count,2,
     'Pins must show two real, source-registered ends on the fitted mobile Uno');
   const phoneReviewPosition=await previewPhone.$eval('#wire-review-position',el=>el.textContent);

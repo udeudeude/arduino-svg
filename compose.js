@@ -50,8 +50,12 @@
     if(typeof input!=='string'||!input.trim())throw new ComposeError('Describe a circuit first.');
     if(input.length>1500)throw new ComposeError('Keep the circuit description under 1500 characters.');
     if(!registry||!registry.components)throw new ComposeError('Component registry is unavailable.');
-    const forbidden=/\b(esp32|esp8266|raspberry\s*pi|pico|teensy|arduino\s+mega|arduino\s+r4|servos?|stepper|motors?|relays?|transistors?|mosfets?|sensors?|displays?|screens?|neopixels?|speakers?|microphones?|batter(?:y|ies)|mains|solenoids?|strips?|wifi|bluetooth|capacitors?|potentiometers?|buzzers?)\b/i.exec(input);
+    const forbidden=/\b(esp32|esp8266|raspberry\s*pi|pico|teensy|arduino\s+mega|arduino\s+r4|servos?|stepper|motors?|relays?|transistors?|mosfets?|sensors?|displays?|screens?|neopixels?|speakers?|microphones?|batter(?:y|ies)|mains|solenoids?|strips?|wifi|bluetooth|capacitors?|potentiometers?|buzzers?|rotary\s+encoders?|encoders?|joysticks?|photoresistors?|photocells?|thermistors?|lcds?|oleds?|seven[- ]segment|optocouplers?)\b/i.exec(input);
     if(forbidden)throw new ComposeError('Unsupported request: '+forbidden[0]+'. No circuit was created. Use the editor or a verified component specification.');
+    // A maintained, multi-contact, or normally-closed switch cannot be
+    // substituted for the normally-open momentary pushbutton in this template.
+    const otherSwitch=/\b(?:slide|rocker|rotary|reed|dip|toggle|latching|maintained|limit|wall|light|on\s*[\/-]\s*off)\s+(?:micro[\s-]?)?switch(?:es)?\b|\b(?:normally[\s-]+closed|spdt|dpdt|spst|changeover|latching|maintained)\s+(?:(?:push\s*)?buttons?|switch(?:es)?)\b|\bmicroswitch(?:es)?\b/i.exec(input);
+    if(otherSwitch)throw new ComposeError('Unsupported switch type: '+otherSwitch[0]+'. Only normally-open momentary pushbuttons are modeled; no circuit was created.');
     if(/\b(?:without|no|remove|skip|omit|exclude)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input)||
        /\b(?:do\s+not|don't|dont|never)\s+(?:add|include|use|fit|place|put)\s+(?:a\s+|the\s+|any\s+)?(?:series\s+|current[- ]limiting\s+)?resistors?\b/i.test(input))
       throw new ComposeError('Refusing to wire LEDs without current-limiting resistors.');

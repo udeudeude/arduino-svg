@@ -2024,6 +2024,31 @@ try{
   assert(Math.min(keyboardError.field.bottom,339)-Math.max(keyboardError.field.top,53)>=74,
     'At least 74px of the Compose prompt must remain genuinely visible above the keyboard alongside its error');
   await page.screenshot({path:join(output,'mobile-compose-keyboard-inline-error.png'),fullPage:true});
+  // Physical slide switches cannot masquerade as momentary pushbuttons.
+  // Check the refusal in a 375px visual viewport shrunk by the keyboard.
+  const physicalBefore=await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument()));
+  await page.$eval('#compose-prompt',el=>{
+    el.value='Arduino Uno with an LED on D3 and a slide switch on D2';
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const physicalSwitch=await page.evaluate(()=>{
+    const b=id=>document.querySelector(id).getBoundingClientRect();
+    return {error:document.querySelector('#compose-errors').textContent,
+      review:[...document.querySelectorAll('#compose-preview .compose-review-row strong')].map(el=>el.textContent),
+      create:b('#compose-submit').toJSON(),cancel:b('#compose-cancel').toJSON(),
+      field:b('#compose-prompt').toJSON(),warning:b('#compose-errors').toJSON()};
+  });
+  assert.match(physicalSwitch.error,/Unsupported switch type: slide switch.*normally-open momentary pushbuttons/);
+  assert.deepEqual(physicalSwitch.review,['SUPPORTED SYNTAX']);
+  assert(physicalSwitch.create.bottom<=339&&physicalSwitch.cancel.top>=53&&
+    physicalSwitch.warning.top>=53&&physicalSwitch.warning.bottom<339&&
+    Math.min(physicalSwitch.field.bottom,339)-Math.max(physicalSwitch.field.top,53)>=74,
+    'The switch refusal must leave the prompt and both actions visible above the iPhone keyboard');
+  await page.click('#compose-submit');
+  assert(await page.$eval('#composer',el=>el.open),'Refusing slide-switch hardware must leave Compose open');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument())),physicalBefore,
+    'An incompatible physical switch must never replace the underlying circuit');
+  await page.screenshot({path:join(output,'mobile-compose-slide-switch-rejected-keyboard.png'),fullPage:true});
   // An explicit alternating-flash request must not produce the familiar
   // (but electrically/behaviorally wrong) in-phase demo. Verify the refusal
   // and an editable field in the simulated 375px iPhone keyboard viewport.

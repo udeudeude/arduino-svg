@@ -289,6 +289,30 @@ console.log('Prompt composer passed: pin resolution, registry contract, safe res
   assert.equal(compose('Arduino Uno with a red LED on D3',registry).assignments.leds[0],'D3');
 }
 
+// A switch specification must survive Compose; no latching or multiple-contact
+// device can quietly turn into a two-terminal normally-open pushbutton.
+{
+  for(const prompt of [
+    'Arduino Uno with a red LED on D3 and a slide switch on D2',
+    'Arduino Uno with an LED on D3 and a rocker switch on D2',
+    'Arduino Uno with LED on D3 and a DIP switch on D2',
+    'Arduino Uno with LED on D3 and a normally closed button on D2',
+    'Arduino Uno with LED on D3 and a SPDT switch on D2'
+  ])assert.throws(()=>compose(prompt,registry),/Unsupported switch type:.*normally-open momentary pushbuttons/,
+    'Never reinterpret a physical switch as a pushbutton: '+prompt);
+  for(const prompt of [
+    'Arduino Uno with a red LED on D3 and a rotary encoder',
+    'Arduino Uno with an LED on D3 and a joystick',
+    'Arduino Uno with one LED on D3 and a photocell',
+    'Arduino Uno with an LED and an LCD',
+    'Arduino Uno with an LED and a photoresistor'
+  ])assert.throws(()=>compose(prompt,registry),/Unsupported request:/,
+    'Never omit a requested unsupported part: '+prompt);
+  const valid=compose('Uno with an LED on D3 and a momentary pushbutton on D2',registry);
+  assert.deepEqual(valid.assignments,{leds:['D3'],buttons:['D2']});
+  assertDiagram(valid,1,1);
+}
+
 // An explicit alternate physical pad must never turn into a default D3 output.
 {
   for(const prompt of [

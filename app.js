@@ -2263,6 +2263,25 @@ function focusReadableComposition(){
   markStatus('Readable circuit detail at '+Math.round(zoom*100)+
     '%. The real connected parts and header are enlarged; Fit shows all wires and the whole Uno.');
 }
+// On a verified small circuit, Read should show the real attached devices
+// AND the physical Arduino header, not a giant patch of empty board. This
+// remains a camera-only decision: arbitrary/imported wiring never receives an
+// invented topology or a fabricated assembly view.
+function focusPreferredCircuit(){
+  const board=diagram.components.find(part=>
+    part.type==='uno-r3-populated'||part.type==='nano-populated');
+  const companions=diagram.components.filter(part=>part!==board);
+  if(board&&companions.length>0&&companions.length<=6){
+    let inspected;
+    try{inspected=CircuitSketch.inspect(diagram,registry);}catch{}
+    if(inspected&&!inspected.errors?.length&&
+       (inspected.outputs?.length||inspected.inputs?.length)){
+      focusReadableComposition();
+      return;
+    }
+  }
+  focusReadableCircuit();
+}
 function setMobileCanvasFocus(on,readImmediately=true){
   ++contactNavigation;
   const transition=++mobileFocusTransition;
@@ -2329,7 +2348,7 @@ function setMobileCanvasFocus(on,readImmediately=true){
       updateToolbarNav();
     }
     if(mobileCanvasFocus&&readImmediately)
-      requestAnimationFrame(readImmediately==='composition'?focusReadableComposition:focusReadableCircuit);
+      requestAnimationFrame(readImmediately==='composition'?focusReadableComposition:focusPreferredCircuit);
   });
 }
 function setMobileSplit(share,save=false) {
@@ -3030,7 +3049,7 @@ function bindControls() {
   $('#zoom-fit').onclick=()=>{
     ++contactNavigation;
     if(mobileCanvasFocus&&!mobileReadingActive){
-      focusReadableCircuit();
+      focusPreferredCircuit();
       return;
     }
     const leavingInspection=traceIndex>=0||

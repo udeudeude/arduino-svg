@@ -205,6 +205,10 @@ try{
   await wirePhone.waitForSelector('#wire-form');
   await wirePhone.screenshot({path:join(output,'desktop-exact-physical-pin-wiring.png'),fullPage:true});
   assert.equal(await wirePhone.$eval('#wire-form-submit',button=>button.disabled),true);
+  // Browser pages intentionally share localStorage. Restore the empty first-visit
+  // state before unrelated tests open fresh contexts, rather than contaminating
+  // their default starter with this test's two-part editing fixture.
+  await wirePhone.evaluate(()=>localStorage.removeItem('circuit-atlas'));
   await wirePhone.close();
 
   // An important first impression: selecting the official board itself must
@@ -305,8 +309,6 @@ try{
           r.top>=viewport.top-9&&r.bottom<=viewport.bottom+9};
     });
   });
-  console.log('Fit geometry after board selection:',JSON.stringify(fullCircuit));
-  await boardOverviewPhone.screenshot({path:join(output,'mobile-return-fit-diagnostic.png'),fullPage:true});
   assert(fullCircuit.length>=4&&fullCircuit.every(p=>p.inside),
     'Fit must restore every board and connected discrete component, not merely lower a zoom number');
   await boardOverviewPhone.screenshot({path:join(output,'mobile-entire-board-return-full-circuit-fit.png'),fullPage:true});

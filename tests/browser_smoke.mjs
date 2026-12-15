@@ -138,7 +138,7 @@ try{
   });
   assert.equal(boardFramed.render,'arduino-official-vector');
   assert.equal(boardFramed.pinD3,'connector64');
-  assert.equal(boardFramed.rotation,0,'USB remains on source's left edge');
+  assert.equal(boardFramed.rotation,0,"USB remains on the source's left edge");
   assert(boardFramed.pathCount>100,'Entire source-backed populated artwork must survive');
   assert(boardFramed.scale>boardSourceBefore.zoom*1.2&&boardFramed.scale<65,
     'Choosing the board must improve its physical scale without cropping to a 160% PCB fragment');

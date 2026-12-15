@@ -2432,9 +2432,9 @@ try{
         &&p.y>=rect.top+10&&p.y<=rect.bottom-10).length,
       boardType:board.type,focused:document.querySelector('main').classList.contains('canvas-focused')};
   });
-  // The old reading view averaged D3, D2 and GND coordinates, so it did
-  // not center a usable contact. Require an actual registered, wired pad
-  // in the middle of the physical reading viewport, not merely in its corner.
+  // The connected Read camera deliberately centers LED, resistor and button
+  // together. The D3 contact need not be dead-center, but the actual
+  // registered pad MUST be visible alongside those components.
   const readStart=await page.evaluate(()=>{
     const ring=document.querySelector('[data-ui="focused-contact"]');
     const svg=document.querySelector('#drawing');
@@ -2443,14 +2443,21 @@ try{
     point.x=Number(ring?.getAttribute('cx'));point.y=Number(ring?.getAttribute('cy'));
     const screen=ring?point.matrixTransform(svg.getScreenCTM()):null;
     return {id:ring?.getAttribute('data-contact'),x:screen?.x,y:screen?.y,
-      midX:viewport.left+viewport.width/2,midY:viewport.top+viewport.height/2,
+      viewport:viewport.toJSON(),
+      context:document.querySelector('#group-reading-context').textContent,
       status:document.querySelector('#status').textContent};
   });
   assert.equal(readStart.id,'connector64',
     'Read must highlight the actually wired Uno D3 terminal, not GND or a conceptual header');
-  assert(Math.abs(readStart.x-readStart.midX)<45&&Math.abs(readStart.y-readStart.midY)<45,
-    'The registered D3 pad must start near the viewport center, not be clipped at the right edge');
-  assert.match(readStart.status,/actual wired D3 PWM board contact/);
+  assert(readStart.x>readStart.viewport.left+12&&
+    readStart.x<readStart.viewport.right-12&&
+    readStart.y>readStart.viewport.top+115&&
+    readStart.y<readStart.viewport.bottom-12,
+    'The registered D3 pad must remain visibly inside the phone reading canvas');
+  assert.match(readStart.context,/Parts \+ Uno Rev3 D3 \+ D2/,
+    'Read should show all connected devices alongside the real D3/D2 headers');
+  assert.match(readStart.status,/Readable circuit detail at \d+%/,
+    'The status must describe a connected-hardware close-up, not an isolated pad');
   assert(boardReading.focused&&boardReading.boardType==='uno-r3-populated',
     'Read should retain the actual manufacturer-derived populated Uno');
   assert(boardReading.zoom>=60&&boardReading.zoom>=diagramFitZoom*1.5,

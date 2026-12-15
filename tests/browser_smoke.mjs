@@ -69,7 +69,9 @@ try{
   // Source-calibrated physical breadboard test: the user saw an incorrectly
   // miniature breadboard against a real Uno. Verify both at ONE world scale.
   // This independent page never modifies the user's default circuit.
-  const physicalPhone=await browser.newPage();
+  // Keep fixture-local project saves isolated from the normal starter review.
+  const physicalContext=await browser.createBrowserContext();
+  const physicalPhone=await physicalContext.newPage();
   await physicalPhone.setViewport({width:375,height:812,deviceScaleFactor:2,isMobile:true,hasTouch:true});
   await physicalPhone.goto(base,{waitUntil:'networkidle0'});
   await physicalPhone.waitForFunction(()=>Boolean(window.CircuitAtlas));
@@ -101,7 +103,7 @@ try{
   assert.deepEqual(physicalResult.valid,[]);
   assert(physicalResult.exported.includes('breadboard-254'),'Editable export must use physical registry ID');
   await physicalPhone.screenshot({path:join(output,'physical-254mm-pitch-375px.png'),fullPage:true});
-  const physicalDesktop=await browser.newPage();
+  const physicalDesktop=await physicalContext.newPage();
   await physicalDesktop.setViewport({width:1366,height:900});
   await physicalDesktop.goto(base,{waitUntil:'networkidle0'});
   await physicalDesktop.waitForFunction(()=>Boolean(window.CircuitAtlas));
@@ -127,6 +129,7 @@ try{
   assert.deepEqual(changed.doc,changed.roundtrip,'Portable SVG round-trip must retain physical-scale contract');
   await physicalPhone.screenshot({path:join(output,'physical-legacy-upgrade-375px.png'),fullPage:true});
   await physicalPhone.close();
+  await physicalContext.close();
 
   await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
   // The workshop walkthrough must inspect the EXACT registered wire pairs

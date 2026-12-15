@@ -249,6 +249,9 @@ try{
     bareArrival.document,'Bare board Read must remain non-destructive');
   assert.equal(await barePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),
     bareArrival.svg,'Bare board reading must not change manufacturer source art');
+  // All Puppeteer pages share this test browser context. Restore fresh-visit
+  // storage before the established first-launch tests below.
+  await barePhone.evaluate(()=>localStorage.removeItem('circuit-atlas'));
   await barePhone.close();
   // A fitted 375px Uno gives its real LED/resistor/button only a few
   // dozen screen pixels. The grouped Find close-up must make ALL three

@@ -277,9 +277,19 @@ try{
   await previewPhone.$eval('#zoom-focus',button=>button.click());
   await previewPhone.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused')
     && Number(document.querySelector('#mobile-resize').getAttribute('aria-valuenow'))<=52);
-  assert.equal(await previewPhone.$eval('#selection [data-ui="review-wire-trace"] [data-review-end]',
-    nodes=>nodes.length),2,'Pins reveals both true wire ends on the fitted mobile Uno');
+  // Capture the actual 375px view before asserting, including on failure.
   await previewPhone.screenshot({path:join(output,'mobile-375-registered-wire-trace.png')});
+  const phoneWireTrace=await previewPhone.evaluate(()=>{
+    const group=document.querySelector('#selection [data-ui="review-wire-trace"]');
+    return {count:group?.querySelectorAll('[data-review-end]').length??0,
+      index:group?.getAttribute('data-wire-review-index')??null,
+      focused:document.querySelector('main').classList.contains('canvas-focused'),
+      position:group?.getBoundingClientRect().toJSON()??null};
+  });
+  console.log('Phone registered wire trace:',JSON.stringify(phoneWireTrace));
+  assert.equal(phoneWireTrace.count,2,
+    'Pins must show two real, source-registered ends on the fitted mobile Uno');
+  assert.equal(phoneWireTrace.index,'0');
   await previewPhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const peekGeometry=await previewPhone.evaluate(()=>{
     const panel=document.querySelector('.panel-right');

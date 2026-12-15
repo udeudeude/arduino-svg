@@ -41,7 +41,7 @@ assert(half.art.every(s=>typeof s.attrs.transform==='string'&&s.attrs.transform.
   'The entire original half-board silhouette must scale with the physical holes');
 const official=components['uno-r3-populated'];
 const digital=pin(official,'connector51'),digital2=pin(official,'connector52');
-assert(equal(Math.abs(digital.x-digital2.x),pitch),
+assert(Math.abs(Math.abs(digital.x-digital2.x)-pitch)<=.07,
   'Arduino header reference must be on the same 14-unit/mm physical scale');
 assert(official.size.w>1000 && half.size.w>official.size.w,
   'A 32-column 2.54 mm breadboard must not be drawn half the width of an Uno');

@@ -2021,6 +2021,10 @@ function directWireTraceStops(){
   for(const [wireIndex,wire] of diagram.connections.entries()){
     for(const [side,end] of [wire.from,wire.to].entries()){
       const part=parts.get(end.component);
+      // The deprecated 230x320 Uno is deliberately conceptual. Do not
+      // present its invented connector positions as a real pin-inspection tour.
+      // The saved document can be upgraded/reimported through its warning.
+      if(part?.type==='uno')return [];
       const def=part&&registry.components[part.type];
       const pin=def?.pins.find(item=>item.id===end.pin);
       const position=part&&pin&&CircuitRotation.point(part,pin,def);

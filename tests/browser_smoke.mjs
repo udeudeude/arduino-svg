@@ -2838,6 +2838,9 @@ try{
   await page.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
   assert.equal(await page.$eval('#inspector-panel',el=>getComputedStyle(el).display==='none'),false,
     'Pins must restore the mobile inspector after reading an example');
+  // The subsequent inspector regressions intentionally exercise a fitted
+  // whole circuit, not the preserved close-up from the preceding Example.
+  await page.click('#zoom-fit');
   await page.click('#show-checks');
   assert.equal(await page.$eval('#checks-panel',el=>getComputedStyle(el).display==='none'),false);
   assert.equal(await page.$eval('#inspector-panel',el=>getComputedStyle(el).display==='none'),true,

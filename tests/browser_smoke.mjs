@@ -195,6 +195,14 @@ try{
   assert.equal(await examplePhone.evaluate(()=>window.CircuitAtlas.exportSVG()),
     exampleReading.svg,'The example camera cannot alter exported SVG');
   await examplePhone.screenshot({path:join(output,'mobile-example-full-uno-fit.png'),fullPage:true});
+  await examplePhone.click('#zoom-fit');
+  await examplePhone.waitForFunction(()=>
+    !document.querySelector('#group-reading-context').hidden&&
+    document.querySelector('#group-reading-context').textContent.includes('Parts + Uno Rev3')&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=70);
+  assert.equal(JSON.stringify(await examplePhone.evaluate(()=>window.CircuitAtlas.getDocument())),
+    exampleReading.document,'Returning from Example Fit to connected Read cannot edit hardware');
+  await examplePhone.screenshot({path:join(output,'mobile-example-restored-connected-read.png'),fullPage:true});
   await examplePhone.close();
 
   // An explicitly composed *bare* Uno is not a wired detail. Previously its
@@ -594,13 +602,23 @@ try{
   await tracePhone.waitForFunction(()=>document.querySelector('#trace-next').hidden);
   assert((await tourButtons()).findRight<=320,'320px fallback must retain the Find command');
   await tracePhone.close();
-  // Read must be an inspection tool, NOT a disguised drag-to-move command.
-  // A prior phone gesture on the genuine Uno silently displaced the entire
-  // wired board, invalidating the generated electrical estimate. Test the
-  // actual compositor touch path on a real populated board, not empty SVG.
+  // Read must reveal the actual wired devices AND registered Uno pads,
+  // not revert from the legible Fit companion to a giant crop of empty PCB.
+  // Touch panning must remain nondestructive on this more useful camera.
   await phoneWelcome.click('#zoom-fit');
-  await phoneWelcome.waitForFunction(()=>Number.parseInt(
-    document.querySelector('#zoom-label').textContent,10)>=110);
+  await phoneWelcome.waitForFunction(()=>
+    Number.parseInt(document.querySelector('#zoom-label').textContent,10)>=70&&
+    !document.querySelector('#group-reading-context').hidden&&
+    document.querySelector('#group-reading-context').textContent.includes('Parts + Uno Rev3'),
+    {timeout:5000});
+  const firstRead=await phoneWelcome.evaluate(()=>({
+    note:document.querySelector('#group-reading-context').textContent,
+    zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+    highlighted:document.querySelector('[data-ui="focused-contact"]')?.getAttribute('data-contact')
+  }));
+  assert(firstRead.note.includes('D3')&&firstRead.note.includes('D2')&&
+    firstRead.zoom>=70&&firstRead.highlighted,
+    'Read on the starter must show both connected parts and a registered digital pad');
   const beforeReadTouch=await phoneWelcome.evaluate(()=>
     JSON.stringify(window.CircuitAtlas.getDocument()));
   const boardReadPoint=async()=>phoneWelcome.evaluate(()=>{
@@ -631,7 +649,7 @@ try{
   assert.equal(await phoneWelcome.evaluate(()=>
     JSON.stringify(window.CircuitAtlas.getDocument())),beforeReadTouch,
     'Read gestures must not move the board or invalidate connected circuit data');
-  await phoneWelcome.screenshot({path:join(output,'mobile-actual-board-read-pan-115-percent.png'),fullPage:true});
+  await phoneWelcome.screenshot({path:join(output,'mobile-connected-board-read-pan.png'),fullPage:true});
   const readTapPoint=await boardReadPoint();
   assert(readTapPoint,'After panning, a visible real board area must remain');
   await readTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[
@@ -2535,9 +2553,11 @@ try{
   assert.equal(await page.$eval('#zoom-fit',el=>el.textContent),'Read',
     'The focused Fit overview must offer a visible one-tap return to physical pins');
   await page.click('#zoom-fit');
-  await page.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)>=60);
+  await page.waitForFunction(()=>parseInt(document.querySelector('#zoom-label').textContent,10)>=60&&
+    !document.querySelector('#group-reading-context').hidden&&
+    document.querySelector('#group-reading-context').textContent.includes('Parts + Uno Rev3'));
   assert.equal(await page.$eval('#zoom-fit',el=>el.textContent),'Fit',
-    'The close-up must offer a visible one-tap return to the overview');
+    'Connected Read must offer a visible one-tap return to the overview');
   assert.equal(JSON.stringify(await page.evaluate(()=>window.CircuitAtlas.getDocument())),
     beforeReading,'Switching Read and Fit must never alter physical pads or wiring');
   await page.screenshot({path:join(output,'mobile-read-after-fit.png'),fullPage:true});

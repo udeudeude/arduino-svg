@@ -114,8 +114,8 @@ try{
     const v=detail.viewBox.baseVal;
     return {width:v.width,height:v.height,drawings:document.querySelectorAll('#drawing').length,
       duplicatedIds:detail.querySelectorAll('[id]').length,
-      officialPaths:detail.querySelectorAll('[data-part-id="board"] path').length,
-      wirePaths:detail.querySelectorAll('.wire-ink').length,
+      officialPaths:detail.querySelectorAll('[data-preview-board] path').length,
+      wirePaths:detail.querySelectorAll('[data-preview-wire]').length,
       mobileVisible:getComputedStyle(frame).display!=='none'&&
         getComputedStyle(inspector).display!=='none',
       pageWidth:document.documentElement.scrollWidth};

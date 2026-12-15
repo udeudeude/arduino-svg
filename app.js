@@ -1209,15 +1209,15 @@ function updateCompactHandle(){
 const activeTouches=new Map();
 let canvasPan=null;
 let pinch=null;
-function zoomAt(value,clientX,clientY) {
-  const before=svg.getBoundingClientRect();
-  const fx=(clientX-before.left)/Math.max(1,before.width);
-  const fy=(clientY-before.top)/Math.max(1,before.height);
-  setZoom(value);
+// Keep one *circuit coordinate* under the moving midpoint of two fingers.
+// Changing the scale around each new midpoint only zooms: it cannot translate
+// the drawing when both fingers move together, and causes zoom/pan drift.
+function zoomToAnchoredPoint(value,anchorX,anchorY,clientX,clientY) {
+  setZoom(value,.01);
   const after=svg.getBoundingClientRect();
   const viewport=$('#viewport');
-  viewport.scrollLeft+=after.left+fx*after.width-clientX;
-  viewport.scrollTop+=after.top+fy*after.height-clientY;
+  viewport.scrollLeft+=after.left+(anchorX-camera.x)*zoom-clientX;
+  viewport.scrollTop+=after.top+(anchorY-camera.y)*zoom-clientY;
 }
 function zoomToComponent(component){
   // A previous group-reading caption describes a DIFFERENT camera target.
@@ -1255,7 +1255,14 @@ function beginPinch(){
   const points=[...activeTouches.values()].slice(0,2);
   if(points.length<2)return;
   const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
-  pinch={distance:Math.max(1,distance),startZoom:zoom};
+  const rect=svg.getBoundingClientRect();
+  const midpointX=(points[0].x+points[1].x)/2;
+  const midpointY=(points[0].y+points[1].y)/2;
+  pinch={distance:Math.max(1,distance),startZoom:zoom,
+    // SVG viewBox/world coordinates, not screen coordinates. No pin geometry
+    // or electrical data is changed by this inspection-only gesture.
+    anchorX:camera.x+(midpointX-rect.left)/Math.max(zoom,.001),
+    anchorY:camera.y+(midpointY-rect.top)/Math.max(zoom,.001)};
   canvasPan=null;
   stopDrag(); // preserve any completed first-finger movement before zooming
 }
@@ -1394,7 +1401,8 @@ svg.addEventListener('pointermove',event=>{
     if(pinch&&activeTouches.size>=2){
       const points=[...activeTouches.values()].slice(0,2);
       const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
-      zoomAt(pinch.startZoom*distance/pinch.distance,
+      zoomToAnchoredPoint(pinch.startZoom*distance/pinch.distance,
+        pinch.anchorX,pinch.anchorY,
         (points[0].x+points[1].x)/2,(points[0].y+points[1].y)/2);
       return;
     }

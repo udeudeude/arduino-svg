@@ -220,7 +220,27 @@ try{
     'Every walkthrough action needs at least 44px of touch height at 375px');
   assert(reviewPhone.card.width<=reviewPhone.panel.width,
     'The connection review must fit inside the narrow phone Inspector');
-  await page.$eval('#connection-review',node=>node.scrollIntoView({block:'center'}));
+  // The walkthrough must fit *below* the sticky Inspector tabs, not just
+  // somewhere within a scrollable pane where its navigation is obscured.
+  await page.evaluate(()=>{
+    const panel=document.querySelector('.panel-right');
+    const card=document.querySelector('#connection-review');
+    const tabs=document.querySelector('.mobile-panel-tabs');
+    panel.scrollTop+=card.getBoundingClientRect().top-
+      tabs.getBoundingClientRect().bottom-4;
+  });
+  await page.evaluate(()=>new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const visibleReview=await page.evaluate(()=>{
+    const card=document.querySelector('#connection-review').getBoundingClientRect();
+    const tabs=document.querySelector('.mobile-panel-tabs').getBoundingClientRect();
+    const panel=document.querySelector('.panel-right').getBoundingClientRect();
+    return {top:card.top,bottom:card.bottom,tabsBottom:tabs.bottom,panelBottom:panel.bottom};
+  });
+  console.log('Visible workshop card:',JSON.stringify(visibleReview));
+  assert(visibleReview.top>=visibleReview.tabsBottom-1 &&
+    visibleReview.bottom<=visibleReview.panelBottom+2,
+    'Entire review, including Previous/Next and Mark reviewed, must fit below sticky phone tabs');
   await page.screenshot({path:join(output,'mobile-wire-review-375.png'),fullPage:true});
   await page.$eval('.panel-right',el=>{el.scrollTop=0;});
 

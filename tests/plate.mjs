@@ -7,15 +7,18 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 runInThisContext(readFileSync(root+'/plate.js','utf8'));
 const registry={
   components:{
-    uno:{artwork:{author:'Arduino documentation contributors',license:'CC-BY-SA-4.0'}},
-    led:{artwork:{author:'Circuit Atlas contributors',license:'CC0-1.0'}},
+    uno:{name:'Arduino Uno Rev3',pins:[{id:'connector64',signal:'D3 PWM'},{id:'connector57',signal:'GND'}],artwork:{author:'Arduino documentation contributors',license:'CC-BY-SA-4.0'}},
+    led:{name:'Red LED',pins:[{id:'A',role:'anode'},{id:'K',role:'cathode'}],artwork:{author:'Circuit Atlas contributors',license:'CC0-1.0'}},
     sensor:{artwork:{source:'Unknown vendor component'}}
   }
 };
 const diagram={components:[
   {id:'a',type:'uno'}, {id:'b',type:'led'}, {id:'c',type:'led'},
   {id:'d',type:'sensor'}
-],connections:[{},{}]};
+],connections:[
+  {from:{component:'a',pin:'connector64'},to:{component:'b',pin:'A'}},
+  {from:{component:'c',pin:'K'},to:{component:'a',pin:'connector57'}}
+]};
 const bounds={x:-40,y:25,w:280,h:230};
 const result=CircuitPlate.layout(bounds,diagram,registry);
 assert(result.page.w>bounds.w && result.page.h>bounds.h);
@@ -25,6 +28,27 @@ assert.equal(result.creditLines.length>=3,true);
 assert(result.creditLines.join(' ').includes('Arduino documentation contributors'));
 assert(result.creditLines.join(' ').includes('License not recorded'));
 assert(result.art.some(s=>s.tag==='text'&&s.text.includes('4 components  /  2 connections')));
+const wires=CircuitPlate.connectionLabels(diagram,registry);
+assert.equal(wires.length,2,'One index row for every actual connection');
+assert.match(wires[0],/D3 PWM \[connector64\]/,'Manufacturer-registered header identifier must survive');
+assert.match(wires[0],/Red LED \(b\) · A/,'The LED anode must retain its exact end');
+assert.match(wires[1],/GND \[connector57\]/,'Real Uno ground, not invented breadboard coordinate');
+assert(result.art.some(s=>s.tag==='text'&&s.text==='CONNECTION INDEX'));
+assert(result.art.filter(s=>s.tag==='text').map(s=>s.text).join(' ').includes('D3 PWM [connector64]'), 'Wrapped index must print verified physical D3 terminal');
+assert(result.art.some(s=>s.tag==='text'&&s.text.includes('not a physical jumper')));
+assert.equal(result.indexedConnections,2);
+assert.equal(result.omittedConnections,0);
+const empty=CircuitPlate.layout(bounds,{components:[{id:'a',type:'uno'}],connections:[]},registry);
+assert.equal(empty.indexedConnections,0);
+assert(empty.art.some(s=>s.tag==='text'&&s.text.includes('No drawn wires')));
+const many=CircuitPlate.layout(bounds,{
+  components:diagram.components,connections:Array.from({length:123},()=>diagram.connections[0])
+},registry);
+assert.equal(many.indexedConnections,120);
+assert.equal(many.omittedConnections,3);
+assert(many.art.some(s=>s.tag==='text'&&s.text.includes('additional wires')));
+assert(many.page.h>result.page.h,'Printed index must reserve vertical space, not cover credits');
+
 assert(result.art.every(s=>['line','rect','text'].includes(s.tag)));
 assert(result.art.every(s=>!('href' in s.attrs)&&!('onload' in s.attrs)));
 const h=result.art.filter(s=>s.tag==='text'&&s.text==='CIRCUIT STUDY')[0];

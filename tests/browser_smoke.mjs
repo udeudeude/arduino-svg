@@ -66,6 +66,44 @@ try{
   assert.equal(firstVisit.blocked,0,'Do not launch with red dashed broken wires');
   assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
   await page.screenshot({path:join(output,'desktop-first-visit-official-uno.png'),fullPage:true});
+  // Inspect the exported PRINT artifact on the *actual first-visit Uno*.
+  // This checks real connector identities and the printable SVG itself, not
+  // merely the helper that manufactured index strings.
+  const starterPlate=await page.evaluate(()=>{
+    const xml=new DOMParser().parseFromString(
+      window.CircuitAtlas.exportPlateSVG(),'image/svg+xml');
+    const printed=[...xml.querySelectorAll('#circuit-atlas-plate text')]
+      .map(node=>node.textContent).join(' ');
+    return {source:new XMLSerializer().serializeToString(xml),
+      printed,document:window.CircuitAtlas.getDocument(),
+      errors:xml.querySelectorAll('parsererror').length};
+  });
+  assert.equal(starterPlate.errors,0,'Starter print plate must parse as SVG XML');
+  assert.match(starterPlate.printed,/CONNECTION INDEX/);
+  assert.match(starterPlate.printed,/D3 PWM \[connector64\]/,
+    'Printed real Uno signal and registered pin ID must agree');
+  assert.match(starterPlate.printed,/GND \[connector57\]/);
+  assert.match(starterPlate.printed,/not a physical jumper-placement plan/);
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),
+    starterPlate.document,'Printing cannot mutate the registered diagram');
+  writeFileSync(join(output,'starter-connection-index.svg'),starterPlate.source);
+  const printPage=await browser.newPage();
+  await printPage.setViewport({width:1100,height:900,deviceScaleFactor:1});
+  await printPage.setContent('<style>body{margin:0;background:#e8eeec}svg{display:block;width:100%;height:auto}</style>'+starterPlate.source);
+  const printedBounds=await printPage.evaluate(()=>{
+    const svg=document.querySelector('svg');
+    const view=svg.viewBox.baseVal;
+    const labels=[...svg.querySelectorAll('#circuit-atlas-plate text')];
+    const bottom=Math.max(...labels.map(node=>node.getBBox().y+node.getBBox().height));
+    return {bottom,pageBottom:view.y+view.height,width:document.documentElement.scrollWidth};
+  });
+  assert(printedBounds.bottom<printedBounds.pageBottom,
+    'Last vector line and credit must remain inside the print page');
+  assert(printedBounds.width<=1100,
+    'Connection index must not add horizontal print overflow');
+  await printPage.screenshot({path:join(output,'starter-connection-index-print.png'),fullPage:true});
+  await printPage.close();
+
   await page.setViewport({width:375,height:667});
   // The status moves between DOM parents on the same orientation change.
   // Let that grid layout settle before sending a real pointer click; otherwise
@@ -3637,6 +3675,9 @@ try{
   assert(plate.matte>=10,'Publication typography and rules should be editable vector elements');
   assert.match(plate.printCredits,/CIRCUIT STUDY/);
   assert.match(plate.printCredits,/ARTWORK & RIGHTS/);
+   assert.match(plate.printCredits,/CONNECTION INDEX/,'Exported plate must index real wires');
+   assert.match(plate.printCredits,/not a physical jumper-placement plan/);
+
   assert.match(plate.printCredits,/KiCad Library Contributors/);
   assert.equal(plate.imageCount,0,'Plate must never be rasterized or include external assets');
   assert(plate.metadata.includes('connectorGeometry'));

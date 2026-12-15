@@ -202,6 +202,14 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
    Only the camera changes, not geometry, circuitry or the SVG export. */
 .circuit-detail-card{display:none}
 @media(max-width:650px){
+ /* The real-vector detail already titles this pane. Repeated Inspector
+    headings consumed useful phone height and hid the actual hardware. */
+ .panel-right[data-mobile-tab="inspector"]:has(.circuit-detail-card) #inspector-panel>h2,
+ .panel-right[data-mobile-tab="inspector"]:has(.circuit-detail-card) #inspector-paths>h3{display:none}
+ .panel-right[data-mobile-tab="inspector"]:has(.circuit-detail-card) #inspector-panel{padding-top:5px}
+ .panel-right[data-mobile-tab="inspector"]:has(.circuit-detail-card) #inspector-paths{
+   padding-top:0;margin-top:0;border-top:0
+ }
  .circuit-detail-card{display:block;margin:10px 0 12px;padding:9px;
    border:1px solid #679590;border-radius:10px;background:#1b3a45}
  .circuit-detail-top{display:flex;align-items:center;justify-content:space-between;

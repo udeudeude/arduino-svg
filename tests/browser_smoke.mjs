@@ -214,6 +214,7 @@ try{
       panel:panel.getBoundingClientRect().toJSON(),buttons,
       scrollWidth:document.documentElement.scrollWidth};
   });
+  console.log('Workshop phone geometry:',JSON.stringify(reviewPhone));
   assert.equal(reviewPhone.scrollWidth,375,'Review UI cannot make the phone page scroll horizontally');
   assert(reviewPhone.buttons.every(button=>button.height>=44),
     'Every walkthrough action needs at least 44px of touch height at 375px');

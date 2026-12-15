@@ -2239,6 +2239,35 @@ try{
   // release of the Fit ribbon covered that message even though a short status
   // regression passed. Inspect the real positions, including the physical SVG.
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  // Core outcome, not another parser refusal: after successful mobile
+  // Compose the real board opens at readable magnification. Fit must still
+  // preserve an unclipped overview and its accessible connection map.
+  await page.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-reading')&&
+    parseInt(document.querySelector('#zoom-label').textContent,10)>=100&&
+    !document.querySelector('#group-reading-context').hidden,{timeout:6000});
+  const createdReading=await page.evaluate(()=>{
+    const note=document.querySelector('#group-reading-context');
+    const drawing=document.querySelector('#drawing');
+    const contact=document.querySelector('[data-ui="focused-contact"]');
+    const viewport=document.querySelector('#viewport').getBoundingClientRect();
+    return {note:note.textContent,rect:note.getBoundingClientRect().toJSON(),
+      viewport:viewport.toJSON(),zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
+      closeup:document.querySelector('#zoom-fit').textContent,
+      contact:contact?.getAttribute('data-contact'),partType:window.CircuitAtlas.getDocument().components[0].type,
+      originalVector:!!drawing.querySelector('[data-part-id="board"] path')};
+  });
+  assert(createdReading.originalVector&&createdReading.partType==='uno-r3-populated'&&
+    createdReading.contact==='connector64','Readable arrival must magnify the documented real Uno D3 contact');
+  assert(createdReading.zoom>=100&&createdReading.closeup==='Fit'&&
+    /D3 PWM connected contact/.test(createdReading.note)&&/Not jumper placement/.test(createdReading.note),
+    'Readable arrival must identify the cropped physical contact and the way back to a complete overview');
+  assert(createdReading.rect.left>=createdReading.viewport.left-1&&
+    createdReading.rect.right<=createdReading.viewport.right+1,
+    'Readable close-up guidance must fit a 375px iPhone without hiding horizontal controls');
+  await page.screenshot({path:join(output,'mobile-composed-readable-arrival.png'),fullPage:true});
+  await page.click('#zoom-fit');
+  await page.waitForFunction(()=>document.querySelector('#zoom-fit').textContent==='Read'&&
+    document.querySelector('#group-reading-context').hidden);
   const composedFitSpacing=await page.evaluate(()=>{
     const rect=selector=>document.querySelector(selector).getBoundingClientRect();
     return {mapHidden:document.querySelector('#overview-wiring').hidden,

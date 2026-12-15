@@ -2254,13 +2254,21 @@ try{
       viewport:viewport.toJSON(),zoom:parseInt(document.querySelector('#zoom-label').textContent,10),
       closeup:document.querySelector('#zoom-fit').textContent,
       contact:contact?.getAttribute('data-contact'),partType:window.CircuitAtlas.getDocument().components[0].type,
-      originalVector:!!drawing.querySelector('[data-part-id="board"] path')};
+      originalVector:!!drawing.querySelector('[data-part-id="board"] path'),
+      groupVisible:['r1','led1','button1'].map(id=>{
+        const item=document.querySelector('#parts [data-part-id="'+id+'"]')?.getBoundingClientRect();
+        return {id,visible:!!item&&item.left>=viewport.left-10&&item.right<=viewport.right+10&&
+          item.top>=viewport.top-5&&item.bottom<=viewport.bottom+5};
+      })};
   });
   assert(createdReading.originalVector&&createdReading.partType==='uno-r3-populated'&&
     createdReading.contact==='connector64','Readable arrival must magnify the documented real Uno D3 contact');
-  assert(createdReading.zoom>=100&&createdReading.closeup==='Fit'&&
-    /D3 PWM connected contact/.test(createdReading.note)&&/Not jumper placement/.test(createdReading.note),
-    'Readable arrival must identify the cropped physical contact and the way back to a complete overview');
+  assert(createdReading.zoom>=55&&createdReading.closeup==='Fit'&&
+    /Connected parts and actual .* digital header/.test(createdReading.note)&&
+    /Not jumper placement/.test(createdReading.note),
+    'Readable arrival must identify the real circuit detail and return to the complete diagram');
+  assert(createdReading.groupVisible.every(item=>item.visible),
+    'Readable arrival must show resistor, LED and button together, not a giant nearly empty PCB crop: '+JSON.stringify(createdReading.groupVisible));
   assert(createdReading.rect.left>=createdReading.viewport.left-1&&
     createdReading.rect.right<=createdReading.viewport.right+1,
     'Readable close-up guidance must fit a 375px iPhone without hiding horizontal controls');

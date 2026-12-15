@@ -1219,6 +1219,15 @@ function zoomToAnchoredPoint(value,anchorX,anchorY,clientX,clientY) {
   viewport.scrollLeft+=after.left+(anchorX-camera.x)*zoom-clientX;
   viewport.scrollTop+=after.top+(anchorY-camera.y)*zoom-clientY;
 }
+// Toolbar +/- must use the *same* coordinate anchoring as a pinch; they
+// choose the viewport center as the fixed screen position. Keep this wrapper
+// separate from the two-finger gesture's immutable start-of-gesture anchor.
+function zoomAt(value,clientX,clientY) {
+  const before=svg.getBoundingClientRect();
+  const anchorX=camera.x+(clientX-before.left)/Math.max(zoom,.001);
+  const anchorY=camera.y+(clientY-before.top)/Math.max(zoom,.001);
+  zoomToAnchoredPoint(value,anchorX,anchorY,clientX,clientY);
+}
 function zoomToComponent(component){
   // A previous group-reading caption describes a DIFFERENT camera target.
   // Never leave it floating over an explicitly selected full board or part.

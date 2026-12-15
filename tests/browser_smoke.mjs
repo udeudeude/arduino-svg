@@ -131,6 +131,66 @@ try{
   assert.equal(vectorDetail.pageWidth,375,'Hardware close-up cannot widen the iPhone page');
   await page.$eval('.panel-right',el=>{el.scrollTop=0;});
   await page.screenshot({path:join(output,'mobile-verified-connected-hardware-preview.png'),fullPage:true});
+  // Test the actual first-visit phone workflow, not just a desktop page
+  // resized to 375px. The starter opens with a complete USB-left board;
+  // tapping Pins must reveal the WHOLE authentic connected-hardware preview
+  // above the Inspector fold without forcing any scroll or losing pin wiring.
+  const previewPhone=await browser.newPage();
+  await previewPhone.setViewport({width:375,height:667,isMobile:true,hasTouch:true});
+  await previewPhone.goto(base,{waitUntil:'networkidle0'});
+  await previewPhone.waitForFunction(()=>Boolean(window.CircuitAtlas)&&
+    document.querySelector('main').classList.contains('canvas-focused'));
+  const prePeekDocument=await previewPhone.evaluate(()=>JSON.stringify(window.CircuitAtlas.getDocument()));
+  await previewPhone.$eval('#zoom-focus',button=>button.click());
+  await previewPhone.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused')
+    && Number(document.querySelector('#mobile-resize').getAttribute('aria-valuenow'))<=52);
+  await previewPhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const peekGeometry=await previewPhone.evaluate(()=>{
+    const panel=document.querySelector('.panel-right');
+    const frame=document.querySelector('.circuit-detail-preview');
+    const button=document.querySelector('.circuit-detail-top button');
+    const b=button.getBoundingClientRect(),f=frame.getBoundingClientRect(),p=panel.getBoundingClientRect();
+    return {panelBottom:p.bottom,previewTop:f.top,previewBottom:f.bottom,buttonBottom:b.bottom,
+      scrollTop:panel.scrollTop,split:Number(document.querySelector('#mobile-resize').getAttribute('aria-valuenow')),
+      width:document.documentElement.scrollWidth,screenBottom:innerHeight,
+      stored:localStorage.getItem('circuit-atlas-mobile-canvas-share'),
+      canvas:document.querySelector('#viewport').getBoundingClientRect().toJSON(),
+      board:document.querySelector('[data-part-id="board"]')?.getBoundingClientRect().toJSON(),
+      doc:JSON.stringify(window.CircuitAtlas.getDocument())};
+  });
+  console.log('First-visit 375px Inspector full preview:',JSON.stringify(peekGeometry));
+  assert(peekGeometry.previewBottom<=Math.min(peekGeometry.panelBottom,peekGeometry.screenBottom)-3,
+    'Pins should expose the entire source-vector preview without scrolling below the iPhone fold');
+  assert(peekGeometry.board.width>185&&peekGeometry.board.top>=peekGeometry.canvas.top-1&&
+    peekGeometry.board.bottom<=peekGeometry.canvas.bottom+1,
+    'The resized canvas must still show the complete source-backed board silhouette and USB');
+  assert(peekGeometry.buttonBottom<=peekGeometry.panelBottom-3,
+    'Inspect larger must be immediately tappable on a phone');
+  assert.equal(peekGeometry.scrollTop,0,'The larger preview must fit without scrolling the Inspector');
+  assert.equal(peekGeometry.width,375,'Showing the real crop must not create page overflow');
+  assert.equal(peekGeometry.doc,prePeekDocument,'Inspector split must not move physical pins or edit wiring');
+  assert.equal(peekGeometry.stored,null,'Automatic reading layout must not overwrite a deliberate saved split');
+  // Capture exactly what a person can see. Full-page screenshot modes may
+  // temporarily resize Chromium's viewport and mask phone split regressions.
+  await previewPhone.screenshot({path:join(output,'mobile-connected-hardware-preview-above-fold.png')});
+  const peekAfterScreenshot=await previewPhone.evaluate(()=>({
+    split:Number(document.querySelector('#mobile-resize').getAttribute('aria-valuenow')),
+    previewBottom:document.querySelector('.circuit-detail-preview').getBoundingClientRect().bottom,
+    screenBottom:innerHeight
+  }));
+  assert(peekAfterScreenshot.split<=52&&peekAfterScreenshot.previewBottom<=peekAfterScreenshot.screenBottom-3,
+    'Taking a browser screenshot must not silently collapse the visible phone preview');
+  // A user-adjusted split wins over this first-visit convenience. In
+  // particular, do not trap them in a large Inspector whenever Pins reopens.
+  await previewPhone.evaluate(()=>localStorage.setItem('circuit-atlas-mobile-canvas-share','58'));
+  await previewPhone.reload({waitUntil:'networkidle0'});
+  await previewPhone.waitForFunction(()=>document.querySelector('main').classList.contains('canvas-focused'));
+  await previewPhone.$eval('#zoom-focus',button=>button.click());
+  await previewPhone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await previewPhone.$eval('#mobile-resize',node=>Number(node.getAttribute('aria-valuenow'))),58,
+    'Respect the saved mobile Inspector size');
+  await previewPhone.screenshot({path:join(output,'mobile-user-sized-inspector-respected.png')});
+  await previewPhone.close();
   const beforeInspect=await page.evaluate(()=>({
     doc:JSON.stringify(window.CircuitAtlas.getDocument()),
     svg:window.CircuitAtlas.exportSVG()

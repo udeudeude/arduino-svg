@@ -986,7 +986,10 @@ function inspector(routes,visuals) {
   // This command inspects the *actual* part geometry at a useful scale and
   // centers it; it does not alter the diagram or its export.
   const locate=document.createElement('button');locate.className='btn';
-  locate.id='focus-part';locate.textContent='Zoom to this part';
+  locate.id='focus-part';
+  locate.textContent=d.render==='arduino-official-vector'?'View entire board':'Zoom to this part';
+  if(d.render==='arduino-official-vector')
+    locate.title='Show the complete official vector including USB, board outline and physical headers';
   locate.style.marginTop='9px';
   locate.onclick=()=>{
     if(window.matchMedia('(max-width:650px)').matches)setMobileCanvasFocus(true);
@@ -1210,16 +1213,21 @@ function zoomAt(value,clientX,clientY) {
   viewport.scrollTop+=after.top+fy*after.height-clientY;
 }
 function zoomToComponent(component){
-  const size=CircuitRotation.size(component,definition(component));
+  const d=definition(component),size=CircuitRotation.size(component,d);
   const viewport=$('#viewport');
-  // Small discrete components need magnification; large boards must still
-  // retain enough surrounding context to identify their wiring.
-  // The whole point is to read actual pin labels, not refit a miniature
-  // board. Permit intentional local panning rather than limiting zoom to the
-  // full board's original, often landscape, bounding rectangle.
-  const target=Math.min(2.5,Math.max(zoom,1.6,
-    Math.min(290/Math.max(1,size.w),Math.min(540,viewport.clientHeight*.8)/Math.max(1,size.h))));
-  setZoom(target);
+  // The full populated Arduino is a physical object, not just an arbitrary
+  // pan coordinate. At the old mandatory 160% "Zoom to part", its USB,
+  // asymmetric outline, barrel jack and most of its headers were cut off.
+  // Frame the WHOLE authenticated source vector when a board is selected.
+  // Discrete components still receive their established true close-up.
+  const officialBoard=d.render==='arduino-official-vector';
+  const target=officialBoard
+    ?Math.min(1.5,
+      Math.max(.01,(viewport.clientWidth-36)/Math.max(1,size.w)),
+      Math.max(.01,(viewport.clientHeight-136)/Math.max(1,size.h)))
+    :Math.min(2.5,Math.max(zoom,1.6,
+      Math.min(290/Math.max(1,size.w),Math.min(540,viewport.clientHeight*.8)/Math.max(1,size.h))));
+  setZoom(target,officialBoard?.01:.2);
   const rect=svg.getBoundingClientRect(),frame=viewport.getBoundingClientRect();
   const centerX=rect.left+(component.x+size.w/2-camera.x)*zoom;
   const centerY=rect.top+(component.y+size.h/2-camera.y)*zoom;
@@ -1228,7 +1236,10 @@ function zoomToComponent(component){
   const hint=window.matchMedia('(max-width:650px)').matches
     ?' Tap Pins to return to the pin picker.'
     :' Use Fit to return to the full circuit.';
-  markStatus('Viewing '+definition(component).name+' at '+Math.round(zoom*100)+'%.'+hint);
+  markStatus(officialBoard
+    ?'Entire original '+d.name+' at '+Math.round(zoom*100)+
+      '%. The USB, outline and all headers remain in view; Fit shows the full circuit.'+hint
+    :'Viewing '+d.name+' at '+Math.round(zoom*100)+'%.'+hint);
 }
 function beginPinch(){
   const points=[...activeTouches.values()].slice(0,2);
@@ -2760,7 +2771,11 @@ function togglePartLocator(open) {
     const title=document.createElement('span');
     title.textContent=(index+1)+'. '+(part.label||definition(part).name);
     const detail=document.createElement('small');
-    detail.textContent=definition(part).name;
+    detail.textContent=definition(part).render==='arduino-official-vector'
+      ?'Entire populated board · USB + headers'
+      :definition(part).name;
+    if(definition(part).render==='arduino-official-vector')
+      btn.setAttribute('aria-label','View entire '+definition(part).name+' including USB and headers');
     btn.append(title,detail);
     if(selected?.kind==='component'&&selected.id===part.id)
       btn.setAttribute('aria-current','true');

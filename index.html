@@ -607,7 +607,15 @@ a{color:#8bcfca}
 #viewport:not([data-view="physical"]) .workspace-controls,
 #viewport:not([data-view="physical"]) #group-reading-context,
 #viewport:not([data-view="physical"]) #overview-wiring{display:none!important}
+#viewport:not([data-view="physical"]) #status{display:none!important}
 @media(max-width:650px){
+ /* Never steal 52px of the tiny physical canvas merely to repeat a toolbar.
+    Views is reachable in the header; the full mode rail appears only after
+    choosing Schematic or Assembly. Preserve fitted USB/board silhouette. */
+ #viewport[data-view="physical"] .view-switch{display:none}
+ main.alt-view-reading{grid-template-rows:minmax(0,1fr)}
+ main.alt-view-reading .mobile-resize,main.alt-view-reading .panel-right{display:none!important}
+ main.alt-view-reading #viewport{grid-column:1;grid-row:1}
  .view-switch{padding:5px 8px;gap:4px}
  .view-switch button{min-height:44px;font-size:12px}
  #alternate-view{padding:12px 9px 24px}
@@ -623,6 +631,7 @@ a{color:#8bcfca}
 <header>
  <div class="brand"><div class="mark" aria-hidden="true">⌁</div><div><div class="brand-name">Circuit Atlas</div><small>Vector circuit studio</small></div></div>
  <div class="toolbar" aria-label="Editor commands">
+  <button class="btn mobile-only" id="view-menu" type="button" aria-controls="alternate-view" title="Show Schematic and Assembly views">Views</button>
   <button class="btn mobile-only" id="toggle-library" aria-controls="library-panel" aria-expanded="false" title="Open component library">Parts</button>
   <button class="btn" id="new" title="Clear the current diagram">New</button>
   <button class="btn primary" id="compose" title="Create a circuit from a supported text description">Compose</button>

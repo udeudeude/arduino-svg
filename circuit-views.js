@@ -76,7 +76,8 @@
         const rLabel=Number.isFinite(r?.resistanceOhms)?fmt(r.resistanceOhms)+' Ω':'value unverified';
         // IEC rectangular resistor, diode bar and LED emission arrows.
         marks.push(`<rect x="280" y="${y-13}" width="87" height="26" rx="1" fill="${partFill}" stroke="${ink}" stroke-width="2.5"/>`);
-        marks.push(text(324,y-24,(r?.label||row.resistor)+' · '+rLabel,11,true,'middle'));
+        const resistorName=r?.label||row.resistor;
+        marks.push(text(324,y-24,/Ω/.test(resistorName)?resistorName:resistorName+' · '+rLabel,11,true,'middle'));
         marks.push(line(367,y,455,y));
         marks.push(`<polygon points="455,${y-18} 455,${y+18} 493,${y}" fill="${partFill}" stroke="${ink}" stroke-width="2.5"/>`);
         marks.push(`<path d="M495 ${y-20}V${y+20}" stroke="${ink}" stroke-width="3"/>`);

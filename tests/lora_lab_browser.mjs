@@ -66,7 +66,7 @@ try{
   const report=JSON.parse(readFileSync(destination,'utf8'));
   assert.equal(report.format,'circuit-atlas-lora-timing');
   assert.equal(report.result.totalMs,51.456);
-  assert.match(report.caveat,/not.*established/i);
+  assert.match(report.caveat,/No radio transmission/);
   assert.deepEqual(errors,[],'Runtime exceptions: '+errors.join('; '));
   console.log('LoRa lab 375px and desktop real-browser interactions, negative radio settings, source and JSON export passed');
 }finally{

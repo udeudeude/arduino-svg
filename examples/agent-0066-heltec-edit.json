@@ -1,0 +1,15 @@
+{
+  "operations": [
+    {
+      "op": "label",
+      "id": "heltec-v2",
+      "label": "HackerBox 0066: verify supplied board revision and header orientation before any wiring"
+    },
+    {
+      "op": "move",
+      "id": "heltec-v2",
+      "x": 88,
+      "y": 72
+    }
+  ]
+}

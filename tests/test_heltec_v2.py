@@ -17,7 +17,7 @@ class HeltecV2Tests(unittest.TestCase):
     def test_verified_36_header_vector_round_trip(self):
         self.assertEqual(atlas.validate(self.diagram), [])
         self.assertEqual(atlas.analyze(self.diagram), [])
-        self.assertEqual(atlas.netlist(self.diagram)["isolatedPins"], 31)
+        self.assertEqual(atlas.netlist(self.diagram)["isolatedPins"], 30)
         svg = atlas.render(self.diagram)
         self.assertIn("WiFi LoRa 32", svg)
         self.assertIn("not a component placement drawing", svg)

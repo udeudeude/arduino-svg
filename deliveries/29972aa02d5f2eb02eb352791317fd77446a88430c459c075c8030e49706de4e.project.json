@@ -1,0 +1,335 @@
+{
+  "format": "circuit-atlas/project+json",
+  "projectVersion": 1,
+  "registrySchemaVersion": 1,
+  "title": "Heltec 36-contact source-limited project",
+  "diagram": {
+    "version": 1,
+    "components": [
+      {
+        "id": "heltec-v2",
+        "type": "heltec-lora32-v2",
+        "x": 60,
+        "y": 55,
+        "label": "HackerBox 0066 · Heltec LoRa 32 V2 (revision to verify)"
+      }
+    ],
+    "connections": [],
+    "projectEvidence": {
+      "reviewStatus": "source-referenced",
+      "sources": [
+        {
+          "url": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+          "claim": "Official kit contents include an FM receiver kit with digital tuner, a 4-ohm 3-watt speaker, Heltec LoRa32 with OLED and SMA dipole, and quarter-wave ground-plane SMA antenna kit.",
+          "status": "source-stated"
+        },
+        {
+          "url": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
+          "claim": "Official online assembly guide exists; PCB terminal positions, battery supply, solder points and final antenna tuning have not been verified in this editable project.",
+          "status": "unverified"
+        },
+        {
+          "url": "https://www.rigpix.com/rfboards/heltec_v2_manual.pdf",
+          "claim": "Heltec V2-family reference supports approximate board size and header pitch. Exact kit revision, header edge offsets and cable placement remain unverified.",
+          "status": "unverified"
+        }
+      ]
+    }
+  },
+  "componentContracts": {
+    "heltec-lora32-v2": {
+      "size": {
+        "w": 702.8,
+        "h": 357
+      },
+      "pins": [
+        {
+          "id": "J3-01",
+          "x": 49.14,
+          "y": 17.78,
+          "signal": "GND",
+          "role": "ground"
+        },
+        {
+          "id": "J3-02",
+          "x": 84.7,
+          "y": 17.78,
+          "signal": "3V3",
+          "role": "power"
+        },
+        {
+          "id": "J3-03",
+          "x": 120.26,
+          "y": 17.78,
+          "signal": "3V3",
+          "role": "power"
+        },
+        {
+          "id": "J3-04",
+          "x": 155.82,
+          "y": 17.78,
+          "signal": "36",
+          "role": "input-only GPIO"
+        },
+        {
+          "id": "J3-05",
+          "x": 191.38,
+          "y": 17.78,
+          "signal": "37",
+          "role": "GPIO37; input-only; V2.1 battery measurement"
+        },
+        {
+          "id": "J3-06",
+          "x": 226.94,
+          "y": 17.78,
+          "signal": "38",
+          "role": "input-only GPIO"
+        },
+        {
+          "id": "J3-07",
+          "x": 262.5,
+          "y": 17.78,
+          "signal": "39",
+          "role": "input-only GPIO"
+        },
+        {
+          "id": "J3-08",
+          "x": 298.06,
+          "y": 17.78,
+          "signal": "34",
+          "role": "GPIO34; input-only; LoRa DIO2"
+        },
+        {
+          "id": "J3-09",
+          "x": 333.62,
+          "y": 17.78,
+          "signal": "35",
+          "role": "GPIO35; input-only; LoRa DIO1"
+        },
+        {
+          "id": "J3-10",
+          "x": 369.18,
+          "y": 17.78,
+          "signal": "32",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J3-11",
+          "x": 404.74,
+          "y": 17.78,
+          "signal": "33",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J3-12",
+          "x": 440.3,
+          "y": 17.78,
+          "signal": "25",
+          "role": "GPIO25; on-board LED"
+        },
+        {
+          "id": "J3-13",
+          "x": 475.86,
+          "y": 17.78,
+          "signal": "26",
+          "role": "GPIO26; LoRa DIO0"
+        },
+        {
+          "id": "J3-14",
+          "x": 511.42,
+          "y": 17.78,
+          "signal": "27",
+          "role": "GPIO27; LoRa MOSI"
+        },
+        {
+          "id": "J3-15",
+          "x": 546.98,
+          "y": 17.78,
+          "signal": "14",
+          "role": "GPIO14; LoRa reset"
+        },
+        {
+          "id": "J3-16",
+          "x": 582.54,
+          "y": 17.78,
+          "signal": "12",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J3-17",
+          "x": 618.1,
+          "y": 17.78,
+          "signal": "13",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J3-18",
+          "x": 653.66,
+          "y": 17.78,
+          "signal": "21",
+          "role": "GPIO21; Vext enable (active LOW)"
+        },
+        {
+          "id": "J2-01",
+          "x": 49.14,
+          "y": 339.22,
+          "signal": "GND",
+          "role": "ground"
+        },
+        {
+          "id": "J2-02",
+          "x": 84.7,
+          "y": 339.22,
+          "signal": "5V",
+          "role": "power"
+        },
+        {
+          "id": "J2-03",
+          "x": 120.26,
+          "y": 339.22,
+          "signal": "Vext",
+          "role": "power"
+        },
+        {
+          "id": "J2-04",
+          "x": 155.82,
+          "y": 339.22,
+          "signal": "Vext",
+          "role": "power"
+        },
+        {
+          "id": "J2-05",
+          "x": 191.38,
+          "y": 339.22,
+          "signal": "RX",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J2-06",
+          "x": 226.94,
+          "y": 339.22,
+          "signal": "TX",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J2-07",
+          "x": 262.5,
+          "y": 339.22,
+          "signal": "RST",
+          "role": "reset"
+        },
+        {
+          "id": "J2-08",
+          "x": 298.06,
+          "y": 339.22,
+          "signal": "0",
+          "role": "PRG button; GPIO0; boot strapping"
+        },
+        {
+          "id": "J2-09",
+          "x": 333.62,
+          "y": 339.22,
+          "signal": "22",
+          "role": "GPIO22; I2C SCL alternative"
+        },
+        {
+          "id": "J2-10",
+          "x": 369.18,
+          "y": 339.22,
+          "signal": "19",
+          "role": "GPIO19; LoRa MISO"
+        },
+        {
+          "id": "J2-11",
+          "x": 404.74,
+          "y": 339.22,
+          "signal": "23",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J2-12",
+          "x": 440.3,
+          "y": 339.22,
+          "signal": "18",
+          "role": "GPIO18; LoRa CS"
+        },
+        {
+          "id": "J2-13",
+          "x": 475.86,
+          "y": 339.22,
+          "signal": "5",
+          "role": "GPIO5; LoRa SCK; boot strapping"
+        },
+        {
+          "id": "J2-14",
+          "x": 511.42,
+          "y": 339.22,
+          "signal": "15",
+          "role": "GPIO15; OLED SCL; boot strapping"
+        },
+        {
+          "id": "J2-15",
+          "x": 546.98,
+          "y": 339.22,
+          "signal": "2",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J2-16",
+          "x": 582.54,
+          "y": 339.22,
+          "signal": "4",
+          "role": "GPIO4; OLED SDA"
+        },
+        {
+          "id": "J2-17",
+          "x": 618.1,
+          "y": 339.22,
+          "signal": "17",
+          "role": "general-purpose GPIO"
+        },
+        {
+          "id": "J2-18",
+          "x": 653.66,
+          "y": 339.22,
+          "signal": "16",
+          "role": "GPIO16; OLED RST"
+        }
+      ],
+      "conductiveNets": [
+        [
+          "J2-01",
+          "J3-01"
+        ],
+        [
+          "J3-02",
+          "J3-03"
+        ],
+        [
+          "J2-03",
+          "J2-04"
+        ]
+      ],
+      "powerPins": {
+        "supply": "J3-02",
+        "ground": "J3-01"
+      },
+      "render": "original-vector",
+      "artwork": {
+        "source": "Circuit Atlas original diagram constructed from Heltec's WiFi LoRa 32 (V2) mechanical drawing and pinout",
+        "author": "Circuit Atlas contributors",
+        "license": "CC0-1.0",
+        "sourceUrl": "https://s.heltec.cn/download/Manual%20Old/WiFi%20Lora32Manual.pdf",
+        "mechanicalSourceUrl": "https://www.rigpix.com/rfboards/heltec_v2_manual.pdf",
+        "accuracy": "Source states 50.2 x 25.5 mm overall board, 2.54 mm header pitch, 18 physical contacts on each side, and the pin names and order. Coordinates of first/last headers are centered within 50.2 mm (edge offsets are not dimensioned). Port, display, buttons and RF connector are illustrative, NOT manufacturer-verified placement. V2.0/V2.1 revisions and regional radio variant must be confirmed on the device.",
+        "representation": "dimensionally-scaled-reference-not-fabrication-footprint",
+        "annotation": {
+          "source": "Heltec V2 pinout graphic J2/J3 ordering",
+          "license": "CC0-1.0",
+          "scope": "Original, condensed pin labels; not Heltec's copyrighted artwork"
+        }
+      }
+    }
+  },
+  "notice": "Registry contracts protect known pin geometry and electrical nets from silent reinterpretation; artwork graphics, author-provided sources and electrical safety are not independently certified."
+}

@@ -12,12 +12,22 @@ const Delivery=require('../hosted-delivery.js');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const registry=JSON.parse(readFileSync(join(root,'registry/components.json'),'utf8'));
 const heltec=JSON.parse(readFileSync(join(root,'examples/hackerbox-0066-heltec-v2.json'),'utf8'));
+// Exercise the large-project channel with real registered Heltec contacts
+// and preserved agent audit notes. These synthetic, explicitly non-verified
+// test annotations are not a wiring or assembly plan.
+heltec.agentReviewNotes=Array.from({length:52},(_,i)=>({
+  review:i+1,component:'heltec-v2',verified:false,
+  note:'Source-aware review pending: confirm actual kit board revision, header edge offsets, external radio cable, supply polarity and individual contact positions before any assembly.'
+}));
 const notes=JSON.parse(readFileSync(join(root,'examples/hackerbox-0066-source-notes.json'),'utf8'));
 const bytes=Buffer.from(JSON.stringify(Project.pack(heltec,registry,{title:'HackerBox 0066 Heltec V2 family',evidence:notes}),null,2)+'\n');
 assert(bytes.length>12000,'A large project must be tested, not another tiny inline link');
 const digest=createHash('sha256').update(bytes).digest('hex');
 const deliveryDirectory=join(root,'deliveries'),deliveryFile=join(deliveryDirectory,digest+'.project.json');
-mkdirSync(deliveryDirectory,{recursive:true});writeFileSync(deliveryFile,bytes,{flag:'wx'});
+mkdirSync(deliveryDirectory,{recursive:true});
+const created=!existsSync(deliveryFile);
+if(created)writeFileSync(deliveryFile,bytes,{flag:'wx'});
+else assert(readFileSync(deliveryFile).equals(bytes),'A published content-addressed file must match its identifier');
 const types={'.html':'text/html','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{
   let requested;try{requested=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}
@@ -98,5 +108,5 @@ try{
   console.log('Agent-published 36-contact Heltec archive: content-addressed phone URL, explicit decline/accept, 8-draft preservation, tamper rejection, restore and desktop import passed');
 }finally{
   await browser.close();await new Promise(done=>server.close(done));
-  if(existsSync(deliveryFile))rmSync(deliveryFile);
+  if(created && existsSync(deliveryFile))rmSync(deliveryFile);
 }

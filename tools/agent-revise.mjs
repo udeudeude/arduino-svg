@@ -6,7 +6,7 @@
  *
  * Never infer physical jumpers, voltages, or kit pin assignments from proximity.
  */
-import {readFileSync,writeFileSync,mkdtempSync,rmSync,statSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync,statSync,existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -90,6 +90,8 @@ try{
   if(output)files.push(resolve(output));
   if(auditFile)files.push(resolve(auditFile));
   if(new Set(files).size!==files.length)throw Error('Source, plan, output and audit must be different files');
+  if(output&&existsSync(resolve(output)))throw Error('Refusing to overwrite an existing revised project');
+  if(auditFile&&existsSync(resolve(auditFile)))throw Error('Refusing to overwrite an existing revision audit');
   const supplied=load(sourcePath,10*1024*1024);
   const wasArchive=Project.isProject(supplied);
   const before=wasArchive?Project.unpack(supplied,registry):supplied;
@@ -136,9 +138,17 @@ try{
     safety:'No wiring safety, physical placement, FM pad assignment or source authenticity is certified.',
     archive:Project.isProject(outcome)
   };
-  if(output)writeFileSync(resolve(output),JSON.stringify(outcome,null,2)+'\n');
-  else process.stdout.write(JSON.stringify(outcome,null,2)+'\n');
-  if(auditFile)writeFileSync(resolve(auditFile),JSON.stringify(audit,null,2)+'\n');
+  // Both destinations are exclusive-create, never silent overwrites.
+  // If the second write fails, undo only files created in this invocation.
+  const created=[];
+  try{
+    if(output){writeFileSync(resolve(output),JSON.stringify(outcome,null,2)+'\n',{flag:'wx'});created.push(resolve(output));}
+    else process.stdout.write(JSON.stringify(outcome,null,2)+'\n');
+    if(auditFile){writeFileSync(resolve(auditFile),JSON.stringify(audit,null,2)+'\n',{flag:'wx'});created.push(resolve(auditFile));}
+  }catch(error){
+    for(const file of created)rmSync(file,{force:true});
+    throw error;
+  }
   process.stderr.write('Applied '+audit.actions.length+' explicit operations; '+audit.componentCount+
     ' parts, '+audit.connectionCount+' electrical connections; '+audit.electricalAfter.length+
     ' diagnostic findings. '+(output?resolve(output):'stdout')+'\n');

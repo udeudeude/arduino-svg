@@ -12,7 +12,7 @@ node tools/share.mjs examples/led-circuit.json
 
 The final command prints a complete `https://udeudeude.github.io/arduino-svg/#ca=...` link. For a local test server, pass `--base http://localhost:8000/`. The generated link is **not** a static SVG screenshot. Opening it creates the same editable parts and electrical endpoints as the validated JSON. Browser and command line share `circuit-handoff.js`, preserving UTF-8 labels and wire identity.
 
-When there is no saved local draft, the editor opens the link immediately. If the browser already holds a draft, an **Open circuit / Keep my draft** choice appears. Accepting saves the previous draft in local browser storage, available through **Previous draft** even after a reload. Declining changes nothing. The consumed fragment is removed from the visible address after the choice. Within the editor, **Link** generates a link for the current diagram (clipboard, or a manual-copy dialog when clipboard access is denied). Both links remain editable.
+When there is no saved local draft, the editor opens the link immediately. If the browser already holds a draft, an **Open circuit / Keep my draft** choice appears. Accepting pushes the previous draft onto a durable local stack, available through a visible **Restore** reminder and **Previous draft** in the toolbar even after a reload. Successive links preserve up to eight earlier drafts and restore the most recent first; importing stops rather than discarding the ninth. Declining changes nothing. The consumed fragment is removed from the visible address after the choice. Within the editor, **Link** generates a link for the current diagram (clipboard, or a manual-copy dialog when clipboard access is denied). Both links remain editable.
 
 ## Boundaries and cautions
 

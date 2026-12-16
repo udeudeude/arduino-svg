@@ -51,6 +51,12 @@ without its source. The reimport does not preserve later Atlas-only edits or
 turn electrical line routes into physical jumper placement instructions.
 
 
+## Connect exact electrical contacts on a phone
+
+Tap **Wire**. On narrow screens Circuit Atlas opens **Inspector → Wire two physical contacts** rather than expecting a finger to strike a tiny Arduino header hole at whole-circuit Fit. For each end, choose the actual part, search the documented pad/signal (for example `D3`, `GND`, or `connector64`), and select the **exact registered contact**. The original physical vector highlights each choice; **Connect contacts** creates one editable electrical connection with Undo. The action remains reachable above the scrollable selectors. Existing per-component **Use selected pin** can also start a wire and carries its chosen endpoint into the form. Saved diagrams, component positions and physical pin identifiers remain unchanged until Connect.
+
+This is **electrical connectivity only**, not a verified jumper placement, breadboard-hole insertion plan or assurance that the resulting circuit is safe. Check electrical diagnostics, actual ratings and connector geometry before assembly. Agents can likewise call `CircuitAtlas.connectPins({component:'board',pin:'connector64'},{component:'r1',pin:'1'})` against the loaded registry; malformed contacts and duplicate connections are rejected. Use `CircuitAtlas.getDocument()` and `CircuitAtlas.validate(...)` to inspect the result. The editor does not invent paths between physical sockets.
+
 ## Move small parts on an iPhone
 
 Use **Find part** beside the canvas zoom controls to select any board, light-emitting diode, resistor or button by name. On an iPhone it opens the full-height canvas and zooms to the *original editable vector* at a legible scale, without changing physical dimensions or circuit connections. Use **Fit** to see the full drawing again, or **Details** to return to the Inspector. Alternatively, select a part from **Inspector → Choose a component**. When a small part is selected, a 44-pixel **MOVE** grab target appears beside it on the canvas: drag that target with one finger to move the real part without having to hit its tiny vector strokes. The handle scales with zoom and disappears for large components and in Wire mode; it is never exported. **Rotate** stays visible on the canvas, while **Zoom to this part** in the Inspector magnifies real pad geometry. Use **Fit** to return to the whole diagram.

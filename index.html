@@ -192,6 +192,29 @@ kbd{font:11px system-ui;border:1px solid #4d6770;border-radius:4px;padding:2px 5
 .part-nudges{display:flex;gap:5px;flex-wrap:wrap}
 .part-nudges .btn{width:44px;min-width:44px;font-size:20px;padding:6px}
 #inspect-component{width:100%;min-height:44px;margin-bottom:8px}
+/* Exact-contact wiring is an editing surface, not a miniature pad target.
+   The sticky action survives inspector scrolling and the 375px phone split. */
+.wire-form{min-width:0;padding:10px 0 17px}
+.wire-form h3{margin:0 0 8px;font-size:15px;color:#e0f4f2}
+.wire-form-note{font-size:12px;line-height:1.5;color:#bad3d6;margin:8px 0 11px}
+.wire-form-actions{position:sticky;top:0;z-index:4;display:flex;flex-direction:column;
+  gap:4px;padding:8px;background:#172c37;border:1px solid #4f777a;border-radius:9px}
+.wire-form-actions button{min-height:44px;width:100%;font-size:14px;touch-action:manipulation}
+.wire-form-feedback{font-size:11px;line-height:1.4;color:#bcd9d9;margin:0;overflow-wrap:anywhere}
+.wire-form-feedback[data-error="true"]{color:#ffd1c0}
+.wire-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.wire-form-end{min-width:0;background:#1c3844;border:1px solid #476c75;
+  border-radius:9px;padding:10px}
+.wire-form-end h4{margin:0 0 7px;font-size:13px;color:#bde9e1}
+.wire-form-end .field{display:block;box-sizing:border-box;width:100%;min-width:0;
+  min-height:44px;margin:3px 0 9px;font-size:16px}
+.wire-form-end .field-label{display:block;font-size:11px}
+.wire-form-count{font-size:11px;color:#b5cbd0}
+@media(max-width:650px){
+ .wire-form{padding-top:0}
+ .wire-form-actions{top:45px}
+ .wire-form-end{padding:9px}
+}
 /* A legible electrical companion to manufacturer-scale art, not new vector art.
    The full-size Uno makes 5 mm components illegible in the whole-board view. */
 #inspector-paths{margin:8px 0 12px;padding-top:10px;border-top:1px solid #36515b}
@@ -653,7 +676,7 @@ a{color:#8bcfca}
   <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
   <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
   <div class="separator"></div>
-  <button class="btn" id="wire" aria-pressed="false" title="Click two connection pads to wire them">Wire</button>
+  <button class="btn" id="wire" aria-pressed="false" title="Connect exact registered contacts in Inspector, or tap gold pads">Wire</button>
    <button class="btn" id="rotate" title="Rotate selected component clockwise (R)" disabled>Rotate ↻</button>
   <div class="separator"></div>
   <button class="btn" id="import" title="Open Circuit Atlas SVG/JSON, KiCad boards, or supported Fritzing sketches">Open</button>
@@ -758,6 +781,7 @@ a{color:#8bcfca}
 <script src="./placement.js" defer></script>
 <script src="./auto-layout.js" defer></script>
 <script src="./pin-search.js" defer></script>
+<script src="./wire-form.js" defer></script>
 <script src="./design.js" defer></script>
 <script src="./resistor-bands.js" defer></script>
 <script src="./compose.js" defer></script>

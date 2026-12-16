@@ -1126,7 +1126,32 @@ function renderInspectorPaths(){
   panel.append(disclaimer);
 }
 function inspector(routes,visuals) {
-  const target=$('#details');target.replaceChildren();renderInspectorPaths();
+  const target=$('#details');target.replaceChildren();
+  if(wireMode){
+    // At phone Fit, the official header holes are too small for accurate
+    // finger wiring. The editor must provide a complete exact-pin alternative.
+    $('#inspector-paths').hidden=true;
+    CircuitWireForm.mount(target,{
+      diagram,registry,selected,firstPin,
+      onPreview:(from,to)=>{
+        selectionLayer.querySelectorAll('[data-ui="wire-form-preview"]').forEach(el=>el.remove());
+        for(const [end,color] of [[from,'#eda94f'],[to,'#3bc2b5']]){
+          if(!end)continue;
+          const at=xy(end);
+          if(!at)continue;
+          node('circle',{cx:at.x,cy:at.y,
+            r:Math.min(70,Math.max(16,14/zoom)),
+            fill:'none',stroke:color,
+            'stroke-width':Math.min(10,Math.max(2.5,3/zoom)),
+            'pointer-events':'none','data-ui':'wire-form-preview',
+            'data-physical-contact':end.component+':'+end.pin},selectionLayer);
+        }
+      },
+      onConnect:connectExactPins
+    });
+    return;
+  }
+  renderInspectorPaths();
   // A phone fitted to a full-size Uno can make discrete parts only a few pixels
   // wide. Selection must not depend on hitting miniature SVG paths.
   if(diagram.components.length){
@@ -1487,10 +1512,45 @@ function position(event) {
 }
 function setWireMode(on) {
   wireMode=on;firstPin=null;
-  if(on)selectedBus=null;
+  if(on){
+    selectedBus=null;
+    // The landing page opens a full-height canvas on phones. Wire must reveal
+    // the usable Inspector, not activate a mode whose controls are hidden.
+    if(window.matchMedia('(max-width:650px)').matches){
+      if(mobileCanvasFocus)setMobileCanvasFocus(false,false);
+      setMobileTab('inspector');
+      // Wire is primarily a form task. On 375px screens, a 42% inspector
+      // exposes only the heading and action, not the contact selectors.
+      // Temporarily allocate more height to editing, never save over the
+      // person's preferred canvas/inspector ratio.
+      setMobileSplit(31,false);
+    }
+  }else{
+    CircuitWireForm.reset();
+    if(window.matchMedia('(max-width:650px)').matches)
+      setMobileSplit(preferredMobileCanvasShare,false);
+  }
   $('#wire').setAttribute('aria-pressed',String(on));
-  markStatus(on?'Wire mode: select a gold connection pad.':'Select and drag components to move them.');
+  markStatus(on
+    ?'Wire: choose two exact registered contacts in Inspector, or tap gold pads. Undo removes a connection.'
+    :'Select and drag components to move them.');
   render();
+}
+function connectExactPins(from,to){
+  const wire={from:{...from},to:{...to},color:'#c45138'};
+  const proposed=structuredClone(diagram);
+  proposed.connections.push(wire);
+  const errors=validateDiagram(proposed);
+  if(errors.length)return {error:errors[0]};
+  CircuitWireForm.clearPins();
+  commit(()=>{
+    diagram.connections.push(wire);
+    selected={kind:'wire',index:diagram.connections.length-1};
+    firstPin=null;
+  });
+  markStatus('Connected '+from.component+' / '+from.pin+' to '+
+    to.component+' / '+to.pin+'. These are electrical endpoints, not physical jumper instructions. Undo restores the diagram.');
+  return {ok:true};
 }
 function probeBus(component,pin) {
   const result=CircuitBusInspector.inspect(diagram,registry,component,pin);
@@ -2015,7 +2075,7 @@ function setDocument(data) {
   $('#net-search').value='';
   netListLimit=30;
   commit(()=>{diagram=structuredClone(data);selected=null;selectedNet=null;selectedBus=null;firstPin=null;},true);
-  wireMode=false;$('#wire').setAttribute('aria-pressed','false');
+  wireMode=false;CircuitWireForm.reset();$('#wire').setAttribute('aria-pressed','false');
   closeLibrary();fit();
   markStatus('Diagram loaded: '+diagram.components.length+' components, '+diagram.connections.length+' wires.'+
     (requiresOriginalFritzingUno(diagram)
@@ -3634,7 +3694,7 @@ function bindControls() {
     $('#net-search').value='';
     netListLimit=30;
     commit(()=>{diagram=blank();selected=null;selectedNet=null;firstPin=null;});
-    wireMode=false;$('#wire').setAttribute('aria-pressed','false');
+    wireMode=false;CircuitWireForm.reset();$('#wire').setAttribute('aria-pressed','false');
     closeLibrary();fit();
     markStatus('New diagram created.');
   };
@@ -3935,6 +3995,7 @@ async function initialize() {
       generateSketch:()=>CircuitSketch.generate(diagram,registry),
       checkSketch:source=>CircuitSketch.check(source,diagram,registry),
       autoArrange,
+      connectPins:connectExactPins,
       upgradeLegacyUno,
       upgradeBreadboardScale:id=>upgradeBreadboardScale(id,false),
       inspectBus:(component,pin)=>CircuitBusInspector.inspect(diagram,registry,component,pin),

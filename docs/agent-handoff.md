@@ -14,6 +14,21 @@ The final command prints a complete `https://udeudeude.github.io/arduino-svg/#ca
 
 When there is no saved local draft, the editor opens the link immediately. If the browser already holds a draft, an **Open circuit / Keep my draft** choice appears. Accepting pushes the previous draft onto a durable local stack, available through a visible **Restore** reminder and **Previous draft** in the toolbar even after a reload. Successive links preserve up to eight earlier drafts and restore the most recent first; importing stops rather than discarding the ninth. Declining changes nothing. The consumed fragment is removed from the visible address after the choice. Within the editor, **Link** generates a link for the current diagram (clipboard, or a manual-copy dialog when clipboard access is denied). Both links remain editable.
 
+## Continue an imported project by exact physical contacts
+
+The phone editor exposes `window.CircuitAtlas.connectPins(from,to)` to agents and scripts operating an already loaded validated diagram, where each endpoint is `{component:'actual-component-id',pin:'registered-physical-contact-id'}`. The method returns `{ok:true}` after committing an editable wire or `{error:'...'}` for invalid or duplicate endpoints; `getDocument()` returns the resulting diagram for a new validated share link. Example for an official populated Uno and resistor:
+
+```js
+CircuitAtlas.connectPins(
+  {component:'board',pin:'connector64'}, // verified Uno D3 physical header
+  {component:'r1',pin:'1'}                // resistor lead
+);
+const edited=CircuitAtlas.getDocument();
+const structuralErrors=CircuitAtlas.validate(edited);
+```
+
+This is not automatic synchronization and the method does not claim to validate electrical safety or physical jumper placement. Users can also start the same operation with **Wire** on a 375px phone: search and choose exact contacts without hitting tiny SVG pin circles. The former **Use selected pin** flow transitions into the same Wire inspector.
+
 ## Boundaries and cautions
 
 - Link sharing is limited to **12,000 UTF-8 bytes of diagram JSON**, at most **16,000 URL-fragment characters**. Larger projects need portable SVG/JSON file transfer. Links with malformed or unsupported content are refused. This limit is intentional: mobile apps and messaging services handle very long URLs inconsistently.

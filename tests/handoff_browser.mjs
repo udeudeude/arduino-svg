@@ -80,6 +80,11 @@ try{
   const secondBackups=JSON.parse(await page.evaluate(()=>localStorage.getItem('circuit-atlas-handoff-backups')));
   assert.equal(secondBackups.length,2,'Backups retain older and immediately previous drafts');
   assert.deepEqual(JSON.parse(secondBackups[1]),diagram);
+  await page.reload({waitUntil:'networkidle0'});
+  await page.waitForFunction(()=>Boolean(window.CircuitAtlas)&&
+    !document.querySelector('#handoff-backup-banner').hidden);
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),revision,
+    'Latest linked project persists across reload with prior drafts still restorable');
   page.once('dialog',async dialog=>dialog.accept());
   await page.evaluate(()=>document.querySelector('#handoff-restore-inline').click());
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0]?.label!=='Second share revision');

@@ -77,6 +77,9 @@ jobs:
           node tests/placement.mjs
           node tests/physical_breadboards.mjs
           node tests/heltec_v2.mjs
+          node --check radio-star-fm.js
+          node --check tools/radio-star.mjs
+          node tests/radio_star.mjs
           node --check tests/heltec_browser.mjs
           node --check tests/antenna_browser.mjs
           node tests/pin-search.mjs
@@ -92,6 +95,9 @@ jobs:
           python tools/circuit_atlas.py netlist examples/led-circuit.json > /tmp/netlist.json
           python tools/circuit_atlas.py validate examples/led-circuit.json
           python tools/circuit_atlas.py validate examples/hackerbox-0066-heltec-v2.json
+          python tools/circuit_atlas.py validate examples/hackerbox-0066-fm-functional.json
+          node tools/radio-star.mjs --format json > /tmp/0066-fm-audit.json
+          node tools/radio-star.mjs --format svg > /tmp/0066-fm.svg
           node tools/share.mjs examples/hackerbox-0066-heltec-v2.json > /tmp/hackerbox-heltec-link.txt
           node -e "const d=require('./circuit-handoff.js').decode(new URL(require('fs').readFileSync('/tmp/hackerbox-heltec-link.txt','utf8').trim()).hash);if(d.components[0]?.type!=='heltec-lora32-v2'||d.connections.length)process.exit(1)"
           node tools/share.mjs examples/led-circuit.json > /tmp/agent-link.txt
@@ -142,6 +148,7 @@ jobs:
           node tests/handoff_browser.mjs
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
+          node tests/radio_star_browser.mjs
       - name: Preserve visual test screenshots
         if: always()
         uses: actions/upload-artifact@v4

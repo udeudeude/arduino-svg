@@ -86,11 +86,17 @@ try{
     const box=e.getBoundingClientRect();
     return {width:box.width,height:box.height,content:e.outerHTML,
       cal:e.querySelector('#calibration-100mm')?.getAttribute('x2')-
-        e.querySelector('#calibration-100mm')?.getAttribute('x1')};
+        e.querySelector('#calibration-100mm')?.getAttribute('x1'),
+      labelsOverlap:(()=>{
+        const a=e.querySelector('#feed-zero-label').getBBox();
+        const b=e.querySelector('#calibration-heading').getBBox();
+        return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+      })()};
   });
   assert(Math.abs(printed.width-215.9*96/25.4)<1,'CSS must respect millimeter page width');
   assert(Math.abs(printed.height-279.4*96/25.4)<1,'CSS must respect millimeter page height');
   assert.equal(printed.cal,100,'Printed bar has exactly 100 SVG millimeter units');
+  assert.equal(printed.labelsOverlap,false,'Electrical feed-zero and printer calibration labels must never overlap');
   await page.screenshot({path:join(out,'hackerbox-0066-antenna-actual-size-ruler.png'),fullPage:true});
 
   assert.deepEqual(errors,[],'JavaScript runtime failures: '+errors.join('; '));

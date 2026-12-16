@@ -45,6 +45,16 @@ try{
    });
    assert.deepEqual(model.validation,[]);
    assert.equal(model.group,true);
+   if(width===375){
+     const phone=await page.evaluate(()=>({
+       reading:document.querySelector('main').classList.contains('canvas-focused'),
+       inspectorHeight:document.querySelector('.panel-right').getBoundingClientRect().height,
+       inspectButton:document.querySelector('#zoom-focus').textContent.trim()
+     }));
+     assert.equal(phone.reading,false,'A one-board reference should open alongside its pin inspector');
+     assert(phone.inspectorHeight>100,'A reference board needs a visible pin inspector instead of empty canvas');
+     assert.equal(phone.inspectButton,'Read');
+   }
    assert.equal(model.hitCount,36,"Every manufacturer's registered contact must be interactable");
    assert(model.labels.includes('WiFi LoRa 32'));
    assert(model.labels.includes('GND')&&model.labels.includes('Vext'),'Physically printed electrical headers must be visible');

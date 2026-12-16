@@ -71,6 +71,9 @@ jobs:
           node --check circuit-handoff.js
           node --check tools/share.mjs
           node tests/handoff.mjs
+          node --check portable-project.js
+          node --check tools/project.mjs
+          node tests/portable_project.mjs
           node --check app.js
           node tests/compose.mjs
           node tests/rotation.mjs
@@ -99,6 +102,11 @@ jobs:
           python tools/circuit_atlas.py validate examples/led-circuit.json
           python tools/circuit_atlas.py validate examples/hackerbox-0066-heltec-v2.json
           python tools/circuit_atlas.py validate examples/hackerbox-0066-fm-functional.json
+          node tools/project.mjs pack examples/hackerbox-0066-heltec-v2.json --evidence examples/hackerbox-0066-source-notes.json --output /tmp/0066-heltec.project.json
+          node tools/project.mjs inspect /tmp/0066-heltec.project.json > /tmp/0066-project-audit.json
+          node -e "const m=require('/tmp/0066-heltec.project.json');if(m.diagram.projectEvidence.sources.length!==3)process.exit(1)"
+          node tools/project.mjs unpack /tmp/0066-heltec.project.json --output /tmp/0066-heltec-restored.json
+          python tools/circuit_atlas.py validate /tmp/0066-heltec-restored.json
           node tools/radio-star.mjs --format json > /tmp/0066-fm-audit.json
           node tools/radio-star.mjs --format svg > /tmp/0066-fm.svg
           node tools/share.mjs examples/hackerbox-0066-heltec-v2.json > /tmp/hackerbox-heltec-link.txt
@@ -149,6 +157,7 @@ jobs:
         run: |
           node tests/browser_smoke.mjs
           node tests/handoff_browser.mjs
+          node tests/project_browser.mjs
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
           node tests/radio_star_browser.mjs

@@ -23,6 +23,9 @@ p{margin:0 0 12px}.intro{max-width:79ch;color:#bcd1d5;font-size:15px}
 .unit p{font-size:14px;color:#b9cdd1}.unit .limitations{color:#efd29f;font-size:13px}
 a.action,button{color:#f5fffc;background:#286a64;border:1px solid #61aaa0;border-radius:8px;min-height:46px;padding:11px 13px;font:700 14px/1.35 system-ui,Arial,sans-serif;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
 a.action:hover,button:hover{background:#36867c}
+.archive-action{margin-top:9px;min-width:0;background:transparent;color:#b3ede3;border:1px solid #4c847c;font-weight:650}
+.archive-action:hover{background:#203f48}
+.archive-action:disabled{opacity:.5;cursor:wait}
 details{margin-top:12px;border:1px solid #49636c;border-radius:8px;background:#122631}
 summary{padding:11px 13px;cursor:pointer;font-size:13px;font-weight:750;min-height:44px}
 .detail-body{padding:12px;border-top:1px solid #3f5961;font-size:13px;color:#c8d9d8}
@@ -63,6 +66,7 @@ footer{font-size:12px;color:#93acb1;margin:22px 0}
 <p>TEA5767 receiver, 8051-family tuner and a 4 Ω / 3 W speaker confirmed by the kit listing. The original vector depicts signal flow, not real conductive traces.</p>
 <p class="limitations">No verified FM board pads, power polarity, amplifier model or physical dimensions.</p>
 <a id="fm-link" class="action" href="radio-star.html">Edit FM reference</a>
+<button id="fm-project" class="archive-action" type="button" disabled>Save editable FM project</button>
 <details><summary>Inspect original vector</summary><div class="detail-body diagram" id="fm-preview"></div></details>
 </section>
 <section class="unit" id="heltec-card">
@@ -70,6 +74,7 @@ footer{font-size:12px;color:#93acb1;margin:22px 0}
 <p>V2-family reference with 36 independent physical header contacts at 2.54 mm pitch and a 50.2 × 25.5 mm board envelope. Every contact can be selected in the editor.</p>
 <p class="limitations">Exact supplied revision and header edge offsets are not established.</p>
 <a id="heltec-link" class="action" href="index.html">Edit Heltec pinout</a>
+<button id="heltec-project" class="archive-action" type="button" disabled>Save editable Heltec project</button>
 <details><summary>Inspect all 36 registered contacts</summary><div class="detail-body" id="pin-table" aria-label="Registered Heltec contact list"></div></details>
 </section>
 <section class="unit" id="antenna-card">
@@ -103,6 +108,7 @@ footer{font-size:12px;color:#93acb1;margin:22px 0}
 <script src="radio-star-fm.js"></script>
 <script src="antenna-design.js"></script>
 <script src="circuit-handoff.js"></script>
+<script src="portable-project.js"></script>
 <script src="hackerbox-0066.js"></script>
 <script>
 (async function(){
@@ -151,10 +157,40 @@ footer{font-size:12px;color:#93acb1;margin:22px 0}
       item.append(id,signal);el('pin-table').append(item);
     }
     ready=true;render();
+    el('fm-project').disabled=false;
+    el('heltec-project').disabled=false;
   }catch(error){el('status').textContent='Project registry unavailable: '+error.message;}
   for(const id of ['frequency','radials','droop','allowance']){
     el(id).addEventListener('change',render);
     el(id).addEventListener('input',render);
+  }
+  // A ready-to-edit source-attributed archive for each independent study;
+  // never package the three subjects as fabricated electrical connections.
+  const evidence=kind=>({reviewStatus:'source-referenced',sources:[
+    {url:window.HackerBox0066.SOURCES.kit,
+      claim:kind==='fm'?'Official kit lists TEA5767, 8051-family digital tuning and 4-ohm 3-watt speaker.':'Official kit lists a Heltec LoRa32 module; the installed hardware revision must be inspected.',
+      status:'source-stated'},
+    {url:window.HackerBox0066.SOURCES.officialGuide,
+      claim:'Exact power wiring, assembly connections, solder locations and the particular kit hardware have not been independently verified here.',
+      status:'unverified'},
+    ...(kind==='heltec'?[{url:window.HackerBox0066.SOURCES.heltecPinout,
+      claim:'Manufacturer V2-family pinout, not confirmed as the specific kit board revision.',status:'unverified'}]:[])
+  ]});
+  for(const [kind,id,filename,title] of [
+    ['fm','fm-project','HackerBox-0066-FM.project.json','HackerBox 0066 FM receiver functional reference'],
+    ['heltec','heltec-project','HackerBox-0066-Heltec.project.json','HackerBox 0066 Heltec LoRa 32 V2-family']
+  ]){
+    el(id).addEventListener('click',()=>{
+      try{
+        if(!ready)throw Error('Registered hardware not ready');
+        const models=window.HackerBox0066.verifiedModels(registry);
+        const archive=window.CircuitProject.pack(models[kind],registry,{title,evidence:evidence(kind)});
+        const blob=new Blob([JSON.stringify(archive,null,2)+'\n'],{type:'application/json'});
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.download=filename;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+        el('status').textContent=title+' saved as a source-attributed editable project. Open this file in Circuit Atlas; no wiring or assembly is certified.';
+      }catch(error){el('status').textContent='Project archive unavailable: '+error.message;}
+    });
   }
   el('download').addEventListener('click',()=>{
     if(!ready)return;

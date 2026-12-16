@@ -352,6 +352,7 @@ function setDisplayMode(mode){
   displayMode=mode;
   const viewport=$('#viewport');
   viewport.dataset.view=mode;
+  $('main').classList.toggle('alt-view-reading',mode!=='physical');
   $('#alternate-view').hidden=mode==='physical';
   for(const button of document.querySelectorAll('[data-display-view]'))
     button.setAttribute('aria-pressed',String(button.dataset.displayView===mode));
@@ -3229,6 +3230,7 @@ function bindControls() {
   document.querySelectorAll('[data-display-view]').forEach(button=>{
     button.onclick=()=>setDisplayMode(button.dataset.displayView);
   });
+  $('#view-menu').onclick=()=>setDisplayMode(displayMode==='physical'?'schematic':'physical');
   setupMobileSplit();
   $('#part-locator-toggle').onclick=()=>togglePartLocator($('#part-locator-panel').hidden);
   $('#part-locator-fit').onclick=()=>{togglePartLocator(false);fit();};

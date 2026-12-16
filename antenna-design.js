@@ -182,7 +182,7 @@
     add('<line id="cut-start" x1="43" y1="'+yStart+'" x2="76" y2="'+yStart+'" stroke="#111" stroke-width="1.0"/>');
     add('<line id="cut-nominal" x1="43" y1="'+yNominal+'" x2="76" y2="'+yNominal+'" stroke="#555" stroke-width=".65" stroke-dasharray="1.4 1.2"/>');
     add('<circle cx="'+x+'" cy="'+yBase+'" r="1.25" fill="#111"/>');
-    add('<text x="54" y="'+mm(yBase-1)+'" font-family="sans-serif" font-size="3.2" fill="#111">0: electrical feed reference</text>');
+    add('<text id="feed-zero-label" x="54" y="'+mm(yBase+3)+'" font-family="sans-serif" font-size="3.2" fill="#111">0: electrical feed reference</text>');
     add('<text x="87" y="22" font-family="sans-serif" font-size="5.5" font-weight="bold" fill="#111">1:1 WIRE-LENGTH RULER</text>');
     add('<text x="87" y="29" font-family="sans-serif" font-size="3.8" fill="#222">HackerBox 0066 / '+d.frequencyMHz+' MHz</text>');
     add('<text x="87" y="42" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">Initial: '+f(d.initialCutMm)+' mm</text>');
@@ -207,7 +207,7 @@
     add('<text x="87" y="192" font-family="sans-serif" font-size="3.4" fill="#333">do not transmit on cut length alone.</text>');
     add('<text x="87" y="213" font-family="sans-serif" font-size="3.4" fill="#333">Original CC0 vector. Source and</text>');
     add('<text x="87" y="218" font-family="sans-serif" font-size="3.4" fill="#333">uncertainties embedded as metadata.</text>');
-    add('<text x="87" y="'+mm(yCal-11)+'" font-family="sans-serif" font-size="3.5" fill="#111">Physical calibration reference:</text>');
+    add('<text id="calibration-heading" x="87" y="'+mm(yCal-11)+'" font-family="sans-serif" font-size="3.5" fill="#111">Physical calibration reference:</text>');
     add('<line id="calibration-100mm" x1="85" y1="'+yCal+'" x2="185" y2="'+yCal+'" stroke="#111" stroke-width=".65"/>');
     for(let i=0;i<=10;i++){
       const xx=85+i*10;

@@ -62,6 +62,14 @@ try{
   const output=join(tmp,'revised.project.json'),audit=join(tmp,'revision.audit.json');
   writeFileSync(archive,JSON.stringify(Project.pack(sourced,registry,{title:'Shared project'})));
   writeFileSync(ops,JSON.stringify({operations:[{op:'label',id:'lamp',label:'Agent-labelled LED'}]}));
+  const inspect=shell('inspect',archive,'--all-pins');
+  assert.equal(inspect.status,0,inspect.stderr);
+  const inspection=JSON.parse(inspect.stdout);
+  assert.equal(inspection.sha256.length,64);
+  assert.equal(inspection.components[0].id,'board');
+  assert(inspection.components[0].pins.some(p=>p.id==='D13'));
+  assert.equal(inspection.sourceReview,'source-referenced');
+  assert.equal(inspection.archive,true);
   const done=shell('revise',archive,ops,'--output',output,'--audit',audit);
   assert.equal(done.status,0,done.stderr);
   const packaged=JSON.parse(readFileSync(output,'utf8'));

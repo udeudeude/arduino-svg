@@ -4,7 +4,10 @@
 (function(root){
   const Nets=typeof module!=='undefined'&&module.exports?require('./networks.js'):root.CircuitNetworks;
   const BOARD_TYPES=new Set(['uno','uno-r3-populated','nano-populated']);
-  const PASSIVE_TYPES=new Set(['breadboard']);
+  // Breadboards are internal conductive strips, not active components.
+  // All generations (including source-pitch-calibrated models) use the same
+  // verified net graph. Never infer physical lead placement from this list.
+  const PASSIVE_TYPES=new Set(['breadboard','breadboard-half','breadboard-254','breadboard-half-254']);
   function signal(pin){
     const value=String(pin.signal||pin.id||'').toUpperCase();
     const match=/^D([0-9]{1,2})(?:\D|$)/.exec(value);

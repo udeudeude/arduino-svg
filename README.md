@@ -212,6 +212,18 @@ python3 -m http.server 8000
 
 No build process or external JavaScript dependencies are required.
 
+## Share editable circuit links with ChatGPT
+
+For a valid registry-backed diagram, run `node tools/share.mjs circuit.json` to produce a
+**one-tap link** into the editor, independent of the limited Compose parser. The diagram
+travels inside the URL fragment, not to a third-party server. In the browser **Link**
+copies an editable URL for your current design. A saved local project is never silently
+overwritten: importing a linked project offers a choice and retains a **Previous draft**
+backup you can restore after a reload. The fragment is removed from the address bar
+after opening. Link size is bounded; use SVG or JSON export for larger documents.
+This enables delivery and later link-based revision, **not** live synchronization.
+See [agent handoff format and acceptance tests](docs/agent-handoff.md).
+
 ## Agent harness
 
 Both editor and harness read [registry/components.json](registry/components.json). A portable diagram consists of versioned JSON with component IDs, types, coordinates, and connections.

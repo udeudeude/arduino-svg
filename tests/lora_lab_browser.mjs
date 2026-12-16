@@ -49,10 +49,13 @@ try{
     await page.select('#sf','6');
     assert.equal(await page.$eval('#export',e=>e.disabled),true,'SF6 explicit must be refused');
     assert.match(await page.$eval('#notice',e=>e.textContent),/implicit header/);
+    assert.equal(await page.$eval('#time',e=>e.textContent),'—','Invalid settings must not show a stale duration');
+    assert.equal(await page.$eval('.compare-row',xs=>xs.length),0);
     await page.select('#header','implicit');
     assert.equal(await page.$eval('#export',e=>e.disabled),false);
     await page.click('#reset');
     assert.equal(await page.$eval('#time',e=>e.textContent),'51.46 ms');
+    if(width===375){await page.goto(base+'?sf=broken',{waitUntil:'networkidle0'});assert.match(await page.$eval('#notice',e=>e.textContent),/Invalid link settings/);assert.equal(await page.$eval('#time',e=>e.textContent),'51.46 ms');}
   }
   const destination=join(out,'HackerBox-0066-LoRa-timing.json');
   if(existsSync(destination))rmSync(destination);

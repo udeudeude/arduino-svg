@@ -66,8 +66,25 @@ try{
     'The durable backup action must be visible without scrolling the overflow toolbar');
   assert.equal(await page.evaluate(()=>document.querySelector('#legacy-notice').hidden),true,
     'A verified, current Uno link should not show historic incorrect-board warnings');
-  assert.deepEqual(JSON.parse(await page.evaluate(()=>localStorage.getItem('circuit-atlas-handoff-backup'))),prior);
+  const firstBackups=JSON.parse(await page.evaluate(()=>localStorage.getItem('circuit-atlas-handoff-backups')));
+  assert.equal(firstBackups.length,1);
+  assert.deepEqual(JSON.parse(firstBackups[0]),prior);
   await page.screenshot({path:join(output,'agent-link-mobile-open.png'),fullPage:true});
+  // Consecutive agent links must not silently discard the earlier draft.
+  const revision=structuredClone(diagram);
+  revision.components[0].label='Second share revision';
+  await page.evaluate(fragment=>{location.hash=fragment;},Handoff.encode(revision));
+  await page.waitForFunction(()=>!document.querySelector('#handoff-prompt').hidden);
+  await page.click('#handoff-accept');
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),revision);
+  const secondBackups=JSON.parse(await page.evaluate(()=>localStorage.getItem('circuit-atlas-handoff-backups')));
+  assert.equal(secondBackups.length,2,'Backups retain older and immediately previous drafts');
+  assert.deepEqual(JSON.parse(secondBackups[1]),diagram);
+  page.once('dialog',async dialog=>dialog.accept());
+  await page.evaluate(()=>document.querySelector('#handoff-restore-inline').click());
+  await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components[0]?.label!=='Second share revision');
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),diagram);
+  assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('circuit-atlas-handoff-backups'))).length,1);
   page.once('dialog',async dialog=>dialog.accept());
   await page.evaluate(()=>document.querySelector('#handoff-restore-inline').click());
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===0);

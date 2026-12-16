@@ -45,7 +45,7 @@ try{
    });
    assert.deepEqual(model.validation,[]);
    assert.equal(model.group,true);
-   assert.equal(model.hitCount,36,'Every manufacturer's registered contact must be interactable');
+   assert.equal(model.hitCount,36,"Every manufacturer's registered contact must be interactable");
    assert(model.labels.includes('WiFi LoRa 32'));
    assert(model.labels.includes('GND')&&model.labels.includes('Vext'),'Physically printed electrical headers must be visible');
    assert.equal(model.width,width,'A source-derived 50mm board must not introduce horizontal phone scrolling');

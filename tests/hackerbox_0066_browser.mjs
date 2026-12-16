@@ -68,7 +68,7 @@ try{
         assert.notEqual(before.components[0]?.type,type,'A new linked project cannot silently replace an existing draft');
         await page.click('#handoff-accept');
       }
-      await page.waitForFunction(expected=>window.CircuitAtlas.getDocument().components[0]?.type===expected,{},{type});
+      await page.waitForFunction(expected=>window.CircuitAtlas.getDocument().components[0]?.type===expected,{},type);
       const actual=await page.evaluate(()=>({
         diagram:window.CircuitAtlas.getDocument(),
         errors:window.CircuitAtlas.validate(window.CircuitAtlas.getDocument())

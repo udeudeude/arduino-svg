@@ -50,14 +50,14 @@
   });
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   const rect=(x,y,w,h,title,subtitle,fill='#e7f2ef')=>
-    \`<rect x="\${x}" y="\${y}" width="\${w}" height="\${h}" rx="12" fill="\${fill}" stroke="#719b9c" stroke-width="2"/>\`+
-    \`<text x="\${x+16}" y="\${y+31}" class="nodeTitle">\${escape(title)}</text>\`+
-    \`<text x="\${x+16}" y="\${y+54}" class="nodeSub">\${escape(subtitle)}</text>\`;
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="#719b9c" stroke-width="2"/>`+
+    `<text x="${x+16}" y="${y+31}" class="nodeTitle">${escape(title)}</text>`+
+    `<text x="${x+16}" y="${y+54}" class="nodeSub">${escape(subtitle)}</text>`;
   function svg(compact=false){
     const W=compact?340:1000,H=compact?595:455;
-    const out=[\`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Functional FM radio overview, not an electrical schematic" viewBox="0 0 \${W} \${H}">\`,
-      \`<style>.nodeTitle{font:700 17px system-ui,Arial,sans-serif;fill:#173c47}.nodeSub{font:13px system-ui,Arial,sans-serif;fill:#486470}.heading{font:700 17px system-ui,Arial,sans-serif;fill:#173c47}.note{font:13px system-ui,Arial,sans-serif;fill:#4a6872}</style>\`,
-      \`<rect width="\${W}" height="\${H}" rx="16" fill="#f7faf9"/>\`];
+    const out=[`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Functional FM radio overview, not an electrical schematic" viewBox="0 0 ${W} ${H}">`,
+      `<style>.nodeTitle{font:700 17px system-ui,Arial,sans-serif;fill:#173c47}.nodeSub{font:13px system-ui,Arial,sans-serif;fill:#486470}.heading{font:700 17px system-ui,Arial,sans-serif;fill:#173c47}.note{font:13px system-ui,Arial,sans-serif;fill:#4a6872}</style>`,
+      `<rect width="${W}" height="${H}" rx="16" fill="#f7faf9"/>`];
     if(compact){
       out.push('<text x="17" y="30" class="heading">RADIO SIGNAL FLOW</text>');
       out.push('<text x="17" y="51" class="note">Functional dependencies only</text>');

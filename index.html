@@ -21,6 +21,8 @@ header{flex:none;display:flex;gap:16px;align-items:center;justify-content:space-
 .toolbar .btn{flex:none;white-space:nowrap}
 .toolbar a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .btn{background:#29404c;color:#e8f4f6;border:1px solid #405a66;border-radius:7px;padding:8px 11px;min-height:35px;transition:background .15s}
+/* Archive is a primary file-delivery control on touch screens, not a tiny toolbar label. */
+#project-export{min-height:44px;min-width:68px;touch-action:manipulation}
 .btn:hover{background:#395667}
 .btn.primary{background:#357d77;border-color:#54a99f}
 .btn.primary:hover{background:#449a90}
@@ -685,7 +687,7 @@ a{color:#8bcfca}
    <button class="btn" id="share" title="Copy an editable link to this circuit (limited to small diagrams)">Link</button>
    <button class="btn" id="handoff-restore" hidden title="Restore the local draft that was replaced by a shared circuit">Previous draft</button>
   <button class="btn" id="json" title="Export an agent-readable diagram">JSON</button>
-  <button class="btn" id="project-export" title="Archive an editable project with exact physical connector contracts, electrical nets and source credits">Project</button>
+  <button class="btn" id="project-export" aria-label="Save editable project archive" title="Archive an editable project with exact physical connector contracts, electrical nets and source credits">Project</button>
   <button class="btn" id="plate-export" title="Export a publication plate with visible licensed artwork credits and editable circuit geometry">Plate SVG</button>
   <button class="btn primary" id="save" title="Export a portable, editable SVG that can be reopened in Circuit Atlas">Export SVG</button>
   <input id="file" type="file" accept=".json,.svg,.kicad_pcb,.fz,.fzz,application/json,image/svg+xml" hidden>

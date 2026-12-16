@@ -35,3 +35,7 @@ Their source rights remain separate from the MIT license on the editor and
 the CC0 dedication of original Circuit Atlas artwork. They are physical
 land patterns, not complete populated components. Exports cite each used
 asset and do not depend on external SVG images.
+
+## Original Heltec V2 family reference artwork
+
+The `heltec-lora32-v2` component is **new original CC0 Circuit Atlas drawing**, **not** Heltec's copyrighted diagram or product photography. Its uncopyrightable functional pin names, ordering, 2.54 mm pitch and 50.2 × 25.5 mm outline are based on the [Heltec V2 manual](https://s.heltec.cn/download/Manual%20Old/WiFi%20Lora32Manual.pdf) and its [mechanical drawing](https://www.rigpix.com/rfboards/heltec_v2_manual.pdf). The appearance of the OLED, USB and radio connector is independently illustrative. The official documents are copyright Heltec and are **not** redistributed. This educational drawing makes no manufacturer endorsement or fabrication-accuracy claim; detailed limitations accompany exported SVG metadata.

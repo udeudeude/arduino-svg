@@ -4,6 +4,16 @@
 
 Open `examples/hackerbox-0066-heltec-v2.json` in Circuit Atlas or pass it to `node tools/share.mjs examples/hackerbox-0066-heltec-v2.json` to generate an editable, one-tap browser link. The CLI first performs the repository's electrical and structural validation.
 
+## LoRa airtime experiment planner (cycle 22)
+
+[Open the LoRa packet laboratory](../lora-lab.html), a standalone offline-capable calculation view linked from the Heltec dossier. It computes Semtech physical-layer (PHY) packet time from spreading factor 6–12, 125/250/500 kHz bandwidth, payload 1–255 bytes, 4/5–4/8 coding rate, preamble, header mode and payload error-check flag. It also compares factors 7–12 at identical settings, displays preamble versus coded payload, computes **hypothetical** radio-channel occupancy for an entered send interval, shares settings by URL and exports a source-audited JSON **calculation**, not a Circuit Atlas electrical circuit.
+
+**Primary source:** [Semtech SX1276/77/78/79 datasheet, revision 7, May 2020, section 4.1.1.7, printed page 31](https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf#page=31). Symbol duration is 2^SF / bandwidth, preamble duration (n+4.25) times one symbol, and payload symbol count is the datasheet's coded-block ceiling, including optional CRC and implicit-header term. [Section 4.1.1.2, page 27](https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf#page=27) mandates implicit header and special detection registers for SF6. LowDataRateOptimize is required at symbol periods **strictly above 16 ms** (datasheet page 31), and is reflected automatically in the formula; the tool never changes chip registers.
+
+**Reproducible vectors:** SF7, 125 kHz, 16 bytes, 4/5, eight preamble symbols, explicit header, payload CRC: **51.456 ms** total. Change only SF to 12: **1,318.912 ms**, with mandated low-data-rate optimization. Both are mathematical durations, NOT measured air time from a particular Heltec. Tests cover bounded settings, exact equation vectors, negative SF6/header cases, report provenance, real 375px and desktop browser interactions and actual exported JSON.
+
+**Unverified:** Kit board revision and whether its transceiver is an SX1276 variant, actual clock tolerance, software's modem settings, radio propagation, legal spectrum use/duty limits, antenna matching, physical powering and antenna connector, native iPhone Safari and any real radio transmission. Channel occupancy is not a regulatory compliance indicator; the planner cannot simulate a received signal or certify a safe transmitter. Firmware/hardware tests are separate work.
+
 ## FM board identification and conditional assembly protocol (cycle 19)
 
 [Open the mobile-readable SFT-RD66 comparison workbench](../fm-assembly.html) or [view it on GitHub Pages](https://udeudeude.github.io/arduino-svg/fm-assembly.html). The workbench requires four affirmative physical PCB-marking checks *each session* before it reveals a 16-stage, source-attributed assembly sequence. It exports a self-reported comparison/review record, not a safety certificate. It neither modifies the editor project nor adds pins or wiring.

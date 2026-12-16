@@ -87,9 +87,9 @@ try{
   assert.equal(schematicDesktop.export,originalLinked.export);
   await page.screenshot({path:join(output,'linked-view-desktop-schematic.png'),fullPage:true});
   await page.click('[data-display-view="assembly"]');
-  assert.equal(await page.$eval('#alternate-view .view-step',items=>items.length),5,
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#alternate-view .view-step').length),5,
     'Assembly review must expose each exact saved electrical connection');
-  const connectionButtons=await page.$eval('#alternate-view .view-step-pins button',items=>items.length);
+  const connectionButtons=await page.evaluate(()=>document.querySelectorAll('#alternate-view .view-step-pins button').length);
   assert.equal(connectionButtons,10,'Each saved wire must expose both registered terminals');
   await page.screenshot({path:join(output,'linked-view-desktop-assembly.png'),fullPage:true});
   await page.click('#alternate-view .view-step-pins button');

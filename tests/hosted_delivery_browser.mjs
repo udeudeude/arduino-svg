@@ -75,6 +75,14 @@ try{
   assert.equal(await phone.evaluate(()=>CircuitAtlas.getRegistry().components['heltec-lora32-v2'].pins.length),36);
   assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth),375);
   await phone.screenshot({path:join(output,'hosted-project-375-imported.png'),fullPage:true});
+  // A subsequent small inline circuit in the SAME session must use its own
+  // accurate consent wording instead of inheriting the archive's description.
+  await phone.evaluate(()=>{location.hash=CircuitHandoff.encode({version:1,components:[],connections:[]});});
+  await phone.waitForFunction(()=>!document.querySelector('#handoff-prompt').hidden);
+  assert.equal(await phone.$eval('#handoff-accept',el=>el.textContent),'Open circuit');
+  assert.equal(await phone.$eval('#handoff-prompt strong',el=>el.textContent),'Open shared circuit?');
+  await phone.click('#handoff-dismiss');
+  assert.deepEqual(await phone.evaluate(()=>CircuitAtlas.getDocument()),received);
   // Replacing the published bytes beneath the same link must never import an
   // untrusted model or lose an existing project.
   writeFileSync(deliveryFile,Buffer.from(bytes.toString('utf8').replace('HackerBox 0066 Heltec V2 family','Altered malicious title')));

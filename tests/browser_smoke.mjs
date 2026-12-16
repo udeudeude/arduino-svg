@@ -100,7 +100,14 @@ try{
   await linkedMobile.setViewport({width:375,height:812,isMobile:true,hasTouch:true,deviceScaleFactor:2});
   await linkedMobile.goto(base,{waitUntil:'networkidle0'});
   await linkedMobile.waitForFunction(()=>Boolean(window.CircuitAtlas));
-  await linkedMobile.click('[data-display-view="schematic"]');
+  const physicalMobileBefore=await linkedMobile.evaluate(()=>({
+    original:window.CircuitAtlas.exportSVG(),
+    hidden:getComputedStyle(document.querySelector('.view-switch')).display==='none',
+    buttonVisible:document.querySelector('#view-menu').getBoundingClientRect().width>35
+  }));
+  assert(physicalMobileBefore.hidden&&physicalMobileBefore.buttonVisible,
+    'Phone physical mode must keep the new rail out of the already-tight board canvas');
+  await linkedMobile.click('#view-menu');
   const phoneSchematic=await linkedMobile.evaluate(()=>({
     width:document.documentElement.scrollWidth,
     mode:window.CircuitAtlas.getViewMode(),
@@ -113,6 +120,8 @@ try{
   assert(phoneSchematic.buttons.every(b=>b.h>=42&&b.visible),
     'All three modes must be reachable on a 375px phone');
   assert(phoneSchematic.symbol);
+  assert.equal(await linkedMobile.evaluate(()=>window.CircuitAtlas.exportSVG()),physicalMobileBefore.original,
+    'Mobile symbolic reading cannot alter editable physical SVG');
   await linkedMobile.screenshot({path:join(output,'linked-view-mobile-schematic-375.png'),fullPage:true});
   await linkedMobile.click('[data-display-view="assembly"]');
   const assemblyPhone=await linkedMobile.evaluate(()=>({

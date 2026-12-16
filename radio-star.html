@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15252f"><title>Radio Star FM | Circuit Atlas</title>
+<style>
+:root{font:15px/1.5 system-ui,-apple-system,Arial,sans-serif;background:#101d25;color:#e7f0f0;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0}a{color:#a1dfda}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #94e5d9;outline-offset:3px}
+header{background:#142630;border-bottom:1px solid #37515b;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,3vw,36px);flex-wrap:wrap}
+.brand{color:#dcecea;font-size:19px;font-weight:760;letter-spacing:-.03em;text-decoration:none}.brand small{color:#96b7bd;display:block;font-weight:500;font-size:12px;letter-spacing:.04em}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav a{background:#28404d;border:1px solid #4f6a71;border-radius:7px;padding:9px 11px;color:#edf9f7;text-decoration:none}
+main{max-width:1330px;margin:auto;padding:clamp(16px,3vw,35px)}.kicker{color:#9ac3c4;text-transform:uppercase;letter-spacing:.15em;font-weight:800;font-size:12px}h1{margin:7px 0 8px;font-size:clamp(26px,3vw,41px);line-height:1.12;letter-spacing:-.035em}h2{font-size:19px;margin:0 0 14px}p{margin:0 0 12px}
+.intro{color:#b8ced2;max-width:920px}.tag{display:inline-block;padding:3px 9px;border:1px solid #b1a16e;color:#ecdaa8;border-radius:5px;font-weight:700;font-size:12px;letter-spacing:.02em;margin-top:7px}
+.grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(320px,.9fr);gap:17px;margin-top:23px;align-items:start}
+.panel{background:#1b303a;border:1px solid #385661;border-radius:13px;min-width:0;padding:clamp(15px,2vw,24px)}.diagram svg{display:block;width:100%;height:auto;border-radius:12px;background:#f7faf9}
+.actionbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button,.button{background:#345a65;color:#eff9f7;border:1px solid #62959b;border-radius:8px;min-height:44px;padding:10px 13px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:hover,.button:hover{background:#3c7075}.button.primary{background:#338278;border-color:#64b8ad}.button:disabled{opacity:.4}
+.detail{color:#aec5ca;font-size:13px;margin-top:11px}.claims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}.claim{background:#132631;border:1px solid #36525b;border-radius:9px;padding:13px;min-width:0}.claim strong{display:block;font-size:16px}.claim span{font-size:12px;color:#b8cacc}
+.checklist{display:grid;gap:8px}.check{display:flex;align-items:flex-start;gap:11px;min-height:57px;padding:11px 12px;border:1px solid #42606a;border-radius:9px;background:#132730;cursor:pointer}.check input{margin:3px 0 0;accent-color:#71c9bd;width:20px;height:20px;flex:none}.check span{font-size:14px;line-height:1.45}
+.small{font-size:13px;color:#acc5c9}#progress{font-weight:760;color:#f2dbaf;margin:11px 0}.source-links{margin:6px 0 0;padding-left:21px}.source-links li{margin:9px 0;line-height:1.4}.source-links small{display:block;color:#afc5c9}footer{margin:26px 0 0;color:#92adb4;font-size:12px}
+#mobile-svg{display:none}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.claims{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){header{padding:12px 14px}nav{gap:6px}nav a{font-size:13px;min-height:44px}main{padding:17px 12px}h1{font-size:30px}.grid{gap:12px;margin-top:18px}.panel{padding:13px}.claims{display:none}#desktop-svg{display:none}#mobile-svg{display:block}button,.button{width:100%}.check{min-height:60px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">Circuit Atlas <small>RADIO STAR / 0066</small></a><nav aria-label="Navigation"><a href="index.html">Circuit editor</a><a href="antenna.html">Antenna workbench</a></nav></header>
+<main>
+<div class="kicker">HackerBox 0066 · Confirmed functions</div><h1>FM receiver reference</h1>
+<p class="intro">The kit contains a TEA5767 FM receiver, an 8051-family digital tuning controller, and a 4-ohm, 3-watt loudspeaker. This is a source-bounded functional study and pre-assembly audit, <strong>not a verified circuit schematic or soldering layout</strong>.</p>
+<div class="tag">Physical pads, exact wiring and supply: unverified</div>
+<div class="grid">
+  <section class="panel"><h2>Signal flow</h2><div class="diagram"><div id="desktop-svg"></div><div id="mobile-svg"></div></div>
+  <div class="claims" aria-label="Confirmed components"><div class="claim"><strong>TEA5767</strong><span>Broadcast receiver integrated circuit</span></div><div class="claim"><strong>8051 family</strong><span>Digital tuning microcontroller</span></div><div class="claim"><strong>4 Ω · 3 W</strong><span>Speaker impedance and power rating, not guaranteed amplifier power</span></div></div>
+  <div class="actionbar"><a id="editor-link" class="button primary" href="index.html">Open editable reference</a><button id="svg-export" type="button">Export vector</button></div>
+  <p class="detail">The editable reference is intentionally non-wirable until the supplied printed circuit board's contacts are verified. Neither the diagram nor its arrows establish electrical nets, safe voltage, or physical jumper routes. The speaker's 3-watt rating is not the amplifier's output power.</p>
+  </section>
+  <section class="panel"><h2>Before powering or soldering</h2><p class="small">Record your own inspections. Checking a box is an attestation, not automated verification.</p>
+  <div class="checklist" id="checklist"></div><p id="progress" role="status" aria-live="polite">0 of 5 inspections marked</p>
+  <div class="actionbar"><button id="audit-export" type="button">Export evidence record</button><button id="clear" type="button">Clear checks</button></div>
+  <h2 style="margin-top:29px">Sources and uncertainty</h2>
+  <ol class="source-links"><li><a href="https://hackerboxes.com/products/hackerbox-0066-radio-star" target="_blank" rel="noopener">HackerBoxes 0066 listing</a><small>Confirms the TEA5767, 8051 tuning, and 4 Ω / 3 W speaker.</small></li>
+  <li><a href="https://www.instructables.com/HackerBox-0066-Radio-Star/" target="_blank" rel="noopener">Official kit build guide</a><small>Consult its photographs and instructions for the actual board; complete guide text was not available to verify here.</small></li>
+  <li><a href="https://www.icstation.com/product_document/Download/GY20926-1_User_Manual.pdf" target="_blank" rel="noopener">SFT-RD66 reference (comparison only)</a><small>A different vendor's TEA5767/8051 radio; NOT evidence that this box has the same circuit, dimensions or power wiring.</small></li></ol>
+  </section>
+</div>
+<footer>Original Circuit Atlas vectors and logic are CC0. No manufacturer art was copied. Source-backed project elements can be edited without silently inventing electrical contacts.</footer>
+</main>
+<script src="radio-star-fm.js"></script><script src="circuit-handoff.js"></script>
+<script>
+'use strict';
+(function(){
+  const api=window.RadioStarFM;
+  const $=id=>document.getElementById(id);
+  $('desktop-svg').innerHTML=api.svg(false);
+  $('mobile-svg').innerHTML=api.svg(true);
+  const key='circuit-atlas:radio-star-0066:inspections-v1';
+  let checks={};
+  try{checks=api.cleanRecord(JSON.parse(localStorage.getItem(key)||'{}'));}catch{checks={};}
+  function persist(){try{localStorage.setItem(key,JSON.stringify(checks));}catch{/* Private browsing can refuse storage. */}}
+  function update(){
+    const n=Object.keys(checks).length;
+    $('progress').textContent=n+' of '+api.checks.length+' inspections marked by you'+(n===api.checks.length?' · NOT a safety certification':'');
+  }
+  for(const item of api.checks){
+    const label=document.createElement('label');label.className='check';
+    const input=document.createElement('input');input.type='checkbox';input.checked=checks[item.id]===true;
+    input.addEventListener('change',()=>{if(input.checked)checks[item.id]=true;else delete checks[item.id];persist();update();});
+    const span=document.createElement('span');span.textContent=item.label;
+    label.append(input,span);$('checklist').append(label);
+  }
+  update();
+  function download(name,text,type){
+    const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);
+    const anchor=document.createElement('a');anchor.href=url;anchor.download=name;anchor.click();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }
+  $('svg-export').addEventListener('click',()=>download('radio-star-0066-functional.svg',api.svg(false),'image/svg+xml'));
+  $('audit-export').addEventListener('click',()=>download('radio-star-0066-audit.json',JSON.stringify(api.audit(checks),null,2)+'\n','application/json'));
+  $('clear').addEventListener('click',()=>{checks={};for(const input of document.querySelectorAll('#checklist input'))input.checked=false;persist();update();});
+  try{$('editor-link').href=window.CircuitHandoff.url(api.project(),new URL('index.html',location.href).href);}catch(error){$('editor-link').title='Editable link unavailable: '+error.message;}
+})();
+</script>
+</body>
+</html>

@@ -3839,8 +3839,14 @@ try{
   await page.screenshot({path:join(output,'mobile-focus-rotated-board.png'),fullPage:true});
   await page.click('#zoom-focus');
   await page.waitForFunction(()=>!document.querySelector('main').classList.contains('canvas-focused'));
+  // This legacy inspector-pin test is independent of the new Wire-form workflow
+  // (exercised earlier above). Explicitly leave Wire mode before asking for
+  // the old per-part pin picker, because Wire now replaces that Inspector panel
+  // with the accessible two-contact editor rather than hiding controls.
+  if(await page.$eval('#wire',el=>el.getAttribute('aria-pressed'))==='true')
+    await page.click('#wire');
   assert.equal(await page.$eval('#inspect-pin',el=>el.disabled),false,
-    'Returning to Details preserves the selected part and its usable pin picker');
+    'Returning to normal Details preserves the selected part and its usable pin picker');
   await page.select('#inspect-pin','D13');
   await page.click('#connect-pin');
   await page.click('[data-part-id="lamp"] rect');

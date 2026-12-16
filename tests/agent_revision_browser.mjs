@@ -50,6 +50,9 @@ try{
     await page.setViewport({width,height,isMobile:width===375,hasTouch:width===375,deviceScaleFactor:1});
     await page.goto(base,{waitUntil:'networkidle0'});
     await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
+    // Start with an intentional phone draft. The default onboarding example is
+    // not always treated as user-authored work by the backup policy.
+    await page.evaluate(()=>CircuitAtlas.loadDocument({version:1,components:[],connections:[]}));
     const old=await page.evaluate(()=>CircuitAtlas.getDocument());
     page.once('dialog',dialog=>dialog.accept());
     await (await page.$('#file')).uploadFile(revisedPath);

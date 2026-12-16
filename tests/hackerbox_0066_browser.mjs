@@ -42,6 +42,17 @@ try{
     assert(result.linkHeights.every(h=>h>=44),'All primary actions are touch-sized');
     assert(result.fmPreview&&result.antennaPreview&&result.enabled);
     await page.screenshot({path:join(root,'browser-artifacts','hackerbox-0066-'+label+'.png'),fullPage:true});
+    await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+    const expanded=await page.evaluate(()=>({
+      scroll:document.documentElement.scrollWidth,viewport:innerWidth,
+      drawings:[...document.querySelectorAll('.diagram svg')].map(e=>e.getBoundingClientRect().width),
+      contacts:document.querySelectorAll('#pin-table .pin').length
+    }));
+    assert(expanded.scroll<=expanded.viewport,'Expanded source vectors and all contacts fit at '+width+'px');
+    assert(expanded.drawings.every(w=>w>(width<500?235:250)),'Original SVG detail drawings must remain legible');
+    assert.equal(expanded.contacts,36);
+    await page.screenshot({path:join(root,'browser-artifacts','hackerbox-0066-'+label+'-expanded.png'),fullPage:true});
+    await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=false));
     await page.$eval('#radials',el=>{el.value='6';el.dispatchEvent(new Event('change',{bubbles:true}));});
     assert.equal(new URL(await page.$eval('#antenna-link',e=>e.href)).searchParams.get('r'),'6');
     const fm=await page.$eval('#fm-link',e=>e.href);

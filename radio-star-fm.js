@@ -69,6 +69,7 @@
       out.push('<rect x="16" y="487" width="308" height="65" rx="10" fill="#e5ebf5" stroke="#96a9c0"/>');
       out.push('<text x="31" y="512" class="nodeTitle">8051 controller</text>');
       out.push('<text x="31" y="534" class="nodeSub">Digital tuner control (confirmed)</text>');
+      out.push('<path d="M324 516H332V214H324" stroke="#647fa8" stroke-dasharray="6 5" stroke-width="2" fill="none"/>');
       out.push('<text x="17" y="578" class="note">Not a pin map, PCB or power circuit.</text>');
     }else{
       out.push('<text x="28" y="35" class="heading">HACKERBOX 0066  /  FM RADIO SIGNAL FLOW</text>');

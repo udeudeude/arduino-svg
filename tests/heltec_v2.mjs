@@ -8,8 +8,8 @@ const board=registry.components['heltec-lora32-v2'];
 assert(board,'The V2 reference must be in the actual browser/agent registry');
 assert.equal(board.physical.unitsPerMm,14);
 assert.equal(board.physical.holePitchMm,2.54);
-assert.equal(board.size.w,50.2*14);
-assert.equal(board.size.h,25.5*14);
+assert(Math.abs(board.size.w-50.2*14)<1e-9);
+assert(Math.abs(board.size.h-25.5*14)<1e-9);
 assert.equal(board.pins.length,36);
 assert.equal(new Set(board.pins.map(p=>p.id)).size,36);
 const pin=id=>{const p=board.pins.find(x=>x.id===id);assert(p,id);return p;};
@@ -19,8 +19,8 @@ for(const [row,labels] of [['J3',top],['J2',bottom]]){
   labels.forEach((signal,i)=>{
     const p=pin(row+'-'+String(i+1).padStart(2,'0'));
     assert.equal(p.signal,signal);
-    assert.equal(p.x,(i*2.54+(50.2-17*2.54)/2)*14);
-    assert.equal(p.y,row==='J3'?1.27*14:(25.5-1.27)*14);
+    assert(Math.abs(p.x-(i*2.54+(50.2-17*2.54)/2)*14)<1e-9);
+    assert(Math.abs(p.y-(row==='J3'?1.27*14:(25.5-1.27)*14))<1e-9);
     if(i)assert.equal(Math.round((p.x-pin(row+'-'+String(i).padStart(2,'0')).x)*100)/100,35.56);
   });
 }

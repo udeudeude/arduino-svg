@@ -31,6 +31,24 @@ for(const step of plan.steps)for(const end of [step.from,step.to]){
 }
 assert.match(plan.notice,/NOT been verified/);
 assert.equal(JSON.stringify(example),original,'Views must not edit source geometry, nets or connections');
+const throughBreadboard=structuredClone(example);
+throughBreadboard.components.push({id:'physical-proto',type:'breadboard-254',x:1350,y:70});
+const led=throughBreadboard.components.find(p=>p.type==='led');
+const groundingIndex=throughBreadboard.connections.findIndex(w=>
+  (w.from.component===led.id&&w.from.pin==='K')||
+  (w.to.component===led.id&&w.to.pin==='K'));
+assert(groundingIndex>=0);
+const removed=throughBreadboard.connections.splice(groundingIndex,1)[0];
+const groundEnd=removed.from.component===led.id?removed.to:removed.from;
+throughBreadboard.connections.push(
+  {from:{component:led.id,pin:'K'},to:{component:'physical-proto',pin:'a1'}},
+  {from:{component:'physical-proto',pin:'e1'},to:groundEnd}
+);
+const stripSchematic=Views.schematic(throughBreadboard,registry);
+assert.equal(stripSchematic.recognized,true,JSON.stringify(stripSchematic.errors));
+assert.equal(stripSchematic.rows.length,schematic.rows.length,
+  'A proven conductive breadboard strip must preserve the electrical diagram');
+
 const broken=structuredClone(example);
 const ledId=broken.components.find(p=>p.type==='led').id;
 broken.connections=broken.connections.filter(w=>w.from.component!==ledId&&w.to.component!==ledId);

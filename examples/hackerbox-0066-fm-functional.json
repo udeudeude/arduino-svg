@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "hackerbox-0066-fm",
+      "type": "hackerbox-0066-fm-functional",
+      "x": 48,
+      "y": 45,
+      "label": "HackerBox 0066 FM · functional reference, no verified pads"
+    }
+  ],
+  "connections": []
+}

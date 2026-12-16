@@ -432,6 +432,20 @@ try{
   await wirePhone.$eval('#undo',button=>button.click());
   assert.equal((await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument())).connections.length,0,
     'Undo must restore the unwired drawing');
+  // Agent and human edits must use the same structural model. A script can
+  // modify an already loaded project without Compose or brittle mouse taps.
+  const agentWire=await wirePhone.evaluate(()=>window.CircuitAtlas.connectPins(
+    {component:'board',pin:'connector64'},{component:'r1',pin:'1'}));
+  assert.deepEqual(agentWire,{ok:true});
+  assert.deepEqual((await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument())).connections[0].from,
+    {component:'board',pin:'connector64'});
+  const invalidAgent=await wirePhone.evaluate(()=>window.CircuitAtlas.connectPins(
+    {component:'board',pin:'not-a-registered-pin'},{component:'r1',pin:'1'}));
+  assert.match(invalidAgent.error,/pin|contact|connector|invalid/i);
+  assert.equal((await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument())).connections.length,1,
+    'Agent structural rejection cannot corrupt a valid saved wire');
+  await wirePhone.$eval('#undo',button=>button.click());
+  assert.equal((await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument())).connections.length,0);
   assert.equal((await wirePhone.evaluate(()=>window.CircuitAtlas.getDocument())).components[0].type,
     'uno-r3-populated');
   await wirePhone.setViewport({width:1440,height:900});

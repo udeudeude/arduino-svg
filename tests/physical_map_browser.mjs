@@ -28,7 +28,10 @@ try{
     const before=await page.evaluate(()=>({data:JSON.stringify(window.CircuitAtlas.getDocument()),svg:window.CircuitAtlas.exportSVG()}));
     const fitHidden=await page.$eval('#physical-map',node=>node.hidden);
     assert.equal(fitHidden,true,'Fit must not clutter full-circuit view');
-    await page.evaluate(()=>{for(let i=0;i<11;i++)document.querySelector('#zoom-in').click();});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    // Real separate button clicks. A single synchronous 11-click loop can race
+    // the pending ResizeObserver Fit and misdiagnose an actual desktop redraw.
+    for(let i=0;i<7;i++)await page.click('#zoom-in');
     await page.waitForFunction(()=>!document.querySelector('#physical-map').hidden,{timeout:5000});
     const state=await page.evaluate(()=>{
       const host=document.querySelector('#physical-map');
@@ -60,7 +63,10 @@ try{
     await page.click('[data-map-hide]');
     assert.equal(await page.$eval('#physical-map',n=>n.hidden),true);
     await page.click('#zoom-fit');
-    await page.evaluate(()=>{for(let i=0;i<11;i++)document.querySelector('#zoom-in').click();});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    // Real separate button clicks. A single synchronous 11-click loop can race
+    // the pending ResizeObserver Fit and misdiagnose an actual desktop redraw.
+    for(let i=0;i<7;i++)await page.click('#zoom-in');
     await page.waitForFunction(()=>!document.querySelector('#physical-map').hidden,{timeout:5000}).catch(async error=>{
       const diagnosis=await page.evaluate(()=>{
         const host=document.querySelector('#physical-map'),vp=document.querySelector('#viewport'),

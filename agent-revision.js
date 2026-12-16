@@ -179,7 +179,7 @@
       const current=parts.get(original.id);
       if(!current||current.resistanceOhms===original.resistanceOhms)continue;
       const text=String(current.label||'');
-      const value=text.match(/(?:^|[^0-9])(\\d+(?:\\.\\d+)?)\\s*([kKmM]?)\\s*(?:Ω|ohms?)(?=$|[^a-z])/i);
+      const value=text.match(/(?:^|[^0-9])(\d+(?:\.\d+)?)\s*([kKmM]?)\s*(?:Ω|ohms?)(?=$|[^a-z])/i);
       if(value){
         const shown=Number(value[1])*(value[2].toLowerCase()==='k'?1000:value[2]==='M'?1000000:1);
         if(Math.abs(shown-current.resistanceOhms)>Math.max(0.000001,current.resistanceOhms*0.000001))

@@ -3929,6 +3929,7 @@ async function initialize() {
       }
     };
     refreshHandoffRestore();
+    window.addEventListener('hashchange',receiveHandoffLink);
     await receiveHandoffLink();
   }catch(error) {
     const element=$('#app-error');element.textContent='Cannot load Circuit Atlas: '+error.message+'. Open through a web server, not file://.';

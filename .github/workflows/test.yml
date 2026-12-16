@@ -79,6 +79,7 @@ jobs:
           node --check hosted-delivery.js
           node --check tools/deliver.mjs
           node tests/hosted_delivery.mjs
+          node tests/published_deliveries.mjs
           node --check agent-revision.js
           node --check tools/agent-revise.mjs
           node tests/agent_revision.mjs

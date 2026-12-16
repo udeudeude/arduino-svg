@@ -2,6 +2,15 @@
 
 The Circuit Atlas editor now accepts **public, immutable, versioned project archives** through one-tap links. This is for large researched/edited diagrams that cannot safely fit in the 12 kB inline `#ca=` handoff. It does **not** use Compose, a login, a backend inbox, unsolicited push notifications, or an editable remote copy.
 
+## Source-bounded 0066 phone examples
+
+These two exact, public snapshots have been committed under `deliveries/`:
+
+- [Open the Heltec LoRa 32 V2-family reference directly in Circuit Atlas](https://udeudeude.github.io/arduino-svg/?delivery=29972aa02d5f2eb02eb352791317fd77446a88430c459c075c8030e49706de4e) (36 registered contacts, no external wiring; actual kit board revision to confirm).
+- [Open the FM functional reference directly in Circuit Atlas](https://udeudeude.github.io/arduino-svg/?delivery=afa45695801fe13e0cf85e38a1d045b8a2dfed2d59e5d2da24b5fe422e78708d) (zero verified PCB contacts, no invented wires).
+
+They are independent editable projects, **not** a confirmed interconnection or complete kit assembly. The content-addressed URLs become usable when the pull request containing their files and the importer has been merged and deployed. These source notes are author-provided, not independently certified.
+
 ## Agent workflow
 
 1. Build or revise an editable `.project.json` using `tools/project.mjs` or `tools/agent-revise.mjs`, with exact registered contact identities, source notes and no inferred physical jumpers. Run independent Python `tools/circuit_atlas.py validate` and electrical inspection.

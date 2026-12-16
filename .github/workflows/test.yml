@@ -60,6 +60,8 @@ jobs:
           node --check plate.js
           node --check antenna-design.js
           node tests/antenna.mjs
+          node --check tools/antenna.mjs
+          node tests/antenna_cli.mjs
           node --check circuit-views.js
           node tests/circuit_views.mjs
           node tests/plate.mjs

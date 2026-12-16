@@ -46,8 +46,20 @@
       const compact=vr.width<650;
       const mapWidth=compact?126:166,mapHeight=compact?106:138;
       host.style.width=mapWidth+'px';host.style.height=mapHeight+'px';
-      host.style.left=Math.max(vr.left+4,vr.right-mapWidth-10)+'px';
-      host.style.top=Math.max(vr.top+64,vr.bottom-mapHeight-10)+'px';
+      const left=Math.max(vr.left+4,vr.right-mapWidth-10);
+      let top=Math.max(vr.top+64,vr.bottom-mapHeight-10);
+      // The phone's Focus status often docks at the bottom of the physical
+      // canvas. Never place this supplementary map on top of its live errors
+      // or instructions when there is unobstructed space above it.
+      const status=viewport.querySelector('#status');
+      if(status&&getComputedStyle(status).display!=='none'){
+        const r=status.getBoundingClientRect();
+        if(r.left<left+mapWidth&&r.right>left&&
+           r.top<top+mapHeight&&r.bottom>top&&r.top-mapHeight-10>=vr.top+64)
+          top=r.top-mapHeight-10;
+      }
+      host.style.left=left+'px';
+      host.style.top=top+'px';
       last={world,zoom:z};
       svg.setAttribute('viewBox',[world.x,world.y,world.w,world.h].join(' '));
       const partFrames=getParts();

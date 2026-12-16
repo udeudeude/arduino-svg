@@ -2046,8 +2046,8 @@ function refreshHandoffRestore(){
   $('#handoff-restore').hidden=count===0;
   $('#handoff-backup-banner').hidden=count===0||handoffReminderDismissed;
   $('#handoff-backup-banner span').textContent=count===1
-    ?'Previous draft saved in this browser.'
-    :count+' previous drafts saved. Restore most recent.';
+    ?'Previous draft saved'
+    :count+' previous drafts saved';
 }
 async function receiveHandoffLink(){
   if(!location.hash.startsWith('#ca='))return;

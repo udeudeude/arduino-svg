@@ -55,7 +55,7 @@
     add(path('M27 89H1033','#c9d9d6',1));
     add(txt(34,125,'ELEVATION',15,'start','#244e59'));
     add(txt(616,125,'PLAN / AZIMUTH',15,'start','#244e59'));
-    add(txt(34,147,'Conductor lengths shown to a common drawing scale',12,'start','#5d7780'));
+    add(txt(34,147,'Front view: lengths drawn to scale',12,'start','#5d7780'));
     add(txt(616,147,'Radials equally spaced around feed',12,'start','#5d7780'));
     // Shield is an open-top U around the isolated center conductor.
     // Never draw radials from the center point or through the radiator.
@@ -76,10 +76,8 @@
     add(txt(cx-110,cy-15,'FEED',13,'start','#244e59'));
     // This physical separation is deliberate: center conductor and shield
     // are separate metal contacts. The diagram never bridges them.
-    add(path('M'+(cx+14)+' '+(cy+10)+'L'+(cx+116)+' '+(cy+50),'#567e83',1.5));
-    add(txt(cx+119,cy+54,'SMA center',13,'start','#244e59'));
-    add(path('M'+(cx-15)+' '+(cy+11)+'L'+(cx-116)+' '+(cy+83),'#567e83',1.5));
-    add(txt(cx-122,cy+105,'SMA shield',13,'start','#244e59'));
+    // Contact roles are documented in the adjacent legend. Diagonal leaders
+    // would overlap the conductors and visually obscure their isolation.
     add('<circle cx="'+planx+'" cy="'+plany+'" r="11" fill="#d4e5e2" stroke="#365d66" stroke-width="3"/>');
     for(let i=0;i<d.radials;i++){
       const angle=(i/d.radials)*2*Math.PI-Math.PI/2;

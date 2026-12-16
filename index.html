@@ -19,6 +19,7 @@ header{flex:none;display:flex;gap:16px;align-items:center;justify-content:space-
 .brand small{display:block;font-size:11px;color:#8baab5;letter-spacing:.06em;text-transform:uppercase}
 .toolbar{display:flex;gap:6px;align-items:center;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 .toolbar .btn{flex:none;white-space:nowrap}
+.toolbar a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .btn{background:#29404c;color:#e8f4f6;border:1px solid #405a66;border-radius:7px;padding:8px 11px;min-height:35px;transition:background .15s}
 .btn:hover{background:#395667}
 .btn.primary{background:#357d77;border-color:#54a99f}
@@ -642,6 +643,7 @@ a{color:#8bcfca}
  <div class="toolbar" aria-label="Editor commands">
   <button class="btn mobile-only" id="view-menu" type="button" aria-controls="alternate-view" title="Show Schematic and Assembly views">Views</button>
   <button class="btn mobile-only" id="toggle-library" aria-controls="library-panel" aria-expanded="false" title="Open component library">Parts</button>
+  <a class="btn" href="antenna.html" title="Dimension and export the 915 MHz ground-plane antenna for HackerBox 0066">Antenna</a>
   <button class="btn" id="new" title="Clear the current diagram">New</button>
   <button class="btn primary" id="compose" title="Create a circuit from a supported text description">Compose</button>
    <button class="btn" id="sketch-open" title="Generate and check Arduino code against actual connected pins">Sketch</button>

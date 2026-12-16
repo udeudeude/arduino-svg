@@ -11,14 +11,28 @@ const require=createRequire(import.meta.url);
 const Project=require('../portable-project.js');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const registry=JSON.parse(readFileSync(join(root,'registry/components.json'),'utf8'));
-const model=JSON.parse(readFileSync(join(root,'examples/led-circuit.json'),'utf8'));
+// Use the source-registered populated board, not the legacy inaccurate Uno
+// silhouette. All three connections name actual registered contacts.
+const model={
+  version:1,
+  components:[
+    {id:'board',type:'uno-r3-populated',x:80,y:80,label:'Source-registered Uno Rev3'},
+    {id:'resistor1',type:'resistor',x:1170,y:215,resistanceOhms:820,resistorTolerancePercent:5,label:'820 Ω series'},
+    {id:'lamp',type:'led',x:1350,y:205,label:'Source-bounded LED'}
+  ],
+  connections:[
+    {from:{component:'board',pin:'connector64'},to:{component:'resistor1',pin:'1'},color:'#d97732'},
+    {from:{component:'resistor1',pin:'2'},to:{component:'lamp',pin:'A'},color:'#d97732'},
+    {from:{component:'lamp',pin:'K'},to:{component:'board',pin:'connector57'},color:'#394c59'}
+  ]
+};
 model.projectEvidence={reviewStatus:'source-referenced',sources:[{url:'https://docs.arduino.cc/hardware/uno-rev3/',
   status:'source-stated',claim:'Arduino source is an illustrative reference, not verified physical jumper positioning'}]};
 const dir=mkdtempSync(join(tmpdir(),'atlas-phone-revision-'));
 const archivePath=join(dir,'source.project.json'),planPath=join(dir,'plan.json'),revisedPath=join(dir,'revised.project.json');
 writeFileSync(archivePath,JSON.stringify(Project.pack(model,registry,{title:'Agent circuit to iPhone'})));
 writeFileSync(planPath,JSON.stringify({operations:[
-  {op:'move',id:'lamp',x:690,y:165},
+  {op:'move',id:'lamp',x:1310,y:180},
   {op:'label',id:'lamp',label:'Agent-edited on registered contacts'},
   {op:'resistance',id:'resistor1',ohms:330,tolerancePercent:5}
 ]}));

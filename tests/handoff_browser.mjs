@@ -64,6 +64,13 @@ try{
   assert.equal(await page.evaluate(()=>document.querySelector('#handoff-restore').hidden),false);
   assert.equal(await page.evaluate(()=>document.querySelector('#handoff-backup-banner').hidden),false,
     'The durable backup action must be visible without scrolling the overflow toolbar');
+  const backupLayout=await page.evaluate(()=>{
+    const banner=document.querySelector('#handoff-backup-banner');
+    const buttons=[...banner.querySelectorAll('button')].map(button=>button.getBoundingClientRect());
+    return {height:banner.getBoundingClientRect().height,buttonTops:buttons.map(rect=>rect.top)};
+  });
+  assert(backupLayout.height<=70&&Math.abs(backupLayout.buttonTops[0]-backupLayout.buttonTops[1])<=3,
+    'Draft restore and dismiss must fit on one compact phone row');
   assert.equal(await page.evaluate(()=>document.querySelector('#legacy-notice').hidden),true,
     'A verified, current Uno link should not show historic incorrect-board warnings');
   const firstBackups=JSON.parse(await page.evaluate(()=>localStorage.getItem('circuit-atlas-handoff-backups')));

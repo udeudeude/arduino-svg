@@ -62,7 +62,10 @@ try{
     await page.click('#zoom-fit');
     await page.evaluate(()=>{for(let i=0;i<11;i++)document.querySelector('#zoom-in').click();});
     await page.waitForFunction(()=>!document.querySelector('#physical-map').hidden,{timeout:5000});
-    await page.click('[data-display-view="schematic"]');
+    // The phone deliberately hides the mode rail in Physical. Its header Views
+    // control is the real reachable route; desktop has the visible mode rail.
+    if(width===375)await page.click('#view-menu');
+    else await page.click('[data-display-view="schematic"]');
     const schematicHidden=await page.$eval('#physical-map',n=>getComputedStyle(n).display==='none');
     assert(schematicHidden,'No physical map in symbolic schematic');
     assert.deepEqual(errors,[],'No browser errors');

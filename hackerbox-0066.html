@@ -16,7 +16,8 @@ main{max-width:1250px;padding:clamp(16px,2.6vw,32px);margin:auto}
 h1{font-size:clamp(29px,4vw,45px);line-height:1.13;letter-spacing:-.04em;margin:7px 0 12px}h2{font-size:22px;line-height:1.22;margin:5px 0 13px}
 p{margin:0 0 12px}.intro{max-width:79ch;color:#bcd1d5;font-size:15px}
 .warning{padding:13px 17px;border-left:4px solid #ddc184;background:#25343b;color:#e7d6ac;max-width:85ch;margin:20px 0}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:25px 0;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:25px 0;align-items:start}
+#fm-card{grid-column:1;grid-row:1}#heltec-card{grid-column:1;grid-row:2}#antenna-card{grid-column:2;grid-row:1 / span 2}
 .unit{background:#192e39;border:1px solid #3b5a65;border-radius:13px;min-width:0;padding:20px;display:flex;flex-direction:column}
 .unit .step{font-size:12px;letter-spacing:.12em;color:#9ad2ca;font-weight:800}
 .unit p{font-size:14px;color:#b9cdd1}.unit .limitations{color:#efd29f;font-size:13px}
@@ -33,7 +34,7 @@ summary{padding:11px 13px;cursor:pointer;font-size:13px;font-weight:750;min-heig
 .inputs label{font-size:12px;font-weight:700;color:#bad7d4}
 .inputs input{display:block;margin-top:5px;width:100%;padding:8px 10px;min-height:44px;color:#fff;background:#0b202a;border:1px solid #638189;border-radius:7px;font:inherit}
 .measure{display:flex;align-items:baseline;gap:10px;margin:15px 0;font-weight:750}
-.measure strong{color:#b5eee1;font-size:26px;letter-spacing:-.03em}
+.measure strong{color:#b5eee1;font-size:26px;letter-spacing:-.03em;white-space:nowrap}
 .measure span{font-size:12px;color:#b8cccf}
 .export{border-top:1px solid #3f5961;padding:22px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
 .export p{font-size:14px;color:#bbd0d4;max-width:65ch;margin:0}
@@ -45,7 +46,7 @@ button{min-width:205px}
 .sources ul{padding-left:22px;font-size:13px;color:#c3d4d6}
 .sources li{margin:9px 0}
 footer{font-size:12px;color:#93acb1;margin:22px 0}
-@media(max-width:950px){.grid{grid-template-columns:1fr}.unit p{flex:initial}.unit{padding:17px}.inputs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.grid>.unit{grid-column:auto;grid-row:auto}.unit p{flex:initial}.unit{padding:17px}.inputs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){main{padding:16px 12px}header{padding:11px 13px}nav{gap:6px}nav a{padding:9px 10px;font-size:12px}h1{font-size:31px}.grid{gap:12px;margin-top:17px}.unit{padding:15px}.inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.export{display:grid}button{width:100%}}
 </style>
 </head>
@@ -88,7 +89,7 @@ footer{font-size:12px;color:#93acb1;margin:22px 0}
 </div>
 <div class="export">
 <button id="download" type="button" disabled>Export source-audited dossier</button>
-<p>The portable JSON record contains both independent editable project models, antenna geometry, three source links, uncertainties, and one-tap editor addresses. It contains no fabricated wiring and does not modify your saved projects.</p>
+<p>The portable JSON dossier preserves two separately editable project models, antenna geometry, source citations, and one-tap links. It is <strong>not a single importable circuit</strong>. Exporting does not alter saved projects.</p>
 </div>
 <p id="status" role="status" aria-live="polite">Loading the verified component registry…</p>
 <section class="sources"><h2>Primary evidence and boundaries</h2>

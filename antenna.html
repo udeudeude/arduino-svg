@@ -32,6 +32,7 @@ h1{font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:-.04em;margin:
 .summary dt{color:#abc8ca}
 .summary dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cut-template{grid-column:1/-1}
 button{background:#286964;border:1px solid #5daca2;color:#f7fffb;border-radius:8px;min-height:45px;padding:10px 8px;font:600 13px/1.25 inherit;cursor:pointer}
 button.secondary{background:#29444e;border-color:#57717c}
 button:hover{filter:brightness(1.15)}
@@ -90,6 +91,7 @@ header{padding:10px 14px}main{padding:18px 12px 34px}
 <div class="actions">
 <button id="svg-export" type="button">Export vector SVG</button>
 <button id="manifest-export" class="secondary" type="button">Export dimensions</button>
+<button id="cut-template" class="secondary" type="button">Export actual-size wire ruler</button>
 <button id="copy-link" class="secondary" type="button">Copy editable link</button>
 <button id="reset" class="secondary" type="button">Reset to 915 MHz</button>
 </div>
@@ -103,14 +105,14 @@ header{padding:10px 14px}main{padding:18px 12px 34px}
 <div class="legend">
 <div class="fact"><h2>Signal path</h2><p>The upright radiator connects to the center contact of the SMA connector. It does not connect to the outer shell.</p></div>
 <div class="fact"><h2>Ground return</h2><p>Every sloping radial connects to the connector shell, not the center contact. The top view shows the azimuth arrangement.</p></div>
-<div class="fact"><h2>Dimensions versus reality</h2><p>Numbers describe an ideal quarter wavelength and a user-selected allowance. Conductor diameter, proximity, connector geometry and tuning change the practical length.</p></div>
+<div class="fact"><h2>Dimensions versus reality</h2><p>The onscreen diagrams are responsive, <strong>not printable at 1:1</strong>. The dedicated Letter/A4 ruler encodes true millimeters, but must be printed at 100% and checked against its 100 mm reference. Electrical length and tuning still differ from a paper measurement.</p></div>
 </div>
 <div class="methods">
 <section>
 <h2>Build and verify</h2>
 <ol>
 <li>Identify the actual connector gender, center contact, shield tabs, and materials in the kit. Do not solder from an assumed illustration.</li>
-<li>Cut one radiator and the selected number of equal radials with the displayed excess allowance. All measurements begin at the effective electrical feed, not the free end of the connector body.</li>
+<li>Only after confirming the materials, export the actual-size wire ruler, print on the file's declared Letter or A4 paper at 100% without Fit to Page, and check its 100 mm calibration bar with a physical ruler. If that calibration is wrong, <strong>do not cut</strong>. Cut one radiator and the selected number of equal radials with the displayed excess allowance. All lengths are measured from the effective electrical feed, not the connector body edge.</li>
 <li>Attach the radiator only to the center and each radial only to shield, with the selected droop and uniform azimuth spacing.</li>
 <li>Before attaching a radio, verify with a continuity meter that the shield and radials are continuous, the radiator reaches center, and <strong>center and shield are not shorted</strong>.</li>
 <li>Use appropriate antenna measurements to trim and tune the assembly at its operating frequency. Do not claim an exact match based on length alone.</li>
@@ -177,6 +179,12 @@ header{padding:10px 14px}main{padding:18px 12px 34px}
     if(!current)return;
     download('HackerBox-0066-ground-plane-dimensions.json',
       JSON.stringify(window.CircuitAntenna.manifest(current),null,2)+'\n','application/json');
+  });
+  el('cut-template').addEventListener('click',()=>{
+    if(!current)return;
+    download('HackerBox-0066-ground-plane-1to1-'+current.frequencyMHz+'MHz.svg',
+      window.CircuitAntenna.cutTemplateSvg(current),'image/svg+xml;charset=utf-8');
+    el('notice').textContent='Physical-millimeter ruler exported. Use the embedded paper size, print at 100% and verify the 100 mm bar before any cutting.';
   });
   el('copy-link').addEventListener('click',async()=>{
     if(!current)return;

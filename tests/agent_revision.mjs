@@ -44,6 +44,20 @@ const failing=[
 for(const [action,expect] of failing)assert.throws(()=>Agent.apply(baseline,[action],registry),expect);
 assert.throws(()=>Agent.apply(baseline,[{op:'label',id:'board',label:'x'},{op:'connect',from:D13,to:res1,basis:'unverified'}],registry),/Duplicate/,
   'A late failure must reject the whole transaction');
+const labeled=copy(baseline);
+const labeledResistor=labeled.components.find(x=>x.id==='resistor1');
+labeledResistor.resistanceOhms=820;
+labeledResistor.resistorTolerancePercent=5;
+labeledResistor.label='R1 · 820 Ω';
+assert.throws(()=>Agent.apply(labeled,[{op:'resistance',id:'resistor1',ohms:330,tolerancePercent:5}],registry),
+  /Stale resistor label/,
+  'Agent cannot make numeric resistance disagree with the on-screen electrical label');
+const relabeled=Agent.apply(labeled,[
+  {op:'resistance',id:'resistor1',ohms:330,tolerancePercent:5},
+  {op:'label',id:'resistor1',label:'R1 · 330 Ω'}
+],registry).diagram;
+assert.equal(relabeled.components.find(x=>x.id==='resistor1').label,'R1 · 330 Ω');
+assert.equal(labeledResistor.label,'R1 · 820 Ω','Failure and revision must preserve source');
 const sourced=copy(baseline);
 sourced.projectEvidence={reviewStatus:'source-referenced',sources:[{url:'https://example.org/board',claim:'Author-supplied claim',status:'source-stated'}]};
 const revised=Agent.apply(sourced,[{op:'label',id:'board',label:'Bench'}],registry).diagram;

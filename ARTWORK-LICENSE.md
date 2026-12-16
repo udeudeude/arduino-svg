@@ -39,3 +39,7 @@ asset and do not depend on external SVG images.
 ## Original Heltec V2 family reference artwork
 
 The `heltec-lora32-v2` component is **new original CC0 Circuit Atlas drawing**, **not** Heltec's copyrighted diagram or product photography. Its uncopyrightable functional pin names, ordering, 2.54 mm pitch and 50.2 × 25.5 mm outline are based on the [Heltec V2 manual](https://s.heltec.cn/download/Manual%20Old/WiFi%20Lora32Manual.pdf) and its [mechanical drawing](https://www.rigpix.com/rfboards/heltec_v2_manual.pdf). The appearance of the OLED, USB and radio connector is independently illustrative. The official documents are copyright Heltec and are **not** redistributed. This educational drawing makes no manufacturer endorsement or fabrication-accuracy claim; detailed limitations accompany exported SVG metadata.
+
+## Original HackerBox 0066 FM functional views
+
+The `hackerbox-0066-fm-functional` registry reference and mobile/desktop diagrams in `radio-star-fm.js` are **independently authored CC0 Circuit Atlas vector graphics**, not images copied from HackerBoxes, NXP, ICStation or the official Instructables guide. They convey only the high-level TEA5767/8051/4-ohm, 3-watt loudspeaker roles independently confirmed in the [HackerBoxes 0066 product listing](https://hackerboxes.com/products/hackerbox-0066-radio-star). The layout is conceptual and intentionally declares **zero solder pads, no electrical nets, no physical dimensioning and no power specification**. The source manuals retain their owners' rights; no endorsement or trademark rights are implied.

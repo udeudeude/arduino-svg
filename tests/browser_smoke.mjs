@@ -65,6 +65,68 @@ try{
   assert.deepEqual(firstVisit.issues,[]);
   assert.equal(firstVisit.blocked,0,'Do not launch with red dashed broken wires');
   assert.match(firstVisit.status,/Starter: official Arduino Uno Rev3/);
+  // The same saved model must offer a symbolic circuit without replacing the
+  // real physical artwork. Unsupported circuits must show literal endpoints.
+  const originalLinked=await page.evaluate(()=>({
+    document:window.CircuitAtlas.getDocument(),export:window.CircuitAtlas.exportSVG()
+  }));
+  await page.click('[data-display-view="schematic"]');
+  const schematicDesktop=await page.evaluate(()=>({
+    view:window.CircuitAtlas.getViewMode(),
+    text:document.querySelector('#alternate-view').textContent,
+    symbol:!!document.querySelector('#alternate-view .electrical-schematic'),
+    drawingHidden:getComputedStyle(document.querySelector('#drawing')).display==='none',
+    document:window.CircuitAtlas.getDocument(),
+    export:window.CircuitAtlas.exportSVG()
+  }));
+  assert.equal(schematicDesktop.view,'schematic');
+  assert(schematicDesktop.symbol&&schematicDesktop.drawingHidden,
+    'Schematic must be visible as a distinct view, not false physical geometry');
+  assert.match(schematicDesktop.text,/GND bus|Registered electrical nets/);
+  assert.deepEqual(schematicDesktop.document,originalLinked.document);
+  assert.equal(schematicDesktop.export,originalLinked.export);
+  await page.screenshot({path:join(output,'linked-view-desktop-schematic.png'),fullPage:true});
+  await page.click('[data-display-view="assembly"]');
+  assert.equal(await page.$eval('#alternate-view .view-step',items=>items.length),5,
+    'Assembly review must expose each exact saved electrical connection');
+  const connectionButtons=await page.$eval('#alternate-view .view-step-pins button',items=>items.length);
+  assert.equal(connectionButtons,10,'Each saved wire must expose both registered terminals');
+  await page.screenshot({path:join(output,'linked-view-desktop-assembly.png'),fullPage:true});
+  await page.click('#alternate-view .view-step-pins button');
+  await page.waitForFunction(()=>window.CircuitAtlas.getViewMode()==='physical');
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),originalLinked.document);
+  assert.equal(await page.evaluate(()=>window.CircuitAtlas.exportSVG()),originalLinked.export);
+  const linkedMobile=await browser.newPage();
+  await linkedMobile.setViewport({width:375,height:812,isMobile:true,hasTouch:true,deviceScaleFactor:2});
+  await linkedMobile.goto(base,{waitUntil:'networkidle0'});
+  await linkedMobile.waitForFunction(()=>Boolean(window.CircuitAtlas));
+  await linkedMobile.click('[data-display-view="schematic"]');
+  const phoneSchematic=await linkedMobile.evaluate(()=>({
+    width:document.documentElement.scrollWidth,
+    mode:window.CircuitAtlas.getViewMode(),
+    symbol:!!document.querySelector('#alternate-view .electrical-schematic'),
+    buttons:[...document.querySelectorAll('.view-switch button')].map(e=>({
+      h:e.getBoundingClientRect().height,w:e.getBoundingClientRect().width,
+      visible:e.getBoundingClientRect().right<=innerWidth+1}))
+  }));
+  assert.equal(phoneSchematic.width,375,'Symbolic mode must not cause horizontal page overflow');
+  assert(phoneSchematic.buttons.every(b=>b.h>=42&&b.visible),
+    'All three modes must be reachable on a 375px phone');
+  assert(phoneSchematic.symbol);
+  await linkedMobile.screenshot({path:join(output,'linked-view-mobile-schematic-375.png'),fullPage:true});
+  await linkedMobile.click('[data-display-view="assembly"]');
+  const assemblyPhone=await linkedMobile.evaluate(()=>({
+    width:document.documentElement.scrollWidth,
+    warning:document.querySelector('#alternate-view .view-warning')?.textContent,
+    buttons:[...document.querySelectorAll('#alternate-view .view-step-pins button')].map(e=>({
+      width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))
+  }));
+  assert.equal(assemblyPhone.width,375);
+  assert.match(assemblyPhone.warning,/NOT been verified/);
+  assert(assemblyPhone.buttons.every(e=>e.height>=44&&e.width>120));
+  await linkedMobile.screenshot({path:join(output,'linked-view-mobile-assembly-375.png'),fullPage:true});
+  await linkedMobile.close();
+
 
   // Source-calibrated physical breadboard test: the user saw an incorrectly
   // miniature breadboard against a real Uno. Verify both at ONE world scale.

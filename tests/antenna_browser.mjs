@@ -74,6 +74,25 @@ try{
     }
     await page.screenshot({path:join(out,'hackerbox-0066-antenna-'+kind+'.png'),fullPage:true});
   }
+
+  // Render the actual exported ruler at CSS physical-unit size. This captures
+  // the printable SVG itself, not a mock graphic or the responsive concept art.
+  const ruler=await page.evaluate(()=>window.CircuitAntenna.cutTemplateSvg({
+    frequencyMHz:915,radials:4,droopDeg:45,allowanceMm:5
+  }));
+  await page.setViewport({width:1100,height:1200,deviceScaleFactor:1});
+  await page.setContent('<!doctype html><html><body style="margin:12px;background:#dde1e0">'+ruler+'</body></html>');
+  const printed=await page.$eval('svg',e=>{
+    const box=e.getBoundingClientRect();
+    return {width:box.width,height:box.height,content:e.outerHTML,
+      cal:e.querySelector('#calibration-100mm')?.getAttribute('x2')-
+        e.querySelector('#calibration-100mm')?.getAttribute('x1')};
+  });
+  assert(Math.abs(printed.width-215.9*96/25.4)<1,'CSS must respect millimeter page width');
+  assert(Math.abs(printed.height-279.4*96/25.4)<1,'CSS must respect millimeter page height');
+  assert.equal(printed.cal,100,'Printed bar has exactly 100 SVG millimeter units');
+  await page.screenshot({path:join(out,'hackerbox-0066-antenna-actual-size-ruler.png'),fullPage:true});
+
   assert.deepEqual(errors,[],'JavaScript runtime failures: '+errors.join('; '));
   console.log('375px and desktop antenna workbench, editable URL, actual-size SVG download, live calculations and screenshots: passed');
 }finally{

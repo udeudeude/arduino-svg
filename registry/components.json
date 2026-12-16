@@ -35855,6 +35855,279 @@
           "text": "J2"
         }
       ]
+    },
+    "hackerbox-0066-fm-functional": {
+      "name": "HackerBox 0066 FM · functional reference only",
+      "subtitle": "TEA5767 + 8051 digital tuning + 4 Ω / 3 W speaker, no verified PCB contacts",
+      "category": "Reference views",
+      "size": {
+        "w": 700,
+        "h": 360
+      },
+      "render": "original-vector",
+      "pinDisplay": "none",
+      "pins": [],
+      "artwork": {
+        "author": "Circuit Atlas contributors",
+        "license": "CC0-1.0",
+        "source": "Original Circuit Atlas functional diagram, not copied from the kit or manufacturer",
+        "sourceUrl": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "guideUrl": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
+        "accuracy": "Kit listing confirms TEA5767 FM receiver, an 8051-family controller providing digital tuning, and a 4-ohm 3-watt speaker. Audio-stage identity, physical PCB outline, all pads, power requirements and actual netlist remain unverified. The arrows denote functional relationships, not conductive wires.",
+        "representation": "NON-PHYSICAL FUNCTIONAL BLOCK DIAGRAM: intentionally no pins; does not claim physical dimensions, solder positions, electrical nets or powering."
+      },
+      "warning": "Reference only; not a buildable FM receiver. Do not wire or power from this diagram. Inspect actual kit PCB and official instructions; supply, solder pads, amplifier chip and speaker output terminals are unverified.",
+      "art": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 700,
+            "height": 360,
+            "rx": 10,
+            "fill": "#133845",
+            "stroke": "#8ab5b6",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 26,
+            "y": 36,
+            "font-size": 24,
+            "font-weight": 750,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "HACKERBOX 0066  /  FM RECEIVER"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 26,
+            "y": 63,
+            "font-size": 14,
+            "font-weight": 700,
+            "fill": "#ecd19b",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "FUNCTIONAL STUDY · NOT A PCB FOOTPRINT"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 110,
+            "width": 206,
+            "height": 104,
+            "rx": 10,
+            "fill": "#1b5960",
+            "stroke": "#8ab5b6",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 34,
+            "y": 151,
+            "font-size": 24,
+            "font-weight": 750,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "TEA5767"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 34,
+            "y": 179,
+            "font-size": 15,
+            "font-weight": 500,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "FM receiver · confirmed"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 260,
+            "y": 110,
+            "width": 188,
+            "height": 104,
+            "rx": 10,
+            "fill": "#385160",
+            "stroke": "#8ab5b6",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 274,
+            "y": 151,
+            "font-size": 22,
+            "font-weight": 750,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "Audio stage"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 274,
+            "y": 179,
+            "font-size": 15,
+            "font-weight": 500,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "Chip not verified"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 480,
+            "y": 110,
+            "width": 200,
+            "height": 104,
+            "rx": 10,
+            "fill": "#1b5960",
+            "stroke": "#8ab5b6",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 495,
+            "y": 151,
+            "font-size": 23,
+            "font-weight": 750,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "4 Ω  /  3 W"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 495,
+            "y": 180,
+            "font-size": 15,
+            "font-weight": 500,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "Speaker · confirmed"
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M226 162H258",
+            "stroke": "#75cbc6",
+            "stroke-width": 3,
+            "fill": "none"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M448 162H478",
+            "stroke": "#75cbc6",
+            "stroke-width": 3,
+            "fill": "none"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 234,
+            "y": 146,
+            "font-size": 18,
+            "font-weight": 700,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "→"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 453,
+            "y": 146,
+            "font-size": 18,
+            "font-weight": 700,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "→"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 264,
+            "width": 225,
+            "height": 63,
+            "rx": 10,
+            "fill": "#3c5078",
+            "stroke": "#8ab5b6",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 258,
+            "y": 293,
+            "font-size": 21,
+            "font-weight": 750,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "8051 controller"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 258,
+            "y": 315,
+            "font-size": 13,
+            "font-weight": 500,
+            "fill": "#e4f0e9",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "Digital tuning · confirmed"
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M260 265V241H124V214",
+            "stroke": "#9baacc",
+            "stroke-width": 3,
+            "fill": "none",
+            "stroke-dasharray": "7 6"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 27,
+            "y": 344,
+            "font-size": 13,
+            "font-weight": 500,
+            "fill": "#efcc91",
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "No contacts registered: power, pads, solder joints and wiring remain unverified."
+        }
+      ]
     }
   }
 }

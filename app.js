@@ -105,6 +105,9 @@ function commit(mutator,preserveGeneratedDesign=false) {
     // Original PCB pad placements and net names cease to be authoritative
     // after any manual geometry or connection edit. Undo restores the snapshot.
     delete diagram.sourceImport;
+    // Source links remain visible, but after changing the saved topology they
+    // no longer attest to the edited circuit until the author rechecks them.
+    if(diagram.projectEvidence)diagram.projectEvidence.reviewStatus='needs-recheck';
   }
   render();
   persist();
@@ -3819,6 +3822,13 @@ function bindControls() {
   $('#plate-export').onclick=()=>download('circuit-atlas-plate.svg',exportedPlateSvg(),'image/svg+xml');
   $('#save').onclick=()=>download('circuit-atlas.svg',exportedSvg(),'image/svg+xml');
   $('#json').onclick=()=>download('circuit-atlas.json',JSON.stringify(diagram,null,2)+'\n','application/json');
+  $('#project-export').onclick=()=>{
+    try{
+      const archive=CircuitProject.pack(diagram,registry);
+      download('circuit-atlas.project.json',JSON.stringify(archive,null,2)+'\n','application/json');
+      markStatus('Editable project archive saved with registered physical pin geometry, electrical nets and artwork source credits. This does not certify build safety.');
+    }catch(error){markStatus('Project export failed: '+error.message,true);}
+  };
   $('#share').onclick=async()=>{
     try{
       const link=CircuitHandoff.url(diagram,location.href);
@@ -3863,7 +3873,7 @@ function bindControls() {
         const zippedFritzing=/\.fzz$/i.test(file.name);
         const source=zippedFritzing?'':await file.text();
         const svgFile=/\.svg$/i.test(file.name)||(/^\s*<\?xml\b/i.test(source)&&!fromFritzing)||/^\s*<svg\b/i.test(source);
-        let candidate;
+        let candidate,archiveImported=false;
         if(fromBoard){
           await loadOptionalFootprints();
           candidate=CircuitExternalImport.fromKiCadBoard(source,registry,{filename:file.name});
@@ -3903,16 +3913,43 @@ function bindControls() {
             candidate=recoverSvg(source);
           }
         }else{
-          candidate=JSON.parse(source);
-          if(candidate?.components?.some(part=>part?.type&&!registry.components[part.type]))
-            await loadOptionalFootprints();
+          const parsed=JSON.parse(source);
+          archiveImported=CircuitProject.isProject(parsed);
+          if(archiveImported){
+            if(parsed.diagram?.components?.some(part=>part?.type&&!registry.components[part.type]))
+              await loadOptionalFootprints();
+            candidate=CircuitProject.unpack(parsed,registry);
+          }else{
+            candidate=parsed;
+            if(candidate?.components?.some(part=>part?.type&&!registry.components[part.type]))
+              await loadOptionalFootprints();
+          }
         }
         if(sourceRecovery){
           if(!fromFritzing)throw Error('Choose the original Fritzing .fz or .fzz file.');
           verifyLegacyFritzingReimport(diagram,candidate);
           if(!confirm('The supplied sketch matches recorded parts and electrical nets, but the OLD import cannot prove it is the same original file or which ground socket was used. Only proceed with the actual ORIGINAL Fritzing source. Replace current changes? Undo restores them.'))return;
         }
+        if(archiveImported){
+          const errors=validateDiagram(candidate);
+          if(errors.length)throw Error('Project diagram failed validation: '+errors[0]);
+          const previous=localStorage.getItem('circuit-atlas');
+          if(previous!==null){
+            const backups=handoffBackups();
+            if(backups.length>=8)throw Error('Eight previous drafts already saved. Restore or export one before importing an archive.');
+            if(!confirm('Open this editable project archive? Your current local draft will be saved under Previous draft. The registry pin contracts have been verified, but build safety has NOT been checked.'))return;
+            backups.push(previous);
+            // If saving fails, no project is replaced. A declined import does
+            // not consume a backup or modify the active document.
+            localStorage.setItem(HANDOFF_BACKUP_KEY,JSON.stringify(backups));
+          }
+        }
         setDocument(candidate);
+        if(archiveImported){
+          handoffReminderDismissed=false;
+          refreshHandoffRestore();
+          markStatus('Project imported with matching registered pin geometry and net contracts. Source claims are author-provided, not independently verified; prior local draft saved.');
+        }
         if(sourceRecovery)markStatus('Reimported the matching Fritzing source with Arduino’s actual USB-left Uno Rev3, individually verified physical header contacts and original source nets. Undo restores the prior diagram.');
         else if(fromBoard)markStatus('Imported '+candidate.components.length+' licensed footprint views and '+candidate.sourceImport.nets.length+' connected PCB nets. Original copper traces are NOT reproduced; inspect and arrange the editable diagram.');
         else if(fromFritzing)markStatus('Imported '+candidate.components.length+' verified Fritzing part mappings and '+candidate.connections.length+' connections. Original wire bends, unknown parts, and Fritzing artwork are NOT reproduced.');
@@ -4001,6 +4038,8 @@ async function initialize() {
       inspectBus:(component,pin)=>CircuitBusInspector.inspect(diagram,registry,component,pin),
       getDocument:()=>structuredClone(diagram),
       shareLink:()=>CircuitHandoff.url(diagram,location.href),
+      exportProject:()=>CircuitProject.pack(diagram,registry),
+      inspectProject:archive=>CircuitProject.inspect(archive,registry),
       getSchematic:()=>CircuitViews.schematic(diagram,registry),
       getAssemblyReview:()=>CircuitViews.assembly(diagram,registry),
       setViewMode:setDisplayMode,

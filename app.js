@@ -2025,9 +2025,15 @@ function setDocument(data) {
         :''));
 }
 // Linked diagrams travel entirely in the fragment: no server or account is
-// required. A pre-existing local draft is kept as a restorable browser backup.
-const HANDOFF_BACKUP_KEY='circuit-atlas-handoff-backup';
+// required. Multiple drafts are preserved in a bounded, restorable local stack.
+const HANDOFF_BACKUP_KEY='circuit-atlas-handoff-backups';
 let handoffReminderDismissed=false;
+function handoffBackups(){
+  const value=JSON.parse(localStorage.getItem(HANDOFF_BACKUP_KEY)||'[]');
+  if(!Array.isArray(value)||value.some(item=>typeof item!=='string'))
+    throw Error('Saved draft history is invalid');
+  return value;
+}
 function clearHandoffFragment(){
   if(!location.hash.startsWith('#ca='))return;
   const clean=new URL(location.href);
@@ -2035,10 +2041,13 @@ function clearHandoffFragment(){
   history.replaceState(history.state,'',clean.pathname+clean.search);
 }
 function refreshHandoffRestore(){
-  let available=false;
-  try{available=localStorage.getItem(HANDOFF_BACKUP_KEY)!==null;}catch{}
-  $('#handoff-restore').hidden=!available;
-  $('#handoff-backup-banner').hidden=!available||handoffReminderDismissed;
+  let count=0;
+  try{count=handoffBackups().length;}catch{}
+  $('#handoff-restore').hidden=count===0;
+  $('#handoff-backup-banner').hidden=count===0||handoffReminderDismissed;
+  $('#handoff-backup-banner span').textContent=count===1
+    ?'Previous draft saved in this browser.'
+    :count+' previous drafts saved. Restore most recent.';
 }
 async function receiveHandoffLink(){
   if(!location.hash.startsWith('#ca='))return;
@@ -2057,8 +2066,13 @@ async function receiveHandoffLink(){
   }
   const apply=()=>{
     try{
-      if(previous!==null && localStorage.getItem(HANDOFF_BACKUP_KEY)===null)
-        localStorage.setItem(HANDOFF_BACKUP_KEY,previous);
+      if(previous!==null){
+        const backups=handoffBackups();
+        if(backups.length>=8)throw Error('Eight previous drafts are stored. Restore or export one before opening another link.');
+        backups.push(previous);
+        // Make preserving the existing local work a prerequisite to replacing it.
+        localStorage.setItem(HANDOFF_BACKUP_KEY,JSON.stringify(backups));
+      }
       setDocument(incoming);
       markStatus('Opened editable linked circuit: '+incoming.components.length+
         ' components, '+incoming.connections.length+
@@ -2081,16 +2095,17 @@ async function receiveHandoffLink(){
 }
 async function restoreHandoffDraft(){
   try{
-    const raw=localStorage.getItem(HANDOFF_BACKUP_KEY);
-    if(raw===null)throw Error('No previous draft has been saved');
-    const saved=JSON.parse(raw);
+    const backups=handoffBackups();
+    if(!backups.length)throw Error('No previous draft has been saved');
+    const saved=JSON.parse(backups[backups.length-1]);
     if(saved.components?.some(part=>part?.type&&!registry.components[part.type]))
       await loadOptionalFootprints();
     const problems=validateDiagram(saved);
     if(problems.length)throw Error('Previous draft is invalid: '+problems[0]);
     if(!confirm('Restore your previous local draft? The open circuit can still be recovered with Undo until reload, or by saving its SVG first.'))return;
     setDocument(saved);
-    localStorage.removeItem(HANDOFF_BACKUP_KEY);
+    backups.pop();
+    localStorage.setItem(HANDOFF_BACKUP_KEY,JSON.stringify(backups));
     handoffReminderDismissed=false;
     refreshHandoffRestore();
     markStatus('Previous local draft restored. Undo recovers the linked circuit during this session.');

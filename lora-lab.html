@@ -92,10 +92,11 @@ function render(){
   }));
   history.replaceState(null,'',location.pathname+'?'+params(s)+location.hash);
   el('export').disabled=false;el('copy').disabled=false;
- }catch(error){current=null;el('notice').textContent=error.message;el('export').disabled=true;el('copy').disabled=true;}
+ }catch(error){current=null;el('notice').textContent=error.message;el('time').textContent='—';el('occupancy').textContent='—';el('pretime').textContent='—';el('payloadtime').textContent='—';el('symbol').textContent='—';el('compare').replaceChildren();el('warning').textContent='No valid duration can be calculated until these settings are corrected.';el('export').disabled=true;el('copy').disabled=true;}
 }
-try{apply(api.calculate(fromUrl()));}catch{apply(api.DEFAULTS);el('notice').textContent='Invalid link settings; using default example.';}
-render();
+let rejectedLink=false;
+try{apply(api.calculate(fromUrl()));}catch{apply(api.DEFAULTS);rejectedLink=true;}
+render();if(rejectedLink)el('notice').textContent='Invalid link settings; using default example.';
 ids.forEach(id=>el(id).addEventListener('input',render));
 el('reset').addEventListener('click',()=>{apply(api.DEFAULTS);render();});
 el('sf12').addEventListener('click',()=>{el('sf').value='12';render();});

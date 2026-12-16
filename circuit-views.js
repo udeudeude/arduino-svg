@@ -96,7 +96,46 @@
     }
     marks.push(text(28,height-17,'Verify supply, component ratings and polarity before assembly.',12,false,'start',muted));
     marks.push('</svg>');
-    return {recognized:true,svg:marks.join(''),rows,errors:[],
+    // At 375px, shrinking an 820-unit schematic makes the tiny net labels
+    // unreadable. Use a genuinely reflowed 340-unit symbolic sheet, one
+    // full-width branch per row, with the SAME recognized model and net facts.
+    // Independent GND terminal symbols denote the common registered board GND.
+    const mobileHeight=106+rows.length*150;
+    const compact=[
+      `<svg xmlns="http://www.w3.org/2000/svg" class="electrical-schematic-mobile" viewBox="0 0 340 ${mobileHeight}" role="img" aria-label="Phone-readable electrical schematic of ${rows.length} verified branches">`,
+      `<rect width="340" height="${mobileHeight}" fill="#f7faf9" rx="12"/>`,
+      text(14,25,'ELECTRICAL SCHEMATIC',17,true),
+      text(14,45,'Symbols, not physical hardware dimensions',12,false,'start',muted)
+    ];
+    for(const [i,row] of rows.entries()){
+      const top=63+i*150,y=top+69;
+      const p=diagram.components.find(c=>c.id===row.component);
+      compact.push(`<rect x="9" y="${top}" width="322" height="140" rx="9" fill="#e9f2f1" stroke="#a6c6c4"/>`);
+      compact.push(text(19,top+23,(board.type==='nano-populated'?'Nano':'Uno')+' D'+row.pin,15,true));
+      compact.push(text(318,top+23,'GND',14,true,'end'));
+      compact.push(line(21,y,319,y));
+      compact.push(`<circle cx="21" cy="${y}" r="4" fill="${wire}"/>`);
+      compact.push(`<circle cx="319" cy="${y}" r="4" fill="${wire}"/>`);
+      if(row.kind==='led'){
+        const r=diagram.components.find(c=>c.id===row.resistor);
+        const value=Number.isFinite(r?.resistanceOhms)?fmt(r.resistanceOhms)+' Ω':'unverified Ω';
+        compact.push(`<rect x="93" y="${y-13}" width="58" height="26" fill="${partFill}" stroke="${ink}" stroke-width="2.5"/>`);
+        compact.push(text(122,top+46,value,13,true,'middle'));
+        compact.push(`<polygon points="203,${y-17} 203,${y+17} 238,${y}" fill="${partFill}" stroke="${ink}" stroke-width="2.5"/>`);
+        compact.push(`<path d="M240 ${y-19}V${y+19}" stroke="${ink}" stroke-width="3"/>`);
+        compact.push(`<path d="M208 ${y-23}l10 -14m-1 0h7v7M224 ${y-24}l9 -13m-1 0h7v7" stroke="#ad622c" stroke-width="2" fill="none"/>`);
+        compact.push(text(170,top+117,(p?.label||row.component)+' · anode → cathode',12,true,'middle'));
+      }else{
+        compact.push(`<circle cx="141" cy="${y}" r="5" fill="${partFill}" stroke="${ink}" stroke-width="2"/>`);
+        compact.push(`<circle cx="203" cy="${y}" r="5" fill="${partFill}" stroke="${ink}" stroke-width="2"/>`);
+        compact.push(`<path d="M146 ${y-5}L199 ${y-20}" stroke="${ink}" stroke-width="3" fill="none"/>`);
+        compact.push(text(170,top+47,(p?.label||row.component)+' · normally open',12,true,'middle'));
+        compact.push(text(170,top+117,'INPUT_PULLUP · pressed LOW',12,true,'middle'));
+      }
+    }
+    compact.push(text(14,mobileHeight-18,'Verify ratings and polarity before assembly.',12,false,'start',muted));
+    compact.push('</svg>');
+    return {recognized:true,svg:marks.join(''),mobileSvg:compact.join(''),rows,errors:[],
       notice:'Registered electrical nets, not physical lead placement. Diodes and switches are conventional symbols.'};
   }
   const api={schematic,assembly,endpoint};

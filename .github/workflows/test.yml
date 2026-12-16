@@ -83,6 +83,8 @@ jobs:
           node --check agent-revision.js
           node --check tools/agent-revise.mjs
           node tests/agent_revision.mjs
+          node --check physical-map.js
+          node tests/physical_map.mjs
           node --check app.js
           node tests/compose.mjs
           node tests/rotation.mjs
@@ -193,6 +195,7 @@ jobs:
         run: npm install --no-save --no-package-lock puppeteer-core@24.29.0
       - name: Exercise real browser editor
         run: |
+          node tests/physical_map_browser.mjs
           node tests/browser_smoke.mjs
           node tests/handoff_browser.mjs
           node tests/project_browser.mjs

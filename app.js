@@ -34,6 +34,7 @@ let drag = null;
 // A reading finger explores the drawing; it must never reposition live hardware.
 let readTap = null;
 let zoom = 1;
+let physicalMap=null; // Read-only camera companion; never serialized in project or SVG.
 // Camera/editor geometry is only for Physical. Other views are non-destructive.
 let displayMode = 'physical';
 // Distinguish an intentional whole-circuit Fit from a manual close-up.
@@ -355,6 +356,7 @@ function setDisplayMode(mode){
   displayMode=mode;
   const viewport=$('#viewport');
   viewport.dataset.view=mode;
+  physicalMap?.schedule();
   $('main').classList.toggle('alt-view-reading',mode!=='physical');
   $('#alternate-view').hidden=mode==='physical';
   for(const button of document.querySelectorAll('[data-display-view]'))
@@ -548,6 +550,7 @@ function render() {
     }
   }
   refreshOverviewWiring();
+  physicalMap?.schedule();
   refreshTraceButton();
   if(!$('#part-locator-panel').hidden)togglePartLocator(true);
   inspector(routes,visuals);
@@ -2425,6 +2428,7 @@ function setZoom(value,minimum=.2) {
   $('#zoom-label').textContent=Math.round(zoom*100)+'%';
   updateCompactHandle();
   updateOverviewWiringVisibility();
+  physicalMap?.schedule();
 }
 function fit() {
   $('#group-reading-context').hidden=true;
@@ -2458,6 +2462,7 @@ function fit() {
   // scroll offset can make its safety-clearance test hide the map permanently.
   viewport.scrollLeft=0;
   viewport.scrollTop=0;
+  physicalMap?.reset();
   // Any programmatic fit (new document, opening another example, rotation,
   // etc.) is an overview too. Keep the focused toolbar truthful.
   if(mobileCanvasFocus){
@@ -3740,6 +3745,9 @@ function bindControls() {
   $('#zoom-in').onclick=()=>zoomCentered(zoom*1.2);
   $('#zoom-out').onclick=()=>zoomCentered(zoom/1.2);
   $('#zoom-fit').onclick=()=>{
+    // Even when Focus intercepts Fit to magnify the connected circuit, the
+    // overview dismissal is only meant to last until this explicit action.
+    physicalMap?.reset();
     ++contactNavigation;
     if(mobileCanvasFocus&&!mobileReadingActive){
       focusPreferredCircuit();
@@ -4073,6 +4081,16 @@ async function initialize() {
     registry=await response.json();
     if(registry.schemaVersion!==1||!registry.components)throw Error('Unsupported registry');
     bindControls();
+    physicalMap=CircuitPhysicalMap.attach({
+      viewport:$('#viewport'),drawing:svg,host:$('#physical-map'),svg:$('#physical-map-svg'),
+      getWorld:()=>({...camera}),getZoom:()=>zoom,
+      getMode:()=>wireMode?'wiring':fitRequested?'fit':displayMode,
+      getParts:()=>diagram.components.map(part=>{
+        const shape=CircuitRotation.size(part,definition(part));
+        return {id:part.id,label:part.label||definition(part).name,x:part.x,y:part.y,
+          w:shape.w,h:shape.h,selected:selected?.kind==='component'&&selected.id===part.id};
+      })
+    });
     renderLibrary();
     let hasStoredDraft=false,firstVisit=false;
     try {

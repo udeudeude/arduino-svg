@@ -2114,6 +2114,13 @@ function refreshHandoffRestore(){
 }
 async function receiveHandoffLink(){
   if(!location.hash.startsWith('#ca='))return;
+  // Reuse the banner safely after a hosted link in the same browser tab.
+  // A small #ca= inline link is a different import mode and should never
+  // inherit the agent-archive's public-project wording or button label.
+  const prompt=$('#handoff-prompt');
+  prompt.querySelector('strong').textContent='Open shared circuit?';
+  prompt.querySelector('.handoff-explanation span').textContent='Your current draft will be backed up.';
+  $('#handoff-accept').textContent='Open circuit';
   let incoming,previous=null;
   try{
     incoming=CircuitHandoff.decode(location.hash);
@@ -2181,6 +2188,77 @@ async function restoreHandoffDraft(){
     refreshHandoffRestore();
     markStatus('Previous local draft restored. Undo recovers the linked circuit during this session.');
   }catch(error){markStatus('Restore failed: '+error.message,true);}
+}
+// A larger agent-edited project may be published as a content-addressed
+// archive under this same Pages origin. Always verify every byte and the
+// registry contract BEFORE presenting a replace-draft action.
+function clearHostedDeliveryQuery(){
+  const clean=new URL(location.href);
+  clean.searchParams.delete('delivery');
+  history.replaceState(history.state,'',clean.pathname+clean.search+clean.hash);
+}
+async function receiveHostedDelivery(){
+  if(!new URL(location.href).searchParams.has('delivery'))return false;
+  let candidate,previous,archive;
+  try{
+    if(location.hash.startsWith('#ca='))
+      throw Error('Choose either a hosted project or an inline circuit link, not both');
+    const digest=CircuitHostedDelivery.idFromURL(location.href);
+    archive=await CircuitHostedDelivery.fetchArchive(digest);
+    if(!CircuitProject.isProject(archive))
+      throw Error('Delivered file is not a Circuit Atlas project archive');
+    if(archive.diagram?.components?.some(part=>part?.type&&!registry.components[part.type]))
+      await loadOptionalFootprints();
+    candidate=CircuitProject.unpack(archive,registry);
+    const problems=validateDiagram(candidate);
+    if(problems.length)throw Error('Project diagram failed validation: '+problems[0]);
+    previous=localStorage.getItem('circuit-atlas');
+    if(previous!==null && handoffBackups().length>=8)
+      throw Error('Eight previous drafts are already stored. Export or restore one before opening another.');
+  }catch(error){
+    markStatus('Hosted project refused: '+error.message+'. Your draft is unchanged. Reload the original link to retry.',true);
+    return true;
+  }
+  const prompt=$('#handoff-prompt');
+  const publishedName=typeof archive.title==='string'&&archive.title.trim()
+    ?archive.title.trim().slice(0,52):'editable project';
+  prompt.querySelector('strong').textContent='Open '+publishedName+'?';
+  prompt.querySelector('.handoff-explanation span').textContent=
+    'Public file and registered pin contracts checked. Physical safety unverified; current draft saved.';
+  $('#handoff-accept').textContent='Open project';
+  const apply=()=>{
+    try{
+      if(previous!==null){
+        const backups=handoffBackups();
+        if(backups.length>=8)throw Error('Eight previous drafts are already stored');
+        backups.push(previous);
+        localStorage.setItem(HANDOFF_BACKUP_KEY,JSON.stringify(backups));
+      }
+      setDocument(candidate);
+      if(previous===null && candidate.components.length===1 &&
+         candidate.connections.length===0 && mobileCanvasFocus &&
+         window.matchMedia('(max-width:650px)').matches)
+        setMobileCanvasFocus(false,false);
+      handoffReminderDismissed=false;
+      refreshHandoffRestore();
+      markStatus('Imported content-verified editable project: '+candidate.components.length+
+        ' components, '+candidate.connections.length+
+        ' electrical connections. Source evidence and physical assembly remain subject to review.');
+      clearHostedDeliveryQuery();
+    }catch(error){markStatus('Hosted project not opened: '+error.message,true);}
+    finally{prompt.hidden=true;}
+  };
+  if(previous===null)apply();
+  else{
+    prompt.hidden=false;
+    $('#handoff-accept').onclick=apply;
+    $('#handoff-dismiss').onclick=()=>{
+      prompt.hidden=true;
+      clearHostedDeliveryQuery();
+      markStatus('Current local draft retained. Hosted project was not imported.');
+    };
+  }
+  return true;
 }
 // Save semantic connections inside the SVG as inert text. An SVG remains
 // independently editable in vector applications; its embedded diagram permits
@@ -4062,7 +4140,7 @@ async function initialize() {
     };
     refreshHandoffRestore();
     window.addEventListener('hashchange',receiveHandoffLink);
-    await receiveHandoffLink();
+    if(!await receiveHostedDelivery())await receiveHandoffLink();
   }catch(error) {
     const element=$('#app-error');element.textContent='Cannot load Circuit Atlas: '+error.message+'. Open through a web server, not file://.';
     element.classList.add('visible');

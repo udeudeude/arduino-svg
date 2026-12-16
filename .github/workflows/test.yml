@@ -76,6 +76,10 @@ jobs:
           node --check portable-project.js
           node --check tools/project.mjs
           node tests/portable_project.mjs
+          node --check hosted-delivery.js
+          node --check tools/deliver.mjs
+          node tests/hosted_delivery.mjs
+          node tests/published_deliveries.mjs
           node --check agent-revision.js
           node --check tools/agent-revise.mjs
           node tests/agent_revision.mjs
@@ -109,6 +113,8 @@ jobs:
           python tools/circuit_atlas.py validate examples/hackerbox-0066-fm-functional.json
           node tools/project.mjs pack examples/hackerbox-0066-heltec-v2.json --evidence examples/hackerbox-0066-source-notes.json --output /tmp/0066-heltec.project.json
           node tools/project.mjs inspect /tmp/0066-heltec.project.json > /tmp/0066-project-audit.json
+          node tools/deliver.mjs /tmp/0066-heltec.project.json --destination /tmp/atlas-deliveries > /tmp/atlas-delivery-link.json
+          node -e "const d=require('/tmp/atlas-delivery-link.json');const fs=require('fs');const crypto=require('crypto');if(d.requiresPublication!==true||crypto.createHash('sha256').update(fs.readFileSync(d.localFile)).digest('hex')!==d.digest)process.exit(1)"
           node -e "const m=require('/tmp/0066-heltec.project.json');if(m.diagram.projectEvidence.sources.length!==3)process.exit(1)"
           node tools/project.mjs unpack /tmp/0066-heltec.project.json --output /tmp/0066-heltec-restored.json
           python tools/circuit_atlas.py validate /tmp/0066-heltec-restored.json
@@ -187,6 +193,7 @@ jobs:
           node tests/browser_smoke.mjs
           node tests/handoff_browser.mjs
           node tests/project_browser.mjs
+          node tests/hosted_delivery_browser.mjs
           node tests/agent_revision_browser.mjs
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs

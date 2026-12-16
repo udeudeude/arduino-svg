@@ -34,6 +34,8 @@ let drag = null;
 // A reading finger explores the drawing; it must never reposition live hardware.
 let readTap = null;
 let zoom = 1;
+// Camera/editor geometry is only for Physical. Other views are non-destructive.
+let displayMode = 'physical';
 // Distinguish an intentional whole-circuit Fit from a manual close-up.
 // Otherwise rotating a phone can preserve a desktop-sized canvas offscreen,
 // or a transient zero-height resize can permanently reduce it to 1%.
@@ -287,6 +289,82 @@ function requiresOriginalFritzingUno(draft) {
     draft.sourceImport?.parts?.some(p=>p.id===historic[0].id&&
       p.sourceModule==='arduino_Uno_Rev3(fix)'&&p.registryType==='uno');
 }
+
+// A linked view never changes component geometry, saved circuits, Undo,
+// physical SVG exports, or registered pad identity. The electrical topology is
+// interpreted anew on each edit, without attempting to infer jumper placement.
+function refreshAlternateView(){
+  if(!registry||displayMode==='physical')return;
+  const target=$('#alternate-view');target.replaceChildren();
+  const add=(tag,text,className,parent=target)=>{
+    const element=document.createElement(tag);
+    if(text!==null)element.textContent=text;
+    if(className)element.className=className;
+    parent.appendChild(element);
+    return element;
+  };
+  const describe=end=>end.partLabel+' · '+end.signal+' ['+end.pin+']';
+  const showConnections=steps=>{
+    if(!steps.length){add('p','There are no recorded electrical connections.','view-empty');return;}
+    for(const step of steps){
+      const section=add('article',null,'view-step');
+      add('strong','Connection '+step.index, '',section);
+      const pair=add('div',null,'view-step-pins',section);
+      for(const end of [step.from,step.to]){
+        const button=add('button',describe(end),'',pair);
+        button.type='button';
+        button.setAttribute('aria-label','Magnify the original registered terminal '+describe(end));
+        button.onclick=()=>{
+          setDisplayMode('physical');
+          locateBoardContact(end.component,end.pin,false,{index:step.index-1,side:end===step.from?0:1});
+        };
+      }
+    }
+  };
+  if(displayMode==='assembly'){
+    const plan=CircuitViews.assembly(diagram,registry);
+    add('h3','Assembly: inspect each registered contact','view-heading');
+    add('p',plan.notice,'view-warning');
+    add('p','Tap either endpoint to return to the original editable physical drawing at the actual registered pin. The order follows saved electrical wires, NOT a verified construction sequence.','view-note');
+    showConnections(plan.steps);
+    return;
+  }
+  const schematic=CircuitViews.schematic(diagram,registry);
+  if(schematic.recognized){
+    add('h3','Schematic: electrical relationships','view-heading');
+    add('p',schematic.notice,'view-note');
+    // This SVG is generated only by our own symbol code. All document labels
+    // are XML-escaped there; no user-supplied markup is interpreted.
+    const sheet=add('div',null,'schematic-sheet');
+    sheet.innerHTML=schematic.svg;
+    const board=diagram.components.find(part=>part.id===
+      CircuitSketch.inspect(diagram,registry).board.id);
+    add('p','Recognized topology: '+schematic.rows.length+' devices connected through the actual '+(board?.label||'Arduino')+' nets. For connector-by-connector inspection, choose Assembly.','view-note');
+  }else{
+    add('h3','Schematic not verified for this circuit','view-heading');
+    add('p','No conventional schematic is drawn because this topology is outside the verified LED/resistor/button recognizer. The exact recorded connections are listed below instead.','view-warning');
+    if(schematic.errors.length)add('p',schematic.errors.slice(0,4).join(' · '),'view-note');
+    showConnections(schematic.connections);
+  }
+}
+function setDisplayMode(mode){
+  if(!['physical','schematic','assembly'].includes(mode))throw Error('Unknown circuit view');
+  displayMode=mode;
+  const viewport=$('#viewport');
+  viewport.dataset.view=mode;
+  $('#alternate-view').hidden=mode==='physical';
+  for(const button of document.querySelectorAll('[data-display-view]'))
+    button.setAttribute('aria-pressed',String(button.dataset.displayView===mode));
+  if(mode==='physical'){
+    // The drawing was never replaced, and the physical document was never
+    // touched. Only its camera needs a fresh fit after another view was shown.
+    requestAnimationFrame(()=>fit());
+  }else{
+    refreshAlternateView();
+    viewport.scrollTop=0;
+  }
+}
+
 function render() {
   if(!registry)return;
   const connectivity=CircuitNetworks.build(diagram,registry);
@@ -496,6 +574,7 @@ function render() {
     $('#legacy-upgrade').disabled=!!reason;
     $('#legacy-upgrade').title=reason||'Replace the obsolete illustration with licensed official Uno Rev3 vector artwork; Undo restores it.';
   }
+  refreshAlternateView();
 }
 function renderConnectivity(connectivity) {
   const target=$('#net-list');
@@ -3147,6 +3226,9 @@ function togglePartLocator(open) {
   }
 }
 function bindControls() {
+  document.querySelectorAll('[data-display-view]').forEach(button=>{
+    button.onclick=()=>setDisplayMode(button.dataset.displayView);
+  });
   setupMobileSplit();
   $('#part-locator-toggle').onclick=()=>togglePartLocator($('#part-locator-panel').hidden);
   $('#part-locator-fit').onclick=()=>{togglePartLocator(false);fit();};
@@ -3741,6 +3823,10 @@ async function initialize() {
       upgradeBreadboardScale:id=>upgradeBreadboardScale(id,false),
       inspectBus:(component,pin)=>CircuitBusInspector.inspect(diagram,registry,component,pin),
       getDocument:()=>structuredClone(diagram),
+      getSchematic:()=>CircuitViews.schematic(diagram,registry),
+      getAssemblyReview:()=>CircuitViews.assembly(diagram,registry),
+      setViewMode:setDisplayMode,
+      getViewMode:()=>displayMode,
       recoverSVG:recoverSvg,
       loadDocument:setDocument,
       getRegistry:()=>structuredClone(registry),

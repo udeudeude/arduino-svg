@@ -41,7 +41,7 @@ try{
   // A pre-existing deliberately empty user draft is NOT replaced until a tap.
   const prior={version:1,components:[],connections:[]};
   await page.evaluate(previous=>localStorage.setItem('circuit-atlas',JSON.stringify(previous)),prior);
-  await page.goto(base+hash,{waitUntil:'networkidle0'});
+  await page.goto(base+'?step=existing'+hash,{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas)&&!document.querySelector('#handoff-prompt').hidden);
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),prior);
   const decision=await page.evaluate(()=>{
@@ -55,7 +55,7 @@ try{
   await page.click('#handoff-dismiss');
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),prior);
   assert.equal(await page.evaluate(()=>location.hash),'');
-  await page.goto(base+hash,{waitUntil:'networkidle0'});
+  await page.goto(base+'?step=accepted'+hash,{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas)&&!document.querySelector('#handoff-prompt').hidden);
   await page.click('#handoff-accept');
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),diagram);
@@ -68,7 +68,12 @@ try{
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===0);
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),prior);
   assert.equal(await page.evaluate(()=>document.querySelector('#handoff-restore').hidden),true);
-  await page.goto(base+'#ca=??',{waitUntil:'networkidle0'});
+  // Same-tab URL fragments are handled without reloading the editor.
+  await page.evaluate(fragment=>{location.hash=fragment;},hash);
+  await page.waitForFunction(()=>!document.querySelector('#handoff-prompt').hidden);
+  assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),prior);
+  await page.click('#handoff-dismiss');
+  await page.goto(base+'?step=invalid#ca=??',{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>Boolean(window.CircuitAtlas));
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),prior,
     'A malformed link must preserve existing saved state');

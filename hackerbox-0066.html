@@ -185,7 +185,7 @@ footer{font-size:12px;color:#93acb1;margin:22px 0}
         if(!ready)throw Error('Registered hardware not ready');
         const models=window.HackerBox0066.verifiedModels(registry);
         const archive=window.CircuitProject.pack(models[kind],registry,{title,evidence:evidence(kind)});
-        const blob=new Blob([JSON.stringify(archive,null,2)+'\\n'],{type:'application/json'});
+        const blob=new Blob([JSON.stringify(archive,null,2)+'\n'],{type:'application/json'});
         const url=URL.createObjectURL(blob),a=document.createElement('a');
         a.download=filename;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
         el('status').textContent=title+' saved as a source-attributed editable project. Open this file in Circuit Atlas; no wiring or assembly is certified.';

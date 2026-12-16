@@ -22,6 +22,10 @@ for(const frequencyMHz of [300,433,868,915,1200,2450,3000]){
       assert.match(phone,/viewBox="0 0 380 815"/);
       assert.match(desktop,/Center pin → upright radiator/);
       assert.match(phone,/Verify no center-to-shield short/);
+      assert(!desktop.includes('M273 360L')&&!phone.includes('M178 298L'),
+        'No ground radial may start at the signal center contact');
+      assert(!desktop.includes('M770 288L')&&!phone.includes('M188 628L'),
+        'Ground radial spokes begin outside the feed-center contact');
       for(const source of [desktop,phone]){
         assert(!source.includes('NaN')&&!source.includes('Infinity'));
         assert(!/<script|onload=|onerror=/i.test(source));

@@ -3745,6 +3745,9 @@ function bindControls() {
   $('#zoom-in').onclick=()=>zoomCentered(zoom*1.2);
   $('#zoom-out').onclick=()=>zoomCentered(zoom/1.2);
   $('#zoom-fit').onclick=()=>{
+    // Even when Focus intercepts Fit to magnify the connected circuit, the
+    // overview dismissal is only meant to last until this explicit action.
+    physicalMap?.reset();
     ++contactNavigation;
     if(mobileCanvasFocus&&!mobileReadingActive){
       focusPreferredCircuit();

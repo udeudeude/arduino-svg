@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142630">
+<title>Ground-plane antenna | Circuit Atlas</title>
+<style>
+:root{font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101e27;color:#e5f0f0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh}
+a{color:#8dd5c8}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e7bd70;outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#142630;border-bottom:1px solid #36515a;padding:14px max(16px,calc((100vw - 1300px)/2))}
+.brand{font-size:17px;font-weight:750;color:#e6f4f0;text-decoration:none;letter-spacing:-.03em}
+.brand span{color:#80d4c6}
+nav a{color:#c6d9dc;font-weight:600;text-decoration:none;border:1px solid #45636c;padding:9px 12px;border-radius:8px;display:inline-block}
+main{max-width:1300px;margin:0 auto;padding:23px 20px 40px}
+.topline{color:#95c9c2;text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700}
+h1{font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:-.04em;margin:6px 0 9px}
+.intro{max-width:77ch;color:#b3c8cd;margin:0 0 24px}
+.workspace{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:20px;align-items:start}
+.controls{background:#192e39;border:1px solid #3d5961;border-radius:12px;padding:19px;display:grid;gap:15px}
+.controls h2{font-size:14px;margin:0;border-bottom:1px solid #36515a;padding-bottom:10px;letter-spacing:.04em}
+.field label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:690;margin-bottom:7px}
+.field input,.field select{width:100%;background:#0f222c;border:1px solid #4c6c74;border-radius:7px;color:#fff;min-height:43px;padding:9px 11px;font:inherit}
+.field small{color:#a2b9bd;display:block;margin-top:5px}
+.summary{background:#112831;border:1px solid #528582;border-radius:10px;padding:12px 14px}
+.summary .number{font-size:31px;line-height:1.2;font-weight:750;letter-spacing:-.035em;color:#b7ece0}
+.summary small{display:block;color:#aac7ca;font-size:12px}
+.summary dl{display:grid;grid-template-columns:1fr auto;gap:5px 14px;margin:12px 0 0;font-size:12px}
+.summary dt{color:#abc8ca}
+.summary dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{background:#286964;border:1px solid #5daca2;color:#f7fffb;border-radius:8px;min-height:45px;padding:10px 8px;font:600 13px/1.25 inherit;cursor:pointer}
+button.secondary{background:#29444e;border-color:#57717c}
+button:hover{filter:brightness(1.15)}
+#notice{font-size:12px;color:#b5cecf;min-height:18px;margin:0}
+.drawing{min-width:0;background:#f6f9f7;border:1px solid #a5c3bf;border-radius:12px;overflow:hidden;box-shadow:0 15px 40px #0002}
+.drawing svg{display:block;width:100%;height:auto}
+#mobile-art{display:none}
+.legend{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0 0}
+.fact{background:#192d37;border:1px solid #354f5b;border-radius:10px;padding:16px}
+.fact h2{font-size:13px;margin:0 0 8px;color:#bfe7dd}
+.fact p{font-size:13px;margin:0;color:#b7cdd0}
+.methods{border-top:1px solid #314a53;margin-top:24px;padding-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:25px}
+.methods h2{font-size:15px;margin:0 0 8px}
+.methods ol{margin:0;padding-left:21px;color:#bcd0d3;font-size:13px}
+.methods li{margin-bottom:7px}
+.methods p{color:#bcd0d3;font-size:13px;margin:0 0 10px}
+.note{color:#e6c991!important}
+@media(max-width:890px){.workspace{grid-template-columns:1fr}.controls{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.controls h2{grid-column:1/-1}.summary{grid-row:span 2}}
+@media(max-width:600px){
+header{padding:10px 14px}main{padding:18px 12px 34px}
+.workspace{gap:14px}.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
+.controls h2{grid-column:1/-1}.field label{min-height:37px;align-items:end}
+.summary{grid-column:1/-1;grid-row:auto}.actions{grid-column:1/-1}
+#notice{grid-column:1/-1}
+#desktop-art{display:none}#mobile-art{display:block}
+.legend{grid-template-columns:1fr}.fact{padding:13px}.methods{grid-template-columns:1fr}
+.intro{font-size:13px;margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="./"><span>⌁</span> Circuit Atlas</a>
+<nav><a href="./">Circuit editor</a></nav>
+</header>
+<main>
+<div class="topline">HackerBox 0066 / Radio Star / Construction study</div>
+<h1>Quarter-wave ground-plane antenna</h1>
+<p class="intro">An editable, dimensioned antenna study based on calculated free-space wavelength, with separate signal and ground contacts. The supplied kit connector and final physical trim remain unverified. This is not a claim that the antenna is ready to transmit.</p>
+<div class="workspace">
+<section class="controls" aria-label="Antenna design controls">
+<h2>Geometry and cut allowance</h2>
+<div class="field"><label for="frequency">Radio frequency <span>MHz</span></label><input id="frequency" type="number" value="915" min="300" max="3000" step="1" inputmode="decimal"><small>Kit target: 915 MHz</small></div>
+<div class="field"><label for="radials">Ground radials</label><select id="radials"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><small>Evenly spaced in plan</small></div>
+<div class="field"><label for="droop">Radial droop</label><select id="droop"><option value="0">0° (horizontal)</option><option value="30">30° downward</option><option value="45" selected>45° downward</option><option value="60">60° downward</option><option value="75">75° downward</option></select><small>Angle below horizontal</small></div>
+<div class="field"><label for="allowance">Excess per wire <span>mm</span></label><input id="allowance" type="number" min="0" max="20" step=".5" value="5" inputmode="decimal"><small>For subsequent measurement and trimming</small></div>
+<div class="summary" aria-live="polite">
+<small>THEORETICAL FREE-SPACE QUARTER WAVE</small>
+<div class="number" id="nominal">81.91 mm</div>
+<small>Not necessarily the final physical length</small>
+<dl><dt>Initial cut, each wire</dt><dd id="start">86.91 mm</dd>
+<dt>Number of wires</dt><dd id="total">5</dd>
+<dt>Horizontal radial reach</dt><dd id="reach">57.92 mm</dd>
+<dt>Vertical radial drop</dt><dd id="drop">57.92 mm</dd></dl>
+</div>
+<div class="actions">
+<button id="svg-export" type="button">Export vector SVG</button>
+<button id="manifest-export" class="secondary" type="button">Export dimensions</button>
+<button id="copy-link" class="secondary" type="button">Copy editable link</button>
+<button id="reset" class="secondary" type="button">Reset to 915 MHz</button>
+</div>
+<p id="notice" role="status" aria-live="polite">Edits update the measured geometry and the shareable link.</p>
+</section>
+<div class="drawing" aria-label="Calculated antenna construction drawing">
+<div id="desktop-art"></div>
+<div id="mobile-art"></div>
+</div>
+</div>
+<div class="legend">
+<div class="fact"><h2>Signal path</h2><p>The upright radiator connects to the center contact of the SMA connector. It does not connect to the outer shell.</p></div>
+<div class="fact"><h2>Ground return</h2><p>Every sloping radial connects to the connector shell, not the center contact. The top view shows the azimuth arrangement.</p></div>
+<div class="fact"><h2>Dimensions versus reality</h2><p>Numbers describe an ideal quarter wavelength and a user-selected allowance. Conductor diameter, proximity, connector geometry and tuning change the practical length.</p></div>
+</div>
+<div class="methods">
+<section>
+<h2>Build and verify</h2>
+<ol>
+<li>Identify the actual connector gender, center contact, shield tabs, and materials in the kit. Do not solder from an assumed illustration.</li>
+<li>Cut one radiator and the selected number of equal radials with the displayed excess allowance. All measurements begin at the effective electrical feed, not the free end of the connector body.</li>
+<li>Attach the radiator only to the center and each radial only to shield, with the selected droop and uniform azimuth spacing.</li>
+<li>Before attaching a radio, verify with a continuity meter that the shield and radials are continuous, the radiator reaches center, and <strong>center and shield are not shorted</strong>.</li>
+<li>Use appropriate antenna measurements to trim and tune the assembly at its operating frequency. Do not claim an exact match based on length alone.</li>
+</ol>
+</section>
+<section>
+<h2>Evidence and limits</h2>
+<p>HackerBoxes confirms the kit includes a 915 MHz quarter-wave SMA ground-plane antenna project. The nominal length comes from the exact speed of light, \(c/(4f)\). The 45-degree droop and 5 mm excess are editable starting choices, not documented dimensions of the particular kit.</p>
+<p class="note">The official build-guide page could not be independently read in full, so connector-specific solder pads, material diameters, supplied wire lengths and exact cut instructions are deliberately unspecified.</p>
+<p><a href="https://hackerboxes.com/products/hackerbox-0066-radio-star">HackerBoxes kit listing</a> · <a href="https://www.instructables.com/HackerBox-0066-Radio-Star/">Official kit instructions</a> · <a href="https://wiki.sral.fi/wiki/Quarter_Wave_Ground_Plane_Antenna_Guide.en">Ground-plane construction and tuning guidance</a></p>
+</section>
+</div>
+</main>
+<script src="./antenna-design.js"></script>
+<script>
+(function(){
+  'use strict';
+  const ids=['frequency','radials','droop','allowance'];
+  const el=id=>document.getElementById(id);
+  const settings=()=>({
+    frequencyMHz:Number(el('frequency').value),
+    radials:Number(el('radials').value),
+    droopDeg:Number(el('droop').value),
+    allowanceMm:Number(el('allowance').value)
+  });
+  const format=n=>n.toFixed(2)+' mm';
+  let current=null;
+  function render(){
+    try{
+      const d=window.CircuitAntenna.design(settings());
+      current=d;
+      el('nominal').textContent=format(d.quarterWaveMm);
+      el('start').textContent=format(d.initialCutMm);
+      el('total').textContent=String(d.radials+1);
+      el('reach').textContent=format(d.horizontalRadiusMm);
+      el('drop').textContent=format(d.radialDropMm);
+      el('desktop-art').innerHTML=window.CircuitAntenna.svg(d);
+      el('mobile-art').innerHTML=window.CircuitAntenna.mobileSvg(d);
+      const u=new URL(location.href);
+      u.searchParams.set('f',String(d.frequencyMHz));
+      u.searchParams.set('r',String(d.radials));
+      u.searchParams.set('a',String(d.droopDeg));
+      u.searchParams.set('extra',String(d.allowanceMm));
+      history.replaceState(null,'',u.toString());
+      el('notice').textContent='Calculated geometry. Final cut lengths require tuning.';
+    }catch(e){
+      current=null;
+      el('notice').textContent='Input not applied: '+e.message;
+    }
+  }
+  const download=(name,content,type)=>{
+    const file=new Blob([content],{type});
+    const url=URL.createObjectURL(file),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  ids.forEach(id=>{el(id).addEventListener('change',render);el(id).addEventListener('input',render);});
+  el('svg-export').addEventListener('click',()=>{
+    if(!current)return;
+    download('HackerBox-0066-ground-plane-'+current.frequencyMHz+'MHz.svg',
+      window.CircuitAntenna.svg(current),'image/svg+xml;charset=utf-8');
+  });
+  el('manifest-export').addEventListener('click',()=>{
+    if(!current)return;
+    download('HackerBox-0066-ground-plane-dimensions.json',
+      JSON.stringify(window.CircuitAntenna.manifest(current),null,2)+'\n','application/json');
+  });
+  el('copy-link').addEventListener('click',async()=>{
+    if(!current)return;
+    const url=location.href;
+    try{await navigator.clipboard.writeText(url);el('notice').textContent='Editable link copied.';}
+    catch{el('notice').textContent='Copy this address: '+url;}
+  });
+  el('reset').addEventListener('click',()=>{
+    el('frequency').value=915;el('radials').value=4;el('droop').value=45;el('allowance').value=5;render();
+  });
+  const query=new URLSearchParams(location.search);
+  const options={f:'frequency',r:'radials',a:'droop',extra:'allowance'};
+  for(const [param,id] of Object.entries(options))if(query.has(param))el(id).value=query.get(param);
+  render();
+})();
+</script>
+</body>
+</html>

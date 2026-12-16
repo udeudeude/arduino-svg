@@ -2027,6 +2027,7 @@ function setDocument(data) {
 // Linked diagrams travel entirely in the fragment: no server or account is
 // required. A pre-existing local draft is kept as a restorable browser backup.
 const HANDOFF_BACKUP_KEY='circuit-atlas-handoff-backup';
+let handoffReminderDismissed=false;
 function clearHandoffFragment(){
   if(!location.hash.startsWith('#ca='))return;
   const clean=new URL(location.href);
@@ -2037,6 +2038,7 @@ function refreshHandoffRestore(){
   let available=false;
   try{available=localStorage.getItem(HANDOFF_BACKUP_KEY)!==null;}catch{}
   $('#handoff-restore').hidden=!available;
+  $('#handoff-backup-banner').hidden=!available||handoffReminderDismissed;
 }
 async function receiveHandoffLink(){
   if(!location.hash.startsWith('#ca='))return;
@@ -2061,6 +2063,7 @@ async function receiveHandoffLink(){
       markStatus('Opened editable linked circuit: '+incoming.components.length+
         ' components, '+incoming.connections.length+
         ' wires. Verify physical placement and electrical specifications before building.');
+      handoffReminderDismissed=false;
       refreshHandoffRestore();
     }catch(error){markStatus('Shared link not opened: '+error.message,true);}
     finally{$('#handoff-prompt').hidden=true;clearHandoffFragment();}
@@ -2088,6 +2091,7 @@ async function restoreHandoffDraft(){
     if(!confirm('Restore your previous local draft? The open circuit can still be recovered with Undo until reload, or by saving its SVG first.'))return;
     setDocument(saved);
     localStorage.removeItem(HANDOFF_BACKUP_KEY);
+    handoffReminderDismissed=false;
     refreshHandoffRestore();
     markStatus('Previous local draft restored. Undo recovers the linked circuit during this session.');
   }catch(error){markStatus('Restore failed: '+error.message,true);}
@@ -3746,6 +3750,11 @@ function bindControls() {
     }catch(error){markStatus('Link unavailable: '+error.message,true);}
   };
   $('#handoff-restore').onclick=restoreHandoffDraft;
+  $('#handoff-restore-inline').onclick=restoreHandoffDraft;
+  $('#handoff-backup-dismiss').onclick=()=>{
+    handoffReminderDismissed=true;
+    refreshHandoffRestore();
+  };
   $('#netlist-export').onclick=()=>{
     const {nets,isolatedPins}=CircuitNetworks.build(diagram,registry);
     download('circuit-netlist.json',JSON.stringify({nets,isolatedPins},null,2)+'\n','application/json');

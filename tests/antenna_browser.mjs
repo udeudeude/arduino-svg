@@ -60,9 +60,9 @@ try{
         HTMLAnchorElement.prototype.click=oldClick;
       }
     });
-    assert.match(exported.filename,/1to1-A4-915MHz\.svg$/);
-    assert.match(exported.svg,/width="210mm" height="297mm" viewBox="0 0 210 297"/);
-    assert.match(exported.svg,/id="calibration-100mm" x1="85" y1="288" x2="185" y2="288"/);
+    assert.match(exported.filename,/1to1-915MHz\.svg$/);
+    assert.match(exported.svg,/width="215.9mm" height="279.4mm" viewBox="0 0 215.9 279.4"/);
+    assert.match(exported.svg,/id="calibration-100mm" x1="85" y1="269" x2="185" y2="269"/);
     assert.match(exported.notice,/verify the 100 mm bar/);
 
     if(width===375){

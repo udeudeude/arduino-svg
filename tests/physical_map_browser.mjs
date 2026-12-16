@@ -61,7 +61,20 @@ try{
     assert.equal(await page.$eval('#physical-map',n=>n.hidden),true);
     await page.click('#zoom-fit');
     await page.evaluate(()=>{for(let i=0;i<11;i++)document.querySelector('#zoom-in').click();});
-    await page.waitForFunction(()=>!document.querySelector('#physical-map').hidden,{timeout:5000});
+    await page.waitForFunction(()=>!document.querySelector('#physical-map').hidden,{timeout:5000}).catch(async error=>{
+      const diagnosis=await page.evaluate(()=>{
+        const host=document.querySelector('#physical-map'),vp=document.querySelector('#viewport'),
+          original=document.querySelector('#drawing');
+        return {hidden:host.hidden,hostCSS:getComputedStyle(host).display,
+          mode:vp.dataset.view,focus:document.querySelector('main').className,
+          zoom:document.querySelector('#zoom-label').textContent,
+          rect:vp.getBoundingClientRect().toJSON(),
+          drawing:original.getBoundingClientRect().toJSON(),
+          fitButton:document.querySelector('#zoom-fit').textContent,
+          status:document.querySelector('#status').textContent.slice(0,170)};
+      });
+      throw Error('Map failed to return after Fit and magnification: '+JSON.stringify(diagnosis)+'; '+error.message);
+    });
     // The phone deliberately hides the mode rail in Physical. Its header Views
     // control is the real reachable route; desktop has the visible mode rail.
     if(width===375)await page.click('#view-menu');

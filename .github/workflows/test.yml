@@ -58,6 +58,10 @@ jobs:
           node --check tools/import_fritzing.mjs
           node tests/fritzing_import.mjs
           node --check plate.js
+          node --check antenna-design.js
+          node tests/antenna.mjs
+          node --check tools/antenna.mjs
+          node tests/antenna_cli.mjs
           node --check circuit-views.js
           node tests/circuit_views.mjs
           node tests/plate.mjs
@@ -74,6 +78,7 @@ jobs:
           node tests/physical_breadboards.mjs
           node tests/heltec_v2.mjs
           node --check tests/heltec_browser.mjs
+          node --check tests/antenna_browser.mjs
           node tests/pin-search.mjs
           node tests/networks.mjs
           node tests/electrical.mjs
@@ -136,6 +141,7 @@ jobs:
           node tests/browser_smoke.mjs
           node tests/handoff_browser.mjs
           node tests/heltec_browser.mjs
+          node tests/antenna_browser.mjs
       - name: Preserve visual test screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -21,11 +21,21 @@ The editable `heltec-lora32-v2` vector is **original Circuit Atlas artwork**, dr
 3. [Heltec WiFi LoRa 32 V2 manual](https://s.heltec.cn/download/Manual%20Old/WiFi%20Lora32Manual.pdf), page 6 **Pin Definition** (source header order, voltage and on-board GPIO associations), and [alternate vendor manual copy](https://www.rigpix.com/rfboards/heltec_v2_manual.pdf), page 13 **Physical dimensions** (50.2 × 25.5 mm, 2.54 × 17 mm span). Pinout diagrams and mechanical measurements were consulted; no vendor illustration was copied.
 4. [Heltec hardware revision log](https://docs.heltec.org/en/node/esp32/wifi_lora_32/hardware_update_log.html): V2.1 changed the RF switch and battery measurement pin from V2.
 
-## 3. Remaining work before calling this a build-ready Radio Star project
+## 3. Quarter-wave antenna construction workbench (cycle 08)
+
+[**Open the editable 915 MHz antenna workbench**](https://udeudeude.github.io/arduino-svg/antenna.html?f=915&r=4&a=45&extra=5) (also linked as **Antenna** from the main Circuit Atlas toolbar). The workbench has independent mobile/desktop diagrams, actual mathematical dimensions, configurable frequency (300–3000 MHz), number of radials (3–8), droop angle and starting excess, a shareable configuration URL, vector SVG export and JSON construction manifest. Geometry, radial spacing and contact roles are tested across 84 parameter combinations and a real 375px Chromium browser. The SVG does not invent a supplied connector or circuit connection.
+
+Agent automation: `node tools/antenna.mjs --frequency 915 --radials 4 --droop 45 --allowance 5` prints the one-tap configuration link; adding `--format svg --output antenna.svg` exports a self-contained CC0 vector with its complete calculation metadata, and `--format json --output antenna.json` exports the documented contact and geometry manifest. All values go through the same validated design function used by the browser, and the exported vector is an antenna construction drawing, **not** an electrical editor project file.
+
+**Important engineering limits:** For 915 MHz, the exact free-space quarter-wave is `299,792,458 / (4 × 915,000,000) = 0.0819105 m`, or **81.91 mm**. At a selected 45° droop the ideal horizontal radial reach and vertical radial drop are each **57.92 mm**. With the user-chosen 5 mm initial excess, the starting cut is **86.91 mm per conductor** for four radials plus one radiator. These are *calculated design parameters*, not verified HackerBox 0066 cut instructions or final tuned antenna lengths. The kit's precise SMA connector gender, shield solder points, conductor material, actual trim and hardware revision are not verified. Ensure electrical continuity from radiator to center contact and from radials to shield, and **no center-to-shield short**, before connecting the radio. The official guide is linked but its complete text was not independently retrievable, so no invented kit-specific soldering layout is presented.
+
+Source: [HackerBoxes kit listing](https://hackerboxes.com/products/hackerbox-0066-radio-star), [official guide](https://www.instructables.com/HackerBox-0066-Radio-Star/), and [ground-plane antenna construction and tuning guidance](https://wiki.sral.fi/wiki/Quarter_Wave_Ground_Plane_Antenna_Guide.en). The original SVG geometry and explanatory illustrations are CC0 Circuit Atlas contributions; no third-party artwork was copied.
+
+## 4. Remaining work before calling this a build-ready Radio Star project
 
 - Confirm whether the physical kit board is V2.0 or V2.1, and whether it is the 868–915 MHz variant. A photograph of its revision marking and hardware is needed to establish its exact identity.
 - Research the official **FM radio receiver** circuit board, soldering placements and speaker connection and reconstruct them without inventing details.
-- Derive the **915 MHz quarter-wave ground-plane antenna** dimensions, then check the exact kit instructions and supplied connector before presenting a cut list; ideal free-space quarter wavelength is approximately 81.9 mm, not automatically the correct physical trim length.
+- **Antenna geometry delivered:** editable frequency/radial/droop model and original dimensioned drawing. Still need complete official kit instructions, connector and conductor measurements, and measured tuning before asserting a final cut list.
 - Design and verify actual physical jumper holes and external circuit paths, produce assembly stages, and exercise the editor in real iPhone Safari.
 - Provide a complete portable project with the authoritative sources, firmware and evidence. The one-tap URL is presently limited to roughly 12 kilobytes of diagram JSON and does not transmit photographs or firmware.
 

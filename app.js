@@ -2024,6 +2024,74 @@ function setDocument(data) {
         ?' This document contains an inaccurate old Uno illustration. Use the visible artwork upgrade control to replace it without disconnecting wires.'
         :''));
 }
+// Linked diagrams travel entirely in the fragment: no server or account is
+// required. A pre-existing local draft is kept as a restorable browser backup.
+const HANDOFF_BACKUP_KEY='circuit-atlas-handoff-backup';
+function clearHandoffFragment(){
+  if(!location.hash.startsWith('#ca='))return;
+  const clean=new URL(location.href);
+  clean.hash='';
+  history.replaceState(history.state,'',clean.pathname+clean.search);
+}
+function refreshHandoffRestore(){
+  let available=false;
+  try{available=localStorage.getItem(HANDOFF_BACKUP_KEY)!==null;}catch{}
+  $('#handoff-restore').hidden=!available;
+}
+async function receiveHandoffLink(){
+  if(!location.hash.startsWith('#ca='))return;
+  let incoming,previous=null;
+  try{
+    incoming=CircuitHandoff.decode(location.hash);
+    if(incoming.components.some(part=>part?.type&&!registry.components[part.type]))
+      await loadOptionalFootprints();
+    const problems=validateDiagram(incoming);
+    if(problems.length)throw Error(problems.slice(0,3).join('; '));
+    previous=localStorage.getItem('circuit-atlas');
+  }catch(error){
+    markStatus('Shared link rejected: '+error.message,true);
+    clearHandoffFragment();
+    return;
+  }
+  const apply=()=>{
+    try{
+      if(previous!==null && localStorage.getItem(HANDOFF_BACKUP_KEY)===null)
+        localStorage.setItem(HANDOFF_BACKUP_KEY,previous);
+      setDocument(incoming);
+      markStatus('Opened editable linked circuit: '+incoming.components.length+
+        ' components, '+incoming.connections.length+
+        ' wires. Verify physical placement and electrical specifications before building.');
+      refreshHandoffRestore();
+    }catch(error){markStatus('Shared link not opened: '+error.message,true);}
+    finally{$('#handoff-prompt').hidden=true;clearHandoffFragment();}
+  };
+  if(previous===null)apply();
+  else{
+    $('#handoff-prompt').hidden=false;
+    $('#handoff-accept').onclick=apply;
+    $('#handoff-dismiss').onclick=()=>{
+      $('#handoff-prompt').hidden=true;
+      clearHandoffFragment();
+      markStatus('Current local draft kept. Linked circuit was not imported.');
+    };
+  }
+}
+async function restoreHandoffDraft(){
+  try{
+    const raw=localStorage.getItem(HANDOFF_BACKUP_KEY);
+    if(raw===null)throw Error('No previous draft has been saved');
+    const saved=JSON.parse(raw);
+    if(saved.components?.some(part=>part?.type&&!registry.components[part.type]))
+      await loadOptionalFootprints();
+    const problems=validateDiagram(saved);
+    if(problems.length)throw Error('Previous draft is invalid: '+problems[0]);
+    if(!confirm('Restore your previous local draft? The open circuit can still be recovered with Undo until reload, or by saving its SVG first.'))return;
+    setDocument(saved);
+    localStorage.removeItem(HANDOFF_BACKUP_KEY);
+    refreshHandoffRestore();
+    markStatus('Previous local draft restored. Undo recovers the linked circuit during this session.');
+  }catch(error){markStatus('Restore failed: '+error.message,true);}
+}
 // Save semantic connections inside the SVG as inert text. An SVG remains
 // independently editable in vector applications; its embedded diagram permits
 // a lossless return to Circuit Atlas without guessing nets from drawn lines.
@@ -3664,6 +3732,20 @@ function bindControls() {
   $('#plate-export').onclick=()=>download('circuit-atlas-plate.svg',exportedPlateSvg(),'image/svg+xml');
   $('#save').onclick=()=>download('circuit-atlas.svg',exportedSvg(),'image/svg+xml');
   $('#json').onclick=()=>download('circuit-atlas.json',JSON.stringify(diagram,null,2)+'\n','application/json');
+  $('#share').onclick=async()=>{
+    try{
+      const link=CircuitHandoff.url(diagram,location.href);
+      try{
+        if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(link);
+        markStatus('Editable link copied. The diagram is inside the URL; anyone with the link can read it. No upload occurred.');
+      }catch{
+        window.prompt('Copy this editable circuit link:',link);
+        markStatus('Editable link generated. Copy it from the dialog; the circuit is encoded in the URL, not uploaded.');
+      }
+    }catch(error){markStatus('Link unavailable: '+error.message,true);}
+  };
+  $('#handoff-restore').onclick=restoreHandoffDraft;
   $('#netlist-export').onclick=()=>{
     const {nets,isolatedPins}=CircuitNetworks.build(diagram,registry);
     download('circuit-netlist.json',JSON.stringify({nets,isolatedPins},null,2)+'\n','application/json');
@@ -3825,6 +3907,7 @@ async function initialize() {
       upgradeBreadboardScale:id=>upgradeBreadboardScale(id,false),
       inspectBus:(component,pin)=>CircuitBusInspector.inspect(diagram,registry,component,pin),
       getDocument:()=>structuredClone(diagram),
+      shareLink:()=>CircuitHandoff.url(diagram,location.href),
       getSchematic:()=>CircuitViews.schematic(diagram,registry),
       getAssemblyReview:()=>CircuitViews.assembly(diagram,registry),
       setViewMode:setDisplayMode,
@@ -3845,6 +3928,8 @@ async function initialize() {
         return routes.map((r,i)=>({...r,...visuals[i],path:visuals[i].d}));
       }
     };
+    refreshHandoffRestore();
+    await receiveHandoffLink();
   }catch(error) {
     const element=$('#app-error');element.textContent='Cannot load Circuit Atlas: '+error.message+'. Open through a web server, not file://.';
     element.classList.add('visible');

@@ -44,6 +44,27 @@ try{
     assert(Math.abs(state.dimension-81.9105)<0.001);
     assert(state.buttons.every(h=>h>=44),'Touch controls must be at least 44 CSS pixels high');
     assert.match(state.svg,/ground-plane antenna/i);
+
+    assert((await page.$('#cut-template')),'The phone and desktop must offer the physical ruler directly');
+    const exported=await page.evaluate(async()=>{
+      const oldCreate=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;
+      let payload=null,filename='';
+      try{
+        URL.createObjectURL=blob=>{payload=blob;return 'blob:circuit-atlas-test';};
+        HTMLAnchorElement.prototype.click=function(){filename=this.download;};
+        document.querySelector('#cut-template').click();
+        return {filename,svg:payload?await payload.text():null,
+          notice:document.querySelector('#notice').textContent};
+      }finally{
+        URL.createObjectURL=oldCreate;
+        HTMLAnchorElement.prototype.click=oldClick;
+      }
+    });
+    assert.match(exported.filename,/1to1-A4-915MHz\.svg$/);
+    assert.match(exported.svg,/width="210mm" height="297mm" viewBox="0 0 210 297"/);
+    assert.match(exported.svg,/id="calibration-100mm" x1="85" y1="288" x2="185" y2="288"/);
+    assert.match(exported.notice,/verify the 100 mm bar/);
+
     if(width===375){
       await page.$eval('#frequency',el=>{el.value='868';el.dispatchEvent(new Event('input',{bubbles:true}));});
       assert.equal(await page.$eval('#nominal',el=>el.textContent),'86.35 mm');
@@ -54,7 +75,7 @@ try{
     await page.screenshot({path:join(out,'hackerbox-0066-antenna-'+kind+'.png'),fullPage:true});
   }
   assert.deepEqual(errors,[],'JavaScript runtime failures: '+errors.join('; '));
-  console.log('375px and desktop antenna workbench, editable URL, live calculations and inspected screenshots: passed');
+  console.log('375px and desktop antenna workbench, editable URL, actual-size SVG download, live calculations and screenshots: passed');
 }finally{
   await browser.close();
   await new Promise(ok=>server.close(ok));

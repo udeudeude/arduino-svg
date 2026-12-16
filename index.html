@@ -73,6 +73,24 @@ h2{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;
 
 #viewport{overflow:auto;background:#253744;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch}
 #drawing{display:block;flex:none;margin:auto;background:#f7f8fa;box-shadow:0 12px 40px #0e1c2599;border-radius:3px;touch-action:none}
+/* Read-only map uses the same world coordinates; it is not exported artwork. */
+#physical-map{position:fixed;z-index:5;box-sizing:border-box;background:#112b35f5;
+  color:#d9f1ec;border:1px solid #74a8ab;border-radius:9px;padding:5px;
+  box-shadow:0 7px 28px #081922aa;display:flex;flex-direction:column;gap:3px;
+  overflow:hidden;touch-action:none}
+#physical-map[hidden]{display:none!important}
+#physical-map .map-header{display:flex;align-items:center;gap:5px;flex:none;
+  font:650 11px system-ui;min-height:25px}
+#physical-map [data-map-count]{font-size:10px;color:#a5cccd;margin-left:auto}
+#physical-map [data-map-hide]{flex:none;min-width:28px;min-height:28px;padding:2px;
+  background:#234954;border:1px solid #679ba0;border-radius:5px;color:#eefaf7;
+  font:700 18px system-ui;cursor:pointer}
+#physical-map [data-map-hide]:focus-visible,#physical-map-svg:focus-visible{
+  outline:2px solid #ffe29d;outline-offset:-2px}
+#physical-map-svg{display:block;flex:1;min-height:0;width:100%;cursor:crosshair;
+  background:#25424e;border-radius:4px;touch-action:none}
+#physical-map-svg [data-map-visible]{fill:#fce3a021;stroke:#ffd37e;
+  pointer-events:none}
 .workspace-controls{position:sticky;top:14px;left:14px;z-index:3;width:max-content;align-self:flex-start;flex:none;margin:14px 0 0 14px;display:flex;gap:5px;padding:5px;border-radius:9px;background:#152630ee;border:1px solid #425a67;box-shadow:0 6px 20px #0003}
 .workspace-controls .btn{padding:6px 10px;min-height:30px}
 #zoom-focus{display:none}
@@ -634,7 +652,8 @@ a{color:#8bcfca}
 #viewport:not([data-view="physical"]) #drawing,
 #viewport:not([data-view="physical"]) .workspace-controls,
 #viewport:not([data-view="physical"]) #group-reading-context,
-#viewport:not([data-view="physical"]) #overview-wiring{display:none!important}
+#viewport:not([data-view="physical"]) #overview-wiring,
+#viewport:not([data-view="physical"]) #physical-map{display:none!important}
 #viewport:not([data-view="physical"]) #status{display:none!important}
 @media(max-width:650px){
  /* Never steal 52px of the tiny physical canvas merely to repeat a toolbar.
@@ -769,6 +788,13 @@ a{color:#8bcfca}
   <section id="alternate-view" aria-label="Linked circuit representation" hidden></section>
   <div id="group-reading-context" role="note" hidden></div>
   <svg id="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-label="Vector circuit diagram"><title>Circuit Atlas diagram</title><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e4e8eb" stroke-width=".7"/></pattern></defs><rect data-ui="grid" width="1000" height="700" fill="url(#grid)"/><g id="wires"></g><g id="parts"></g><g id="selection"></g></svg>
+  <section id="physical-map" hidden aria-label="Read-only physical overview and navigation">
+   <div class="map-header"><strong>Map</strong><span data-map-count>0 parts</span><button type="button" data-map-hide aria-label="Hide physical overview until next Fit" title="Hide map">×</button></div>
+   <svg id="physical-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" tabindex="0"
+     aria-label="Object footprints and visible camera area. Tap or drag to move. Arrow keys pan. Not physical jumper placement.">
+     <g data-map-parts></g><rect data-map-visible x="0" y="0" width="1000" height="700"/>
+   </svg>
+  </section>
   <section id="overview-wiring" hidden aria-label="Readable electrical connections, not a physical jumper plan"></section>
   <div id="status" role="status" aria-live="polite">Loading component registry…</div>
  </div>
@@ -803,6 +829,7 @@ a{color:#8bcfca}
 <script src="./circuit-handoff.js" defer></script>
 <script src="./portable-project.js" defer></script>
 <script src="./hosted-delivery.js" defer></script>
+<script src="./physical-map.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>

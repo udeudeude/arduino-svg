@@ -33,7 +33,7 @@ const archivePath=join(dir,'source.project.json'),planPath=join(dir,'plan.json')
 writeFileSync(archivePath,JSON.stringify(Project.pack(model,registry,{title:'Agent circuit to iPhone'})));
 writeFileSync(planPath,JSON.stringify({operations:[
   {op:'move',id:'lamp',x:1310,y:180},
-  {op:'label',id:'lamp',label:'Agent-edited on registered contacts'},
+  {op:'label',id:'lamp',label:'Agent-edited LED'},
   {op:'resistance',id:'resistor1',ohms:330,tolerancePercent:5},
   {op:'label',id:'resistor1',label:'R1 · 330 Ω series'}
 ]}));
@@ -72,7 +72,7 @@ try{
     const old=await page.evaluate(()=>CircuitAtlas.getDocument());
     page.once('dialog',dialog=>dialog.accept());
     await (await page.$('#file')).uploadFile(revisedPath);
-    await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.label==='Agent-edited on registered contacts'));
+    await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.label==='Agent-edited LED'));
     assert.deepEqual(await page.evaluate(()=>CircuitAtlas.getDocument()),changed,'Phone must import exact revised registered graph');
     assert.equal(changed.components[0].type,'uno-r3-populated');
     assert.equal(await page.evaluate(()=>document.body.innerText.includes('Saved Uno artwork has the wrong outline')),false,
@@ -83,7 +83,7 @@ try{
     await page.screenshot({path:join(artifacts,'agent-revised-project-'+label+'.png'),fullPage:true});
     page.once('dialog',dialog=>dialog.accept());
     await page.evaluate(()=>document.querySelector('#handoff-restore-inline').click());
-    await page.waitForFunction(()=>CircuitAtlas.getDocument().components.every(c=>c.label!=='Agent-edited on registered contacts'));
+    await page.waitForFunction(()=>CircuitAtlas.getDocument().components.every(c=>c.label!=='Agent-edited LED'));
     assert.deepEqual(await page.evaluate(()=>CircuitAtlas.getDocument()),old,'Original draft must remain recoverable');
     await page.close();
   }

@@ -336,7 +336,7 @@ function refreshAlternateView(){
     // This SVG is generated only by our own symbol code. All document labels
     // are XML-escaped there; no user-supplied markup is interpreted.
     const sheet=add('div',null,'schematic-sheet');
-    sheet.innerHTML=schematic.svg;
+    sheet.innerHTML=schematic.svg+schematic.mobileSvg;
     const board=diagram.components.find(part=>part.id===
       CircuitSketch.inspect(diagram,registry).board.id);
     add('p','Recognized topology: '+schematic.rows.length+' devices connected through the actual '+(board?.label||'Arduino')+' nets. For connector-by-connector inspection, choose Assembly.','view-note');

@@ -1,0 +1,20 @@
+{
+  "reviewStatus": "source-referenced",
+  "sources": [
+    {
+      "url": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+      "claim": "Official kit contents include an FM receiver kit with digital tuner, a 4-ohm 3-watt speaker, Heltec LoRa32 with OLED and SMA dipole, and quarter-wave ground-plane SMA antenna kit.",
+      "status": "source-stated"
+    },
+    {
+      "url": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
+      "claim": "Official online assembly guide exists; PCB terminal positions, battery supply, solder points and final antenna tuning have not been verified in this editable project.",
+      "status": "unverified"
+    },
+    {
+      "url": "https://www.rigpix.com/rfboards/heltec_v2_manual.pdf",
+      "claim": "Heltec V2-family reference supports approximate board size and header pitch. Exact kit revision, header edge offsets and cable placement remain unverified.",
+      "status": "unverified"
+    }
+  ]
+}

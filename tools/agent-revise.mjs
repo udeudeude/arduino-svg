@@ -47,7 +47,34 @@ function runPython(command,diagram){
 }
 try{
   const args=process.argv.slice(2);
-  if(args.shift()!=='revise')throw Error('Expected revise command');
+  const action=args.shift();
+  if(action==='inspect'){
+    const sourceFile=args.shift();
+    const showAllPins=args.includes('--all-pins');
+    if(showAllPins)args.splice(args.indexOf('--all-pins'),1);
+    if(!sourceFile||args.length)throw Error('Usage: node tools/agent-revise.mjs inspect project.json [--all-pins]');
+    const supplied=load(resolve(sourceFile),10*1024*1024);
+    const diagram=Project.isProject(supplied)?Project.unpack(supplied,registry):supplied;
+    runPython('validate',diagram);
+    const issues=runPython('analyze',diagram);
+    process.stdout.write(JSON.stringify({
+      sha256:hash(diagram),archive:Project.isProject(supplied),
+      sourceReview:diagram.projectEvidence?.reviewStatus||'not provided',
+      sourceCount:diagram.projectEvidence?.sources?.length||0,
+      components:diagram.components.map(part=>{
+        const definition=registry.components[part.type];
+        return {id:part.id,type:part.type,label:part.label||'',x:part.x,y:part.y,
+          rotation:part.rotation||0,pinCount:definition.pins.length,
+          pins:showAllPins?definition.pins:definition.pins.slice(0,12),
+          pinsTruncated:!showAllPins&&definition.pins.length>12,
+          conductiveNets:definition.nets||[],
+          artwork:definition.artwork||null};
+      }),connections:diagram.connections,electricalDiagnostics:issues,
+      warning:'SVG coordinates are not automatically physical jumper coordinates. Review source, polarity, current and hardware revision before assembly.'
+    },null,2)+'\\n');
+    process.exit(0);
+  }
+  if(action!=='revise')throw Error('Expected inspect or revise command');
   const sourceFile=args.shift(),planFile=args.shift();
   const output=option(args,'--output');
   const auditFile=option(args,'--audit');
@@ -78,7 +105,6 @@ try{
     throw Error('Stale revision: expectedSha256 does not match input document');
   const result=Revision.apply(before,plan,registry);
   const after=result.diagram;
-  const revisedAt='2026-12-16'; // Date of sprint edit is not a timestamp of source certification.
   const receipt={
     previousSha256:oldHash,
     actionCount:result.changes.length,

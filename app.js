@@ -2220,9 +2220,11 @@ async function receiveHostedDelivery(){
     return true;
   }
   const prompt=$('#handoff-prompt');
-  prompt.querySelector('strong').textContent='Open agent project?';
+  const publishedName=typeof archive.title==='string'&&archive.title.trim()
+    ?archive.title.trim().slice(0,52):'editable project';
+  prompt.querySelector('strong').textContent='Open '+publishedName+'?';
   prompt.querySelector('.handoff-explanation span').textContent=
-    'Immutable public project '+(archive.title||'')+'. Registered hardware checked; construction safety unverified. Your draft will be backed up.';
+    'Public file and registered pin contracts checked. Physical safety unverified; current draft saved.';
   $('#handoff-accept').textContent='Open project';
   const apply=()=>{
     try{

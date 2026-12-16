@@ -4,6 +4,16 @@
 
 **Web app:** https://udeudeude.github.io/arduino-svg/
 
+## Physical, Schematic and Assembly
+
+The editor now has **three distinct representations of one saved electrical circuit**:
+
+1. **Physical** shows the unchanged, editable source vector hardware and original registered pin coordinates. Board and prototyping models are physically calibrated where stated in their component provenance; small generic devices still have illustrative dimensions.
+2. **Schematic** shows conventional electrical symbols, **only** when the exact Uno/Nano-to-resistor/LED/button topology can be verified from connected nets. Source-pitch-calibrated breadboard conductive strips are recognized. Unlike a picture of the populated board, symbol sizes do not claim to be physical dimensions. Unrecognized wiring is explicitly refused and exact recorded terminal connections are shown instead. The phone gets a separately reflowed schematic, not an illegible scaled desktop page.
+3. **Assembly** reviews **registered electrical endpoints**, one saved wire at a time. Select either endpoint to magnify that same physical connector in the original vector. This is **not** a verified jumper-hole plan or safe chronological build instruction; lengths, actual lead insertion, and assembly order still require separate evidence.
+
+On phones, tap **Views** in the header to open Schematic and access the three-view selector. In Physical the selector is hidden to preserve the entire source-backed Uno within the fitted iPhone workspace. Switching views does not alter the project, diagram coordinates, Undo history, source SVG export, or stored electrical connections. The programmatic agent/browser harness exposes `getSchematic()`, `getAssemblyReview()`, `setViewMode(mode)` and `getViewMode()` on `window.CircuitAtlas`.
+
 ## What opens on your first visit
 
 On a browser with no saved Circuit Atlas draft, the editor now opens an

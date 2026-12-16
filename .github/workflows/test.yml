@@ -92,6 +92,9 @@ jobs:
           node --check radio-star-fm.js
           node --check tools/radio-star.mjs
           node tests/radio_star.mjs
+          node --check fm-assembly.js
+          node tests/fm_assembly.mjs
+          node --check tests/fm_assembly_browser.mjs
           node --check hackerbox-0066.js
           node --check tools/hackerbox-0066.mjs
           node tests/hackerbox_0066.mjs
@@ -198,6 +201,7 @@ jobs:
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
           node tests/radio_star_browser.mjs
+          node tests/fm_assembly_browser.mjs
           node tests/hackerbox_0066_browser.mjs
       - name: Preserve visual test screenshots
         if: always()

@@ -4,6 +4,12 @@
 
 Open `examples/hackerbox-0066-heltec-v2.json` in Circuit Atlas or pass it to `node tools/share.mjs examples/hackerbox-0066-heltec-v2.json` to generate an editable, one-tap browser link. The CLI first performs the repository's electrical and structural validation.
 
+## FM board identification and conditional assembly protocol (cycle 19)
+
+[Open the mobile-readable SFT-RD66 comparison workbench](../fm-assembly.html) or [view it on GitHub Pages](https://udeudeude.github.io/arduino-svg/fm-assembly.html). The workbench requires four affirmative physical PCB-marking checks *each session* before it reveals a 16-stage, source-attributed assembly sequence. It exports a self-reported comparison/review record, not a safety certificate. It neither modifies the editor project nor adds pins or wiring.
+
+**Do not assume the receiver is an SFT-RD66.** The [HackerBoxes kit listing](https://hackerboxes.com/products/hackerbox-0066-radio-star) establishes TEA5767, 8051-family tuning and the included 4-ohm/3-watt speaker; it does not specify the PCB model. The [ICStation SFT-RD66 manual](https://www.icstation.com/product_document/Download/GY20926-1_User_Manual.pdf) documents *one candidate vendor board*, its bill of materials, 35 installation steps, and 4.5–5.5 V direct-current input **for that board only**. The actual user kit's PCB markings and supplied parts must match before using its order, orientation advice or voltage. The vendor manual itself conflicts on the LED's position (R1 versus D1) and controller identification (STC89C52RC versus AT89S52 on a depicted PCB); the workbench explicitly highlights these and requires human resolution. No board-specific pad coordinates, netlist, solder joint acceptance, energized test or physical iPhone Safari confirmation exists.
+
 ## 1. What is actually established
 
 HackerBoxes lists a **LoRa32 with integrated OLED and an SMA dipole antenna** in [kit 0066](https://hackerboxes.com/products/hackerbox-0066-radio-star). The vendor identifies a WiFi LoRa 32 **V2** family featuring ESP32, SX1276/SX1278, OLED and 36 header positions in two rows. Hardware versions V2.0 and V2.1 and frequency variants differ; the kit listing alone is insufficient to determine the revision of a particular board.

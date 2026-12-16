@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15252f">
+<title>FM board identification and conditional assembly | Circuit Atlas</title>
+<style>
+:root{font:15px/1.5 system-ui,-apple-system,Arial,sans-serif;color-scheme:dark;background:#101d25;color:#e7f0f0}
+*{box-sizing:border-box}body{margin:0}a{color:#a1e1d8}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #94e5d9;outline-offset:3px}
+header{background:#142630;border-bottom:1px solid #37515b;padding:12px clamp(16px,4vw,40px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:760;letter-spacing:-.03em;text-decoration:none;color:#edf6f4}.brand small{font-size:11px;letter-spacing:.07em;display:block;font-weight:500;color:#a1bdc5}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav a{display:inline-flex;align-items:center;text-decoration:none;background:#28404d;border:1px solid #4f6a71;border-radius:7px;padding:10px 12px;min-height:44px;color:#edf9f7}
+main{max-width:1120px;margin:auto;padding:clamp(14px,3vw,34px)}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.035em;line-height:1.17;margin:4px 0 10px}h2{font-size:20px;margin:0 0 10px}h3{font-size:17px;margin:0 0 9px}
+.kicker{font-size:12px;font-weight:750;letter-spacing:.13em;color:#92c6c5;text-transform:uppercase}.lede{max-width:85ch;color:#c3d5d8;margin:0 0 20px}
+.panel{border:1px solid #3d5a65;border-radius:12px;background:#1b303a;padding:clamp(14px,2vw,24px);margin:14px 0}
+.caution{border-left:4px solid #ddb56c;padding:12px 16px;background:#3b322d;color:#ffe8bd;border-radius:5px;margin:15px 0}
+.match-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.match{display:flex;align-items:flex-start;gap:12px;min-height:76px;padding:12px;background:#132730;border:1px solid #54717b;border-radius:9px;cursor:pointer}
+.match input,.review input{height:21px;width:21px;accent-color:#7dd6c9;flex:none;margin:3px 0}
+.match span{font-size:14px}
+button{min-height:44px;padding:10px 14px;color:#eff9f7;background:#345a65;border:1px solid #62959b;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#287f77;border-color:#72b3a9}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.status{color:#e7d199;font-size:13px;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.step{min-width:0;border:1px solid #4c6b72;border-radius:10px;background:#142933;padding:14px}
+.step[data-stop="true"]{border-color:#b49456;background:#2d302d}.step-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.number{font-size:12px;background:#315c68;color:#ecfffb;border-radius:5px;padding:4px 8px;font-weight:800}
+.source-range{font-size:12px;color:#a6c3c8}.step p{font-size:14px;margin:8px 0;color:#c4d6d9}.step p strong{color:#f2dfb7}
+.review{display:flex;align-items:center;gap:10px;padding:10px 0;margin-top:10px;font-size:13px;border-top:1px solid #38525c;color:#dfebea;cursor:pointer}
+#guide[hidden]{display:none}#progress{font-weight:750;color:#e7d199}#download-review{margin:8px 0 4px}
+.small{font-size:13px;color:#a9c2c7}footer{font-size:12px;color:#90aab3;padding:17px 0}
+@media(max-width:640px){.match-grid,.steps{grid-template-columns:1fr}.match{min-height:58px}.controls{align-items:stretch}.controls button{width:100%}.step{padding:13px}main{padding:14px 12px}nav a{font-size:13px}}
+</style>
+</head>
+<body>
+<header><a href="radio-star.html" class="brand">Circuit Atlas <small>HACKERBOX 0066 / FM COMPARISON</small></a><nav aria-label="Navigation"><a href="radio-star.html">FM reference</a><a href="hackerbox-0066.html">0066 dossier</a></nav></header>
+<main>
+<div class="kicker">Evidence-gated workshop</div>
+<h1>Identify the receiver before following an assembly guide</h1>
+<p class="lede">The HackerBox 0066 listing confirms a TEA5767 receiver and an 8051-family controller, but it does <strong>not</strong> identify the printed circuit board model. A separate vendor publishes a detailed guide for an <strong>SFT-RD66</strong> receiver. The instructions below apply <em>only if your actual board matches that model</em>. Similar electronics do not establish identical pads, voltage, wiring or hardware.</p>
+<div class="caution"><strong>No electrical netlist or power-on approval.</strong> This page records what you inspect, not what the application measures. The comparison does not establish that the SFT-RD66 is the board supplied in your particular HackerBox.</div>
+<section class="panel" aria-labelledby="identify-title">
+<h2 id="identify-title">1. Check your printed circuit board</h2>
+<p class="small">Compare printed markings on the physical board, not its appearance in an unrelated product photograph. If any detail differs, use the <a href="https://www.instructables.com/HackerBox-0066-Radio-Star/" target="_blank" rel="noopener">official kit guide</a> and do not apply these candidate-specific directions.</p>
+<div id="signs" class="match-grid"></div>
+<div class="controls"><button type="button" class="primary" id="unlock" disabled>Open candidate assembly steps</button><span id="match-status" class="status" role="status">Confirm all four board markers before opening.</span></div>
+</section>
+<section id="guide" class="panel" hidden aria-labelledby="steps-title">
+<h2 id="steps-title">2. SFT-RD66 comparison assembly</h2>
+<p class="lede">Fifteen grouped stages paraphrase the vendor's 35 installation steps in their original order, followed by an independent pre-power review. Marking a stage means <em>reviewed</em>, not soldered correctly. The model-number gate is based on your own visual comparison.</p>
+<div class="caution"><strong>Document discrepancies:</strong> the vendor's step 16 names an LED position R1, although the parts list and board drawing say D1. Its controller listing says STC89C52RC while a board photograph identifies U1 as AT89S52. Follow your actual component and silkscreen, and stop at unresolved differences.</div>
+<p id="progress" role="status" aria-live="polite">0 stages reviewed</p>
+<div id="steps" class="steps"></div>
+<div class="controls"><button type="button" id="download-review">Export comparison record (JSON)</button><button type="button" id="reset">Reset board comparison</button></div>
+<p class="small">Comparison reference: <a href="https://www.icstation.com/product_document/Download/GY20926-1_User_Manual.pdf" target="_blank" rel="noopener">ICStation SFT-RD66 assembly manual</a>. Its 4.5–5.5 volt direct-current input specification is for that exact candidate model only. The <a href="https://hackerboxes.com/products/hackerbox-0066-radio-star" target="_blank" rel="noopener">official kit listing</a> does not establish this voltage for an unidentified receiver.</p>
+</section>
+<footer>Original Circuit Atlas text, data model and interface. This is a conditional, source-attributed comparison, not a verified kit assembly, fabrication drawing, electrical schematic or safety certification. No project contacts or wire routes were invented.</footer>
+</main>
+<script src="fm-assembly.js"></script>
+<script>
+'use strict';
+(function(){
+  const M=window.FMAssembly,$=id=>document.getElementById(id);
+  const confirmed=new Set(),reviewed=new Set();
+  function el(tag,cls,text){
+    const node=document.createElement(tag);if(cls)node.className=cls;
+    if(text!==undefined)node.textContent=text;return node;
+  }
+  function hideGuide(){
+    $('guide').hidden=true;
+    reviewed.clear();
+    for(const box of document.querySelectorAll('.review input'))box.checked=false;
+    updateProgress();
+  }
+  function updateSigns(){
+    $('unlock').disabled=!M.qualifies([...confirmed]);
+    $('match-status').textContent=confirmed.size+' / '+M.signs.length+
+      ' candidate board markers checked' + (confirmed.size===M.signs.length?' · proceed only if exact model matches':'');
+    if(!M.qualifies([...confirmed]))hideGuide();
+  }
+  for(const sign of M.signs){
+    const label=el('label','match');
+    const input=el('input');input.type='checkbox';input.id='match-'+sign.id;
+    const name=el('span',null,sign.text);
+    input.addEventListener('change',()=>{
+      if(input.checked)confirmed.add(sign.id);else confirmed.delete(sign.id);
+      updateSigns();
+    });
+    label.append(input,name);$('signs').append(label);
+  }
+  for(const [index,stage] of M.steps.entries()){
+    const article=el('article','step');article.dataset.stop=String(stage.stop===true);
+    const head=el('div','step-head');
+    head.append(el('span','number',String(index+1).padStart(2,'0')),el('span','source-range','Vendor steps '+stage.range));
+    article.append(head,el('h3',null,stage.title));
+    const action=el('p');action.append(el('strong',null,'Candidate procedure: '),document.createTextNode(stage.action));
+    const verify=el('p');verify.append(el('strong',null,'Check: '),document.createTextNode(stage.verify));
+    const review=el('label','review');
+    const check=el('input');check.type='checkbox';check.id='review-'+stage.id;
+    check.addEventListener('change',()=>{if(check.checked)reviewed.add(stage.id);else reviewed.delete(stage.id);updateProgress();});
+    review.append(check,el('span',null,'I reviewed this stage against my board'));
+    article.append(action,verify,review);$('steps').append(article);
+  }
+  function updateProgress(){
+    $('progress').textContent=reviewed.size+' / '+M.steps.length+' comparison stages reviewed · no automatic safety verification';
+  }
+  $('unlock').addEventListener('click',()=>{
+    if(!M.qualifies([...confirmed]))return;
+    $('guide').hidden=false;
+    $('guide').scrollIntoView({block:'start',behavior:'instant'});
+  });
+  $('reset').addEventListener('click',()=>{
+    confirmed.clear();
+    for(const box of document.querySelectorAll('#signs input'))box.checked=false;
+    updateSigns();
+    $('identify-title').scrollIntoView({block:'start',behavior:'instant'});
+  });
+  $('download-review').addEventListener('click',()=>{
+    const data=M.exportRecord([...confirmed],[...reviewed]);
+    const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=el('a');a.href=url;a.download='fm-sft-rd66-comparison-review.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  });
+  updateSigns();
+})();
+</script>
+</body>
+</html>

@@ -195,12 +195,12 @@ jobs:
         run: npm install --no-save --no-package-lock puppeteer-core@24.29.0
       - name: Exercise real browser editor
         run: |
+          node tests/physical_map_browser.mjs
           node tests/browser_smoke.mjs
           node tests/handoff_browser.mjs
           node tests/project_browser.mjs
           node tests/hosted_delivery_browser.mjs
           node tests/agent_revision_browser.mjs
-          node tests/physical_map_browser.mjs
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
           node tests/radio_star_browser.mjs

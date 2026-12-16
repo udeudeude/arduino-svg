@@ -21,7 +21,7 @@ assert.match(svg.stdout,/data-license="CC0-1.0"/);
 assert(!svg.stdout.includes('<script'));
 const cut=run('--frequency','915','--format','cut-svg','--allowance','5');
 assert.equal(cut.status,0,cut.stderr);
-assert.match(cut.stdout,/width="210mm" height="297mm" viewBox="0 0 210 297"/);
+assert.match(cut.stdout,/width="215.9mm" height="279.4mm" viewBox="0 0 215.9 279.4"/);
 assert.match(cut.stdout,/id="calibration-100mm"/);
 assert.match(cut.stdout,/If not 100 mm, DO NOT CUT/);
 for(const bad of [['--frequency','0'],['--radials','2'],['--droop','90'],

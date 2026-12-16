@@ -57,10 +57,12 @@
     add(txt(616,125,'PLAN / AZIMUTH',15,'start','#244e59'));
     add(txt(34,147,'Conductor lengths shown to a common drawing scale',12,'start','#5d7780'));
     add(txt(616,147,'Radials equally spaced around feed',12,'start','#5d7780'));
+    // Shield is an open-top U around the isolated center conductor.
+    // Never draw radials from the center point or through the radiator.
+    add(path('M'+(cx-15)+' '+(cy-10)+'V'+(cy+8)+'Q'+cx+' '+(cy+27)+' '+(cx+15)+' '+(cy+8)+'V'+(cy-10),'#365d66',5));
     add(path('M'+cx+' '+cy+'V'+f(cy-L),'#b36a23',7));
-    add(path('M'+cx+' '+cy+'L'+f(cx-R)+' '+f(cy+D),'#b36a23',6));
-    add(path('M'+cx+' '+cy+'L'+f(cx+R)+' '+f(cy+D),'#b36a23',6));
-    add('<circle cx="'+cx+'" cy="'+cy+'" r="12" fill="#d4e5e2" stroke="#365d66" stroke-width="3"/>');
+    add(path('M'+(cx-15)+' '+(cy+8)+'L'+f(cx-R)+' '+f(cy+D),'#b36a23',6));
+    add(path('M'+(cx+15)+' '+(cy+8)+'L'+f(cx+R)+' '+f(cy+D),'#b36a23',6));
     add('<circle cx="'+cx+'" cy="'+cy+'" r="4.6" fill="#b36a23"/>');
     // Dimension lines are nonconductive and dashed. They must not touch elements.
     add(path('M'+(cx+42)+' '+f(cy-L)+'V'+cy,'#567e83',1.8,'5 5'));
@@ -82,10 +84,11 @@
     for(let i=0;i<d.radials;i++){
       const angle=(i/d.radials)*2*Math.PI-Math.PI/2;
       const px=f(planx+pr*Math.cos(angle)),py=f(plany+pr*Math.sin(angle));
-      add(path('M'+planx+' '+plany+'L'+px+' '+py,'#b36a23',5));
+      add(path('M'+f(planx+12*Math.cos(angle))+' '+f(plany+12*Math.sin(angle))+'L'+px+' '+py,'#b36a23',5));
       add('<circle cx="'+px+'" cy="'+py+'" r="5" fill="#b36a23"/>');
     }
-    add('<circle cx="'+planx+'" cy="'+plany+'" r="4" fill="#244e59"/>');
+    add('<circle cx="'+planx+'" cy="'+plany+'" r="11" fill="#d4e5e2" stroke="#365d66" stroke-width="3"/>');
+    add('<circle cx="'+planx+'" cy="'+plany+'" r="4" fill="#b36a23"/>');
     add(txt(planx,plany+pr+32,d.radials+' identical radial wires',15,'middle','#145c64'));
     add(txt(planx,plany+pr+52,'spacing: '+f(360/d.radials)+'°',13,'middle','#56727b'));
     add(path('M591 455H1025','#c9d9d6',1));
@@ -114,10 +117,10 @@
     add(txt(17,56,d.frequencyMHz+' MHz  •  Calculated study',14,'start','#51727a'));
     add(path('M14 76H366','#c9d9d6',1));
     add(txt(18,102,'01  ELEVATION',14,'start','#24525c'));
+    add(path('M'+(cx-12)+' '+(cy-8)+'V'+(cy+4)+'Q'+cx+' '+(cy+23)+' '+(cx+12)+' '+(cy+4)+'V'+(cy-8),'#365d66',4));
     add(path('M'+cx+' '+cy+'V'+f(cy-L),'#b36a23',6));
-    add(path('M'+cx+' '+cy+'L'+f(cx-R)+' '+f(cy+D),'#b36a23',5));
-    add(path('M'+cx+' '+cy+'L'+f(cx+R)+' '+f(cy+D),'#b36a23',5));
-    add('<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#d4e5e2" stroke="#365d66" stroke-width="2.5"/>');
+    add(path('M'+(cx-12)+' '+(cy+4)+'L'+f(cx-R)+' '+f(cy+D),'#b36a23',5));
+    add(path('M'+(cx+12)+' '+(cy+4)+'L'+f(cx+R)+' '+f(cy+D),'#b36a23',5));
     add('<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#b36a23"/>');
     add(path('M'+(cx+18)+' '+f(cy-L)+'H'+(cx+36),'#567e83',1));
     add(path('M'+(cx+18)+' '+cy+'H'+(cx+36),'#567e83',1));
@@ -131,7 +134,7 @@
     const planx=188,plany=628,pr=Math.min(91,d.horizontalRadiusMm*1.4);
     for(let i=0;i<d.radials;i++){
       const a=(i/d.radials)*2*Math.PI-Math.PI/2;
-      add(path('M'+planx+' '+plany+'L'+f(planx+pr*Math.cos(a))+' '+f(plany+pr*Math.sin(a)),'#b36a23',5));
+      add(path('M'+f(planx+12*Math.cos(a))+' '+f(plany+12*Math.sin(a))+'L'+f(planx+pr*Math.cos(a))+' '+f(plany+pr*Math.sin(a)),'#b36a23',5));
     }
     add('<circle cx="'+planx+'" cy="'+plany+'" r="9" fill="#d4e5e2" stroke="#365d66" stroke-width="2"/>');
     add(txt(planx,plany+pr+24,f(360/d.radials)+'° azimuth spacing',13,'middle','#51727a'));

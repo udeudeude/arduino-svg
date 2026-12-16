@@ -1,0 +1,61 @@
+{
+  "format": "circuit-atlas/project+json",
+  "projectVersion": 1,
+  "registrySchemaVersion": 1,
+  "title": "FM receiver source-limited functional reference",
+  "diagram": {
+    "version": 1,
+    "components": [
+      {
+        "id": "hackerbox-0066-fm",
+        "type": "hackerbox-0066-fm-functional",
+        "x": 48,
+        "y": 45,
+        "label": "HackerBox 0066 FM · functional reference, no verified pads"
+      }
+    ],
+    "connections": [],
+    "projectEvidence": {
+      "reviewStatus": "source-referenced",
+      "sources": [
+        {
+          "url": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+          "claim": "Official kit contents include an FM receiver kit with digital tuner, a 4-ohm 3-watt speaker, Heltec LoRa32 with OLED and SMA dipole, and quarter-wave ground-plane SMA antenna kit.",
+          "status": "source-stated"
+        },
+        {
+          "url": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
+          "claim": "Official online assembly guide exists; PCB terminal positions, battery supply, solder points and final antenna tuning have not been verified in this editable project.",
+          "status": "unverified"
+        },
+        {
+          "url": "https://www.rigpix.com/rfboards/heltec_v2_manual.pdf",
+          "claim": "Heltec V2-family reference supports approximate board size and header pitch. Exact kit revision, header edge offsets and cable placement remain unverified.",
+          "status": "unverified"
+        }
+      ]
+    }
+  },
+  "componentContracts": {
+    "hackerbox-0066-fm-functional": {
+      "size": {
+        "w": 700,
+        "h": 360
+      },
+      "pins": [],
+      "conductiveNets": [],
+      "powerPins": [],
+      "render": "original-vector",
+      "artwork": {
+        "author": "Circuit Atlas contributors",
+        "license": "CC0-1.0",
+        "source": "Original Circuit Atlas functional diagram, not copied from the kit or manufacturer",
+        "sourceUrl": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "guideUrl": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
+        "accuracy": "Kit listing confirms TEA5767 FM receiver, an 8051-family controller providing digital tuning, and a 4-ohm 3-watt speaker. Audio-stage identity, physical PCB outline, all pads, power requirements and actual netlist remain unverified. The arrows denote functional relationships, not conductive wires.",
+        "representation": "NON-PHYSICAL FUNCTIONAL BLOCK DIAGRAM: intentionally no pins; does not claim physical dimensions, solder positions, electrical nets or powering."
+      }
+    }
+  },
+  "notice": "Registry contracts protect known pin geometry and electrical nets from silent reinterpretation; artwork graphics, author-provided sources and electrical safety are not independently certified."
+}

@@ -72,6 +72,9 @@ try{
   assert.equal(inspection.archive,true);
   const done=shell('revise',archive,ops,'--output',output,'--audit',audit);
   assert.equal(done.status,0,done.stderr);
+  const repeated=shell('revise',archive,ops,'--output',output,'--audit',audit);
+  assert.notEqual(repeated.status,0,'Existing phone files must never be silently overwritten');
+  assert.match(repeated.stderr,/Refusing to overwrite/);
   const packaged=JSON.parse(readFileSync(output,'utf8'));
   const unpacked=Project.unpack(packaged,registry);
   assert.equal(packaged.title,'Shared project');

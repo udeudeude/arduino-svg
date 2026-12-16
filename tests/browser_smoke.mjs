@@ -3849,11 +3849,17 @@ try{
     'Returning to normal Details preserves the selected part and its usable pin picker');
   await page.select('#inspect-pin','D13');
   await page.click('#connect-pin');
-  await page.click('[data-part-id="lamp"] rect');
-  await page.select('#inspect-pin','A');
-  await page.click('#connect-pin');
+  // Keep the historic inspector's "Use selected pin" affordance functional:
+  // its first exact endpoint transfers into the accessible Wire form, whose
+  // second endpoint can be chosen without tapping any tiny physical stroke.
+  await page.waitForSelector('#wire-form');
+  assert.equal(await page.$eval('#wire-from-pin',el=>el.value),'D13',
+    'Original per-part picker must carry its selected contact into Wire');
+  await page.select('#wire-to-component','lamp');
+  await page.select('#wire-to-pin','A');
+  await page.click('#wire-form-submit');
   assert.equal(await page.evaluate(()=>window.CircuitAtlas.getDocument().connections.length),1,
-    'Pin picker should create a valid wire without touching a connector pad');
+    'Original pin picker and new Wire form must jointly create a valid wire without tapping a tiny pad');
   await page.screenshot({path:join(output,'mobile-pin-picker.png'),fullPage:true});
   // Exercise rotation after the established desktop and mobile regressions.
   // This leaves baseline netlist and scrolling checks independent of the gallery.

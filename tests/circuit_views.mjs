@@ -28,7 +28,8 @@ for(const step of plan.steps)for(const end of [step.from,step.to]){
 assert.match(plan.notice,/NOT been verified/);
 assert.equal(JSON.stringify(example),original,'Views must not edit source geometry, nets or connections');
 const broken=structuredClone(example);
-broken.connections=broken.connections.filter(w=>w.from.component!=='led1'&&w.to.component!=='led1');
+const ledId=broken.components.find(p=>p.type==='led').id;
+broken.connections=broken.connections.filter(w=>w.from.component!==ledId&&w.to.component!==ledId);
 const refusal=Views.schematic(broken,registry);
 assert(!refusal.recognized,'Never draw plausible schematic for unsupported wiring');
 assert.equal(refusal.connections.length,broken.connections.length);

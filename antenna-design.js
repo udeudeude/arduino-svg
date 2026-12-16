@@ -41,11 +41,12 @@
     '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
   function svg(spec){
     const d=design(spec);
-    const L=d.quarterWaveMm*3, R=d.horizontalRadiusMm*3, D=d.radialDropMm*3;
+    const scale=Math.min(3,245/d.quarterWaveMm,185/Math.max(.01,d.horizontalRadiusMm),185/Math.max(.01,d.radialDropMm));
+    const L=d.quarterWaveMm*scale, R=d.horizontalRadiusMm*scale, D=d.radialDropMm*scale;
     const cx=273,cy=360, planx=770,plany=288,pr=d.horizontalRadiusMm*1.75;
     const p=[],add=s=>p.push(s);
     add('<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quarter-wave ground-plane antenna construction views with dimensions" viewBox="0 0 1060 665">');
-    add('<title>915 MHz-style quarter-wave ground-plane antenna: calculated dimensions, not a verified kit cut list</title>');
+    add('<title>Quarter-wave ground-plane antenna: calculated dimensions, not a verified kit cut list</title>');
     add('<desc>Front elevation: vertical radiating element connects only to the SMA center contact. Sloping radials connect only to its outer shield. Plan view shows evenly distributed radials. Confirm connector gender and tune the completed assembly.</desc>');
     add('<rect width="1060" height="665" rx="20" fill="#f6f9f7"/>');
     add(txt(32,43,'QUARTER-WAVE GROUND-PLANE ANTENNA',22,'start','#163946'));
@@ -98,6 +99,46 @@
     add('</svg>');
     return p.join('');
   }
+
+  function mobileSvg(spec){
+    const d=design(spec);
+    const scale=Math.min(2,145/d.quarterWaveMm,120/Math.max(.01,d.horizontalRadiusMm),110/Math.max(.01,d.radialDropMm));
+    const L=d.quarterWaveMm*scale,R=d.horizontalRadiusMm*scale,D=d.radialDropMm*scale;
+    const cx=178,cy=298, p=[], add=s=>p.push(s);
+    add('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 815" role="img" aria-label="Phone-sized antenna elevation and plan with calculated dimensions">');
+    add('<title>Quarter-wave ground plane / '+d.frequencyMHz+' MHz / calculated dimensions</title>');
+    add('<rect width="380" height="815" fill="#f6f9f7"/>');
+    add(txt(17,33,'GROUND-PLANE ANTENNA',19,'start','#153e4b'));
+    add(txt(17,56,d.frequencyMHz+' MHz  •  Calculated study',14,'start','#51727a'));
+    add(path('M14 76H366','#c9d9d6',1));
+    add(txt(18,102,'01  ELEVATION',14,'start','#24525c'));
+    add(path('M'+cx+' '+cy+'V'+f(cy-L),'#b36a23',6));
+    add(path('M'+cx+' '+cy+'L'+f(cx-R)+' '+f(cy+D),'#b36a23',5));
+    add(path('M'+cx+' '+cy+'L'+f(cx+R)+' '+f(cy+D),'#b36a23',5));
+    add('<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#d4e5e2" stroke="#365d66" stroke-width="2.5"/>');
+    add('<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#b36a23"/>');
+    add(path('M'+(cx+18)+' '+f(cy-L)+'H'+(cx+36),'#567e83',1));
+    add(path('M'+(cx+18)+' '+cy+'H'+(cx+36),'#567e83',1));
+    add(path('M'+(cx+27)+' '+f(cy-L)+'V'+cy,'#567e83',1.3,'4 4'));
+    add(txt(cx+43,cy-L/2-10,f(d.quarterWaveMm)+' mm',14,'start','#155d64'));
+    add(txt(cx+43,cy-L/2+8,'radiator',12,'start','#56727b'));
+    add(txt(18,cy+D+27,f(d.quarterWaveMm)+' mm radials',14,'start','#155d64'));
+    add(txt(18,cy+D+46,'droop '+d.droopDeg+'° below horizontal',12,'start','#56727b'));
+    add(path('M14 486H366','#c9d9d6',1));
+    add(txt(18,513,'02  PLAN  /  '+d.radials+' RADIALS',14,'start','#24525c'));
+    const planx=188,plany=628,pr=Math.min(91,d.horizontalRadiusMm*1.4);
+    for(let i=0;i<d.radials;i++){
+      const a=(i/d.radials)*2*Math.PI-Math.PI/2;
+      add(path('M'+planx+' '+plany+'L'+f(planx+pr*Math.cos(a))+' '+f(plany+pr*Math.sin(a)),'#b36a23',5));
+    }
+    add('<circle cx="'+planx+'" cy="'+plany+'" r="9" fill="#d4e5e2" stroke="#365d66" stroke-width="2"/>');
+    add(txt(planx,plany+pr+24,f(360/d.radials)+'° azimuth spacing',13,'middle','#51727a'));
+    add(path('M14 762H366','#c9d9d6',1));
+    add(txt(18,785,'Center → radiator. Shield → radials.',13,'start','#244e59'));
+    add(txt(18,803,'Verify no center-to-shield short.',12,'start','#a0453d'));
+    add('</svg>');
+    return p.join('');
+  }
   function manifest(spec){
     const d=design(spec);
     return {format:'circuit-atlas/antenna-geometry',version:1,project:'HackerBox 0066',
@@ -107,5 +148,5 @@
       ],checks:['Center and shield must NOT be shorted.','Confirm connector gender and interface before assembly.','Final resonant lengths require measurement/tuning.','No board/kit revision or connector part number is asserted.'],
       exportedAt:null};
   }
-  return Object.freeze({design,svg,manifest});
+  return Object.freeze({design,svg,mobileSvg,manifest});
 });

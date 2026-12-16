@@ -685,6 +685,7 @@ a{color:#8bcfca}
    <button class="btn" id="share" title="Copy an editable link to this circuit (limited to small diagrams)">Link</button>
    <button class="btn" id="handoff-restore" hidden title="Restore the local draft that was replaced by a shared circuit">Previous draft</button>
   <button class="btn" id="json" title="Export an agent-readable diagram">JSON</button>
+  <button class="btn" id="project-export" title="Archive an editable project with exact physical connector contracts, electrical nets and source credits">Project</button>
   <button class="btn" id="plate-export" title="Export a publication plate with visible licensed artwork credits and editable circuit geometry">Plate SVG</button>
   <button class="btn primary" id="save" title="Export a portable, editable SVG that can be reopened in Circuit Atlas">Export SVG</button>
   <input id="file" type="file" accept=".json,.svg,.kicad_pcb,.fz,.fzz,application/json,image/svg+xml" hidden>
@@ -796,6 +797,7 @@ a{color:#8bcfca}
 <script src="./fritzing-import.js" defer></script>
 <script src="./fritzing-zip.js" defer></script>
 <script src="./circuit-handoff.js" defer></script>
+<script src="./portable-project.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>

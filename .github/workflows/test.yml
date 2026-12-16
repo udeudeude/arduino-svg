@@ -64,6 +64,9 @@ jobs:
           node tests/optional_kicad.mjs
           node --check tools/compose.mjs
           node --check tools/arrange.mjs
+          node --check circuit-handoff.js
+          node --check tools/share.mjs
+          node tests/handoff.mjs
           node --check app.js
           node tests/compose.mjs
           node tests/rotation.mjs
@@ -81,6 +84,8 @@ jobs:
           python tools/circuit_atlas.py lookup D13 --part nano-populated > /tmp/nano-d13.json
           python tools/circuit_atlas.py netlist examples/led-circuit.json > /tmp/netlist.json
           python tools/circuit_atlas.py validate examples/led-circuit.json
+          node tools/share.mjs examples/led-circuit.json > /tmp/agent-link.txt
+          node -e "const d=require('./circuit-handoff.js').decode(new URL(require('fs').readFileSync('/tmp/agent-link.txt','utf8').trim()).hash);if(d.components.length!==3||d.connections.length!==3)process.exit(1)"
           node tools/arrange.mjs examples/led-circuit.json --output /tmp/arranged-circuit.json
           python tools/circuit_atlas.py validate /tmp/arranged-circuit.json
           node tools/compose.mjs 'Nano with one LED on D3 and one button on D2' --output /tmp/sketch-input.json
@@ -122,7 +127,9 @@ jobs:
       - name: Install browser harness
         run: npm install --no-save --no-package-lock puppeteer-core@24.29.0
       - name: Exercise real browser editor
-        run: node tests/browser_smoke.mjs
+        run: |
+          node tests/browser_smoke.mjs
+          node tests/handoff_browser.mjs
       - name: Preserve visual test screenshots
         if: always()
         uses: actions/upload-artifact@v4

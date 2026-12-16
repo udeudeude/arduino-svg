@@ -19,9 +19,14 @@ assert.equal(svg.status,0,svg.stderr);
 assert.match(svg.stdout,/circuit-atlas-antenna/);
 assert.match(svg.stdout,/data-license="CC0-1.0"/);
 assert(!svg.stdout.includes('<script'));
+const cut=run('--frequency','915','--format','cut-svg','--allowance','5');
+assert.equal(cut.status,0,cut.stderr);
+assert.match(cut.stdout,/width="210mm" height="297mm" viewBox="0 0 210 297"/);
+assert.match(cut.stdout,/id="calibration-100mm"/);
+assert.match(cut.stdout,/If not 100 mm, DO NOT CUT/);
 for(const bad of [['--frequency','0'],['--radials','2'],['--droop','90'],
   ['--format','html'],['--base','file:///tmp/'],['--frequency','900','--output','x']]){
   const out=run(...bad);
   assert.notEqual(out.status,0,'Bad agent arguments must not yield a plausible link: '+bad.join(' '));
 }
-console.log('Agent antenna link/JSON/SVG outputs preserve dimensions and reject invalid specs');
+console.log('Agent antenna link/JSON/diagram/1:1 SVG outputs preserve dimensions and reject invalid specs');

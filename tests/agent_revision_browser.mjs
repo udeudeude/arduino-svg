@@ -72,6 +72,9 @@ try{
     await (await page.$('#file')).uploadFile(revisedPath);
     await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.some(c=>c.label==='Agent-edited on registered contacts'));
     assert.deepEqual(await page.evaluate(()=>CircuitAtlas.getDocument()),changed,'Phone must import exact revised registered graph');
+    assert.equal(changed.components[0].type,'uno-r3-populated');
+    assert.equal(await page.evaluate(()=>document.body.innerText.includes('Saved Uno artwork has the wrong outline')),false,
+      'An agent-built acceptance drawing must not silently render deprecated inaccurate board art');
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('circuit-atlas-handoff-backups')).length),1);
     assert.equal(await page.evaluate(()=>CircuitAtlas.exportProject().diagram.agentRevisions.length),1);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No horizontal phone overflow');

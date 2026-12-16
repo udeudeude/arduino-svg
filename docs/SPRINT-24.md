@@ -19,9 +19,9 @@ Each scheduled execution owns exactly one numbered slot by its **scheduled local
 | # | Objective | Baseline assessed 2026-12-15 | Current |
 |---:|---|---|---|
 | 1 | Consistent real-world physical scale | Partial: inconsistent dimensions | **Partial:** new 120/420-hole physical variants at 14 units/mm and 2.54mm pitch; official Uno pads align, legacy and generic components still illustrative |
-| 2 | Separate physical, schematic, and assembly representations | Missing | Open |
-| 3 | One shared electrical circuit model across representations | Partial | Open |
-| 4 | Fundamentally improve composition and legibility | Partial | Open |
+| 2 | Separate physical, schematic, and assembly representations | Missing | **Partial:** distinct physical editor, verified symbolic schematic, exact electrical-contact review, all from one saved model; assembly not a verified placement plan |
+| 3 | One shared electrical circuit model across representations | Partial | **Partial:** symbolic and review views derive from same registry/connection graph without mutating SVG, JSON or Undo; no edit-through schematic yet |
+| 4 | Fundamentally improve composition and legibility | Partial | **Partial:** separately reflowed 340-unit schematic on 375px phones with correct open-circuit gaps, distinct mode surfaces; physical small parts still unreadably small at Fit |
 | 5 | Source-verified vector artwork and licensing | Partial: Uno/Nano source-derived; others illustrative | **Partial:** breadboard socket geometry tied to 2.54mm Fritzing graphics standard, original CC0 SVG housing **not** manufacturer-verified |
 | 6 | Complete agent create/open/edit/inspect/validate/render/export harness | Partial: CLI exists | Open |
 | 7 | Direct ChatGPT-to-app editable project handoff | Missing | Open |
@@ -29,13 +29,13 @@ Each scheduled execution owns exactly one numbered slot by its **scheduled local
 | 9 | Source-backed documentation-to-circuit research | Partial | Open |
 | 10 | Round-trip human/agent editing and project synchronization | Missing | Open |
 | 11 | Exact breadboard-hole placement and internal connectivity | Missing | **Partial:** pin centers and preserved bus nets for two calibrated boards; component lead insertion and physical jumper plans **not** implemented |
-| 12 | Conventional accurate electrical schematics | Partial | Open |
-| 13 | Verified stepwise physical assembly instructions | Partial, not physical | Open |
+| 12 | Conventional accurate electrical schematics | Partial | **Partial:** source-net-supported Uno/Nano LED/resistor/button graphs (including calibrated breadboard buses); arbitrary topologies explicitly refused |
+| 13 | Verified stepwise physical assembly instructions | Partial, not physical | **Partial:** literal electrical endpoint review, 44px touch targets and registered-contact magnification; actual lead insertion, jumper lengths and safe order NOT verified |
 | 14 | Electrical specifications and engineering calculations | Partial | Open |
 | 15 | Arduino firmware generation, pin checking, compilation | Partial, uncompiled | Open |
 | 16 | Simulator and troubleshooting integration | Missing | Open |
 | 17 | Portable project records, sources, firmware and revision history | Partial | Open |
-| 18 | Task-centered mobile workspace | Partial | Open |
+| 18 | Task-centered mobile workspace | Partial | **Partial:** header Views entry, full-screen separate Schematic and Assembly; existing physically fitted Uno kept unclipped by hiding additional tab rail in Physical |
 | 19 | Readable touch selection, rotation, wiring, and navigation | Partial | Open |
 | 20 | Simultaneous useful overview and detail | Partial | Open |
 | 21 | Actual iPhone Safari testing | Untested | Open |
@@ -48,7 +48,7 @@ Each scheduled execution owns exactly one numbered slot by its **scheduled local
 | Slot | Local hour (ET) | State | Concrete change / evidence / deficiencies |
 |---:|---|---|---|
 | 01 | 2026-12-15 18:00 | **COMPLETED** | [PR #81](https://github.com/udeudeude/arduino-svg/pull/81), merge `dc902380bbcfaa4ed47a3ddad5edd15af8e834c4`: calibrated 120- and 420-hole breadboards at 2.54mm pitch (14 units/mm), mini center channel 7.62mm; retained legacy designs without conversion, offered reversible one-click upgrade preserving wire endpoints, bus nets, Undo and vector round-trip. [Pull-request checks passed](https://github.com/udeudeude/arduino-svg/actions/runs/49671374231) and [actual 375px/desktop screenshots](https://github.com/udeudeude/arduino-svg/actions/runs/49671374231/artifacts/16939579579) were visually inspected, compared to user's original and source. [GitHub Pages deployment succeeded](https://github.com/udeudeude/arduino-svg/actions/runs/49671615617) on merge revision; production rerun [here](https://github.com/udeudeude/arduino-svg/actions/runs/49671618003). Limitations: housing and generic parts still illustrative, no component insertion, finger-size board holes unavailable at whole-circuit Fit, excessive empty mobile canvas, native Safari not tested, public site external fetch failed. |
-| 02 | 2026-12-15 19:00 | Reserved | — |
+| 02 | 2026-12-15 19:00 | **COMPLETED** | [PR #82](https://github.com/udeudeude/arduino-svg/pull/82), merge `05fbd7287163f030abe4ce93284e64c8df064bc4`: Physical, Schematic and Assembly now share one immutable registered electrical model. Conventional Uno/Nano LED/resistor/button schematics and explicit refusal for unrecognized wiring; 340-unit independent phone diagram; registered contact-by-contact review with real pin magnification; calibrated breadboard conductive nets supported. [All branch checks passed](https://github.com/udeudeude/arduino-svg/actions/runs/49681118593) and [375px/desktop screenshots](https://github.com/udeudeude/arduino-svg/actions/runs/49681118593/artifacts/16946875682) visually inspected, including physical USB-left board and read-only schematic/assembly. **Adversarial rejection:** first rendering drew a full conductor THROUGH open switch/resistor/LED on mobile, and added selector height clipped Uno; fixed the underlying geometry and preserved full physical canvas, then reran CI. Still not a universal schematic, physical jumper plan or native Safari verification. |
 | 03 | 2026-12-15 20:00 | Reserved | — |
 | 04 | 2026-12-15 21:00 | Reserved | — |
 | 05 | 2026-12-15 22:00 | Reserved | — |
@@ -79,6 +79,14 @@ Each scheduled execution owns exactly one numbered slot by its **scheduled local
 3. **Verification:** all 120/420 pin IDs, electrical bus identities, 2.54 mm horizontal/vertical pitch, 7.62 mm center trench, physical Uno pad pitch within source tolerance, upgraded diagram JSON/SVG round-trip and original wire endpoints, and actual Chromium screenshots inspected at 375px/1366px.
 4. **Remaining visual defects:** whole-circuit phone view ~22% with untouchable sockets, excessive empty vertical canvas, no physically verified jumper/lead insertion or case outline, generic components illustrative, native Safari not tested.
 5. **Next:** non-destructive Physical/Schematic/Assembly representations with stable electrical identities (tasks 2-4), followed by actual socket placement and agent handoff. Do not default to minor toolbars or additional miscellaneous components.
+
+## Cycle 02 critical review and next priorities
+
+- **Visual designer:** independently checked real desktop and 375px Chromium images. Rejected an unreadable 820-unit scaled-down phone diagram; replaced it with a separately generated 340-unit symbolic layout. In the first revision, a 52px mode rail clipped the source-backed Uno in the normal physical phone view. Moved its entry to header **Views** and hid the rail until entering a nonphysical mode. On the final screenshot the Uno silhouette and USB are visible, and the Inspector is restored on returning to Physical.
+- **Electrical specialist:** rejected a *dangerous illustrative error* in the first mobile schematic: a continuous drawn conductor passed through the resistor, LED, and open switch, falsely implying a short. Split the actual SVG path segments around each device; regression now asserts breaks at the individual contacts. The electrical model never contained that short, but the rendered symbol was unacceptably misleading. Desktop schematic already used broken leads.
+- **Assembler:** an electrically faithful wire endpoint list is not enough to direct physical construction. Assembly now describes registered contacts only and clearly states that breadboard holes, actual lead insertion and safe build order remain unverified; tapping either endpoint magnifies the exact saved source contact.
+- **Verification:** [branch tests and actual Chromium browser exercise](https://github.com/udeudeude/arduino-svg/actions/runs/49681118593) passed for head `3826b967ef4b52313b8c53f6a12d7a7dfbc09dfd`; [image artifact](https://github.com/udeudeude/arduino-svg/actions/runs/49681118593/artifacts/16946875682) inspected, not merely uploaded. [Merge](https://github.com/udeudeude/arduino-svg/commit/05fbd7287163f030abe4ce93284e64c8df064bc4). Pages publication should be checked separately for final main SHA; native Safari not tested and public site retrieval independent of GitHub still unconfirmed.
+- **Next:** do not mistake linked reading modes for finished universal schematic or buildable physical wiring. Continue Milestone A with more consistent discrete-component physical geometry and verifiable lead-to-breadboard placement before broadening circuit inputs; rapidly follow with Milestone B's structured one-tap ChatGPT-to-app project handoff. Keep untouched supported/unsupported distinction.
 
 ## Current baseline and citations
 - Pre-sprint main: `8d51ba72b71ffe66606a9142b29297b94c6d8451` (GitHub reports CI and Pages success, **not** independent app retrieval).

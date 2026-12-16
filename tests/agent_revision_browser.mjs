@@ -34,7 +34,8 @@ writeFileSync(archivePath,JSON.stringify(Project.pack(model,registry,{title:'Age
 writeFileSync(planPath,JSON.stringify({operations:[
   {op:'move',id:'lamp',x:1310,y:180},
   {op:'label',id:'lamp',label:'Agent-edited on registered contacts'},
-  {op:'resistance',id:'resistor1',ohms:330,tolerancePercent:5}
+  {op:'resistance',id:'resistor1',ohms:330,tolerancePercent:5},
+  {op:'label',id:'resistor1',label:'R1 · 330 Ω series'}
 ]}));
 const command=spawnSync(process.execPath,[join(root,'tools/agent-revise.mjs'),'revise',
   archivePath,planPath,'--output',revisedPath],{encoding:'utf8'});
@@ -42,6 +43,7 @@ assert.equal(command.status,0,command.stderr);
 const changed=Project.unpack(JSON.parse(readFileSync(revisedPath,'utf8')),registry);
 assert.equal(changed.connections.length,3);
 assert.equal(changed.components.find(p=>p.id==='resistor1').resistanceOhms,330);
+assert.equal(changed.components.find(p=>p.id==='resistor1').label,'R1 · 330 Ω series');
 assert.equal(changed.projectEvidence.reviewStatus,'needs-recheck');
 const type={'.html':'text/html','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{

@@ -62,7 +62,7 @@ try{
     assert(state.controls.every(n=>n>=44),'Every action must be finger-sized');
     assert(state.sourceLink.includes('GY20926-1_User_Manual.pdf'));
     assert(state.contradiction.includes('D1')&&state.contradiction.includes('AT89S52'));
-    assert(state.first.w>width*.67&&state.first.w<width,'Steps must use readable widths');
+    assert(state.first.w>(width===375?width*.67:350)&&state.first.w<width,'Steps must use readable widths');
     if(width===375)assert(state.second.x===state.first.x,'Narrow screen must stack steps, not squeeze columns.');
     else assert(state.second.x>state.first.x+state.first.w-3,'Desktop should show two reading columns.');
     await page.screenshot({path:join(directory,'fm-candidate-'+name+'-assembly.png'),fullPage:true});

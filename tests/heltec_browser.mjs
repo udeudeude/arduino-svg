@@ -27,8 +27,10 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  for(const [name,width,height] of [['mobile',375,812],['desktop',1366,860]]){
    await page.setViewport({width,height,isMobile:width===375,hasTouch:width===375,deviceScaleFactor:2});
+   const base='http://127.0.0.1:'+server.address().port+'/';
+   await page.goto(base,{waitUntil:'networkidle0'});
    await page.evaluate(()=>localStorage.clear());
-   await page.goto('http://127.0.0.1:'+server.address().port+'/#'+Handoff.encode(project).slice(1),{waitUntil:'networkidle0'});
+   await page.goto(base+Handoff.encode(project),{waitUntil:'networkidle0'});
    await page.waitForFunction(()=>Boolean(window.CircuitAtlas)&&window.CircuitAtlas.getDocument().components[0]?.type==='heltec-lora32-v2');
    const model=await page.evaluate(()=>{
     const reg=window.CircuitAtlas.getRegistry().components['heltec-lora32-v2'];
@@ -36,7 +38,7 @@ try{
     return {validation:window.CircuitAtlas.validate(window.CircuitAtlas.getDocument()),
       width:document.documentElement.scrollWidth,group:Boolean(grp),
       hitCount:grp?.querySelectorAll('[data-ui="hit"]').length,
-      labels:[...grp?.querySelectorAll('text')||[]].map(e=>e.textContent),
+      labels:[...(grp?.querySelectorAll('text')||[])].map(e=>e.textContent),
       svg:window.CircuitAtlas.exportSVG(),power:reg.powerPins,
       boardWidth:reg.size.w,boardHeight:reg.size.h,parts:window.CircuitAtlas.getDocument().components.length,
       caption:document.querySelector('#status')?.textContent};

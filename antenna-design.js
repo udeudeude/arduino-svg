@@ -61,8 +61,8 @@
     // Never draw radials from the center point or through the radiator.
     add(path('M'+(cx-15)+' '+(cy-10)+'V'+(cy+8)+'Q'+cx+' '+(cy+27)+' '+(cx+15)+' '+(cy+8)+'V'+(cy-10),'#365d66',5));
     add(path('M'+cx+' '+cy+'V'+f(cy-L),'#b36a23',7));
-    add(path('M'+(cx-15)+' '+(cy+8)+'L'+f(cx-R)+' '+f(cy+D),'#b36a23',6));
-    add(path('M'+(cx+15)+' '+(cy+8)+'L'+f(cx+R)+' '+f(cy+D),'#b36a23',6));
+    add(path('M'+(cx-15)+' '+cy+'L'+f(cx-15-R)+' '+f(cy+D),'#b36a23',6));
+    add(path('M'+(cx+15)+' '+cy+'L'+f(cx+15+R)+' '+f(cy+D),'#b36a23',6));
     add('<circle cx="'+cx+'" cy="'+cy+'" r="4.6" fill="#b36a23"/>');
     // Dimension lines are nonconductive and dashed. They must not touch elements.
     add(path('M'+(cx+42)+' '+f(cy-L)+'V'+cy,'#567e83',1.8,'5 5'));
@@ -119,8 +119,8 @@
     add(txt(18,102,'01  ELEVATION',14,'start','#24525c'));
     add(path('M'+(cx-12)+' '+(cy-8)+'V'+(cy+4)+'Q'+cx+' '+(cy+23)+' '+(cx+12)+' '+(cy+4)+'V'+(cy-8),'#365d66',4));
     add(path('M'+cx+' '+cy+'V'+f(cy-L),'#b36a23',6));
-    add(path('M'+(cx-12)+' '+(cy+4)+'L'+f(cx-R)+' '+f(cy+D),'#b36a23',5));
-    add(path('M'+(cx+12)+' '+(cy+4)+'L'+f(cx+R)+' '+f(cy+D),'#b36a23',5));
+    add(path('M'+(cx-12)+' '+cy+'L'+f(cx-12-R)+' '+f(cy+D),'#b36a23',5));
+    add(path('M'+(cx+12)+' '+cy+'L'+f(cx+12+R)+' '+f(cy+D),'#b36a23',5));
     add('<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#b36a23"/>');
     add(path('M'+(cx+18)+' '+f(cy-L)+'H'+(cx+36),'#567e83',1));
     add(path('M'+(cx+18)+' '+cy+'H'+(cx+36),'#567e83',1));

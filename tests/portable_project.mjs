@@ -24,7 +24,8 @@ for(const path of files){
   assert.equal(output.connectionCount,model.connections.length);
   assert(!/verified hardware assembly/i.test(packaged.notice));
   const badPin=structuredClone(packaged),type=Object.keys(badPin.componentContracts)[0];
-  badPin.componentContracts[type].pins[0].x+=2.54;
+  if(badPin.componentContracts[type].pins.length)badPin.componentContracts[type].pins[0].x+=2.54;
+  else badPin.componentContracts[type].size.w+=2.54; // The FM functional reference intentionally has ZERO registered pins.
   assert.throws(()=>Project.unpack(badPin,registry),/contract differs/);
   const badNet=structuredClone(packaged);
   badNet.componentContracts[type].conductiveNets.push(['fake','joined']);

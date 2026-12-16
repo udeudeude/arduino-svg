@@ -4084,7 +4084,7 @@ async function initialize() {
     physicalMap=CircuitPhysicalMap.attach({
       viewport:$('#viewport'),drawing:svg,host:$('#physical-map'),svg:$('#physical-map-svg'),
       getWorld:()=>({...camera}),getZoom:()=>zoom,
-      getMode:()=>wireMode?'wiring':displayMode,
+      getMode:()=>wireMode?'wiring':fitRequested?'fit':displayMode,
       getParts:()=>diagram.components.map(part=>{
         const shape=CircuitRotation.size(part,definition(part));
         return {id:part.id,label:part.label||definition(part).name,x:part.x,y:part.y,

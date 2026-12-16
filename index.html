@@ -625,6 +625,15 @@ a{color:#8bcfca}
    margin:0 auto;border-radius:10px;box-shadow:0 8px 24px #061c2566}
 }
 
+#handoff-prompt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;color:#e7f4f3;background:#24414a;border-bottom:1px solid #60908c;font-size:13px;line-height:1.35}
+.handoff-explanation{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px}
+.handoff-explanation strong{font-size:15px}
+.handoff-actions{display:flex;flex-wrap:wrap;gap:8px}
+#handoff-prompt .btn{min-height:44px;padding:8px 12px}
+#handoff-backup-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 12px;background:#24414a;color:#e7f4f3;font-size:13px}
+#handoff-backup-banner .btn{min-height:40px;padding:6px 12px}
+#handoff-backup-dismiss{margin-left:auto}
+#handoff-prompt[hidden],#handoff-backup-banner[hidden],#handoff-restore[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -646,6 +655,8 @@ a{color:#8bcfca}
    <button class="btn" id="rotate" title="Rotate selected component clockwise (R)" disabled>Rotate ↻</button>
   <div class="separator"></div>
   <button class="btn" id="import" title="Open Circuit Atlas SVG/JSON, KiCad boards, or supported Fritzing sketches">Open</button>
+   <button class="btn" id="share" title="Copy an editable link to this circuit (limited to small diagrams)">Link</button>
+   <button class="btn" id="handoff-restore" hidden title="Restore the local draft that was replaced by a shared circuit">Previous draft</button>
   <button class="btn" id="json" title="Export an agent-readable diagram">JSON</button>
   <button class="btn" id="plate-export" title="Export a publication plate with visible licensed artwork credits and editable circuit geometry">Plate SVG</button>
   <button class="btn primary" id="save" title="Export a portable, editable SVG that can be reopened in Circuit Atlas">Export SVG</button>
@@ -655,6 +666,18 @@ a{color:#8bcfca}
    title="Show more editor commands, including Export SVG" aria-label="Show more editor commands, including Export SVG">›</button>
 </header>
 <div id="app-error" role="alert"></div>
+<div id="handoff-prompt" role="region" aria-label="Shared circuit link" hidden>
+  <div class="handoff-explanation"><strong>Open shared circuit?</strong><span>Your current draft will be backed up.</span></div>
+  <div class="handoff-actions">
+    <button class="btn primary" type="button" id="handoff-accept">Open circuit</button>
+    <button class="btn" type="button" id="handoff-dismiss">Keep draft</button>
+  </div>
+</div>
+<div id="handoff-backup-banner" role="status" hidden>
+  <span>Previous draft saved in this browser.</span>
+  <button class="btn" type="button" id="handoff-restore-inline">Restore</button>
+  <button class="btn" type="button" id="handoff-backup-dismiss" aria-label="Hide previous draft reminder">×</button>
+</div>
 <div id="legacy-notice" hidden role="note"><strong id="legacy-summary">This circuit uses an inaccurate older Uno illustration.</strong><button class="btn" type="button" id="legacy-upgrade" title="Retain wire identities and replace the old illustration with Arduino’s licensed source artwork">Use official Uno</button><button class="btn" type="button" id="legacy-reimport" hidden title="Choose the original Fritzing sketch to recover exact physical Uno contacts; changes remain undoable">Reimport original .fz</button></div>
 <dialog id="composer" aria-labelledby="compose-heading">
   <h2 id="compose-heading">Describe a circuit</h2>
@@ -744,6 +767,7 @@ a{color:#8bcfca}
 <script src="./external-import.js" defer></script>
 <script src="./fritzing-import.js" defer></script>
 <script src="./fritzing-zip.js" defer></script>
+<script src="./circuit-handoff.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>

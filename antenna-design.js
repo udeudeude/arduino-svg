@@ -142,6 +142,79 @@
     add('</svg>');
     return p.join('');
   }
+
+  /* A4 print reference whose SVG user units ARE millimeters. Unlike the
+   * responsive concept drawings, this is a measurable 1:1 wire ruler. It
+   * must only be used after physically checking the 100 mm calibration bar.
+   * CC0 original geometry; not a supplied kit pattern or tuned cut list. */
+  function cutTemplateSvg(spec){
+    const d=design(spec);
+    const mm=n=>Number(n.toFixed(5));
+    const yBase=279, x=48;
+    const yStart=mm(yBase-d.initialCutMm),yNominal=mm(yBase-d.quarterWaveMm);
+    const p=[],add=s=>p.push(s);
+    const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const meta={
+      format:'circuit-atlas/antenna-print-ruler',version:1,license:'CC0-1.0',
+      page:{widthMm:210,heightMm:297,viewBox:'0 0 210 297'},
+      ruler:{bottomYmm:yBase,cutStartYmm:yStart,nominalYmm:yNominal,
+        calibration:{x1mm:85,x2mm:185,lengthMm:100}},
+      antenna:manifest(d),
+      caveat:'Print at exactly 100% and confirm 100 mm with a physical ruler; this is an initial material-length reference, not a tuned antenna or pad-position template.'
+    };
+    add('<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-label="True-size antenna wire cutting ruler in millimeters">');
+    add('<title>HackerBox 0066 antenna: full-size wire ruler, not tuned lengths</title>');
+    add('<desc>Print on A4 at 100 percent; verify the 100 millimeter calibration bar before using any marks. The initial wire-cut reference is based on free-space wavelength plus allowance. No connector or solder geometry is assumed.</desc>');
+    add('<metadata id="circuit-atlas-antenna-print-ruler" data-license="CC0-1.0">'+e(JSON.stringify(meta))+'</metadata>');
+    add('<rect width="210" height="297" fill="white"/>');
+    // Every coordinate below is in millimeters because physical width and
+    // viewBox dimensions match. Major marks are 10mm, minor marks 1mm.
+    add('<line id="wire-length-guide" x1="'+x+'" y1="'+yStart+'" x2="'+x+'" y2="'+yBase+'" stroke="#111" stroke-width=".65"/>');
+    for(let i=0;i<=Math.floor(d.initialCutMm+1e-9);i++){
+      const yy=mm(yBase-i),major=i%10===0,mid=i%5===0;
+      add('<line x1="'+(major?34:mid?39:44)+'" y1="'+yy+'" x2="'+x+'" y2="'+yy+'" stroke="#111" stroke-width="'+(major?'.4':'.22')+'"/>');
+      if(major)add('<text x="30" y="'+mm(yy+1.05)+'" text-anchor="end" font-family="sans-serif" font-size="3.2" fill="#111">'+i+'</text>');
+    }
+    // Distinct line styles survive monochrome printing, even when excess=0.
+    add('<line id="cut-start" x1="43" y1="'+yStart+'" x2="76" y2="'+yStart+'" stroke="#111" stroke-width="1.0"/>');
+    add('<line id="cut-nominal" x1="43" y1="'+yNominal+'" x2="76" y2="'+yNominal+'" stroke="#555" stroke-width=".65" stroke-dasharray="1.4 1.2"/>');
+    add('<circle cx="'+x+'" cy="'+yBase+'" r="1.25" fill="#111"/>');
+    add('<text x="54" y="278" font-family="sans-serif" font-size="3.2" fill="#111">0: electrical feed reference</text>');
+    add('<text x="87" y="22" font-family="sans-serif" font-size="5.5" font-weight="bold" fill="#111">1:1 WIRE-LENGTH RULER</text>');
+    add('<text x="87" y="29" font-family="sans-serif" font-size="3.8" fill="#222">HackerBox 0066 / '+d.frequencyMHz+' MHz</text>');
+    add('<text x="87" y="42" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">Initial: '+f(d.initialCutMm)+' mm</text>');
+    add('<text x="87" y="48" font-family="sans-serif" font-size="3.5" fill="#333">Solid line. Cut '+(d.radials+1)+' conductors only</text>');
+    add('<text x="87" y="53" font-family="sans-serif" font-size="3.5" fill="#333">after confirming the kit materials.</text>');
+    add('<text x="87" y="66" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">Theoretical: '+f(d.quarterWaveMm)+' mm</text>');
+    add('<text x="87" y="72" font-family="sans-serif" font-size="3.5" fill="#333">Dashed mark. Not a final tuned cut.</text>');
+    add('<text x="87" y="85" font-family="sans-serif" font-size="3.8" fill="#111">Allowance: '+f(d.allowanceMm)+' mm per wire</text>');
+    add('<text x="87" y="91" font-family="sans-serif" font-size="3.8" fill="#111">Ground radials: '+d.radials+'  /  droop: '+d.droopDeg+'°</text>');
+    add('<text x="87" y="106" font-family="sans-serif" font-size="4" font-weight="bold" fill="#111">PRINT SAFETY CHECK</text>');
+    add('<text x="87" y="113" font-family="sans-serif" font-size="3.5" fill="#333">A4 paper, scale 100%. Disable</text>');
+    add('<text x="87" y="118" font-family="sans-serif" font-size="3.5" fill="#333">Fit to page and auto shrink.</text>');
+    add('<text x="87" y="125" font-family="sans-serif" font-size="3.5" fill="#333">Measure the bar below with a ruler.</text>');
+    add('<text x="87" y="130" font-family="sans-serif" font-size="3.5" font-weight="bold" fill="#111">If not 100 mm, DO NOT CUT.</text>');
+    add('<text x="87" y="145" font-family="sans-serif" font-size="3.8" font-weight="bold" fill="#111">CONSTRUCTION BOUNDARY</text>');
+    add('<text x="87" y="152" font-family="sans-serif" font-size="3.4" fill="#333">Measure from electrical feed point.</text>');
+    add('<text x="87" y="157" font-family="sans-serif" font-size="3.4" fill="#333">Not from connector-body edge.</text>');
+    add('<text x="87" y="165" font-family="sans-serif" font-size="3.4" fill="#333">Radiator: center contact only.</text>');
+    add('<text x="87" y="170" font-family="sans-serif" font-size="3.4" fill="#333">Radials: shield contact only.</text>');
+    add('<text x="87" y="178" font-family="sans-serif" font-size="3.4" fill="#333">Check isolation before connection.</text>');
+    add('<text x="87" y="187" font-family="sans-serif" font-size="3.4" fill="#333">Tune with an appropriate instrument;</text>');
+    add('<text x="87" y="192" font-family="sans-serif" font-size="3.4" fill="#333">do not transmit on cut length alone.</text>');
+    add('<text x="87" y="213" font-family="sans-serif" font-size="3.4" fill="#333">Original CC0 vector. Source and</text>');
+    add('<text x="87" y="218" font-family="sans-serif" font-size="3.4" fill="#333">uncertainties embedded as metadata.</text>');
+    add('<text x="87" y="277" font-family="sans-serif" font-size="3.5" fill="#111">Physical calibration reference:</text>');
+    add('<line id="calibration-100mm" x1="85" y1="288" x2="185" y2="288" stroke="#111" stroke-width=".65"/>');
+    for(let i=0;i<=10;i++){
+      const xx=85+i*10;
+      add('<line x1="'+xx+'" y1="285" x2="'+xx+'" y2="291" stroke="#111" stroke-width=".5"/>');
+    }
+    add('<text x="135" y="284" text-anchor="middle" font-family="sans-serif" font-size="3.5" fill="#111">100 mm exactly at print scale</text>');
+    add('</svg>');
+    return p.join('');
+  }
+
   function manifest(spec){
     const d=design(spec);
     return {format:'circuit-atlas/antenna-geometry',version:1,project:'HackerBox 0066',
@@ -151,5 +224,5 @@
       ],checks:['Center and shield must NOT be shorted.','Confirm connector gender and interface before assembly.','Final resonant lengths require measurement/tuning.','No board/kit revision or connector part number is asserted.'],
       exportedAt:null};
   }
-  return Object.freeze({design,svg,mobileSvg,manifest});
+  return Object.freeze({design,svg,mobileSvg,cutTemplateSvg,manifest});
 });

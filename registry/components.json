@@ -34443,9 +34443,9 @@
           "tag": "text",
           "attrs": {
             "x": 351.4,
-            "y": 143,
+            "y": 116,
             "fill": "#9ac8cb",
-            "font-size": 25,
+            "font-size": 23,
             "font-weight": 700,
             "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
@@ -34456,21 +34456,120 @@
           "tag": "text",
           "attrs": {
             "x": 351.4,
-            "y": 172,
+            "y": 143,
             "fill": "#d0e3e2",
-            "font-size": 15,
+            "font-size": 14,
             "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
-          "text": "V2 FAMILY  •  ESP32  •  OLED"
+          "text": "V2 FAMILY  •  ESP32  •  OLED  •  LoRa"
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 351.4,
+            "y1": 166,
+            "x2": 351.4,
+            "y2": 237,
+            "stroke": "#365665",
+            "stroke-width": 1.2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 137,
+            "y": 177,
+            "fill": "#b2d5d4",
+            "font-size": 15,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "LoRa: 18 CS · 5 CLK"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 137,
+            "y": 199,
+            "fill": "#b2d5d4",
+            "font-size": 15,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "19 MISO · 27 MOSI"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 137,
+            "y": 221,
+            "fill": "#b2d5d4",
+            "font-size": 15,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "26 DIO0 · 35 DIO1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 137,
+            "y": 243,
+            "fill": "#b2d5d4",
+            "font-size": 15,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "34 DIO2 · 14 RST"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 371,
+            "y": 177,
+            "fill": "#b2d5d4",
+            "font-size": 15,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "OLED: 4 SDA · 15 SCL"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 371,
+            "y": 199,
+            "fill": "#b2d5d4",
+            "font-size": 15,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "16 RESET"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 371,
+            "y": 221,
+            "fill": "#b2d5d4",
+            "font-size": 15,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "LED 25 · Vext 21"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 371,
+            "y": 243,
+            "fill": "#b2d5d4",
+            "font-size": 15,
+            "font-family": "system-ui,Arial,sans-serif"
+          },
+          "text": "USB 5V · LOGIC 3V3"
         },
         {
           "tag": "text",
           "attrs": {
             "x": 351.4,
-            "y": 199,
-            "fill": "#94b4b6",
-            "font-size": 14,
+            "y": 265,
+            "fill": "#8ab9be",
+            "font-size": 12,
             "text-anchor": "middle",
             "font-family": "system-ui,Arial,sans-serif"
           },
@@ -34568,7 +34667,7 @@
           "attrs": {
             "x": 49.14,
             "y": 54,
-            "font-size": 15,
+            "font-size": 12,
             "font-weight": 700,
             "fill": "#f5d6a5",
             "text-anchor": "middle",
@@ -34601,7 +34700,7 @@
           "attrs": {
             "x": 84.7,
             "y": 54,
-            "font-size": 15,
+            "font-size": 12,
             "font-weight": 700,
             "fill": "#f5d6a5",
             "text-anchor": "middle",
@@ -34634,7 +34733,7 @@
           "attrs": {
             "x": 120.26,
             "y": 54,
-            "font-size": 15,
+            "font-size": 12,
             "font-weight": 700,
             "fill": "#f5d6a5",
             "text-anchor": "middle",
@@ -35162,7 +35261,7 @@
           "attrs": {
             "x": 49.14,
             "y": 318,
-            "font-size": 15,
+            "font-size": 12,
             "font-weight": 700,
             "fill": "#f5d6a5",
             "text-anchor": "middle",
@@ -35228,7 +35327,7 @@
           "attrs": {
             "x": 120.26,
             "y": 318,
-            "font-size": 13,
+            "font-size": 11,
             "font-weight": 700,
             "fill": "#f5d6a5",
             "text-anchor": "middle",
@@ -35261,7 +35360,7 @@
           "attrs": {
             "x": 155.82,
             "y": 318,
-            "font-size": 13,
+            "font-size": 11,
             "font-weight": 700,
             "fill": "#f5d6a5",
             "text-anchor": "middle",

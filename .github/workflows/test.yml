@@ -83,6 +83,8 @@ jobs:
           node --check agent-revision.js
           node --check tools/agent-revise.mjs
           node tests/agent_revision.mjs
+          node --check physical-map.js
+          node tests/physical_map.mjs
           node --check app.js
           node tests/compose.mjs
           node tests/rotation.mjs
@@ -198,6 +200,7 @@ jobs:
           node tests/project_browser.mjs
           node tests/hosted_delivery_browser.mjs
           node tests/agent_revision_browser.mjs
+          node tests/physical_map_browser.mjs
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
           node tests/radio_star_browser.mjs

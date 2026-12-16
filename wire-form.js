@@ -52,7 +52,10 @@
     feedback.setAttribute('aria-live','polite');
     action.append(connect,feedback);
     const grid=make('div','wire-form-grid');
-    section.append(heading,action,intro,grid);
+    // On 375px phones, the explanation pushed both actual selectors below
+    // the first viewport. Prioritize the working inputs; retain the disclaimer
+    // directly after both end points rather than above them.
+    section.append(heading,action,grid,intro);
     host.append(section);
     const controls={};
     const selectedPin=end=>{

@@ -71,7 +71,7 @@ try{
           artwork:definition.artwork||null};
       }),connections:diagram.connections,electricalDiagnostics:issues,
       warning:'SVG coordinates are not automatically physical jumper coordinates. Review source, polarity, current and hardware revision before assembly.'
-    },null,2)+'\\n');
+    },null,2)+'\n');
     process.exit(0);
   }
   if(action!=='revise')throw Error('Expected inspect or revise command');

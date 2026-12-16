@@ -43,11 +43,12 @@
     const d=design(spec);
     const scale=Math.min(3,245/d.quarterWaveMm,185/Math.max(.01,d.horizontalRadiusMm),185/Math.max(.01,d.radialDropMm));
     const L=d.quarterWaveMm*scale, R=d.horizontalRadiusMm*scale, D=d.radialDropMm*scale;
-    const cx=273,cy=360, planx=770,plany=288,pr=d.horizontalRadiusMm*1.75;
+    const cx=273,cy=360, planx=770,plany=288,pr=Math.min(130,d.horizontalRadiusMm*1.75);
     const p=[],add=s=>p.push(s);
     add('<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quarter-wave ground-plane antenna construction views with dimensions" viewBox="0 0 1060 665">');
     add('<title>Quarter-wave ground-plane antenna: calculated dimensions, not a verified kit cut list</title>');
     add('<desc>Front elevation: vertical radiating element connects only to the SMA center contact. Sloping radials connect only to its outer shield. Plan view shows evenly distributed radials. Confirm connector gender and tune the completed assembly.</desc>');
+    add('<metadata id="circuit-atlas-antenna" data-license="CC0-1.0">'+JSON.stringify(manifest(d)).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</metadata>');
     add('<rect width="1060" height="665" rx="20" fill="#f6f9f7"/>');
     add(txt(32,43,'QUARTER-WAVE GROUND-PLANE ANTENNA',22,'start','#163946'));
     add(txt(32,69,'HackerBox 0066  /  calculated geometry  /  '+d.frequencyMHz+' MHz',15,'start','#476570'));
@@ -107,6 +108,7 @@
     const cx=178,cy=298, p=[], add=s=>p.push(s);
     add('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 815" role="img" aria-label="Phone-sized antenna elevation and plan with calculated dimensions">');
     add('<title>Quarter-wave ground plane / '+d.frequencyMHz+' MHz / calculated dimensions</title>');
+    add('<metadata id="circuit-atlas-antenna" data-license="CC0-1.0">'+JSON.stringify(manifest(d)).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</metadata>');
     add('<rect width="380" height="815" fill="#f6f9f7"/>');
     add(txt(17,33,'GROUND-PLANE ANTENNA',19,'start','#153e4b'));
     add(txt(17,56,d.frequencyMHz+' MHz  •  Calculated study',14,'start','#51727a'));

@@ -201,6 +201,7 @@ jobs:
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
           node tests/radio_star_browser.mjs
+          node tests/fm_assembly_browser.mjs
           node tests/hackerbox_0066_browser.mjs
       - name: Preserve visual test screenshots
         if: always()

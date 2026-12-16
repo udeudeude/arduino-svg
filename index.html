@@ -458,7 +458,9 @@ a{color:#8bcfca}
  .part-nudges .btn{width:43px;min-width:43px}
  /* Keep the identity and command rail on one line. On short phones the old
     stacked header consumed a disproportionate share of the circuit canvas. */
- header{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:7px 9px}
+ /* The archive needs a real 44px touch target; use the existing 49px header,
+    not additional height stolen from the connected-wire review panel. */
+ header{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:1px 9px}
  .brand{margin:0;flex:none;gap:7px}
  .mark{width:28px;height:28px;border-radius:7px;font-size:17px}
  .brand-name{font-size:15px;white-space:nowrap}

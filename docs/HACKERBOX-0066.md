@@ -31,10 +31,20 @@ Agent automation: `node tools/antenna.mjs --frequency 915 --radials 4 --droop 45
 
 Source: [HackerBoxes kit listing](https://hackerboxes.com/products/hackerbox-0066-radio-star), [official guide](https://www.instructables.com/HackerBox-0066-Radio-Star/), and [ground-plane antenna construction and tuning guidance](https://wiki.sral.fi/wiki/Quarter_Wave_Ground_Plane_Antenna_Guide.en). The original SVG geometry and explanatory illustrations are CC0 Circuit Atlas contributions; no third-party artwork was copied.
 
-## 4. Remaining work before calling this a build-ready Radio Star project
+## 4. FM radio receiver: source-bounded workbench (cycle 13)
+
+[**Open the FM receiver reference and inspection checklist**](https://udeudeude.github.io/arduino-svg/radio-star.html). The page provides independently composed phone/desktop original CC0 vector **functional diagrams** for the kit's TEA5767 FM receiver, 8051-family digital tuning controller and **4-ohm, 3-watt speaker**, confirmed by [the official HackerBoxes product listing](https://hackerboxes.com/products/hackerbox-0066-radio-star). It marks an audio amplifier stage as **functionally expected but unverified**, rather than claiming an LM386 or specific connections. The 3-watt figure is the speaker rating, *not* established amplifier output power.
+
+The five-step human checklist prompts inspection of real board markings, supply voltage/polarity, polarized-component orientation, speaker terminals and disconnected short-circuit testing. Selections are stored locally in a separately namespaced record and can be exported as a JSON evidence manifest together with explicit source claims and gaps. A checked item means **the user attested**, not that the browser certified it. The page also exports original SVG.
+
+**Editable agent handoff:** `node tools/radio-star.mjs` produces a one-tap Circuit Atlas link with a reusable original vector diagram, `--format svg` produces an SVG, and `--format json` produces the source and uncertainty manifest. The registered part `hackerbox-0066-fm-functional` deliberately has **zero connector pins**. Its handoff is a real editable project, but it cannot be used to invent real solder pads or electrical wires. `examples/hackerbox-0066-fm-functional.json` preserves that contract for later extension once the board is verified.
+
+**Source boundary:** The [official 0066 build guide](https://www.instructables.com/HackerBox-0066-Radio-Star/) is the authoritative kit reference; current web extraction did not yield its full steps/photos. The [SFT-RD66 assembly manual](https://www.icstation.com/product_document/Download/GY20926-1_User_Manual.pdf) is useful *comparative evidence* that a TEA5767/8051 radio may also use an LM386 and a 76 × 68 mm PCB, but it **does not prove** the kit supplies that model, any of its parts, its pad locations, or its voltage. We did not copy its photos or diagrams. A verified physical and electrical kit-specific FM receiver remains open.
+
+## 5. Remaining work before calling this a build-ready Radio Star project
 
 - Confirm whether the physical kit board is V2.0 or V2.1, and whether it is the 868–915 MHz variant. A photograph of its revision marking and hardware is needed to establish its exact identity.
-- Research the official **FM radio receiver** circuit board, soldering placements and speaker connection and reconstruct them without inventing details.
+- **FM functional workbench implemented**, but the kit-specific PCB, soldering placements, power specification, precise amplifier and speaker connections remain unverified; reconstruct these only from the actual board and official guide.
 - **Antenna geometry delivered:** editable frequency/radial/droop model and original dimensioned drawing. Still need complete official kit instructions, connector and conductor measurements, and measured tuning before asserting a final cut list.
 - Design and verify actual physical jumper holes and external circuit paths, produce assembly stages, and exercise the editor in real iPhone Safari.
 - Provide a complete portable project with the authoritative sources, firmware and evidence. The one-tap URL is presently limited to roughly 12 kilobytes of diagram JSON and does not transmit photographs or firmware.

@@ -80,6 +80,9 @@ jobs:
           node --check radio-star-fm.js
           node --check tools/radio-star.mjs
           node tests/radio_star.mjs
+          node --check hackerbox-0066.js
+          node --check tools/hackerbox-0066.mjs
+          node tests/hackerbox_0066.mjs
           node --check tests/heltec_browser.mjs
           node --check tests/antenna_browser.mjs
           node tests/pin-search.mjs
@@ -149,6 +152,7 @@ jobs:
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
           node tests/radio_star_browser.mjs
+          node tests/hackerbox_0066_browser.mjs
       - name: Preserve visual test screenshots
         if: always()
         uses: actions/upload-artifact@v4

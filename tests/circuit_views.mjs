@@ -18,6 +18,12 @@ assert.match(schematic.mobileSvg,/viewBox="0 0 340/);
 assert.match(schematic.mobileSvg,/INPUT_PULLUP/);
 assert.match(schematic.mobileSvg,/D3/);
 assert.match(schematic.mobileSvg,/GND/);
+assert(!/<path d="M21 [\\d.]+L319 [\\d.]+"/.test(schematic.mobileSvg),
+  'An uninterrupted wire through an open switch, resistor, or LED would visually short it');
+assert.match(schematic.mobileSvg,/M21 132L136 132/,
+  'Button lead stops at the registered open switch terminal');
+assert.match(schematic.mobileSvg,/M21 282L93 282/,
+  'Resistor lead stops at its symbol rather than bypassing its value');
 assert.match(schematic.svg,/A → K/);
 assert(!schematic.svg.includes('[object Object]'));
 assert.equal(schematic.rows.length,2);

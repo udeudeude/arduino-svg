@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "heltec-v2",
+      "type": "heltec-lora32-v2",
+      "x": 60,
+      "y": 55,
+      "label": "HackerBox 0066 · Heltec LoRa 32 V2 (revision to verify)"
+    }
+  ],
+  "connections": []
+}

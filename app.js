@@ -2074,6 +2074,14 @@ async function receiveHandoffLink(){
         localStorage.setItem(HANDOFF_BACKUP_KEY,JSON.stringify(backups));
       }
       setDocument(incoming);
+      // A one-board reference without wiring is best examined alongside its
+      // pin inspector. Do not inherit the first-visit demonstration's full-
+      // screen reading mode and leave a large empty phone workspace. Respect
+      // users with existing drafts or nontrivial circuits who chose Read.
+      if(previous===null && incoming.components.length===1 &&
+         incoming.connections.length===0 && mobileCanvasFocus &&
+         window.matchMedia('(max-width:650px)').matches)
+        setMobileCanvasFocus(false,false);
       markStatus('Opened editable linked circuit: '+incoming.components.length+
         ' components, '+incoming.connections.length+
         ' wires. Verify physical placement and electrical specifications before building.');

@@ -4,6 +4,10 @@
 
 **Web app:** https://udeudeude.github.io/arduino-svg/
 
+## HackerBox 0066: Heltec V2 source pinout
+
+An initial [HackerBox 0066 project](examples/hackerbox-0066-heltec-v2.json) contains the **editable, source-dimensioned Heltec WiFi LoRa 32 V2-family board** with 36 individually registered header contacts, 50.2 × 25.5 mm outline and 2.54 mm header pitch. It uses original Circuit Atlas artwork, not copied manufacturer imagery. The agent can generate a one-tap phone editor link via `node tools/share.mjs examples/hackerbox-0066-heltec-v2.json`, or open the project as JSON from the app. [Read the source-evidence and limitations](docs/HACKERBOX-0066.md). This is a verified *header reference*, **not** a claim that the physical kit revision or external circuitry has been identified; internal component positions and header edge offsets are illustrative/assumed.
+
 ## Physical, Schematic and Assembly
 
 The editor now has **three distinct representations of one saved electrical circuit**:

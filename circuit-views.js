@@ -114,10 +114,12 @@
       compact.push(`<rect x="9" y="${top}" width="322" height="140" rx="9" fill="#e9f2f1" stroke="#a6c6c4"/>`);
       compact.push(text(19,top+23,(board.type==='nano-populated'?'Nano':'Uno')+' D'+row.pin,15,true));
       compact.push(text(318,top+23,'GND',14,true,'end'));
-      compact.push(line(21,y,319,y));
+      // Symbol leads are explicit gaps. Never run a conductive trace behind
+      // the resistor or open switch: that would depict an electrical short.
       compact.push(`<circle cx="21" cy="${y}" r="4" fill="${wire}"/>`);
       compact.push(`<circle cx="319" cy="${y}" r="4" fill="${wire}"/>`);
       if(row.kind==='led'){
+        compact.push(line(21,y,93,y),line(151,y,203,y),line(240,y,319,y));
         const r=diagram.components.find(c=>c.id===row.resistor);
         const value=Number.isFinite(r?.resistanceOhms)?fmt(r.resistanceOhms)+' Ω':'unverified Ω';
         compact.push(`<rect x="93" y="${y-13}" width="58" height="26" fill="${partFill}" stroke="${ink}" stroke-width="2.5"/>`);
@@ -127,6 +129,7 @@
         compact.push(`<path d="M208 ${y-23}l10 -14m-1 0h7v7M224 ${y-24}l9 -13m-1 0h7v7" stroke="#ad622c" stroke-width="2" fill="none"/>`);
         compact.push(text(170,top+117,(p?.label||row.component)+' · anode → cathode',12,true,'middle'));
       }else{
+        compact.push(line(21,y,136,y),line(208,y,319,y));
         compact.push(`<circle cx="141" cy="${y}" r="5" fill="${partFill}" stroke="${ink}" stroke-width="2"/>`);
         compact.push(`<circle cx="203" cy="${y}" r="5" fill="${partFill}" stroke="${ink}" stroke-width="2"/>`);
         compact.push(`<path d="M146 ${y-5}L199 ${y-20}" stroke="${ink}" stroke-width="3" fill="none"/>`);

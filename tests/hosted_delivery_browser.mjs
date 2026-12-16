@@ -100,6 +100,10 @@ try{
   const desktop=await browser.newPage();
   desktop.on('pageerror',e=>errors.push(e.message));
   await desktop.setViewport({width:1440,height:900,deviceScaleFactor:1});
+  // Puppeteer pages share origin storage by default. A genuine first-visit
+  // desktop cannot inherit the phone's deliberately restored blank draft.
+  await desktop.goto(base,{waitUntil:'networkidle0'});
+  await desktop.evaluate(()=>localStorage.clear());
   await desktop.goto(target,{waitUntil:'networkidle0'});
   await desktop.waitForFunction(()=>CircuitAtlas.getDocument().components[0]?.type==='heltec-lora32-v2');
   const state=await desktop.evaluate(()=>({

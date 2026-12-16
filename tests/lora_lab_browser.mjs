@@ -38,11 +38,15 @@ try{
     assert(state.scroll<=width,'LoRa lab cannot horizontally overflow at '+width+' px');
     assert.equal(state.time,'51.46 ms');
     assert.equal(state.rows,6);
+    const compact=await page.$eval('.mobile-meter',e=>({visible:getComputedStyle(e).display!=='none',value:e.querySelector('strong').textContent}));
+    assert.equal(compact.visible,width===375);
+    assert.equal(compact.value,'51.46 ms');
     assert(state.touch.every(h=>h>=44),'Button touch targets >=44 CSS px');
     assert(state.source);
     await page.screenshot({path:join(out,'hackerbox-0066-lora-'+label+'.png'),fullPage:true});
     await page.click('#sf12');
     assert.equal(await page.$eval('#time',e=>e.textContent),'1.319 s');
+    assert.equal(await page.$eval('#compact-time',e=>e.textContent),'1.319 s');
     assert.match(await page.$eval('#warning',e=>e.textContent),/optimization REQUIRED/);
     assert.match(page.url(),/sf=12/);
     assert((await page.evaluate(()=>document.documentElement.scrollWidth))<=width);

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142630">
+<title>Heltec LoRa packet laboratory | Circuit Atlas</title>
+<style>
+:root{font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark;background:#101e27;color:#e7f1ef}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh}a{color:#9ee4d7}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #edd29b;outline-offset:2px}
+header{padding:13px max(18px,calc((100% - 1190px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #3b5660;background:#142630}
+.brand{font-size:18px;font-weight:800;letter-spacing:-.035em;color:#e6f4f0;text-decoration:none}.brand span{color:#8addce}nav{display:flex;flex-wrap:wrap;gap:7px}nav a{text-decoration:none;border:1px solid #4b6870;padding:9px 12px;border-radius:7px;min-height:44px;display:inline-flex;align-items:center;font-size:13px}
+main{max-width:1230px;margin:auto;padding:26px 20px 46px}.kicker{font-size:11px;letter-spacing:.16em;color:#a4d6ca;text-transform:uppercase;font-weight:800}h1{font-size:clamp(30px,3.6vw,43px);line-height:1.12;letter-spacing:-.045em;margin:6px 0 11px}.intro{max-width:82ch;color:#c3d5d6;margin:0 0 23px}
+.workspace{display:grid;grid-template-columns:minmax(275px,365px) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:#1a2f39;border:1px solid #405c66;border-radius:12px;padding:19px;min-width:0}.panel h2{font-size:15px;margin:0 0 15px;color:#deefeb}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.field{min-width:0}.field label{display:block;color:#bcd5d7;font-size:12px;font-weight:700;margin-bottom:6px}.field select,.field input{min-height:45px;border-radius:7px;background:#0b222c;border:1px solid #55777c;color:#fff;width:100%;padding:10px 9px;font:600 14px system-ui}.field select{padding-right:3px}.field small{display:block;margin-top:4px;font-size:11px;color:#a6c0c5}
+.check{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;font-size:13px;font-weight:650}.check input{width:20px;height:20px;accent-color:#8bd8c9}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}button{font:700 13px/1.3 system-ui;color:#f1fffc;background:#2b6b66;border:1px solid #67a99f;border-radius:8px;padding:10px;min-height:45px;cursor:pointer}button.secondary{background:#28444d;border-color:#62777e}button:hover{filter:brightness(1.12)}#notice{color:#efc98e;min-height:19px;font-size:12px;margin:9px 0 0}
+.result{display:grid;gap:15px}.hero{border-radius:11px;background:#102a33;border:1px solid #51827f;padding:20px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:16px}.eyebrow{color:#b6d8d7;font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:750}.big{font-size:clamp(33px,4.8vw,52px);font-weight:800;letter-spacing:-.05em;line-height:1.15;color:#bdf2e3;font-variant-numeric:tabular-nums;margin:4px 0}.small-num{font-size:22px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:5px 0}.subtle{font-size:12px;color:#b6ced1}
+.bar-legend{display:flex;gap:15px;align-items:center;margin:7px 0;font-size:12px;color:#c4d9db}.swatch{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:5px;background:#88dccb}.swatch.payload{background:#dea978}
+.airbar{display:flex;overflow:hidden;border-radius:8px;height:47px;background:#34515b;margin:16px 0 13px}.airbar>div{height:100%;min-width:1px}.airbar .pre{background:#7fdbc8}.airbar .pay{background:#dfa878}.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}.metric{border-top:1px solid #49626b;padding-top:10px}.metric strong{display:block;font-size:17px;font-variant-numeric:tabular-nums}.metric span{color:#b9ced1;font-size:11px}
+.warning{background:#3a332b;border:1px solid #8f704d;color:#f0d7ac;padding:11px 13px;border-radius:8px;font-size:12px;margin-top:15px}.warning:empty{display:none}
+.compare{padding:19px}.compare .explain{font-size:12px;color:#b9ccce;margin:-5px 0 15px}.compare-grid{display:grid;gap:9px}.compare-row{display:grid;grid-template-columns:38px minmax(0,1fr) 98px;align-items:center;gap:10px;min-width:0;font-size:12px}.compare-row .sf{font-weight:800;color:#c7ece3}.compare-row .track{height:18px;border-radius:5px;overflow:hidden;background:#314a56}.compare-row .fill{height:100%;background:#79cdbd}.compare-row.selected .fill{background:#e6b785}.compare-row.selected .sf{color:#edc28a}.compare-row .duration{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-top:20px;color:#c1d1d4}.foot h2{font-size:14px;margin:0 0 8px;color:#e5efed}.foot p,.foot li{font-size:12px}.foot ol{padding-left:19px;margin:0}.foot li{margin-bottom:6px}.foot p{margin:0 0 10px}
+@media(max-width:880px){.workspace{grid-template-columns:1fr}.fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){header{padding:10px 12px}main{padding:18px 12px 30px}.brand{font-size:16px}nav a{padding:9px;font-size:12px}.intro{font-size:13px;margin-bottom:16px}.workspace{gap:12px}.panel{padding:15px}.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hero{padding:15px;gap:10px}.big{font-size:36px}.small-num{font-size:19px}.split{gap:5px}.metric strong{font-size:14px}.metric span{font-size:10px}.foot{grid-template-columns:1fr;gap:10px}.compare-row{grid-template-columns:32px minmax(0,1fr) 85px;gap:7px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html"><span>⌁</span> Circuit Atlas</a><nav aria-label="Project navigation"><a href="hackerbox-0066.html">0066 dossier</a><a href="antenna.html">Antenna</a></nav></header>
+<main>
+<div class="kicker">HackerBox 0066 / Heltec LoRa 32 / Radio mathematics</div>
+<h1>LoRa packet laboratory</h1>
+<p class="intro">Explore how long a packet occupies the air before trying the supplied radio hardware. This is a calculation from Semtech's SX1276-family specification, not a connection to a board, a range simulation, or permission to transmit.</p>
+<div class="workspace">
+<section class="panel" aria-label="LoRa timing parameters">
+<h2>Packet settings</h2>
+<div class="fields">
+<div class="field"><label for="sf">Spreading factor</label><select id="sf"><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option value="6">6 (special)</option></select></div>
+<div class="field"><label for="bw">Bandwidth</label><select id="bw"><option value="125">125 kHz</option><option value="250">250 kHz</option><option value="500">500 kHz</option></select></div>
+<div class="field"><label for="bytes">Payload (bytes)</label><input id="bytes" type="number" value="16" min="1" max="255" step="1" inputmode="numeric"></div>
+<div class="field"><label for="rate">Coding rate</label><select id="rate"><option value="1">4/5</option><option value="2">4/6</option><option value="3">4/7</option><option value="4">4/8</option></select></div>
+<div class="field"><label for="preamble">Preamble (symbols)</label><input id="preamble" type="number" value="8" min="6" max="65535" step="1" inputmode="numeric"></div>
+<div class="field"><label for="header">Header</label><select id="header"><option value="explicit">Explicit</option><option value="implicit">Implicit</option></select></div>
+<div class="field"><label for="interval">Send interval (seconds)</label><input id="interval" type="number" value="10" min="0.1" max="86400" step="0.1" inputmode="decimal"><small>Hypothetical only</small></div>
+<div class="field"><label class="check" for="crc"><input type="checkbox" id="crc" checked>Payload CRC</label><small>On or off in formula</small></div>
+</div>
+<div class="actions"><button type="button" id="export">Save calculation</button><button type="button" id="copy" class="secondary">Copy settings link</button><button type="button" id="reset" class="secondary">Reset example</button><button type="button" id="sf12" class="secondary">Compare slow mode</button></div>
+<p id="notice" role="status" aria-live="polite"></p>
+</section>
+<div class="result" aria-live="polite">
+<section class="panel">
+<h2>Calculated packet duration</h2>
+<div class="hero"><div><div class="eyebrow">Time on air</div><div class="big" id="time">51.46 ms</div><div class="subtle">One complete packet</div></div><div><div class="eyebrow">Hypothetical channel occupancy</div><div class="small-num" id="occupancy">0.515%</div><div class="subtle">At selected send interval, not a regulatory allowance</div></div></div>
+<div class="bar-legend"><span><i class="swatch"></i>Preamble</span><span><i class="swatch payload"></i>Coded payload</span></div>
+<div class="airbar" role="img" aria-label="Calculated durations of preamble and payload"><div class="pre" id="prebar" style="width:24.38%"></div><div class="pay" id="paybar" style="width:75.62%"></div></div>
+<div class="split"><div class="metric"><strong id="pretime">12.54 ms</strong><span>Preamble</span></div><div class="metric"><strong id="payloadtime">38.91 ms</strong><span>Payload</span></div><div class="metric"><strong id="symbol">1.024 ms</strong><span>One LoRa symbol</span></div></div>
+<div id="warning" class="warning" role="status"></div>
+</section>
+<section class="panel compare"><h2>What changing spreading factor costs</h2><p class="explain">Same payload, bandwidth, coding rate and header; compare spreading factors 7–12. Bars are proportional to the slowest packet.</p><div id="compare" class="compare-grid" aria-label="Packet time comparison by spreading factor"></div></section>
+</div>
+</div>
+<div class="foot"><section><h2>Interpret before operating</h2><ol><li>Both ends of a link need compatible frequency, spreading factor, bandwidth, coding rate and header settings.</li><li>For symbol time above 16 ms, Semtech mandates low-data-rate optimization at both ends; this tool selects it automatically.</li><li>Spreading factor 6 requires implicit header and special detection registers. This calculator does not program them.</li><li>Occupancy excludes receive windows, retries, acknowledgements, packet processing, other users, and any legal restrictions. More time on air is not automatically more range.</li></ol></section><section><h2>Evidence and reproducibility</h2><p><a href="https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf#page=31">Semtech SX1276/77/78/79 datasheet, revision 7 (2020), section 4.1.1.7</a> supplies the packet-duration equation. <a href="https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf#page=27">Section 4.1.1.2</a> covers spreading factor 6 and its restrictions.</p><p><a href="https://hackerboxes.com/products/hackerbox-0066-radio-star">HackerBox 0066 listing</a> confirms the Heltec LoRa 32 and 915 MHz antenna kit, but does not establish the exact board revision or enabled radio firmware. All controls here are theoretical inputs; no device is contacted. Saved JSON includes the exact settings, calculated values and source.</p></section></div>
+</main>
+<script src="lora-airtime.js"></script>
+<script>
+(()=>{
+'use strict';
+const api=window.CircuitLoRa;
+const ids=['sf','bw','bytes','rate','preamble','header','interval','crc'];
+const el=id=>document.getElementById(id);
+const compact=ms=>ms>=1000?(ms/1000).toFixed(3)+' s':ms.toFixed(2)+' ms';
+const settings=()=>({sf:Number(el('sf').value),bandwidthKhz:Number(el('bw').value),bytes:Number(el('bytes').value),codeRate:Number(el('rate').value),preamble:Number(el('preamble').value),header:el('header').value,intervalSeconds:Number(el('interval').value),crc:el('crc').checked});
+function apply(s){el('sf').value=String(s.sf);el('bw').value=String(s.bandwidthKhz);el('bytes').value=String(s.bytes);el('rate').value=String(s.codeRate);el('preamble').value=String(s.preamble);el('header').value=s.header;el('interval').value=String(s.intervalSeconds);el('crc').checked=s.crc;}
+function params(s){return new URLSearchParams({sf:s.sf,bw:s.bandwidthKhz,bytes:s.bytes,cr:s.codeRate,pre:s.preamble,header:s.header,crc:Number(s.crc),interval:s.intervalSeconds});}
+function fromUrl(){const p=new URLSearchParams(location.search);if(!p.size)return api.DEFAULTS;return {sf:Number(p.get('sf')),bandwidthKhz:Number(p.get('bw')),bytes:Number(p.get('bytes')),codeRate:Number(p.get('cr')),preamble:Number(p.get('pre')),header:p.get('header'),crc:p.get('crc')==='1',intervalSeconds:Number(p.get('interval'))};}
+let current=null;
+function render(){
+ try{
+  const s=settings();const d=api.calculate(s);current=d;
+  el('notice').textContent='';el('time').textContent=compact(d.totalMs);
+  el('occupancy').textContent=d.occupancyPercent.toFixed(3)+'%';
+  el('pretime').textContent=compact(d.preambleMs);el('payloadtime').textContent=compact(d.payloadMs);
+  el('symbol').textContent=d.symbolMs.toFixed(3)+' ms';
+  el('prebar').style.width=(100*d.preambleMs/d.totalMs)+'%';el('paybar').style.width=(100*d.payloadMs/d.totalMs)+'%';
+  el('warning').textContent=[d.lowDataRateOptimize?'Low-data-rate optimization REQUIRED (>16 ms per symbol).':'',d.intervalTooShort?'Packet exceeds selected send interval: transmissions would overlap.':'',d.sf===6?'Spreading factor 6 needs special receiver detection registers.':''].filter(Boolean).join(' ');
+  const rows=api.comparison(s);const longest=rows[rows.length-1].totalMs;
+  el('compare').replaceChildren(...rows.map(row=>{
+   const wrapper=document.createElement('div');wrapper.className='compare-row'+(row.sf===d.sf?' selected':'');
+   const name=document.createElement('span');name.className='sf';name.textContent='SF'+row.sf;
+   const track=document.createElement('span');track.className='track';const fill=document.createElement('span');fill.className='fill';fill.style.display='block';fill.style.width=100*row.totalMs/longest+'%';track.append(fill);
+   const time=document.createElement('span');time.className='duration';time.textContent=compact(row.totalMs);
+   wrapper.append(name,track,time);return wrapper;
+  }));
+  history.replaceState(null,'',location.pathname+'?'+params(s)+location.hash);
+  el('export').disabled=false;el('copy').disabled=false;
+ }catch(error){current=null;el('notice').textContent=error.message;el('export').disabled=true;el('copy').disabled=true;}
+}
+try{apply(api.calculate(fromUrl()));}catch{apply(api.DEFAULTS);el('notice').textContent='Invalid link settings; using default example.';}
+render();
+ids.forEach(id=>el(id).addEventListener('input',render));
+el('reset').addEventListener('click',()=>{apply(api.DEFAULTS);render();});
+el('sf12').addEventListener('click',()=>{el('sf').value='12';render();});
+el('export').addEventListener('click',()=>{
+ if(!current)return;
+ const json=JSON.stringify(api.manifest(settings()),null,2)+'\n';const blob=new Blob([json],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='HackerBox-0066-LoRa-timing.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);el('notice').textContent='Saved a calculation record, not a radio project or measured signal.';
+});
+el('copy').addEventListener('click',async()=>{
+ if(!current)return;const url=location.href;
+ try{await navigator.clipboard.writeText(url);el('notice').textContent='Settings link copied.';}catch{el('notice').textContent='Copy unavailable; use this page address to share the settings.';}
+});
+})();
+</script>
+</body>
+</html>

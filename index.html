@@ -625,6 +625,9 @@ a{color:#8bcfca}
    margin:0 auto;border-radius:10px;box-shadow:0 8px 24px #061c2566}
 }
 
+#handoff-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px 16px;color:#e7f4f3;background:#24414a;border-bottom:1px solid #60908c}
+#handoff-prompt[hidden],#handoff-restore[hidden]{display:none!important}
+#handoff-prompt .btn{min-height:44px}
 </style>
 </head>
 <body>
@@ -646,6 +649,8 @@ a{color:#8bcfca}
    <button class="btn" id="rotate" title="Rotate selected component clockwise (R)" disabled>Rotate ↻</button>
   <div class="separator"></div>
   <button class="btn" id="import" title="Open Circuit Atlas SVG/JSON, KiCad boards, or supported Fritzing sketches">Open</button>
+   <button class="btn" id="share" title="Copy an editable link to this circuit (limited to small diagrams)">Link</button>
+   <button class="btn" id="handoff-restore" hidden title="Restore the local draft that was replaced by a shared circuit">Previous draft</button>
   <button class="btn" id="json" title="Export an agent-readable diagram">JSON</button>
   <button class="btn" id="plate-export" title="Export a publication plate with visible licensed artwork credits and editable circuit geometry">Plate SVG</button>
   <button class="btn primary" id="save" title="Export a portable, editable SVG that can be reopened in Circuit Atlas">Export SVG</button>
@@ -655,6 +660,11 @@ a{color:#8bcfca}
    title="Show more editor commands, including Export SVG" aria-label="Show more editor commands, including Export SVG">›</button>
 </header>
 <div id="app-error" role="alert"></div>
+<div id="handoff-prompt" role="region" aria-label="Shared circuit link" hidden>
+  <strong>Open linked circuit?</strong> Your current local draft will be saved as <strong>Previous draft</strong>.
+  <button class="btn primary" type="button" id="handoff-accept">Open circuit</button>
+  <button class="btn" type="button" id="handoff-dismiss">Keep my draft</button>
+</div>
 <div id="legacy-notice" hidden role="note"><strong id="legacy-summary">This circuit uses an inaccurate older Uno illustration.</strong><button class="btn" type="button" id="legacy-upgrade" title="Retain wire identities and replace the old illustration with Arduino’s licensed source artwork">Use official Uno</button><button class="btn" type="button" id="legacy-reimport" hidden title="Choose the original Fritzing sketch to recover exact physical Uno contacts; changes remain undoable">Reimport original .fz</button></div>
 <dialog id="composer" aria-labelledby="compose-heading">
   <h2 id="compose-heading">Describe a circuit</h2>
@@ -744,6 +754,7 @@ a{color:#8bcfca}
 <script src="./external-import.js" defer></script>
 <script src="./fritzing-import.js" defer></script>
 <script src="./fritzing-zip.js" defer></script>
+<script src="./circuit-handoff.js" defer></script>
 <script src="./app.js" defer></script>
 </body>
 </html>

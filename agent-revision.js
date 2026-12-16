@@ -171,6 +171,22 @@
         log.push(change);
       }catch(error){throw Error(where+' ('+op.op+'): '+error.message);}
     }
+    // A resistor can have correct numeric data but an old, contradictory
+    // visible label. Refuse that misleading output rather than claiming it
+    // is a coherent physical/schematic project. Require an explicit relabel.
+    for(const original of input.components){
+      if(original.type!=='resistor'||!Number.isFinite(original.resistanceOhms))continue;
+      const current=parts.get(original.id);
+      if(!current||current.resistanceOhms===original.resistanceOhms)continue;
+      const text=String(current.label||'');
+      const value=text.match(/(?:^|[^0-9])(\\d+(?:\\.\\d+)?)\\s*([kKmM]?)\\s*(?:Ω|ohms?)(?=$|[^a-z])/i);
+      if(value){
+        const shown=Number(value[1])*(value[2].toLowerCase()==='k'?1000:value[2]==='M'?1000000:1);
+        if(Math.abs(shown-current.resistanceOhms)>Math.max(0.000001,current.resistanceOhms*0.000001))
+          throw Error('Stale resistor label on '+original.id+': displayed '+text+
+            ' contradicts '+current.resistanceOhms+' ohms; revise its label explicitly');
+      }
+    }
     if(JSON.stringify({...input,projectEvidence:undefined,agentRevisions:undefined})===
        JSON.stringify({...result,projectEvidence:undefined,agentRevisions:undefined}))
       throw Error('Revision has no effective change');

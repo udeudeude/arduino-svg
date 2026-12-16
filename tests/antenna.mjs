@@ -67,7 +67,7 @@ for(const frequencyMHz of [300,433,868,915,1200,3000]){
     assert.match(art,/Print at 100 percent on the declared Letter or A4 paper size/);
     assert.match(art,/If not 100 mm, DO NOT CUT/);
     assert.match(art,/data-license="CC0-1.0"/);
-    assert(!/<script|onload=|onerror=|NaN|Infinity/i.test(art));
+    assert(!/<script|onload=|onerror=|\bNaN\b|\bInfinity\b/i.test(art));
     const metadata=art.match(/<metadata[^>]*>([^<]+)<\/metadata>/);
     assert(metadata);
     const audit=JSON.parse(metadata[1].replace(/&amp;/g,'&'));

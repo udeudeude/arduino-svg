@@ -49,6 +49,8 @@ jobs:
           node --check arduino-code.js
           node --check tools/sketch.mjs
           node tests/sketch.mjs
+          node --check tests/sketch_compile.mjs
+          node tests/sketch_compile.mjs
           node --check optional-kicad.js
           node --check external-import.js
           node --check tools/import_board.mjs
@@ -147,6 +149,30 @@ jobs:
           python tools/circuit_atlas.py validate /tmp/led-circuit.svg
           python tools/circuit_atlas.py netlist /tmp/led-circuit.svg > /tmp/svg-netlist.json
           python tools/circuit_atlas.py analyze /tmp/led-circuit.svg
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install official Arduino compiler
+        uses: arduino/setup-arduino-cli@v2
+        with:
+          version: '1.5.1'
+      - name: Install pinned Arduino AVR board definitions and toolchain
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr@1.8.6
+      - name: Compile generated firmware for real Uno and classic Nano cores
+        run: |
+          node tools/compose.mjs 'Uno with 2 LEDs on D3 and D5 and a button on D2' --output /tmp/atlas-uno.json
+          node tools/sketch.mjs /tmp/atlas-uno.json --compile --output /tmp/CircuitAtlasUno.ino
+          node tools/sketch.mjs /tmp/atlas-uno.json --check /tmp/CircuitAtlasUno.ino --compile
+          node tools/compose.mjs 'Arduino Nano with three LEDs on pins D3, D5 and D6' --output /tmp/atlas-nano.json
+          node tools/sketch.mjs /tmp/atlas-nano.json --compile --output /tmp/CircuitAtlasNano.ino
+          node tools/sketch.mjs /tmp/atlas-nano.json --check /tmp/CircuitAtlasNano.ino --compile
   browser:
     runs-on: ubuntu-latest
     steps:

@@ -74,6 +74,9 @@ jobs:
           node --check portable-project.js
           node --check tools/project.mjs
           node tests/portable_project.mjs
+          node --check agent-revision.js
+          node --check tools/agent-revise.mjs
+          node tests/agent_revision.mjs
           node --check app.js
           node tests/compose.mjs
           node tests/rotation.mjs
@@ -158,6 +161,7 @@ jobs:
           node tests/browser_smoke.mjs
           node tests/handoff_browser.mjs
           node tests/project_browser.mjs
+          node tests/agent_revision_browser.mjs
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
           node tests/radio_star_browser.mjs

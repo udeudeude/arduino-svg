@@ -8,7 +8,8 @@ import puppeteer from 'puppeteer-core';
 const require=createRequire(import.meta.url);
 const Handoff=require('../circuit-handoff.js');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const diagram=JSON.parse(readFileSync(join(root,'examples/led-circuit.json'),'utf8'));
+const registry=JSON.parse(readFileSync(join(root,'registry/components.json'),'utf8'));
+const diagram=require('../compose.js').compose('Arduino Uno Rev3 with one red LED on D3 and a button on D2',registry).diagram;
 const types={'.html':'text/html','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{
   const path=resolve(root,'.'+(decodeURIComponent(new URL(req.url,'http://localhost').pathname)==='/'?'/index.html':decodeURIComponent(new URL(req.url,'http://localhost').pathname)));
@@ -61,13 +62,18 @@ try{
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),diagram);
   assert.equal(await page.evaluate(()=>location.hash),'');
   assert.equal(await page.evaluate(()=>document.querySelector('#handoff-restore').hidden),false);
+  assert.equal(await page.evaluate(()=>document.querySelector('#handoff-backup-banner').hidden),false,
+    'The durable backup action must be visible without scrolling the overflow toolbar');
+  assert.equal(await page.evaluate(()=>document.querySelector('#legacy-notice').hidden),true,
+    'A verified, current Uno link should not show historic incorrect-board warnings');
   assert.deepEqual(JSON.parse(await page.evaluate(()=>localStorage.getItem('circuit-atlas-handoff-backup'))),prior);
   await page.screenshot({path:join(output,'agent-link-mobile-open.png'),fullPage:true});
   page.once('dialog',async dialog=>dialog.accept());
-  await page.evaluate(()=>document.querySelector('#handoff-restore').click());
+  await page.evaluate(()=>document.querySelector('#handoff-restore-inline').click());
   await page.waitForFunction(()=>window.CircuitAtlas.getDocument().components.length===0);
   assert.deepEqual(await page.evaluate(()=>window.CircuitAtlas.getDocument()),prior);
   assert.equal(await page.evaluate(()=>document.querySelector('#handoff-restore').hidden),true);
+  assert.equal(await page.evaluate(()=>document.querySelector('#handoff-backup-banner').hidden),true);
   // Same-tab URL fragments are handled without reloading the editor.
   await page.evaluate(fragment=>{location.hash=fragment;},hash);
   await page.waitForFunction(()=>!document.querySelector('#handoff-prompt').hidden);

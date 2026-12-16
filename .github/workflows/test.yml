@@ -62,6 +62,8 @@ jobs:
           node --check plate.js
           node --check antenna-design.js
           node tests/antenna.mjs
+          node --check lora-airtime.js
+          node tests/lora_airtime.mjs
           node --check tools/antenna.mjs
           node tests/antenna_cli.mjs
           node --check circuit-views.js
@@ -203,6 +205,7 @@ jobs:
           node tests/agent_revision_browser.mjs
           node tests/heltec_browser.mjs
           node tests/antenna_browser.mjs
+          node tests/lora_lab_browser.mjs
           node tests/radio_star_browser.mjs
           node tests/fm_assembly_browser.mjs
           node tests/hackerbox_0066_browser.mjs

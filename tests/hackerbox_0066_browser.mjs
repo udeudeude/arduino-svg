@@ -60,6 +60,15 @@ try{
     for(const [link,type,count] of [[fm,'hackerbox-0066-fm-functional',0],[heltec,'heltec-lora32-v2',36]]){
       await page.goto(link,{waitUntil:'networkidle0'});
       await page.waitForFunction(()=>window.CircuitAtlas&&window.CircuitAtlas.getDocument());
+      // The first link may be accepted automatically, but subsequent links
+      // MUST preserve the current user's project until explicit confirmation.
+      const pending=await page.evaluate(()=>!document.querySelector('#handoff-prompt').hidden);
+      if(pending){
+        const before=await page.evaluate(()=>window.CircuitAtlas.getDocument());
+        assert.notEqual(before.components[0]?.type,type,'A new linked project cannot silently replace an existing draft');
+        await page.click('#handoff-accept');
+      }
+      await page.waitForFunction(expected=>window.CircuitAtlas.getDocument().components[0]?.type===expected,{},{type});
       const actual=await page.evaluate(()=>({
         diagram:window.CircuitAtlas.getDocument(),
         errors:window.CircuitAtlas.validate(window.CircuitAtlas.getDocument())

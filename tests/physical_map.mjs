@@ -1,0 +1,18 @@
+'use strict';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const {region,scrollDelta}=require('../physical-map.js');
+const world={x:-100,y:-40,w:1000,h:700};
+const drawing={left:-200,top:-130};
+const viewport={left:0,top:0,width:375,height:270};
+const r=region(world,drawing,viewport,1);
+assert.deepEqual(r.visible,{x:100,y:90,w:375,h:270});
+assert.equal(r.detail,true);
+assert.deepEqual(scrollDelta(world,drawing,viewport,1,{x:400,y:300}),{x:112.5,y:75});
+assert.equal(region(world,{left:50,top:10},viewport,.25).detail,false);
+assert.equal(region(world,drawing,viewport,0),null);
+assert.equal(scrollDelta(world,drawing,viewport,1,{x:Infinity,y:2}),null);
+assert.equal(region(world,drawing,{...viewport,width:0},1),null);
+assert.deepEqual(scrollDelta(world,drawing,viewport,1,{x:9000,y:-999}),{x:612.5,y:-265});
+console.log('Physical overview camera, fitting, clamping and invalid-coordinate checks passed.');

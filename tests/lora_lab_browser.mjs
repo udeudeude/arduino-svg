@@ -50,7 +50,7 @@ try{
     assert.equal(await page.$eval('#export',e=>e.disabled),true,'SF6 explicit must be refused');
     assert.match(await page.$eval('#notice',e=>e.textContent),/implicit header/);
     assert.equal(await page.$eval('#time',e=>e.textContent),'—','Invalid settings must not show a stale duration');
-    assert.equal(await page.$eval('.compare-row',xs=>xs.length),0);
+    assert.equal(await page.evaluate(()=>document.querySelectorAll('.compare-row').length),0);
     await page.select('#header','implicit');
     assert.equal(await page.$eval('#export',e=>e.disabled),false);
     await page.click('#reset');

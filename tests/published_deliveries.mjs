@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join,resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const Project=require('../portable-project.js');
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const registry=JSON.parse(readFileSync(join(root,'registry/components.json'),'utf8'));
+const files=readdirSync(join(root,'deliveries')).filter(x=>x.endsWith('.project.json'));
+assert(files.length>=2,'The two source-bounded Radio Star snapshots must be published');
+const seen=new Set();
+for(const file of files){
+  const bytes=readFileSync(join(root,'deliveries',file));
+  const digest=createHash('sha256').update(bytes).digest('hex');
+  assert.equal(file,digest+'.project.json','Published URL identifier must match exact file bytes');
+  assert(bytes.length<=2000000,'No archive may exceed browser stream limit');
+  const archive=JSON.parse(bytes.toString('utf8'));
+  const diagram=Project.unpack(archive,registry);
+  assert.equal(diagram.connections.length,0,'Radio Star references have no verified external wires');
+  assert(diagram.projectEvidence?.sources?.length>=2,'Source claims must survive archive packaging');
+  assert(diagram.projectEvidence.sources.some(x=>x.status==='unverified'),'Hardware gaps must remain explicit');
+  seen.add(diagram.components[0]?.type);
+  console.log('Verified SHA-256 and registry contracts:',file,diagram.components[0]?.type);
+}
+assert(seen.has('heltec-lora32-v2'));
+assert(seen.has('hackerbox-0066-fm-functional'));
+assert.equal(registry.components['heltec-lora32-v2'].pins.length,36);
+assert.equal(registry.components['hackerbox-0066-fm-functional'].pins.length,0);
+console.log('Published HackerBox source-annotated project snapshots are immutable, electrically unasserted and independently editable');

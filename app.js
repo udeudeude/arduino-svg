@@ -2114,6 +2114,13 @@ function refreshHandoffRestore(){
 }
 async function receiveHandoffLink(){
   if(!location.hash.startsWith('#ca='))return;
+  // Reuse the banner safely after a hosted link in the same browser tab.
+  // A small #ca= inline link is a different import mode and should never
+  // inherit the agent-archive's public-project wording or button label.
+  const prompt=$('#handoff-prompt');
+  prompt.querySelector('strong').textContent='Open shared circuit?';
+  prompt.querySelector('.handoff-explanation span').textContent='Your current draft will be backed up.';
+  $('#handoff-accept').textContent='Open circuit';
   let incoming,previous=null;
   try{
     incoming=CircuitHandoff.decode(location.hash);
